@@ -3373,17 +3373,10 @@ class LauncherActivity :
     // menu opens on a locked desktop if the Close folder when launching
     // setting is on, as after the card's own launches.
     private fun pickFolderFor(app: LaunchableApp) {
-        val folders = viewModel.drawerFolderGroups()
-        val key = viewModel.hiddenKey(app)
-        val current = folders.indexOfFirst { key in it.members }
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.move_to_folder)
-            .setSingleChoiceItems(folders.map { it.name }.toTypedArray(), current) { dialog, which ->
-                viewModel.moveAppToFolder(app, folders[which].id)
-                dialog.dismiss()
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        // Fork: ticks, not one choice: an app can sit in several categories (fork/categories).
+        com.supernova.launcher.fork.categories.CategoryPicker.show(
+            this, viewModel.drawerFolderGroups(), viewModel.hiddenKey(app)
+        ) { viewModel.setAppFolders(app, it) }
     }
 
     // A hook for rows this fork adds to the next drawer item menu (the ones
@@ -3440,7 +3433,7 @@ class LauncherActivity :
         source: android.widget.PopupWindow?
     ) {
         if (app.privateSpace || viewModel.drawerFolderGroups().isEmpty()) return
-        menu.addRow(getString(R.string.move_to_folder), R.drawable.ic_menu_move_to_folder) {
+        menu.addRow(getString(R.string.fork_add_to_category), R.drawable.ic_menu_move_to_folder) {
             source?.dismiss()
             pickFolderFor(app)
         }

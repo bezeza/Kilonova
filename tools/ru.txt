@@ -984,7 +984,6 @@ a11y_narrower|Сделать уже
 a11y_taller|Сделать выше
 a11y_shorter|Сделать ниже
 a11y_no_room|Там нет свободного места
-move_to_folder|В папку…
 move_to_start|В начало
 move_to_end|В конец
 folder_order_changed|Порядок изменён

@@ -1463,6 +1463,17 @@ class LauncherViewModel(
         }
     }
 
+    // Fork: an app's menu set the folders it sits in (fork/categories/CategoryMembership): ticked ones take it, the
+    // others lose it, in one write.
+    fun setAppFolders(app: LaunchableApp, folderIds: Set<String>) {
+        val key = hiddenKey(app)
+        viewModelScope.launch {
+            preferences.updateDrawerGroups { groups ->
+                com.supernova.launcher.fork.categories.CategoryMembership.apply(groups, key, folderIds)
+            }
+        }
+    }
+
     // Apps in no drawer folder, put into the user's folders by what those
     // folders already hold (FolderAutoSort). Returns how many moved. Only
     // folders the user owns take apps: a smart folder is regenerated from

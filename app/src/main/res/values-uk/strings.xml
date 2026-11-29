@@ -1144,7 +1144,6 @@
     <string name="a11y_taller">Зробити вищим</string>
     <string name="a11y_shorter">Зробити нижчим</string>
     <string name="a11y_no_room">Там немає вільного місця</string>
-    <string name="move_to_folder">У папку…</string>
     <string name="auto_sort_new_apps">Автосортування нових застосунків</string>
     <string name="auto_sort_new_apps_summary">Нові застосунки потрапляють у ваші папки за схожістю з тим, що там лежить</string>
     <string name="auto_sort_now">Розкласти нерозкладені зараз</string>
