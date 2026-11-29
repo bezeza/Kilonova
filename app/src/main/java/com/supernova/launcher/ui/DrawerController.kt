@@ -312,10 +312,10 @@ class DrawerController(
         val container = binding.drawerListContainer
         val delta = if (offset < 0) 1 else -1
         val next = if (offset == 0f) null else adjacentTab(delta)
-        // Fork: in the Categories style the All tab is the tiles, and the peek is a plain list of apps: nothing rides
-        // in beside the finger then, and the tab changes on the lift, as before. The bar's indicator still follows.
+        // Fork: in the Categories style the All tab is the tiles, and the peek is a plain list of apps: the picture of
+        // the tiles as they last showed rides in instead (none yet: the tab changes on the lift, as before).
         if (next != null && categoriesStyle && binding.drawerTabs.getTabAt(next)?.tag == null) {
-            hideTabPeek()
+            showTilesPeek(delta * container.width.toFloat())
             moveTabIndicator(next, abs(offset) / container.width.coerceAtLeast(1))
             return
         }
@@ -339,10 +339,43 @@ class DrawerController(
         return peek
     }
 
+    // Fork: the tiles' picture beside the list while a swipe moves it; the plain list's peek goes meanwhile.
+    private val tileSnapshot = com.supernova.launcher.fork.categories.TileSnapshot()
+    private var tilesPeek: android.widget.ImageView? = null
+
+    private fun snapshotTiles() {
+        if (categoriesStyle) tileSnapshot.take(categories.tilesView) else tileSnapshot.drop()
+    }
+
+    private fun showTilesPeek(x: Float) {
+        val shot = tileSnapshot.last
+        if (shot == null) {
+            hideTabPeek()
+            return
+        }
+        peekList?.visibility = View.GONE
+        peekIndex = -1
+        val view = tilesPeek ?: android.widget.ImageView(context).apply {
+            scaleType = android.widget.ImageView.ScaleType.MATRIX
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            layoutParams = android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+            )
+            val container = binding.drawerListContainer
+            container.addView(this, container.indexOfChild(binding.drawerRecycler) + 1)
+        }.also { tilesPeek = it }
+        binding.drawerSheet.clipChildren = false
+        view.setImageBitmap(shot)
+        view.translationX = x
+        view.visibility = View.VISIBLE
+    }
+
     private fun hideTabPeek() {
-        val peek = peekList ?: return
-        if (peek.isGone) return
-        peek.visibility = View.GONE
+        val shot = tilesPeek?.takeIf { it.visibility == View.VISIBLE }
+        shot?.visibility = View.GONE
+        val peek = peekList?.takeIf { !it.isGone }
+        if (shot == null && peek == null) return
+        peek?.visibility = View.GONE
         peekIndex = -1
         binding.drawerSheet.clipChildren = true
         // The bar's indicator back under the selected tab.
@@ -1098,6 +1131,7 @@ class DrawerController(
                 swipeDirection = 0
                 shownTabIndex = tab.position
                 if (selectedTab == null) snapshotAllHeader()
+                if (selectedTab == null) snapshotTiles() // Fork
                 selectedTab = tab.tag
                 // Another tab's list replaces this one outright, from its top.
                 submit(replace = true)
