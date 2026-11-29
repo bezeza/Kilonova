@@ -1166,7 +1166,6 @@
     <string name="a11y_taller">Make taller</string>
     <string name="a11y_shorter">Make shorter</string>
     <string name="a11y_no_room">No free spot there</string>
-    <string name="move_to_folder">Move to folder…</string>
     <string name="auto_sort_new_apps">Auto-sort new apps</string>
     <string name="auto_sort_new_apps_summary">New installs go into your own folders, by what those hold</string>
     <string name="auto_sort_now">Sort loose apps now</string>
