@@ -511,6 +511,7 @@ class LauncherViewModel(
         registerProfileReceiver()
         // A retired setting still has something to settle in the store.
         persist { repository.retireFolderSortAz() }
+        com.supernova.launcher.fork.debug.DebugDefaults.seed(getApplication(), this) // Fork: debug build only
     }
 
     private fun registerProfileReceiver() {
