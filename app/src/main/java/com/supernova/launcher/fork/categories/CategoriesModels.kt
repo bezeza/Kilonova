@@ -41,7 +41,9 @@ class CategoriesData(
 class CategorySettings(
     val options: Map<String, CategoryOptions> = emptyMap(),
     val hidden: List<HiddenCategory> = emptyList(),
-    val recentCount: Int = CategoryLayout.RECENT_DEFAULT
+    val recentCount: Int = CategoryLayout.RECENT_DEFAULT,
+    // How many apps the user took off the newest-installs row (its menu then offers to bring them back).
+    val recentHidden: Int = 0
 )
 
 // What a tap or a hold on a tile does. The drawer owns these: they launch an
@@ -73,7 +75,10 @@ class CategoryEdits(
     val onFrequentReset: () -> Unit = {},
     // "New category" (a tile's menu, or a long press on an empty place, whose cell is given): a name, then the
     // apps; nothing ticked, nothing made.
-    val onNewCategory: (Pair<Int, Int>?) -> Unit = {}
+    val onNewCategory: (Pair<Int, Int>?) -> Unit = {},
+    // The newest-installs row: an app of it held (its menu offers "Do not show here"), and "Reset hidden".
+    val onRecentApp: (View, LaunchableApp) -> Unit = { _, _ -> },
+    val onRecentReset: () -> Unit = {}
 )
 
 internal fun appKey(app: LaunchableApp): String = "${app.userSerial}/${app.packageName}/${app.className}"

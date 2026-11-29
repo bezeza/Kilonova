@@ -135,4 +135,7 @@
     <string name="fork_add_to_category">Добавить в категорию…</string>
     <string name="fork_change_style">Изменить стиль (мастер первого запуска)</string>
     <string name="fork_new_category">Новая категория</string>
+    <string name="fork_recent_empty">Здесь будут появляться только что установленные приложения</string>
+    <string name="fork_recent_exclude">Не показывать здесь</string>
+    <string name="fork_recent_reset_message">Приложения, которые вы убрали из этого ряда, снова смогут здесь появляться.</string>
 </resources>

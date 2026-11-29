@@ -117,7 +117,8 @@ class DrawerController(
             onAppClick, onAppLongPress, ::openCategoryScreen, onFolderLongPress,
             CategoryEdits(
                 ::placeCategoryLarge, ::changeCategoryOptions, ::addAppsToCategory, ::changeCategoryOrder,
-                ::changeCategoryTiles, ::resetFrequentExcluded, ::newCategory
+                ::changeCategoryTiles, ::resetFrequentExcluded, ::newCategory,
+                ::holdRecentApp, ::resetRecentExcluded
             )
         ),
         categoryAdapter
@@ -2250,10 +2251,11 @@ class DrawerController(
             settings = CategorySettings(
                 options,
                 hiddenFolders.map { HiddenCategory(it.first.id, it.first.name) },
-                prefs.categoriesRecentCount
+                prefs.categoriesRecentCount,
+                prefs.recentExcluded.size
             ),
             loose = apps,
-            recent = appsForTab(null),
+            recent = appsForTab(null).filterNot { viewModel.hiddenKey(it) in prefs.recentExcluded },
             look = TileLook(
                 textColor = Styles.resolve(binding.root.context, prefs).of(surface).text,
                 backdrop = com.supernova.launcher.ui.theme.StyleConfig.decode(prefs.styleConfig)
@@ -2327,6 +2329,23 @@ class DrawerController(
     // Fork: the apps taken off the Frequent tile come back.
     private fun resetFrequentExcluded() = viewModel.set(com.supernova.launcher.data.Pref.frequentExcluded, emptySet())
 
+    // Fork: the apps taken off the newest-installs row come back.
+    private fun resetRecentExcluded() = viewModel.set(com.supernova.launcher.data.Pref.recentExcluded, emptySet())
+
+    // Fork: an app of the newest-installs row held: its menu is the drawer's, with "Do not show here" in it.
+    private var recentHeld = false
+
+    private fun holdRecentApp(view: View, app: LaunchableApp) {
+        recentHeld = true
+        try {
+            onAppLongPress(view, app)
+        } finally {
+            recentHeld = false
+        }
+    }
+
+    fun isRecentRowHold(): Boolean = recentHeld
+
     // Fork: the screen of the Frequent category is open (the app menu then offers to take an app off it).
     fun isFrequentScreenOpen(): Boolean =
         categories.openId == FrequentTile.ID || homeCategories.any { it.openId == FrequentTile.ID }
@@ -2352,7 +2371,8 @@ class DrawerController(
                 { view, group, apps -> if (group.id != OTHER_APPS_ID) onFolderLongPress(view, group, apps) },
                 CategoryEdits(
                     ::placeCategoryLarge, ::changeCategoryOptions, ::addAppsToCategory, ::changeCategoryOrder,
-                    ::changeCategoryTiles, ::resetFrequentExcluded, ::newCategory
+                    ::changeCategoryTiles, ::resetFrequentExcluded, ::newCategory,
+                    ::holdRecentApp, ::resetRecentExcluded
                 )
             ),
             cells
