@@ -117,7 +117,8 @@ class DrawerController(
             onAppClick, onAppLongPress, ::openCategoryScreen, onFolderLongPress,
             CategoryEdits(
                 ::placeCategoryLarge, ::changeCategoryOptions, ::addAppsToCategory, ::changeCategoryOrder,
-                ::changeCategoryTiles, ::resetFrequentExcluded, ::newCategory, ::holdRecentApp, ::resetRecentExcluded
+                ::changeCategoryTiles, ::resetFrequentExcluded, ::newCategory,
+                ::holdRecentApp, ::resetRecentExcluded
             )
         ),
         categoryAdapter
@@ -2370,7 +2371,8 @@ class DrawerController(
                 { view, group, apps -> if (group.id != OTHER_APPS_ID) onFolderLongPress(view, group, apps) },
                 CategoryEdits(
                     ::placeCategoryLarge, ::changeCategoryOptions, ::addAppsToCategory, ::changeCategoryOrder,
-                    ::changeCategoryTiles, ::resetFrequentExcluded, ::newCategory, ::holdRecentApp, ::resetRecentExcluded
+                    ::changeCategoryTiles, ::resetFrequentExcluded, ::newCategory,
+                    ::holdRecentApp, ::resetRecentExcluded
                 )
             ),
             cells
