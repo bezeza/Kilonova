@@ -227,6 +227,7 @@ object Pref {
     val categoriesHomePage = bool("categories_home_page")
     val frequentEnabled = bool("frequent_enabled")
     val frequentExcluded = textSet("frequent_excluded")
+    val recentExcluded = textSet("recent_excluded")
     val folderOptions = text("folder_options")
     val categoriesSearchBottom = bool("categories_search_bottom")
     val smartFoldersDismissed = textSet("smart_folders_dismissed")

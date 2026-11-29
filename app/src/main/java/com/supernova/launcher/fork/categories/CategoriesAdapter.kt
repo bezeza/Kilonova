@@ -17,8 +17,13 @@ import com.supernova.launcher.data.LaunchableApp
 // The rows of the Categories drawer. A row's key says which row it is, its
 // content whether it changed, so a new list only rebinds what moved.
 internal sealed class CategoryRow(val key: String, val content: String) {
-    class Recent(val apps: List<LaunchableApp>, val slots: Int, val size: CategorySize = RecentLayout.DEFAULT) :
-        CategoryRow("recent", "$slots:$size:" + apps.joinToString(",") { appKey(it) })
+    // [note] says why the row is empty, and stands where the icons would.
+    class Recent(
+        val apps: List<LaunchableApp>,
+        val slots: Int,
+        val size: CategorySize = RecentLayout.DEFAULT,
+        val note: String? = null
+    ) : CategoryRow("recent", "$slots:$size:$note:" + apps.joinToString(",") { appKey(it) })
 
     class Tile(val entry: CategoryEntry, val options: CategoryOptions = CategoryOptions()) : CategoryRow(
         "tile/${entry.group.id}",
@@ -357,6 +362,7 @@ internal class CategoriesAdapter(
     private inner class RecentHolder(context: Context) : RecyclerView.ViewHolder(LinearLayout(context)) {
         private val shape = GradientDrawable()
         private val title = label(context, TILE_LABEL_SP, centred = false, lines = TITLE_LINES)
+        private val note = label(context, TILE_LABEL_SP, centred = false, lines = TITLE_LINES)
         private val lines = List(2) { LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL } }
         private val slots = List(CategoryLayout.RECENT_MAX) { ImageView(context) }
         private val iconSize = dp(context, RECENT_ICON_DP)
@@ -374,6 +380,9 @@ internal class CategoriesAdapter(
             column.setPadding(inner, inner, inner, inner)
             title.text = context.getString(R.string.fork_recent_installs_title)
             column.addView(title)
+            column.addView(note, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(context, TITLE_GAP_DP) })
             lines.forEachIndexed { index, line ->
                 val top = if (index == 0) dp(context, TITLE_GAP_DP) else 0
                 column.addView(line, LinearLayout.LayoutParams(
@@ -387,6 +396,10 @@ internal class CategoriesAdapter(
         fun bind(item: CategoryRow.Recent) {
             shape.setColor(cardColor())
             title.setTextColor(textColor)
+            note.setTextColor(textColor)
+            note.alpha = NOTE_ALPHA
+            note.text = item.note
+            note.visibility = if (item.note == null) View.GONE else View.VISIBLE
             val across = RecentLayout.columns(item.size, item.slots)
             val rowsOfCard = RecentLayout.rows(item.size)
             // The slots go into the rows of the size: [across] to a row, each as wide as a column.
@@ -410,10 +423,11 @@ internal class CategoriesAdapter(
                     icons.bind(slot, app)
                     slot.contentDescription = app.label
                     slot.setOnClickListener { actions.onApp(it, app) }
-                    slot.setOnLongClickListener { actions.onAppLongPress(it, app); true }
+                    slot.setOnLongClickListener { actions.edits.onRecentApp(it, app); true }
                 }
             }
-            lines[1].visibility = if (rowsOfCard > 1) View.VISIBLE else View.GONE
+            lines[0].visibility = if (item.note == null) View.VISIBLE else View.GONE
+            lines[1].visibility = if (rowsOfCard > 1 && item.note == null) View.VISIBLE else View.GONE
         }
     }
 
@@ -517,6 +531,7 @@ internal class CategoriesAdapter(
         const val TILE_MARGIN_DP = 6f
         const val TITLE_GAP_DP = 6f
         const val RECENT_PADDING_DP = 12f
+        const val NOTE_ALPHA = 0.7f
         const val RECENT_CORNER_DP = 24f
         const val RECENT_ICON_DP = 52f
         const val HEADER_PADDING_DP = 14f
