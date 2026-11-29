@@ -15,17 +15,12 @@ internal object Welcome {
 
     fun onLauncherResumed(activity: AppCompatActivity) {
         val flags = WelcomeFlags(activity)
-        // Nothing left either way: no need to ask the store about the first run.
-        val settled = if (flags.firstRun) flags.tourSeen else flags.newsSeen >= WelcomePlan.NEWS
-        if (settled) return
+        // Nothing left: no need to ask the store about the first run.
+        if (flags.newsSeen >= WelcomePlan.NEWS) return
         val viewModel = ViewModelProvider(activity)[LauncherViewModel::class.java]
         activity.lifecycleScope.launch {
             val done = viewModel.onboardingDone()
-            when (WelcomePlan.due(done, flags.firstRun, flags.tourSeen, flags.newsSeen)) {
-                WelcomePlan.Step.TOUR -> openTour(activity)
-                WelcomePlan.Step.NEWS_CARD -> showNews(activity, flags)
-                null -> Unit
-            }
+            if (WelcomePlan.due(done, flags.newsSeen) == WelcomePlan.Step.NEWS_CARD) showNews(activity, flags)
         }
     }
 
