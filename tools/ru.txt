@@ -1,5 +1,4 @@
 settings|Настройки
-set_default_launcher|Сделать лаунчером по умолчанию
 add_page|Добавить страницу
 remove_page|Удалить эту страницу
 page_removed|Страница удалена
@@ -601,7 +600,7 @@ auto_add_apps|Добавлять новые приложения на главн
 label_font|Шрифт подписи
 label_single_line|Подписи в одну строку
 icon_size|Размер значков
-icon_size_fitted|Значки самые большие, какие вмещает эта сетка. Чтобы они были крупнее, уменьшите число строк или столбцов либо отключите подписи.
+icon_size_fitted|Значки самые большие, какие вмещает эта сетка. Чтобы они были крупнее, уменьшите число строк или столбцов.
 label_group|Подпись
 label_card_size|Размер
 label_card_font|Шрифт
@@ -638,7 +637,7 @@ style_slot_surface|Фон
 style_slot_text|Текст
 style_slot_accent|Акцент
 style_fixed_colors|Фиксированные цвета
-style_role_primary|Основной
+style_role_primary|Основной вариант
 style_role_neutral|Нейтральный
 style_role_neutral_variant|Нейтральный вариант
 style_opacity|Непрозрачность
@@ -807,7 +806,7 @@ apk_save_failed|Не удалось сохранить APK
 hide_status_bar|Скрыть строку состояния
 status_bar_icons|Цвет значков строки состояния
 status_icons_auto|По теме
-status_icons_wallpaper|По обоям
+status_icons_wallpaper|Автоматически
 status_icons_dark|Тёмные значки
 status_icons_light|Светлые значки
 transparent_nav|Прозрачная панель навигации
@@ -826,7 +825,6 @@ feed_show_contacts|Показывать избранные контакты
 feed_media_needs_access|Нужен доступ к уведомлениям
 feed_media_needs_access_summary|Нажмите, чтобы разрешить, и карточка покажет, что играет
 feed_disabled_hint|Сначала включите страницу ленты в настройках
-feed_add_card|Добавить карточку
 feed_calendar_title|Календарь
 feed_calendar_permission|Разрешите доступ к календарю, чтобы видеть ближайшие события
 feed_contacts_title|Избранные контакты
@@ -837,8 +835,6 @@ contacts_permission_feed_needed|Для карточки контактов ну�
 media_play_pause|Играть или пауза
 media_next|Следующий трек
 media_previous|Предыдущий трек
-card_widget_height_value|%1$d dp
-card_widget_fill|Заполнить страницу
 feed_settings|Настройки ленты
 feed_empty_title|Ваша лента
 feed_empty_text|Держите виджеты, приложения и ярлыки, которыми пользуетесь чаще всего, в одном свайпе от главного экрана.
@@ -852,12 +848,9 @@ feed_add_shortcuts_desc|До шести в одной карточке
 feed_ready_made|Готовые карточки
 card_menu_remove|Убрать
 card_removed|Карточка убрана
-card_caption_pinned|Закреплено
 card_name_optional|Название (необязательно)
 card_widget_kind|Виджет
 card_widget_change|Изменить
-card_height|Высота
-card_height_set|Задать высоту
 card_items_label|Приложения и ярлыки
 card_widget_items|Ярлыки под виджетом
 card_items_count|%1$d из %2$d
@@ -867,18 +860,13 @@ card_item_later|Переместить позже
 card_item_remove|Убрать %1$s
 card_large_tile|Показывать первый крупной плиткой
 card_summary_widget|Виджет
-card_summary_fills|Виджет · Заполняет страницу
+card_summary_fills|Виджет · На весь экран
 card_items_summary|%d приложение или ярлык|%d приложения и ярлыка|%d приложений и ярлыков|%d приложения и ярлыка
-card_widget_fill_desc|Карточка занимает всю страницу, и лента останавливается на ней при прокрутке.
 card_frame|Фон карточки
 card_frame_desc|Выключено — виджет показывается сам по себе
 card_reorder|Перетащите, чтобы изменить порядок
-decrease|Уменьшить
-increase|Увеличить
 card_add_action|Добавить действие
 card_menu_edit|Изменить
-card_menu_pin|Закрепить вверху
-card_menu_unpin|Открепить
 card_untitled|Карточка
 card_widget_unavailable|Виджет недоступен
 search_cards|Искать ваши карточки
@@ -1051,5 +1039,15 @@ restart_supernova_subtitle|Закрыть и снова открыть лаун�
 normalize_icon_size|Нормализовать размер значков
 normalize_icon_size_summary|Уменьшать крупные значки по рекомендациям Material
 label_even_rows|Равные промежутки между рядами
-label_even_rows_summary|В меню приложений и папках ряды оставляют место для подписей в две строки
+label_even_rows_summary|Ряды оставляют место для подписей в две строки
 search_window_hint_text|Показывать текст «Поиск»
+default_launcher|Лаунчер по умолчанию
+shortcut_gone|Этого ярлыка больше нет. Добавьте его снова из %1$s.
+search_bar_chip_store|Магазин приложений
+needs_two_line_labels|Включены однострочные подписи, в разделе «Главный экран»
+card_fullscreen_note|Занимает весь экран. Название карточки, ярлыки и фон не показываются.
+card_menu_add|Добавить карточку
+card_menu_resize|Изменить размер
+card_menu_fullscreen|На весь экран
+card_menu_fullscreen_off|Выйти из полноэкранного режима
+restart_link|Перезапустить

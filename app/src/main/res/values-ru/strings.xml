@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings">Настройки</string>
-    <string name="set_default_launcher">Сделать лаунчером по умолчанию</string>
+    <string name="default_launcher">Лаунчер по умолчанию</string>
     <string name="add_page">Добавить страницу</string>
     <string name="remove_page">Удалить эту страницу</string>
     <string name="page_removed">Страница удалена</string>
@@ -91,6 +91,7 @@
     <string name="backup_export_failed">Не удалось экспортировать: %1$s</string>
     <string name="backup_import_failed">Не удалось импортировать: %1$s</string>
     <string name="shortcut_failed">Не удалось запустить ярлык</string>
+    <string name="shortcut_gone">Этого ярлыка больше нет. Добавьте его снова из %1$s.</string>
     <string name="unable_to_launch">Не удалось запустить %1$s</string>
     <string name="grid_rows">Строки</string>
     <string name="grid_cols">Столбцы</string>
@@ -708,9 +709,9 @@
     <string name="label_font">Шрифт подписи</string>
     <string name="label_single_line">Подписи в одну строку</string>
     <string name="label_even_rows">Равные промежутки между рядами</string>
-    <string name="label_even_rows_summary">В меню приложений и папках ряды оставляют место для подписей в две строки</string>
+    <string name="label_even_rows_summary">Ряды оставляют место для подписей в две строки</string>
     <string name="icon_size">Размер значков</string>
-    <string name="icon_size_fitted">Значки самые большие, какие вмещает эта сетка. Чтобы они были крупнее, уменьшите число строк или столбцов либо отключите подписи.</string>
+    <string name="icon_size_fitted">Значки самые большие, какие вмещает эта сетка. Чтобы они были крупнее, уменьшите число строк или столбцов.</string>
     <string name="label_group">Подпись</string>
     <string name="label_card_size">Размер</string>
     <string name="label_card_font">Шрифт</string>
@@ -747,7 +748,7 @@
     <string name="style_slot_text">Текст</string>
     <string name="style_slot_accent">Акцент</string>
     <string name="style_fixed_colors">Фиксированные цвета</string>
-    <string name="style_role_primary">Основной</string>
+    <string name="style_role_primary">Основной вариант</string>
     <string name="style_role_neutral">Нейтральный</string>
     <string name="style_role_neutral_variant">Нейтральный вариант</string>
     <string name="style_opacity">Непрозрачность</string>
@@ -847,6 +848,7 @@
     <string name="copied_to_clipboard">Скопировано в буфер обмена</string>
     <string name="contacts_permission_needed">Дайте разрешение на контакты, чтобы искать их</string>
     <string name="chip_play_store">Play Маркет</string>
+    <string name="search_bar_chip_store">Магазин приложений</string>
     <string name="chip_maps">Карты</string>
     <string name="chip_youtube">YouTube</string>
     <string name="chip_wikipedia">Википедия</string>
@@ -861,6 +863,7 @@
     <string name="needs_swipe_up_drawer">Нужно, чтобы свайп вверх открывал меню приложений, в «Жестах»</string>
     <string name="needs_dock">Нужна док-панель, в «Док-панели»</string>
     <string name="needs_badges">Нужны значки уведомлений, в «Значках и подписях»</string>
+    <string name="needs_two_line_labels">Включены однострочные подписи, в разделе «Главный экран»</string>
     <string name="needs_animations">Анимации выключены, в «Главном экране»</string>
     <string name="infinite_scroll_summary">Свайп за последнюю страницу ведёт к первой; отключает жесты свайпа влево/вправо</string>
     <string name="settings_search_no_matches">Настроек по запросу «%1$s» не найдено</string>
@@ -928,7 +931,7 @@
     <string name="hide_status_bar">Скрыть строку состояния</string>
     <string name="status_bar_icons">Цвет значков строки состояния</string>
     <string name="status_icons_auto">По теме</string>
-    <string name="status_icons_wallpaper">По обоям</string>
+    <string name="status_icons_wallpaper">Автоматически</string>
     <string name="status_icons_dark">Тёмные значки</string>
     <string name="status_icons_light">Светлые значки</string>
     <string name="transparent_nav">Прозрачная панель навигации</string>
@@ -951,7 +954,6 @@
     <string name="feed_media_needs_access">Нужен доступ к уведомлениям</string>
     <string name="feed_media_needs_access_summary">Нажмите, чтобы разрешить, и карточка покажет, что играет</string>
     <string name="feed_disabled_hint">Сначала включите страницу ленты в настройках</string>
-    <string name="feed_add_card">Добавить карточку</string>
     <string name="feed_calendar_title">Календарь</string>
     <string name="feed_calendar_permission">Разрешите доступ к календарю, чтобы видеть ближайшие события</string>
     <string name="feed_contacts_title">Избранные контакты</string>
@@ -962,8 +964,6 @@
     <string name="media_play_pause">Играть или пауза</string>
     <string name="media_next">Следующий трек</string>
     <string name="media_previous">Предыдущий трек</string>
-    <string name="card_widget_height_value">%1$d dp</string>
-    <string name="card_widget_fill">Заполнить страницу</string>
     <string name="feed_settings">Настройки ленты</string>
     <string name="feed_empty_title">Ваша лента</string>
     <string name="feed_empty_text">Держите виджеты, приложения и ярлыки, которыми пользуетесь чаще всего, в одном свайпе от главного экрана.</string>
@@ -977,12 +977,9 @@
     <string name="feed_ready_made">Готовые карточки</string>
     <string name="card_menu_remove">Убрать</string>
     <string name="card_removed">Карточка убрана</string>
-    <string name="card_caption_pinned">Закреплено</string>
     <string name="card_name_optional">Название (необязательно)</string>
     <string name="card_widget_kind">Виджет</string>
     <string name="card_widget_change">Изменить</string>
-    <string name="card_height">Высота</string>
-    <string name="card_height_set">Задать высоту</string>
     <string name="card_items_label">Приложения и ярлыки</string>
     <string name="card_widget_items">Ярлыки под виджетом</string>
     <string name="card_items_count">%1$d из %2$d</string>
@@ -992,23 +989,23 @@
     <string name="card_item_remove">Убрать %1$s</string>
     <string name="card_large_tile">Показывать первый крупной плиткой</string>
     <string name="card_summary_widget">Виджет</string>
-    <string name="card_summary_fills">Виджет · Заполняет страницу</string>
+    <string name="card_summary_fills">Виджет · На весь экран</string>
     <plurals name="card_items_summary">
         <item quantity="one">%d приложение или ярлык</item>
         <item quantity="few">%d приложения и ярлыка</item>
         <item quantity="many">%d приложений и ярлыков</item>
         <item quantity="other">%d приложения и ярлыка</item>
     </plurals>
-    <string name="card_widget_fill_desc">Карточка занимает всю страницу, и лента останавливается на ней при прокрутке.</string>
     <string name="card_frame">Фон карточки</string>
     <string name="card_frame_desc">Выключено — виджет показывается сам по себе</string>
     <string name="card_reorder">Перетащите, чтобы изменить порядок</string>
-    <string name="decrease">Уменьшить</string>
-    <string name="increase">Увеличить</string>
     <string name="card_add_action">Добавить действие</string>
     <string name="card_menu_edit">Изменить</string>
-    <string name="card_menu_pin">Закрепить вверху</string>
-    <string name="card_menu_unpin">Открепить</string>
+    <string name="card_fullscreen_note">Занимает весь экран. Название карточки, ярлыки и фон не показываются.</string>
+    <string name="card_menu_add">Добавить карточку</string>
+    <string name="card_menu_resize">Изменить размер</string>
+    <string name="card_menu_fullscreen">На весь экран</string>
+    <string name="card_menu_fullscreen_off">Выйти из полноэкранного режима</string>
     <string name="card_untitled">Карточка</string>
     <string name="card_widget_unavailable">Виджет недоступен</string>
     <string name="search_cards">Искать ваши карточки</string>
@@ -1072,6 +1069,7 @@
     <string name="quick_start">Быстрый старт</string>
     <string name="quick_start_subtitle">Запустить начальную настройку ещё раз</string>
     <string name="restart_supernova">Перезапустить Supernova</string>
+    <string name="restart_link">Перезапустить</string>
     <string name="restart_supernova_subtitle">Закрыть и снова открыть лаунчер</string>
     <string name="restart_launcher_q">Перезапустить Supernova?</string>
     <string name="restart_launcher_message">Настройки и главный экран закроются и откроются снова. Ничего не потеряется.</string>
