@@ -134,4 +134,5 @@
     <string name="fork_frequent_reset_ok">Сбросить</string>
     <string name="fork_add_to_category">Добавить в категорию…</string>
     <string name="fork_change_style">Изменить стиль (мастер первого запуска)</string>
+    <string name="fork_new_category">Новая категория</string>
 </resources>

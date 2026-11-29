@@ -17,9 +17,18 @@ class GroupChecklist(
     private val icons: ItemIcons
 ) {
     // name: the title to show, when a rename just typed may not be stored yet.
-    fun show(group: DrawerGroup, apps: List<LaunchableApp>, name: String? = null) {
+    // onClosed: told when the checklist goes, with whether Save left any app ticked.
+    fun show(
+        group: DrawerGroup,
+        apps: List<LaunchableApp>,
+        name: String? = null,
+        onClosed: ((Boolean) -> Unit)? = null
+    ) {
         val picks = viewModel.groupPicks(group, apps)
-        if (picks.isEmpty()) return
+        if (picks.isEmpty()) {
+            onClosed?.invoke(false)
+            return
+        }
         val checked = picks.map { viewModel.isPicked(it, group) }.toBooleanArray()
         val folderIcons = HashMap<String, Drawable>()
         val iconOf: (GroupPick) -> Drawable? = { pick ->
@@ -38,12 +47,15 @@ class GroupChecklist(
         val placedElsewhere: (GroupPick) -> Boolean = { pick ->
             pick is GroupPick.App && others.any { viewModel.isPicked(pick, it) }
         }
-        AppChecklist(context, picks, checked.copyOf(), iconOf, GroupPick::label, placedElsewhere)
+        var saved = false
+        val dialog = AppChecklist(context, picks, checked.copyOf(), iconOf, GroupPick::label, placedElsewhere)
             .showRenamable(title) { ticks, typed ->
+                saved = ticks.any { it }
                 val stored = viewModel.drawerGroups().firstOrNull { it.id == group.id } ?: group
                 viewModel.renameGroup(stored, typed)
                 val changes = picks.indices.filter { ticks[it] != checked[it] }.associate { picks[it] to ticks[it] }
                 if (changes.isNotEmpty()) viewModel.setGroupMembership(group.id, changes)
             }
+        if (onClosed != null) dialog?.setOnDismissListener { onClosed(saved) }
     }
 }

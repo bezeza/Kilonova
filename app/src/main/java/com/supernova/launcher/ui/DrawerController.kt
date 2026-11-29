@@ -23,6 +23,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.tabs.TabLayout
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerGroup
+import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.IconThread
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
@@ -50,6 +51,7 @@ import com.supernova.launcher.fork.categories.Orderings
 import com.supernova.launcher.fork.categories.CategoryEntry
 import com.supernova.launcher.fork.categories.ScreenLook
 import com.supernova.launcher.fork.categories.TileLook
+import com.supernova.launcher.ui.settings.groups.NewGroupSheet
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.ThemeEngine
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -114,7 +116,7 @@ class DrawerController(
             onAppClick, onAppLongPress, ::openCategoryScreen, onFolderLongPress,
             CategoryEdits(
                 ::placeCategoryLarge, ::changeCategoryOptions, ::addAppsToCategory, ::changeCategoryOrder,
-                ::changeCategoryTiles, ::resetFrequentExcluded
+                ::changeCategoryTiles, ::resetFrequentExcluded, ::newCategory
             )
         ),
         categoryAdapter
@@ -2349,7 +2351,7 @@ class DrawerController(
                 { view, group, apps -> if (group.id != OTHER_APPS_ID) onFolderLongPress(view, group, apps) },
                 CategoryEdits(
                     ::placeCategoryLarge, ::changeCategoryOptions, ::addAppsToCategory, ::changeCategoryOrder,
-                    ::changeCategoryTiles, ::resetFrequentExcluded
+                    ::changeCategoryTiles, ::resetFrequentExcluded, ::newCategory
                 )
             ),
             cells
@@ -2462,6 +2464,16 @@ class DrawerController(
         if (group.id == OTHER_APPS_ID || FrequentTile.isFrequent(group.id)) return
         val icons = ItemIcons(binding.root.context, viewModel)
         GroupChecklist(binding.root.context, viewModel, icons).show(group, viewModel.visibleApps())
+    }
+
+    // Fork: "New category" in a tile's menu. The folder is made when its name is given and goes again when the
+    // checklist closes with nothing ticked, so a category with no apps is never left behind.
+    private fun newCategory() {
+        val context = binding.root.context
+        NewGroupSheet.show(context, viewModel, DrawerGroupType.FOLDER) { created ->
+            GroupChecklist(context, viewModel, ItemIcons(context, viewModel))
+                .show(created, viewModel.visibleApps()) { saved -> if (!saved) viewModel.removeGroup(created) }
+        }
     }
 
     private fun showCategoryScreen(

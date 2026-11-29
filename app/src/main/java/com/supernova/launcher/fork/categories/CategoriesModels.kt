@@ -69,7 +69,9 @@ class CategoryEdits(
     // Tiles put in cells, some given another size too, all in one change (a tile moved moves others).
     val onTiles: (Map<String, TileChange>) -> Unit = {},
     // The Frequent tile's "Reset hidden": the apps taken off it come back.
-    val onFrequentReset: () -> Unit = {}
+    val onFrequentReset: () -> Unit = {},
+    // "New category" in a tile's menu: a name, then the apps; nothing ticked, nothing made.
+    val onNewCategory: () -> Unit = {}
 )
 
 internal fun appKey(app: LaunchableApp): String = "${app.userSerial}/${app.packageName}/${app.className}"
