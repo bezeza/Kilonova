@@ -1997,6 +1997,12 @@ object SettingsCatalogue {
         return SettingsSection(
         R.string.style_tab,
         listOf(
+            // Fork: the first-run wizard, again, at the top of Style (it stays in Backup too).
+            SettingItem.Row(
+                R.string.fork_change_style,
+                subtitle = { context.getString(R.string.quick_start_subtitle) },
+                onClick = actions.quickStart
+            ).describedBy(R.string.quick_start_subtitle),
             // A grouped page: Theme and Surfaces cards, each under its label.
             SettingItem.Header(R.string.style_group_theme),
             SettingItem.Row(
