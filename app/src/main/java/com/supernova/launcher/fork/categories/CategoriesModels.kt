@@ -57,6 +57,7 @@ class CategoriesActions(
 )
 
 // What changes a category: the large icons chosen, its settings, and the "+" on its screen.
+@Suppress("LongParameterList") // One callback for each thing a category lets the user change.
 class CategoryEdits(
     // The apps tapped as the category's large icons, in the order tapped: the folder takes them as its first apps.
     val onPlaceLarge: (DrawerGroup, List<LaunchableApp>) -> Unit,
@@ -69,7 +70,10 @@ class CategoryEdits(
     // Tiles put in cells, some given another size too, all in one change (a tile moved moves others).
     val onTiles: (Map<String, TileChange>) -> Unit = {},
     // The Frequent tile's "Reset hidden": the apps taken off it come back.
-    val onFrequentReset: () -> Unit = {}
+    val onFrequentReset: () -> Unit = {},
+    // "New category" (a tile's menu, or a long press on an empty place, whose cell is given): a name, then the
+    // apps; nothing ticked, nothing made.
+    val onNewCategory: (Pair<Int, Int>?) -> Unit = {}
 )
 
 internal fun appKey(app: LaunchableApp): String = "${app.userSerial}/${app.packageName}/${app.className}"

@@ -117,6 +117,21 @@ class CategoriesController(
 
     private val drag = MosaicDrag(recycler, dragHost).also { recycler.addOnItemTouchListener(it) }
 
+    // A long press on an empty place: a new category, its tile put in the cell held when it fits there.
+    init {
+        val hold = EmptyHold(
+            recycler,
+            { !state.isOpen && !menu.isShowing && !rows.editing && !drag.isDragging && !drag.isResizing }
+        ) { x, y ->
+            val lm = recycler.layoutManager as? MosaicLayoutManager
+            val spot = lm?.cellAt(x, y)?.let {
+                NewCategorySpot.pick(rows.placed(), it, CellFlow.footprint(CategoryOptions().size))
+            }
+            actions.edits.onNewCategory(spot)
+        }
+        recycler.addOnItemTouchListener(hold)
+    }
+
     init {
         // A menu does not outlast the list moving under it, or the list going off the screen.
         recycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -199,6 +214,9 @@ class CategoriesController(
                     actions.onCategoryLongPress(view, tile.entry.group, tile.entry.apps)
                 })
             }
+            add(MenuRow(context.getString(R.string.fork_new_category), R.drawable.ic_menu_add) {
+                actions.edits.onNewCategory(null)
+            })
             add(MenuRow(context.getString(R.string.fork_menu_compact), R.drawable.ic_menu_sort) {
                 commitCells(CellGrid.compact(rows.placed()), null)
             })
