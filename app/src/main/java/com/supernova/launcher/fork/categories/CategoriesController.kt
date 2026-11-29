@@ -199,6 +199,9 @@ class CategoriesController(
                     actions.onCategoryLongPress(view, tile.entry.group, tile.entry.apps)
                 })
             }
+            add(MenuRow(context.getString(R.string.fork_new_category), R.drawable.ic_menu_add) {
+                actions.edits.onNewCategory()
+            })
             add(MenuRow(context.getString(R.string.fork_menu_compact), R.drawable.ic_menu_sort) {
                 commitCells(CellGrid.compact(rows.placed()), null)
             })
