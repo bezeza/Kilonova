@@ -57,6 +57,7 @@ class CategoriesActions(
 )
 
 // What changes a category: the large icons chosen, its settings, and the "+" on its screen.
+@Suppress("LongParameterList") // One callback for each thing a category lets the user change.
 class CategoryEdits(
     // The apps tapped as the category's large icons, in the order tapped: the folder takes them as its first apps.
     val onPlaceLarge: (DrawerGroup, List<LaunchableApp>) -> Unit,
