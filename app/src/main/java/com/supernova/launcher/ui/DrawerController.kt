@@ -50,6 +50,7 @@ import com.supernova.launcher.fork.categories.HiddenCategory
 import com.supernova.launcher.fork.categories.Orderings
 import com.supernova.launcher.fork.categories.CategoryEntry
 import com.supernova.launcher.fork.categories.ScreenLook
+import com.supernova.launcher.fork.categories.TileChange
 import com.supernova.launcher.fork.categories.TileLook
 import com.supernova.launcher.ui.settings.groups.NewGroupSheet
 import com.supernova.launcher.ui.theme.Styles
@@ -2422,7 +2423,7 @@ class DrawerController(
     }
 
     // Fork: tiles put in cells (and some given another size) in one write, as moving a tile moves others.
-    private fun changeCategoryTiles(changes: Map<String, com.supernova.launcher.fork.categories.TileChange>) {
+    private fun changeCategoryTiles(changes: Map<String, TileChange>) {
         val raw = viewModel.state.value.prefs.categoriesOptions
         val existing = viewModel.drawerGroups().map { it.id }
         viewModel.set(
@@ -2468,11 +2469,17 @@ class DrawerController(
 
     // Fork: "New category" in a tile's menu. The folder is made when its name is given and goes again when the
     // checklist closes with nothing ticked, so a category with no apps is never left behind.
-    private fun newCategory() {
+    private fun newCategory(spot: Pair<Int, Int>?) {
         val context = binding.root.context
         NewGroupSheet.show(context, viewModel, DrawerGroupType.FOLDER) { created ->
             GroupChecklist(context, viewModel, ItemIcons(context, viewModel))
-                .show(created, viewModel.visibleApps()) { saved -> if (!saved) viewModel.removeGroup(created) }
+                .show(created, viewModel.visibleApps()) { saved ->
+                    if (!saved) {
+                        viewModel.removeGroup(created)
+                    } else if (spot != null) {
+                        changeCategoryTiles(mapOf(created.id to TileChange(null, spot.first, spot.second)))
+                    }
+                }
         }
     }
 
