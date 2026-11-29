@@ -312,6 +312,13 @@ class DrawerController(
         val container = binding.drawerListContainer
         val delta = if (offset < 0) 1 else -1
         val next = if (offset == 0f) null else adjacentTab(delta)
+        // Fork: the Categories style has no neighbour to ride in beside its tiles (the peek is a plain list): the
+        // tab changes on the lift, as before. The bar's indicator still follows the finger.
+        if (next != null && categoriesStyle) {
+            hideTabPeek()
+            moveTabIndicator(next, abs(offset) / container.width.coerceAtLeast(1))
+            return
+        }
         if (next == null) {
             hideTabPeek()
             return
