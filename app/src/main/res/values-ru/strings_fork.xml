@@ -133,4 +133,5 @@
     <string name="fork_frequent_reset_message">Приложения, которые вы убрали из Частых, снова смогут там показываться.</string>
     <string name="fork_frequent_reset_ok">Сбросить</string>
     <string name="fork_add_to_category">Добавить в категорию…</string>
+    <string name="fork_change_style">Изменить стиль (мастер первого запуска)</string>
 </resources>
