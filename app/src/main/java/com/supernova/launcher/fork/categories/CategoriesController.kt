@@ -320,6 +320,9 @@ class CategoriesController(
     var onScreenChanged: (() -> Unit)? = null
     val isScreenOpen: Boolean get() = state.isOpen
 
+    // The tiles' own view, for the drawer's swipe to draw a picture of (TileSnapshot).
+    val tilesView: View get() = recycler
+
     // The id of the category whose screen is open, null when none is.
     val openId: String? get() = state.openId.takeIf { state.isOpen }
     private var openGroup: DrawerGroup? = null
