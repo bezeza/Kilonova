@@ -42,7 +42,10 @@ internal object HomeTileKeeper {
         activity.lifecycleScope.launch {
             viewModel.state
                 .filter { it.loaded }
-                .map { state -> state.prefs.drawerGroups.mapNotNull { DrawerGroup.decode(it)?.id }.toSet() }
+                .map { state ->
+                    val folders = state.prefs.drawerGroups.mapNotNull { DrawerGroup.decode(it)?.id }.toSet()
+                    HomeTiles.live(folders, state.prefs.frequentEnabled)
+                }
                 .distinctUntilChanged()
                 .collect { now ->
                     val items = viewModel.state.value.model.items
