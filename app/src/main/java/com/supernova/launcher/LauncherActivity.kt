@@ -5139,9 +5139,16 @@ class LauncherActivity :
 
     // Fork: a category's tile opens its category's card.
     private fun openCategoryTile(anchor: View, item: LauncherItem) {
+        if (com.supernova.launcher.fork.frequent.FrequentTile.isFrequent(item.categoryId)) return openHomeFrequent()
         com.supernova.launcher.fork.categories.homeTileContent(viewModel, item)?.let { (group, apps) ->
             showDrawerFolderPopup(anchor, group, apps)
         }
+    }
+
+    // Fork: the home screen's Frequent tile opens its screen in the drawer.
+    private fun openHomeFrequent() {
+        openDrawer()
+        binding.root.post { drawer.showFrequentScreen() }
     }
 
     // Fork: a drawer category's tile (fork/categories/HomeTileView), held and moved like any item.
@@ -5155,6 +5162,7 @@ class LauncherActivity :
         val actions = com.supernova.launcher.fork.categories.HomeTileActions(
             onApp = { view, app -> launchApp(app, view) },
             onOpen = { view, group, apps -> showDrawerFolderPopup(view, group, apps) },
+            onFrequent = ::openHomeFrequent,
             onHold = hold
         )
         tile = com.supernova.launcher.fork.categories.HomeTileView(this, viewModel, item, actions)

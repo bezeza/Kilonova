@@ -2521,6 +2521,14 @@ class DrawerController(
         GroupChecklist(binding.root.context, viewModel, icons).show(group, viewModel.visibleApps())
     }
 
+    // Fork: the Frequent category's screen, asked for by its tile on the home screen.
+    fun showFrequentScreen() {
+        val prefs = viewModel.state.value.prefs
+        val stored = CategoryOptionsStore.decode(prefs.categoriesOptions)
+        val entry = frequentTile(prefs, stored) ?: return
+        showCategoryScreen(entry.group, entry.apps, standalone = !categoriesStyle)
+    }
+
     // Fork: the category's tile on the home screen.
     private fun addCategoryToHome(group: DrawerGroup) {
         val context = binding.root.context

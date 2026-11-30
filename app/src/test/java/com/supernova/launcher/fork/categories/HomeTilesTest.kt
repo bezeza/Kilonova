@@ -152,4 +152,13 @@ class HomeTilesTest {
         assertEquals(2, shown.spanX)
         assertEquals(4, WorkspaceGeometry.fitted(model, 5, 4).item("t").spanX)
     }
+
+    @Test
+    fun theFrequentTileIsNoOrphanWhileFrequentIsOn() {
+        val items = listOf(tile("f", "fork:frequent"))
+        val named = HomeTiles.categoriesOf(items)
+        assertTrue(DeletedCategories<LauncherItem>().gone(HomeTiles.live(setOf("work"), true), named).isEmpty())
+        val off = DeletedCategories<LauncherItem>().gone(HomeTiles.live(setOf("work"), false), named)
+        assertEquals(listOf("f"), HomeTiles.of(items, off).map { it.id })
+    }
 }

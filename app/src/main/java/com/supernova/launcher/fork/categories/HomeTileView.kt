@@ -6,10 +6,17 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.lifecycle.viewModelScope
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.fork.frequent.FrequentClock
+import com.supernova.launcher.fork.frequent.FrequentConfig
+import com.supernova.launcher.fork.frequent.FrequentEngine
+import com.supernova.launcher.fork.frequent.FrequentState
+import com.supernova.launcher.fork.frequent.FrequentStore
+import com.supernova.launcher.fork.frequent.FrequentTile
 import com.supernova.launcher.ui.AppUsage
 import com.supernova.launcher.ui.DrawerOrder
 import com.supernova.launcher.ui.DrawerSort
@@ -17,12 +24,15 @@ import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherUiState
 import com.supernova.launcher.ui.LauncherViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
-// What a touch on a home tile does: an app's icon launches it, the name, the corner and the card open the category,
-// and a hold anywhere is the tile's (its menu and its drag).
+// What a touch on a home tile does: an app's icon launches it, the name, the corner and the card open the category
+// (the Frequent one in the drawer), and a hold anywhere is the tile's (its menu and its drag).
 internal class HomeTileActions(
     val onApp: (View, LaunchableApp) -> Unit,
     val onOpen: (View, DrawerGroup, List<LaunchableApp>) -> Unit,
+    val onFrequent: () -> Unit,
     val onHold: () -> Unit
 )
 
@@ -46,8 +56,15 @@ internal fun homeTileContent(
 }
 
 // What a page compares to know that a tile must be drawn again: the category, its apps and its own order.
-internal fun homeTileSignature(state: LauncherUiState, item: LauncherItem): String {
-    if (!item.isCategoryTile) return ""
+internal fun homeTileSignature(state: LauncherUiState, item: LauncherItem): String = when {
+    !item.isCategoryTile -> ""
+    // Its apps change in a store of their own, which the view follows itself.
+    FrequentTile.isFrequent(item.categoryId) ->
+        "|tile:${state.prefs.frequentExcluded.hashCode()},${state.apps.size},${state.prefs.hiddenApps.hashCode()}"
+    else -> folderTileSignature(state, item)
+}
+
+private fun folderTileSignature(state: LauncherUiState, item: LauncherItem): String {
     val group = state.prefs.drawerGroups.mapNotNull(DrawerGroup::decode).firstOrNull { it.id == item.categoryId }
     val apps = state.apps.filter { group != null && appKey(it) in group.members }
     return "|tile:${group?.encode()},${apps.joinToString { appKey(it) + it.label }}," +
@@ -58,9 +75,9 @@ internal fun homeTileSignature(state: LauncherUiState, item: LauncherItem): Stri
 @SuppressLint("ViewConstructor")
 internal class HomeTileView(
     context: Context,
-    viewModel: LauncherViewModel,
+    private val viewModel: LauncherViewModel,
     item: LauncherItem,
-    actions: HomeTileActions
+    private val actions: HomeTileActions
 ) : ViewGroup(context) {
 
     private val card = CategoryTileCard(context)
@@ -69,22 +86,37 @@ internal class HomeTileView(
     // How many times wider than high the card is: a 4x2 tile shows the drawer's double one.
     private val wide = item.spanX > HomeTiles.SPAN
     private val ratio = if (wide) 2 else 1
+    private val slots = if (wide) TileSlots.double() else TileSlots.normal(CategoryLayout.LARGE_SLOTS)
+
+    private val frequent = FrequentTile.isFrequent(item.categoryId)
+    private var following: Job? = null
+    private val textColor =
+        LabelStyler.parseColor(viewModel.state.value.prefs.labelColor, context.getColor(R.color.onWallpaper))
 
     init {
-        val prefs = viewModel.state.value.prefs
-        val content = homeTileContent(viewModel, item)
-        val group = content?.first
-        val apps = content?.second.orEmpty()
-        val textColor = LabelStyler.parseColor(prefs.labelColor, context.getColor(R.color.onWallpaper))
-
-        name.text = group?.name ?: item.label
-        LabelStyler.apply(name, prefs, onWallpaper = true, context = LabelContext.DESKTOP)
+        LabelStyler.apply(name, viewModel.state.value.prefs, onWallpaper = true, context = LabelContext.DESKTOP)
         name.maxLines = 1
         name.gravity = Gravity.CENTER
         card.setColors(CategoryTint.cardColor(textColor, 0f), textColor)
-        card.setEmptyText(context.getString(R.string.fork_home_tile_empty))
+        card.setSlots(slots)
+        addView(card)
+        addView(name)
+        if (frequent) {
+            show(context.getString(R.string.fork_frequent_name), emptyList(), null) { actions.onFrequent() }
+        } else {
+            val content = homeTileContent(viewModel, item)
+            val group = content?.first
+            val apps = content?.second.orEmpty()
+            show(group?.name ?: item.label, apps, null) { view ->
+                if (group != null) actions.onOpen(view, group, apps)
+            }
+        }
+    }
 
-        val open = { view: View -> if (group != null) actions.onOpen(view, group, apps) }
+    // The name, the apps and what a tap on the rest of the tile does; again when the Frequent apps change.
+    private fun show(title: String, apps: List<LaunchableApp>, empty: String?, open: (View) -> Unit) {
+        name.text = title
+        card.setEmptyText(empty ?: context.getString(R.string.fork_home_tile_empty))
         val hold = { _: View -> actions.onHold() }
         val taps = CategoriesActions(
             onApp = actions.onApp,
@@ -94,17 +126,38 @@ internal class HomeTileView(
             edits = CategoryEdits({ _, _ -> }, { _, _ -> }, {}, {})
         )
         val icons = CategoryIcons(viewModel.appCatalog()) { icon, _ -> icon }
-        val slots = if (wide) TileSlots.double() else TileSlots.normal(CategoryLayout.LARGE_SLOTS)
-        card.setSlots(slots)
         card.bind(CategoryLayout.tile(apps, slots), icons, taps, open, hold)
-
         listOf<View>(this, name).forEach { view ->
             view.setOnClickListener(open)
             view.setOnLongClickListener { actions.onHold(); true }
         }
-        contentDescription = context.getString(R.string.folder_desc, name.text)
-        addView(card)
-        addView(name)
+        contentDescription = context.getString(R.string.folder_desc, title)
+    }
+
+    // The Frequent tile shows what the drawer's does, and follows it while it is on the screen.
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (!frequent) return
+        following = viewModel.viewModelScope.launch {
+            FrequentStore.changes(context).collect(::showFrequent)
+        }
+    }
+
+    override fun onDetachedFromWindow() {
+        following?.cancel()
+        following = null
+        super.onDetachedFromWindow()
+    }
+
+    private fun showFrequent(state: FrequentState) {
+        val byKey = viewModel.visibleApps().associateBy(viewModel::hiddenKey)
+        val places = slots.size.coerceAtMost(FrequentConfig.MAX_SLOTS)
+        val excluded = viewModel.state.value.prefs.frequentExcluded
+        val apps = FrequentEngine.visible(state, FrequentClock.now(context), places, byKey.keys, excluded)
+            .mapNotNull(byKey::get)
+        val collecting = !state.warm || state.pending != null
+        val empty = context.getString(R.string.fork_frequent_collecting).takeIf { collecting }
+        show(context.getString(R.string.fork_frequent_name), apps, empty) { actions.onFrequent() }
     }
 
     // The page gives the exact size of the cells; the card is as wide as that and the name leave room for.

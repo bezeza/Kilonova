@@ -212,6 +212,9 @@ class CategoriesController(
             if (frequent) {
                 // No folder behind this tile: no settings of a category, no folder menu, but a way back for the
                 // apps the user took off it.
+                add(MenuRow(context.getString(R.string.fork_menu_to_home), R.drawable.ic_fork_add) {
+                    actions.edits.onToHome(tile.entry.group)
+                })
                 add(MenuRow(context.getString(R.string.fork_frequent_reset), R.drawable.ic_menu_show) {
                     confirmReset(view.context, R.string.fork_frequent_reset_message, actions.edits.onFrequentReset)
                 })

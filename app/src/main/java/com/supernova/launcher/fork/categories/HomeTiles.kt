@@ -6,6 +6,7 @@ import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.WorkspaceGeometry
+import com.supernova.launcher.fork.frequent.FrequentTile
 
 // A drawer category's tile on the home screen: a FOLDER item with no members of its own, naming the category in
 // categoryId. It takes the 2x2 cells of a large icon, so placing and dragging it is what large icons already do, or
@@ -103,6 +104,10 @@ internal object HomeTiles {
             current.copy(items = current.items + placed, pageCount = maxOf(current.pageCount, page + 1))
         }
     }
+
+    // The categories a tile can show: the folders, and Frequent while it is on (it is no folder).
+    fun live(folderIds: Set<String>, frequentOn: Boolean): Set<String> =
+        if (frequentOn) folderIds + FrequentTile.ID else folderIds
 
     // The categories the tiles name.
     fun categoriesOf(items: List<LauncherItem>): Set<String> =

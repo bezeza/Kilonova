@@ -13,7 +13,9 @@ import android.widget.TextView
 import android.widget.Toast
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
+import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.fork.frequent.FrequentTile
 import com.supernova.launcher.ui.DesktopLock
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.SupernovaPopupMenu
@@ -88,7 +90,10 @@ internal object HomeTileHome {
     }
 
     private fun pick(context: Context, viewModel: LauncherViewModel) {
-        val groups = viewModel.drawerFolderGroups()
+        // Frequent first, while it is on: it is no folder, so it is made up here as the drawer does.
+        val frequent = DrawerGroup(context.getString(R.string.fork_frequent_name), emptySet(), id = FrequentTile.ID)
+            .takeIf { viewModel.state.value.prefs.frequentEnabled }
+        val groups = listOfNotNull(frequent) + viewModel.drawerFolderGroups()
         if (groups.isEmpty()) {
             Toast.makeText(context, R.string.fork_no_categories, Toast.LENGTH_LONG).show()
             return
