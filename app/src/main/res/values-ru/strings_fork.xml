@@ -145,8 +145,6 @@
     <string name="fork_home_tile_added">Плитка категории на рабочем столе</string>
     <string name="fork_home_tile_empty">Пусто</string>
     <string name="fork_home_tile_not_in_dock">Плитка категории остаётся на страницах рабочего стола</string>
-    <string name="fork_home_tile_wide">Широкая · 4×2</string>
-    <string name="fork_home_tile_normal">Обычная · 2×2</string>
     <string name="fork_edit_chip_category">Категория</string>
     <string name="fork_pick_category">Какую категорию добавить?</string>
     <string name="fork_no_categories">Сначала создайте категорию в меню приложений</string>

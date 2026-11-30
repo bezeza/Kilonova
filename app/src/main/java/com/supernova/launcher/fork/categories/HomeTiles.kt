@@ -9,35 +9,50 @@ import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.fork.frequent.FrequentTile
 
 // A drawer category's tile on the home screen: a FOLDER item with no members of its own, naming the category in
-// categoryId. It takes the 2x2 cells of a large icon, so placing and dragging it is what large icons already do, or
-// 4x2 when made wide. Nothing goes into it and it stays on the pages. Plain, for tests.
+// categoryId. It starts on the 2x2 cells of a large icon, so placing and dragging it is what large icons already do,
+// and takes the cells of any of the drawer's tile sizes. Nothing goes into it and it stays on the pages. Plain, for
+// tests.
 val LauncherItem.isCategoryTile: Boolean
     get() = itemType == ItemType.FOLDER && categoryId != null
 
+@Suppress("TooManyFunctions") // Small pure rules of one thing, each tested on its own.
 internal object HomeTiles {
 
     const val SPAN = 2
-    const val WIDE_SPAN = 4
 
-    // The tile [itemId] made 4x2 or 2x2 again: in its place where that is free, else with the neighbours pushed
-    // aside, else at the nearest free place of its page. Null when there is none, or no such tile.
-    fun resized(current: LauncherModel, itemId: String, wide: Boolean, cols: Int, rows: Int): LauncherModel? {
+    // The size a tile of these cells is.
+    fun sizeOf(item: LauncherItem): CategorySize = CategorySize.entries.firstOrNull {
+        CellFlow.footprint(it).let { cells -> cells.w == item.spanX && cells.h == item.spanY }
+    } ?: CategorySize.NORMAL
+
+    // The sizes a grid of [cols] x [rows] has room for.
+    fun sizesOn(cols: Int, rows: Int): List<CategorySize> =
+        CategorySize.entries.filter { CellFlow.footprint(it).let { cells -> cells.w <= cols && cells.h <= rows } }
+
+    // The tile's size and its choice of large icons, as the drawer's tiles keep them.
+    fun optionsOf(item: LauncherItem): CategoryOptions =
+        CategoryOptions(size = sizeOf(item), large = item.tileLarge ?: CategoryOptions.LARGE_DEFAULT)
+
+    // The tile [itemId] given [size]: in its place where that is free, else with the neighbours pushed aside, else at
+    // the nearest free place of its page. Null when there is none, or no such tile.
+    fun resized(current: LauncherModel, itemId: String, size: CategorySize, cols: Int, rows: Int): LauncherModel? {
         val item = current.items.firstOrNull { it.id == itemId && it.isCategoryTile }
-        val span = if (wide) WIDE_SPAN else SPAN
-        return item?.takeIf { cols >= span && rows >= SPAN }?.let { placed(current, it, span, cols, rows) }
+        return item?.takeIf { size in sizesOn(cols, rows) }
+            ?.let { placed(current, it, CellFlow.footprint(size).let { cells -> cells.w to cells.h }, cols, rows) }
     }
 
     private fun placed(
         current: LauncherModel,
         item: LauncherItem,
-        span: Int,
+        span: Pair<Int, Int>,
         cols: Int,
         rows: Int
     ): LauncherModel? {
-        val x = item.cellX.coerceIn(0, cols - span)
-        val y = item.cellY.coerceIn(0, rows - SPAN)
+        val (spanX, spanY) = span
+        val x = item.cellX.coerceIn(0, cols - spanX)
+        val y = item.cellY.coerceIn(0, rows - spanY)
         val exclude = setOf(item.id)
-        val area = WorkspaceGeometry.cellRect(x, y, span, SPAN)
+        val area = WorkspaceGeometry.cellRect(x, y, spanX, spanY)
         val free = WorkspaceGeometry.isAreaFree(current, item.page, area, cols, rows, exclude)
         val pushed = if (free) {
             null
@@ -49,27 +64,30 @@ internal object HomeTiles {
             x to y
         } else {
             WorkspaceGeometry.nearestFreeCell(
-                current, item.page, x + span / 2f, y + SPAN / 2f, span, SPAN, cols, rows, exclude
+                current, item.page, x + spanX / 2f, y + spanY / 2f, spanX, spanY, cols, rows, exclude
             )
         }
         val model = pushed ?: current
         return spot?.let { (cellX, cellY) ->
-            val (wx, wy) = WorkspaceGeometry.cellCenteredPosition(cellX, cellY, cols, rows, span to SPAN)
+            val (wx, wy) = WorkspaceGeometry.cellCenteredPosition(cellX, cellY, cols, rows, span)
             model.copy(
                 items = model.items.map {
                     if (it.id != item.id) {
                         it
                     } else {
-                        it.copy(cellX = cellX, cellY = cellY, spanX = span, workspaceX = wx, workspaceY = wy)
+                        it.copy(
+                            cellX = cellX, cellY = cellY, spanX = spanX, spanY = spanY,
+                            workspaceX = wx, workspaceY = wy
+                        )
                     }
                 }
             )
         }
     }
 
-    // The width a tile has on a grid of [cols] columns: a wide one on a grid too narrow for it is 2x2 there.
+    // The width a tile has on a grid of [cols] columns: one too wide for it is 2 cells there, or 1.
     fun spanOn(item: LauncherItem, cols: Int): Int =
-        if (item.isCategoryTile && item.spanX > cols) SPAN else item.spanX
+        if (item.isCategoryTile && item.spanX > cols) minOf(SPAN, cols) else item.spanX
 
     // A tile of the category, not yet in a place.
     fun tile(itemId: String, categoryId: String, label: String): LauncherItem = LauncherItem(

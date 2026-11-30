@@ -899,16 +899,26 @@ class LauncherViewModel(
 
     fun removeItem(itemId: String) = persist { repository.removeItem(itemId) }
 
-    // Fork: a category's tile made wide or normal; false when its page has no room for that.
-    fun setCategoryTileWide(itemId: String, wide: Boolean): Boolean {
+    // Fork: a category's tile given another size; false when its page has no room for that.
+    fun setCategoryTileSize(itemId: String, size: com.supernova.launcher.fork.categories.CategorySize): Boolean {
         val prefs = state.value.prefs
         fun resized(model: com.supernova.launcher.data.LauncherModel) = com.supernova.launcher.fork.categories
-            .HomeTiles.resized(model, itemId, wide, prefs.gridCols, prefs.gridRows)
+            .HomeTiles.resized(model, itemId, size, prefs.gridCols, prefs.gridRows)
         val shown = com.supernova.launcher.data.WorkspaceGeometry
             .fitted(state.value.model, prefs.gridCols, prefs.gridRows)
         if (resized(shown) == null) return false
         persist { repository.forkEdit(prefs.gridCols, prefs.gridRows) { resized(it) ?: it } }
         return true
+    }
+
+    // Fork: how many large icons a category's tile has.
+    fun setCategoryTileLarge(itemId: String, large: Int) {
+        val prefs = state.value.prefs
+        persist {
+            repository.forkEdit(prefs.gridCols, prefs.gridRows) { model ->
+                model.copy(items = model.items.map { if (it.id == itemId) it.copy(tileLarge = large) else it })
+            }
+        }
     }
 
     // Fork: a drawer category's tile put on the home screen (fork/categories/HomeTiles); false when there is no room.

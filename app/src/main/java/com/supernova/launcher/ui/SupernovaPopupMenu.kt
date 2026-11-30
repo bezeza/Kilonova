@@ -265,6 +265,18 @@ class SupernovaPopupMenu(
         rowCount++
     }
 
+    // Fork: a view of the caller's own among the rows (a category tile's sizes). Pills have no slab under their
+    // rows, so there it gets its own.
+    fun addPanel(panel: View) {
+        beginGroup(Group.MAIN)
+        if (style == PopupMenuStyle.PILLS) {
+            panel.background = com.supernova.launcher.ui.theme.SurfaceShapes
+                .background(surfaceColor, null, context.dp(20).toFloat())
+        }
+        content.addView(panel)
+        rowCount++
+    }
+
     fun addRow(label: CharSequence, @DrawableRes icon: Int, onClick: () -> Unit) {
         beginGroup(Group.MAIN)
         if (actionIcons) {

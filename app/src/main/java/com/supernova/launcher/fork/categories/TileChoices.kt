@@ -1,0 +1,47 @@
+package com.supernova.launcher.fork.categories
+
+import android.content.Context
+import com.supernova.launcher.R
+
+// The sizes and the layouts a tile's menu offers, in the drawer and on the home screen alike.
+@Suppress("MagicNumber") // The numbers are counts of large icons, each beside its picture and name.
+internal object TileChoices {
+
+    private val LARGE_ICONS = mapOf(
+        0 to R.drawable.ic_fork_large_0, 1 to R.drawable.ic_fork_large_1, 2 to R.drawable.ic_fork_large_2,
+        3 to R.drawable.ic_fork_large_3, 4 to R.drawable.ic_fork_strip_4, 5 to R.drawable.ic_fork_strip_5
+    )
+    private val LARGE_LABELS = mapOf(
+        0 to R.string.fork_menu_large_0, 1 to R.string.fork_menu_large_1, 2 to R.string.fork_menu_large_2,
+        3 to R.string.fork_menu_large_3, 4 to R.string.fork_menu_strip_4, 5 to R.string.fork_menu_strip_5
+    )
+
+    fun sizes(context: Context): List<SizeChoice> = listOf(
+        Triple(CategorySize.SMALL, R.drawable.ic_fork_size_small, R.string.fork_menu_size_small),
+        Triple(CategorySize.HALF, R.drawable.ic_fork_size_half, R.string.fork_menu_size_half),
+        Triple(CategorySize.NORMAL, R.drawable.ic_fork_size_normal, R.string.fork_menu_size_normal),
+        Triple(CategorySize.TALL, R.drawable.ic_fork_size_tall, R.string.fork_menu_size_tall),
+        Triple(CategorySize.WIDE, R.drawable.ic_fork_size_wide, R.string.fork_menu_size_wide),
+        Triple(CategorySize.STRIP, R.drawable.ic_fork_size_strip, R.string.fork_menu_size_strip),
+        Triple(CategorySize.LARGE, R.drawable.ic_fork_size_large, R.string.fork_menu_size_large)
+    ).map { (size, icon, label) -> SizeChoice(size, icon, context.getString(label)) }
+
+    // How a tile lays out its icons: how many of them are large. Only a normal tile (3, 2, 1 or none) and a strip (4 or
+    // 5 icons) have a choice; the other sizes have one layout.
+    fun layouts(context: Context, options: CategoryOptions, onPick: (Int) -> Unit): LayoutRow {
+        val counts = when (options.size) {
+            CategorySize.NORMAL -> CategoryOptions.LARGE_CHOICES.reversed()
+            CategorySize.STRIP -> CategoryOptions.STRIP_CHOICES
+            else -> emptyList()
+        }
+        val current = if (options.size == CategorySize.STRIP) {
+            CategoryOptions.stripCount(options.large)
+        } else {
+            minOf(options.large, CategoryLayout.LARGE_SLOTS)
+        }
+        val choices = counts.map { count ->
+            LayoutChoice(count, LARGE_ICONS.getValue(count), context.getString(LARGE_LABELS.getValue(count)))
+        }
+        return if (choices.isEmpty()) LayoutRow.NONE else LayoutRow(choices, current, onPick)
+    }
+}

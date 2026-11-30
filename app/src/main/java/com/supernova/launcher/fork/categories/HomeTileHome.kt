@@ -19,6 +19,9 @@ import com.supernova.launcher.fork.frequent.FrequentTile
 import com.supernova.launcher.ui.DesktopLock
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.SupernovaPopupMenu
+import com.supernova.launcher.ui.theme.Styles
+import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.ThemeEngine
 
 // What the home screen itself offers for category tiles: the size in a tile's menu, and adding one while the home
 // screen is edited (a long press on an empty place).
@@ -32,16 +35,30 @@ internal object HomeTileHome {
     private const val SHADOW_COLOR = 0x80000000.toInt()
     private const val CHIPS = 3
 
-    // "Wide 4x2" or "Normal 2x2"; none on a grid too narrow for a wide tile.
-    fun addSizeRow(menu: SupernovaPopupMenu, context: Context, viewModel: LauncherViewModel, item: LauncherItem) {
-        val wide = item.spanX > HomeTiles.SPAN
-        if (!wide && viewModel.state.value.prefs.gridCols < HomeTiles.WIDE_SPAN) return
-        val label = if (wide) R.string.fork_home_tile_normal else R.string.fork_home_tile_wide
-        menu.addRow(context.getString(label), R.drawable.ic_menu_resize) {
-            if (!viewModel.setCategoryTileWide(item.id, !wide)) {
-                Toast.makeText(context, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()
-            }
-        }
+    // The sizes and layouts at the top of a tile's menu, as the drawer's tile menu has them.
+    fun addSizes(menu: SupernovaPopupMenu, context: Context, viewModel: LauncherViewModel, item: LauncherItem) {
+        val prefs = viewModel.state.value.prefs
+        val popup = Styles.resolve(context, prefs).of(SurfaceId.POPUP)
+        val look = TileLook(
+            textColor = popup.text,
+            menuSurface = popup.surface,
+            menuText = popup.text,
+            accent = ThemeEngine.accentColor(context, prefs.accentColor)
+        )
+        val room = HomeTiles.sizesOn(prefs.gridCols, prefs.gridRows)
+        val options = HomeTiles.optionsOf(item)
+        val panel = TileMenu(context, look).choices(
+            current = options.size,
+            sizes = TileChoices.sizes(context).filter { it.size in room },
+            layouts = TileChoices.layouts(context, options) { viewModel.setCategoryTileLarge(item.id, it) },
+            onSize = { size ->
+                if (!viewModel.setCategoryTileSize(item.id, size)) {
+                    Toast.makeText(context, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()
+                }
+            },
+            onPicked = menu::dismiss
+        )
+        menu.addPanel(panel)
     }
 
     // A "Category" button beside Wallpapers and Settings. [leave] ends the editing before the choice is shown.

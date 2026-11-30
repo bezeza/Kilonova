@@ -60,7 +60,8 @@ internal fun homeTileSignature(state: LauncherUiState, item: LauncherItem): Stri
     !item.isCategoryTile -> ""
     // Its apps change in a store of their own, which the view follows itself.
     FrequentTile.isFrequent(item.categoryId) ->
-        "|tile:${state.prefs.frequentExcluded.hashCode()},${state.apps.size},${state.prefs.hiddenApps.hashCode()}"
+        "|tile:${state.prefs.frequentExcluded.hashCode()},${state.apps.size},${state.prefs.hiddenApps.hashCode()}," +
+            "${item.tileLarge}"
     else -> folderTileSignature(state, item)
 }
 
@@ -68,10 +69,10 @@ private fun folderTileSignature(state: LauncherUiState, item: LauncherItem): Str
     val group = state.prefs.drawerGroups.mapNotNull(DrawerGroup::decode).firstOrNull { it.id == item.categoryId }
     val apps = state.apps.filter { group != null && appKey(it) in group.members }
     return "|tile:${group?.encode()},${apps.joinToString { appKey(it) + it.label }}," +
-        "${state.prefs.hiddenApps.hashCode()},${state.prefs.categoriesOptions.hashCode()}"
+        "${state.prefs.hiddenApps.hashCode()},${state.prefs.categoriesOptions.hashCode()},${item.tileLarge}"
 }
 
-// The card of a drawer tile with the category's name under it, in the 2x2 or 4x2 cells the page gives it.
+// The card of a drawer tile with the category's name under it, in the cells the page gives it.
 @SuppressLint("ViewConstructor")
 internal class HomeTileView(
     context: Context,
@@ -83,10 +84,13 @@ internal class HomeTileView(
     private val card = CategoryTileCard(context)
     private val name = TextView(context)
 
-    // How many times wider than high the card is: a 4x2 tile shows the drawer's double one.
-    private val wide = item.spanX > HomeTiles.SPAN
-    private val ratio = if (wide) 2 else 1
-    private val slots = if (wide) TileSlots.double() else TileSlots.normal(CategoryLayout.LARGE_SLOTS)
+    // The drawer's layout for the size the tile's cells make.
+    private val options = HomeTiles.optionsOf(item)
+    private val slots = TileSlots.of(options)
+    private val shape = CardGeometry({ slots }, { 0 })
+
+    // A small tile has its name inside the card, as in the drawer, and none under it.
+    private val small = options.size == CategorySize.SMALL
 
     private val frequent = FrequentTile.isFrequent(item.categoryId)
     private var following: Job? = null
@@ -99,6 +103,7 @@ internal class HomeTileView(
         name.gravity = Gravity.CENTER
         card.setColors(CategoryTint.cardColor(textColor, 0f), textColor)
         card.setSlots(slots)
+        if (small) name.visibility = View.GONE
         addView(card)
         addView(name)
         if (frequent) {
@@ -116,6 +121,7 @@ internal class HomeTileView(
     // The name, the apps and what a tap on the rest of the tile does; again when the Frequent apps change.
     private fun show(title: String, apps: List<LaunchableApp>, empty: String?, open: (View) -> Unit) {
         name.text = title
+        card.setName(title)
         card.setEmptyText(empty ?: context.getString(R.string.fork_home_tile_empty))
         val hold = { _: View -> actions.onHold() }
         val taps = CategoriesActions(
@@ -170,16 +176,22 @@ internal class HomeTileView(
             MeasureSpec.makeMeasureSpec(height, MeasureSpec.AT_MOST)
         )
         val inset = (INSET_DP * resources.displayMetrics.density).toInt()
-        val side = minOf(width - 2 * inset, (height - name.measuredHeight - 2 * inset) * ratio).coerceAtLeast(0)
+        val across = (width - 2 * inset).coerceAtLeast(0)
+        val down = (height - labelHeight() - 2 * inset).coerceAtLeast(0)
+        // As wide as the cells allow, narrower if the card's shape would not fit them in height.
+        val tall = shape.height(across)
+        val side = if (tall <= down || tall == 0) across else across * down / tall
         card.measure(
             MeasureSpec.makeMeasureSpec(side, MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
         )
     }
 
+    private fun labelHeight(): Int = if (small) 0 else name.measuredHeight
+
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val width = r - l
-        val block = card.measuredHeight + name.measuredHeight
+        val block = card.measuredHeight + labelHeight()
         val top = ((b - t - block) / 2).coerceAtLeast(0)
         val left = (width - card.measuredWidth) / 2
         card.layout(left, top, left + card.measuredWidth, top + card.measuredHeight)
