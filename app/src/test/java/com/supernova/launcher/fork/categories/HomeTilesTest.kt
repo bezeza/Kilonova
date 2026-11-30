@@ -89,21 +89,29 @@ class HomeTilesTest {
     @Test
     fun aDeletedCategoryGivesItsTilesBackOnUndo() {
         val categories = DeletedCategories<LauncherItem>()
-        assertTrue(categories.gone(setOf("work")).isEmpty())
+        assertTrue(categories.gone(setOf("work"), setOf("work")).isEmpty())
         assertTrue(categories.returned(setOf("work")).isEmpty())
-        assertEquals(setOf("work"), categories.gone(emptySet()))
+        assertEquals(setOf("work"), categories.gone(emptySet(), setOf("work")))
         categories.keep("work", HomeTiles.of(listOf(tile(), tile("u", "play")), setOf("work")))
         assertTrue(categories.returned(emptySet()).isEmpty())
-        assertTrue(categories.gone(setOf("work")).isEmpty())
+        assertTrue(categories.gone(setOf("work"), emptySet()).isEmpty())
         assertEquals(listOf(tile()), categories.returned(setOf("work")))
         assertTrue("only once", categories.returned(setOf("work")).isEmpty())
     }
 
     @Test
-    fun aCategoryNeverSeenIsNotGone() {
+    fun orphanTilesGoAsTheLauncherStarts() {
+        val items = listOf(tile(), tile("u", "gone"), app("a"), LauncherItem(id = "f", itemType = ItemType.FOLDER))
+        assertEquals(setOf("work", "gone"), HomeTiles.categoriesOf(items))
+        val orphans = DeletedCategories<LauncherItem>().gone(setOf("work"), HomeTiles.categoriesOf(items))
+        assertEquals(listOf("u"), HomeTiles.of(items, orphans).map { it.id })
+    }
+
+    @Test
+    fun afterTheStartATileOfACategoryNeverSeenWaitsForTheNextOne() {
         val categories = DeletedCategories<LauncherItem>()
-        categories.gone(setOf("a"))
+        categories.gone(setOf("a"), emptySet())
         categories.returned(setOf("a"))
-        assertFalse("work" in categories.gone(setOf("a")))
+        assertTrue(categories.gone(setOf("a"), setOf("restored")).isEmpty())
     }
 }

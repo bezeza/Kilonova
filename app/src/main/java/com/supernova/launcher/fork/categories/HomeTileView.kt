@@ -27,7 +27,7 @@ internal class HomeTileActions(
 )
 
 // The category a tile shows, with its apps in the order its drawer tile has them; null when there is no such
-// category (a tile from another phone's backup), which then shows as empty under its stored name.
+// category (a backup restored just now, before the next start removes the tile), which then shows as empty.
 internal fun homeTileContent(
     viewModel: LauncherViewModel,
     item: LauncherItem

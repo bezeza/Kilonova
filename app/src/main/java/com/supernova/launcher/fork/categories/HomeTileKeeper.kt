@@ -12,15 +12,15 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 // Which categories went and which came back between two lists of them. A category that is deleted takes its tiles
-// off the home screen; they are kept, and an Undo of the delete puts them back. A tile naming a category that was
-// never seen (a backup of another phone) is left alone. Plain, for tests.
+// off the home screen; they are kept, and an Undo of the delete puts them back. On the first list, as the launcher
+// starts, the orphans go too: tiles naming a category that is not there. Plain, for tests.
 internal class DeletedCategories<T> {
 
     private var known: Set<String>? = null
     private val kept = HashMap<String, List<T>>()
 
-    // The ids gone since the last call; none on the first one.
-    fun gone(now: Set<String>): Set<String> = known?.let { it - now }.orEmpty()
+    // The ids gone since the last call. On the first one: those [referenced] by a tile that are not in [now].
+    fun gone(now: Set<String>, referenced: Set<String>): Set<String> = (known ?: referenced) - now
 
     fun keep(id: String, tiles: List<T>) {
         if (tiles.isNotEmpty()) kept[id] = tiles
@@ -45,8 +45,8 @@ internal object HomeTileKeeper {
                 .map { state -> state.prefs.drawerGroups.mapNotNull { DrawerGroup.decode(it)?.id }.toSet() }
                 .distinctUntilChanged()
                 .collect { now ->
-                    val gone = categories.gone(now)
                     val items = viewModel.state.value.model.items
+                    val gone = categories.gone(now, HomeTiles.categoriesOf(items))
                     gone.forEach { id -> categories.keep(id, HomeTiles.of(items, setOf(id))) }
                     HomeTiles.of(items, gone).forEach { viewModel.removeItem(it.id) }
                     val back = categories.returned(now)

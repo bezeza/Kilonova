@@ -51,6 +51,10 @@ internal object HomeTiles {
         }
     }
 
+    // The categories the tiles name.
+    fun categoriesOf(items: List<LauncherItem>): Set<String> =
+        items.filter { it.isCategoryTile }.mapNotNullTo(HashSet()) { it.categoryId }
+
     // The tiles of these categories.
     fun of(items: List<LauncherItem>, categoryIds: Set<String>): List<LauncherItem> =
         items.filter { it.isCategoryTile && it.categoryId in categoryIds }
