@@ -22,6 +22,10 @@ internal object CategoryMembership {
             }
         }
 
+    // [key] put into the group [id] that was just made for it, whether a folder or (the sheet allows it) a tab.
+    fun joined(groups: List<DrawerGroup>, id: String, key: String): List<DrawerGroup> =
+        groups.map { if (it.id == id) it.copy(members = it.members + key) else it }
+
     // The ids of the folders [key] sits in now: what the picker starts ticked on.
     fun current(groups: List<DrawerGroup>, key: String): Set<String> =
         groups.filter { it.type == DrawerGroupType.FOLDER && key in it.members }.mapTo(mutableSetOf()) { it.id }

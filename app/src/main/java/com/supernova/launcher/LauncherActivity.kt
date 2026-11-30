@@ -3375,7 +3375,12 @@ class LauncherActivity :
     private fun pickFolderFor(app: LaunchableApp) {
         // Fork: ticks, not one choice: an app can sit in several categories (fork/categories).
         com.supernova.launcher.fork.categories.CategoryPicker.show(
-            this, viewModel.drawerFolderGroups(), viewModel.hiddenKey(app)
+            this, viewModel.drawerFolderGroups(), viewModel.hiddenKey(app),
+            onNew = {
+                com.supernova.launcher.ui.settings.groups.NewGroupSheet.show(
+                    this, viewModel, com.supernova.launcher.data.DrawerGroupType.FOLDER
+                ) { viewModel.joinNewGroup(app, it.id) }
+            }
         ) { viewModel.setAppFolders(app, it) }
     }
 
@@ -3432,7 +3437,7 @@ class LauncherActivity :
         app: LaunchableApp,
         source: android.widget.PopupWindow?
     ) {
-        if (app.privateSpace || viewModel.drawerFolderGroups().isEmpty()) return
+        if (app.privateSpace) return // Fork: with no category yet too, the picker makes one
         menu.addRow(getString(R.string.fork_add_to_category), R.drawable.ic_menu_move_to_folder) {
             source?.dismiss()
             pickFolderFor(app)
