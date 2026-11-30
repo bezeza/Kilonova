@@ -219,6 +219,11 @@ class CategoriesController(
                 add(MenuRow(context.getString(R.string.fork_menu_options), R.drawable.ic_menu_edit) {
                     showOptions(view, tile.entry.group, tile.entry.apps)
                 })
+                if (!tile.entry.group.id.startsWith("fork:")) { // not "Other apps": no folder behind it
+                    add(MenuRow(context.getString(R.string.fork_menu_to_home), R.drawable.ic_fork_add) {
+                        actions.edits.onToHome(tile.entry.group)
+                    })
+                }
                 add(MenuRow(context.getString(R.string.fork_folder_menu), R.drawable.ic_menu_move_to_folder) {
                     actions.onCategoryLongPress(view, tile.entry.group, tile.entry.apps)
                 })
