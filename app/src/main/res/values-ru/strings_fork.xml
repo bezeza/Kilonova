@@ -135,7 +135,19 @@
     <string name="fork_add_to_category">Добавить в категорию…</string>
     <string name="fork_change_style">Изменить стиль (мастер первого запуска)</string>
     <string name="fork_new_category">Новая категория</string>
+    <string name="fork_ready_own">Своё название…</string>
+    <string name="fork_ready_row">%1$s · %2$d</string>
+    <string name="fork_new_category_button">＋ Новая категория</string>
     <string name="fork_recent_empty">Здесь будут появляться только что установленные приложения</string>
     <string name="fork_recent_exclude">Не показывать здесь</string>
     <string name="fork_recent_reset_message">Приложения, которые вы убрали из этого ряда, снова смогут здесь появляться.</string>
+    <string name="fork_menu_to_home">На рабочий стол</string>
+    <string name="fork_home_tile_added">Плитка категории на рабочем столе</string>
+    <string name="fork_home_tile_empty">Пусто</string>
+    <string name="fork_home_tile_not_in_dock">Плитка категории остаётся на страницах рабочего стола</string>
+    <string name="fork_home_tile_wide">Широкая · 4×2</string>
+    <string name="fork_home_tile_normal">Обычная · 2×2</string>
+    <string name="fork_edit_chip_category">Категория</string>
+    <string name="fork_pick_category">Какую категорию добавить?</string>
+    <string name="fork_no_categories">Сначала создайте категорию в меню приложений</string>
 </resources>

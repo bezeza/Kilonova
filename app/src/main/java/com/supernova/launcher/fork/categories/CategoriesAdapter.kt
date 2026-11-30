@@ -6,6 +6,7 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -35,6 +36,9 @@ internal sealed class CategoryRow(val key: String, val content: String) {
     }
 
     class Header(val text: String) : CategoryRow("header", text)
+
+    // The button under the tiles that makes a category: a hold on a tile or on an empty place does too, unseen.
+    class NewCategory : CategoryRow("new-category", "")
 
     class Loose(val app: LaunchableApp) : CategoryRow("app/${appKey(app)}", appKey(app))
 
@@ -200,6 +204,7 @@ internal class CategoriesAdapter(
         is CategoryRow.Header -> TYPE_HEADER
         is CategoryRow.Loose -> TYPE_LOOSE
         is CategoryRow.Hidden -> TYPE_HIDDEN
+        is CategoryRow.NewCategory -> TYPE_NEW
     }
 
     // A tile is two spans wide (a small one, one; a double one, four, or the row if that is narrower), a loose
@@ -222,6 +227,7 @@ internal class CategoriesAdapter(
             TYPE_TILE -> TileHolder(TileCell(context))
             TYPE_HEADER -> HeaderHolder(context)
             TYPE_HIDDEN -> HiddenHolder(context)
+            TYPE_NEW -> NewCategoryHolder(context)
             else -> LooseHolder(context)
         }
     }
@@ -233,6 +239,7 @@ internal class CategoriesAdapter(
             is CategoryRow.Header -> (holder as HeaderHolder).bind(row)
             is CategoryRow.Loose -> (holder as LooseHolder).bind(row)
             is CategoryRow.Hidden -> (holder as HiddenHolder).bind(row)
+            is CategoryRow.NewCategory -> (holder as NewCategoryHolder).bind()
         }
     }
 
@@ -501,6 +508,35 @@ internal class CategoriesAdapter(
         }
     }
 
+    private inner class NewCategoryHolder(context: Context) : RecyclerView.ViewHolder(FrameLayout(context)) {
+        private val button = TextView(context)
+        private val shape = GradientDrawable()
+
+        init {
+            val row = itemView as FrameLayout
+            row.layoutParams = RecyclerView.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            val pad = dp(context, TILE_MARGIN_DP)
+            row.setPadding(pad, pad, pad, pad)
+            shape.cornerRadius = dp(context, RECENT_CORNER_DP).toFloat()
+            button.background = shape
+            button.setTextSize(TypedValue.COMPLEX_UNIT_SP, NEW_SP)
+            button.gravity = Gravity.CENTER
+            button.minHeight = dp(context, NEW_HEIGHT_DP)
+            row.addView(button, FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+        }
+
+        fun bind() {
+            shape.setColor(cardColor())
+            button.text = button.context.getString(R.string.fork_new_category_button)
+            button.setTextColor(textColor)
+            button.setOnClickListener { if (!editing) actions.edits.onNewCategory(null) }
+        }
+    }
+
     private object Diff : DiffUtil.ItemCallback<CategoryRow>() {
         override fun areItemsTheSame(old: CategoryRow, new: CategoryRow) = old.key == new.key
 
@@ -518,6 +554,9 @@ internal class CategoriesAdapter(
         const val TYPE_HEADER = 2
         const val TYPE_LOOSE = 3
         const val TYPE_HIDDEN = 4
+        const val TYPE_NEW = 5
+        const val NEW_SP = 14f
+        const val NEW_HEIGHT_DP = 48f
         const val PAYLOAD_EDIT = "edit"
         const val PAYLOAD_RELAYOUT = "relayout"
         const val SPAN_TILE = 2
