@@ -550,7 +550,8 @@ data class LauncherPrefs(
     // System chrome: status bar hidden on the launcher, forced icon tint
     // (ui/StatusBarIcons name; AUTO follows the theme), nav bar transparency.
     val hideStatusBar: Boolean = false,
-    val darkStatusIcons: StatusBarIcons = StatusBarIcons.AUTO,
+    // Fork: the default follows the wallpaper, not the theme: dark icons on a dark wallpaper could not be read.
+    val darkStatusIcons: StatusBarIcons = StatusBarIcons.WALLPAPER,
     val transparentNav: Boolean = true,
     // Nav bar button tint (ui/NavBarButtons); AUTO follows the theme.
     val navBarButtons: NavBarButtons = NavBarButtons.AUTO,
