@@ -137,6 +137,8 @@
     <string name="fork_add_to_category">Add to category…</string>
     <string name="fork_change_style">Change style (first-run wizard)</string>
     <string name="fork_new_category">New category</string>
+    <string name="fork_ready_own">Own name…</string>
+    <string name="fork_ready_row">%1$s · %2$d</string>
     <string name="fork_recent_empty">Newly installed apps will show up here</string>
     <string name="fork_recent_exclude">Do not show here</string>
     <string name="fork_recent_reset_message">The apps you took off this row can show up here again.</string>

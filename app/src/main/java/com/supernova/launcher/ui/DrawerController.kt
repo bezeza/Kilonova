@@ -50,6 +50,7 @@ import com.supernova.launcher.fork.categories.HiddenCategory
 import com.supernova.launcher.fork.categories.Orderings
 import com.supernova.launcher.fork.categories.CategoryEntry
 import com.supernova.launcher.fork.categories.ScreenLook
+import com.supernova.launcher.fork.categories.ReadyCategories
 import com.supernova.launcher.fork.categories.TileChange
 import com.supernova.launcher.fork.categories.TileLook
 import com.supernova.launcher.ui.settings.groups.NewGroupSheet
@@ -2524,14 +2525,31 @@ class DrawerController(
     // Fork: "New category" in a tile's menu. The folder is made when its name is given and goes again when the
     // checklist closes with nothing ticked, so a category with no apps is never left behind.
     private fun newCategory(spot: Pair<Int, Int>?) {
+        // Fork: one of the standard categories, filled at once, or one of the user's own.
+        viewModel.readyCategories { offers ->
+            if (offers.isEmpty()) {
+                ownCategory(spot)
+            } else {
+                ReadyCategories.choose(binding.root.context, offers, { ownCategory(spot) }) { offer ->
+                    viewModel.createReadyCategory(offer) { id -> placeNewCategory(id, spot) }
+                }
+            }
+        }
+    }
+
+    private fun placeNewCategory(id: String, spot: Pair<Int, Int>?) {
+        if (spot != null) changeCategoryTiles(mapOf(id to TileChange(null, spot.first, spot.second)))
+    }
+
+    private fun ownCategory(spot: Pair<Int, Int>?) {
         val context = binding.root.context
         NewGroupSheet.show(context, viewModel, DrawerGroupType.FOLDER) { created ->
             GroupChecklist(context, viewModel, ItemIcons(context, viewModel))
                 .show(created, viewModel.visibleApps()) { saved ->
                     if (!saved) {
                         viewModel.removeGroup(created)
-                    } else if (spot != null) {
-                        changeCategoryTiles(mapOf(created.id to TileChange(null, spot.first, spot.second)))
+                    } else {
+                        placeNewCategory(created.id, spot)
                     }
                 }
         }

@@ -1475,6 +1475,50 @@ class LauncherViewModel(
         }
     }
 
+    // Fork: the standard categories that could be made now (fork/categories/ReadyCategories).
+    fun readyCategories(onReady: (List<com.supernova.launcher.fork.categories.ReadyCategory>) -> Unit) {
+        viewModelScope.launch {
+            val offers = withContext(Dispatchers.Default) {
+                val groups = drawerGroups()
+                val apps = visibleApps()
+                    .filterNot { it.privateSpace || state.value.prefs.drawerWorkTab && it.work }
+                val sorting = com.supernova.launcher.fork.categories.CategorySorting<LaunchableApp>(
+                    categoryOf = {
+                        com.supernova.launcher.data.AppCategories
+                            .categoryOf(it.packageName, catalog.appCategory(it.packageName))
+                    },
+                    keyOf = ::hiddenKey,
+                    nameOf = {
+                        getApplication<Application>()
+                            .getString(com.supernova.launcher.ui.settings.EnumLabels.of(it))
+                    }
+                )
+                com.supernova.launcher.fork.categories.ReadyCategories.offers(
+                    apps = apps,
+                    claimed = groups.filter { it.type == DrawerGroupType.FOLDER && !it.smart }
+                        .flatMapTo(HashSet()) { it.members },
+                    taken = groups.mapTo(HashSet()) { it.name },
+                    sorting = sorting
+                )
+            }
+            onReady(offers)
+        }
+    }
+
+    // Fork: one of them made, with its apps; [onSaved] once it is stored, with its id.
+    fun createReadyCategory(
+        offer: com.supernova.launcher.fork.categories.ReadyCategory,
+        onSaved: (String) -> Unit
+    ) {
+        val group = DrawerGroup(
+            offer.name, offer.members, type = DrawerGroupType.FOLDER, keepInMain = false, id = DrawerGroup.newId()
+        )
+        viewModelScope.launch {
+            preferences.saveDrawerGroup(group)
+            onSaved(group.id)
+        }
+    }
+
     // Apps in no drawer folder, put into the user's folders by what those
     // folders already hold (FolderAutoSort). Returns how many moved. Only
     // folders the user owns take apps: a smart folder is regenerated from
