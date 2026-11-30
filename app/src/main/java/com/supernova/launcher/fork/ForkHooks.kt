@@ -12,6 +12,7 @@ import com.supernova.launcher.LauncherActivity
 import com.supernova.launcher.data.AppCatalog
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.fork.backup.WeeklyBackup
+import com.supernova.launcher.fork.categories.HomeTileKeeper
 import com.supernova.launcher.ui.AppDrawerAdapter
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.fork.categories.CategoriesActions
@@ -38,6 +39,7 @@ object ForkHooks {
 
     fun attach(activity: LauncherActivity) {
         activity.lifecycle.addObserver(observer)
+        HomeTileKeeper.watch(activity)
     }
 
     /**

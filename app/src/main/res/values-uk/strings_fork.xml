@@ -139,4 +139,13 @@
     <string name="fork_recent_empty">Тут з\'являтимуться щойно встановлені застосунки</string>
     <string name="fork_recent_exclude">Не показувати тут</string>
     <string name="fork_recent_reset_message">Застосунки, які ви прибрали з цього ряду, знову зможуть тут з\'являтися.</string>
+    <string name="fork_menu_to_home">На робочий стіл</string>
+    <string name="fork_home_tile_added">Плитка категорії на робочому столі</string>
+    <string name="fork_home_tile_empty">Порожньо</string>
+    <string name="fork_home_tile_not_in_dock">Плитка категорії лишається на сторінках робочого столу</string>
+    <string name="fork_home_tile_wide">Широка · 4×2</string>
+    <string name="fork_home_tile_normal">Звичайна · 2×2</string>
+    <string name="fork_edit_chip_category">Категорія</string>
+    <string name="fork_pick_category">Яку категорію додати?</string>
+    <string name="fork_no_categories">Спочатку створіть категорію в меню застосунків</string>
 </resources>

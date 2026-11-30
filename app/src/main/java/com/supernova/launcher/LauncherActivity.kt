@@ -44,6 +44,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.supernova.launcher.fork.categories.isCategoryTile
 import com.supernova.launcher.ui.ShortcutItem
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.showTracked
@@ -1601,7 +1602,7 @@ class LauncherActivity :
             },
             folderHits = {
                 val items = viewModel.state.value.model.items
-                    .filter { it.itemType == ItemType.FOLDER }
+                    .filter { it.itemType == ItemType.FOLDER && it.categoryId == null } // Fork
                     .map { com.supernova.launcher.search.FolderSearchProvider.Hit(it.id, null, it.label) }
                 val groups = viewModel.drawerFolderGroups()
                     .map { com.supernova.launcher.search.FolderSearchProvider.Hit(null, it.id, it.name) }
@@ -3711,7 +3712,12 @@ class LauncherActivity :
             addNotificationRows(menu, item.packageName, item.userSerial)
         }
 
-        when (item.itemType) {
+        // Fork: a category's tile (null here) only comes off or changes size; its category is edited in the drawer.
+        when (item.itemType.takeUnless { item.isCategoryTile }) {
+            null -> if (!locked) {
+                menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item) { removeItemWithUndo(item) }
+                com.supernova.launcher.fork.categories.HomeTileHome.addSizeRow(menu, this, viewModel, item)
+            }
             ItemType.FOLDER -> {
                 // Remove, Select apps, Sort, Edit. The icon is changed in
                 // Edit, as an app's is.
@@ -4419,6 +4425,7 @@ class LauncherActivity :
     }
 
     private fun showFolderPopup(anchor: View, folder: LauncherItem) {
+        if (folder.isCategoryTile) return openCategoryTile(anchor, folder) // Fork
         com.supernova.launcher.fork.folders.ForkFolders.opening(viewModel, folder.id) // Fork: this folder's own options
         var folderAdapter: FolderMemberAdapter? = null
         var popup: android.widget.PopupWindow? = null
@@ -5044,8 +5051,13 @@ class LauncherActivity :
     }
 
     override fun viewForItem(item: LauncherItem): View {
-        if (item.itemType == ItemType.WIDGET) {
-            return widgets.buildWidgetView(item).also { itemMoves.attachWidget(it, item.id) }
+        // Fork: a category's tile has a view of its own, as a widget has.
+        if (item.itemType == ItemType.WIDGET || item.isCategoryTile) {
+            return if (item.isCategoryTile) {
+                categoryTileView(item)
+            } else {
+                widgets.buildWidgetView(item).also { itemMoves.attachWidget(it, item.id) }
+            }
         }
 
         val iconBinding = ItemIconBinding.inflate(LayoutInflater.from(this))
@@ -5135,6 +5147,40 @@ class LauncherActivity :
         }
 
         return iconBinding.root
+    }
+
+    // Fork: a category's tile opens its category's card.
+    private fun openCategoryTile(anchor: View, item: LauncherItem) {
+        if (com.supernova.launcher.fork.frequent.FrequentTile.isFrequent(item.categoryId)) return openHomeFrequent()
+        com.supernova.launcher.fork.categories.homeTileContent(viewModel, item)?.let { (group, apps) ->
+            showDrawerFolderPopup(anchor, group, apps)
+        }
+    }
+
+    // Fork: the home screen's Frequent tile opens its screen in the drawer.
+    private fun openHomeFrequent() {
+        openDrawer()
+        binding.root.post { drawer.showFrequentScreen() }
+    }
+
+    // Fork: a drawer category's tile (fork/categories/HomeTileView), held and moved like any item.
+    private fun categoryTileView(item: LauncherItem): View {
+        lateinit var tile: View
+        val hold = {
+            if (!liftPageFromItem(tile, item)) {
+                drag.arm(tile, DragPayload.ExistingItem(item.id)) { showWorkspaceItemMenu(tile, item) }
+            }
+        }
+        val actions = com.supernova.launcher.fork.categories.HomeTileActions(
+            onApp = { view, app -> launchApp(app, view) },
+            onOpen = { view, group, apps -> showDrawerFolderPopup(view, group, apps) },
+            onFrequent = ::openHomeFrequent,
+            onHold = hold
+        )
+        tile = com.supernova.launcher.fork.categories.HomeTileView(this, viewModel, item, actions)
+        tile.setTag(R.id.tag_item_id, item.id)
+        itemMoves.attach(tile, item.id)
+        return tile
     }
 
     // How a desktop icon shrinks into a cell smaller than it needs, which the

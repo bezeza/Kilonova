@@ -9,7 +9,9 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 // The statistics of the Frequent category, in a file of their own: device-local, never in the launcher's backup,
 // and not touched by a reset of the settings. Every launch rewrites it, as the launch counts' file is, and for the
@@ -30,6 +32,9 @@ private object FrequentKeys {
 internal object FrequentStore {
 
     suspend fun read(context: Context): FrequentState = decode(context.forkFrequentStore.data.first())
+
+    // The state now and after every change: for the home screen's tile.
+    fun changes(context: Context): Flow<FrequentState> = context.forkFrequentStore.data.map(::decode)
 
     // A launch from the launcher. Counted only while the category is [enabled]; an app of the private space is
     // never counted, so nothing of it is kept.

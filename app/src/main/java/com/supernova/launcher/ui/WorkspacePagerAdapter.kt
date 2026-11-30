@@ -18,6 +18,8 @@ import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.databinding.ViewWorkspaceAddPageBinding
 import com.supernova.launcher.databinding.ViewWorkspacePageBinding
+import com.supernova.launcher.fork.categories.homeTileSignature
+import com.supernova.launcher.fork.categories.isCategoryTile
 import com.supernova.launcher.widget.WidgetResizeFrame
 import kotlin.math.hypot
 import kotlin.math.max
@@ -385,7 +387,8 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                         folderSignature(state, it.id)
                     } else {
                         ""
-                    }
+                    } +
+                    homeTileSignature(state, it) // Fork
             }
         val prefs = state.prefs
         return "$items|$stack|${prefs.gridRows}x${prefs.gridCols}|${prefs.iconScale}|" +
@@ -559,8 +562,10 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                 child.setTag(R.id.tag_item_id, item.id)
                 child.setTag(R.id.tag_preview_base, null)
 
-                when (item.itemType) {
-                    ItemType.WIDGET -> {
+                // Fork: a category's tile first, sized to its cells as a widget is.
+                when {
+                    item.isCategoryTile -> addCategoryTile(canvas, child, item, cols, rows)
+                    item.itemType == ItemType.WIDGET -> {
                         // The canvas sizes and places the widget from these
                         // cells at every measure, against the size it has
                         // then - not its size now, which on a cold start is
@@ -647,6 +652,18 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             canvas.setTag(R.id.tag_page, page)
             host.onPageBound(canvas)
         }
+    }
+
+    // Fork: a category's tile in its 2x2 cells.
+    private fun addCategoryTile(canvas: ViewGroup, child: View, item: LauncherItem, cols: Int, rows: Int) {
+        val rect = WorkspaceGeometry.itemRect(item, cols, rows)
+        val params = WorkspaceCanvas.WidgetParams(0, 0, 1, 1, cols, rows, 0).apply {
+            cellX = rect.left.coerceAtLeast(0f)
+            cellY = rect.top.coerceAtLeast(0f)
+            spanX = rect.right - rect.left
+            spanY = rect.bottom - rect.top
+        }
+        canvas.addView(child, params)
     }
 
     private companion object {

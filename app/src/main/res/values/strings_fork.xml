@@ -141,4 +141,13 @@
     <string name="fork_recent_empty">Newly installed apps will show up here</string>
     <string name="fork_recent_exclude">Do not show here</string>
     <string name="fork_recent_reset_message">The apps you took off this row can show up here again.</string>
+    <string name="fork_menu_to_home">Add to home screen</string>
+    <string name="fork_home_tile_added">The category tile is on the home screen</string>
+    <string name="fork_home_tile_empty">Empty</string>
+    <string name="fork_home_tile_not_in_dock">A category tile stays on the home screen pages</string>
+    <string name="fork_home_tile_wide">Wide · 4×2</string>
+    <string name="fork_home_tile_normal">Normal · 2×2</string>
+    <string name="fork_edit_chip_category">Category</string>
+    <string name="fork_pick_category">Which category to add?</string>
+    <string name="fork_no_categories">Make a category in the app menu first</string>
 </resources>

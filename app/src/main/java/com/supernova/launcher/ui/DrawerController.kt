@@ -118,7 +118,7 @@ class DrawerController(
             CategoryEdits(
                 ::placeCategoryLarge, ::changeCategoryOptions, ::addAppsToCategory, ::changeCategoryOrder,
                 ::changeCategoryTiles, ::resetFrequentExcluded, ::newCategory,
-                ::holdRecentApp, ::resetRecentExcluded
+                ::holdRecentApp, ::resetRecentExcluded, ::addCategoryToHome
             )
         ),
         categoryAdapter
@@ -2406,7 +2406,7 @@ class DrawerController(
                 CategoryEdits(
                     ::placeCategoryLarge, ::changeCategoryOptions, ::addAppsToCategory, ::changeCategoryOrder,
                     ::changeCategoryTiles, ::resetFrequentExcluded, ::newCategory,
-                    ::holdRecentApp, ::resetRecentExcluded
+                    ::holdRecentApp, ::resetRecentExcluded, ::addCategoryToHome
                 )
             ),
             cells
@@ -2519,6 +2519,22 @@ class DrawerController(
         if (group.id == OTHER_APPS_ID || FrequentTile.isFrequent(group.id)) return
         val icons = ItemIcons(binding.root.context, viewModel)
         GroupChecklist(binding.root.context, viewModel, icons).show(group, viewModel.visibleApps())
+    }
+
+    // Fork: the Frequent category's screen, asked for by its tile on the home screen.
+    fun showFrequentScreen() {
+        val prefs = viewModel.state.value.prefs
+        val stored = CategoryOptionsStore.decode(prefs.categoriesOptions)
+        val entry = frequentTile(prefs, stored) ?: return
+        showCategoryScreen(entry.group, entry.apps, standalone = !categoriesStyle)
+    }
+
+    // Fork: the category's tile on the home screen.
+    private fun addCategoryToHome(group: DrawerGroup) {
+        val context = binding.root.context
+        if (DesktopLock.refused(context, viewModel)) return
+        val message = if (viewModel.addCategoryTile(group)) R.string.fork_home_tile_added else R.string.no_room_on_page
+        android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
     }
 
     // Fork: "New category" in a tile's menu. The folder is made when its name is given and goes again when the

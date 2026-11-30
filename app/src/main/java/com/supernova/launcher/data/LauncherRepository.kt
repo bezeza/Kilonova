@@ -370,6 +370,11 @@ class LauncherRepository(private val context: Context) {
         }
     }
 
+    // Fork: one change to the layout as shown on this grid (fork/categories).
+    suspend fun forkEdit(cols: Int, rows: Int, change: (LauncherModel) -> LauncherModel) {
+        mutateFitted(cols, rows, change)
+    }
+
     suspend fun moveItemToDock(itemId: String, rank: Int) {
         mutate { current -> movedToDock(current, itemId, rank) }
     }
@@ -1494,6 +1499,7 @@ class LauncherRepository(private val context: Context) {
             // Widgets live on pages only: the dock would host one squeezed
             // into a single slot, stretching the whole row's height.
             if (moving.itemType == ItemType.WIDGET) return current
+            if (moving.categoryId != null) return current // Fork: a category's tile stays on the pages
             val swapTarget = current.items.firstOrNull {
                 it.container == ContainerType.DOCK && it.rank == rank && it.id != moving.id
             }
