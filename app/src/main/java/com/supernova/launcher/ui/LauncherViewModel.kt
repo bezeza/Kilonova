@@ -1502,6 +1502,16 @@ class LauncherViewModel(
         }
     }
 
+    // Fork: the app into a group made for it from "Add to category…".
+    fun joinNewGroup(app: LaunchableApp, groupId: String) {
+        val key = hiddenKey(app)
+        viewModelScope.launch {
+            preferences.updateDrawerGroups { groups ->
+                com.supernova.launcher.fork.categories.CategoryMembership.joined(groups, groupId, key)
+            }
+        }
+    }
+
     // Apps in no drawer folder, put into the user's folders by what those
     // folders already hold (FolderAutoSort). Returns how many moved. Only
     // folders the user owns take apps: a smart folder is regenerated from

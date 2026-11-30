@@ -71,4 +71,14 @@ class CategoryMembershipTest {
         val groups = listOf(folder("a", "app"), folder("b"), tab("t", "app"))
         assertEquals(setOf("a"), CategoryMembership.current(groups, "app"))
     }
+
+    @Test
+    fun theAppJoinsTheGroupJustMadeAndNoOther() {
+        val made = DrawerGroup("New", emptySet(), type = DrawerGroupType.FOLDER, id = "new")
+        val tab = DrawerGroup("Tab", setOf("b"), type = DrawerGroupType.TAB, id = "tab")
+        val joined = CategoryMembership.joined(listOf(made, tab), "new", "a")
+        assertEquals(setOf("a"), joined[0].members)
+        assertEquals(tab, joined[1])
+        assertEquals(setOf("b", "a"), CategoryMembership.joined(listOf(tab), "tab", "a")[0].members)
+    }
 }
