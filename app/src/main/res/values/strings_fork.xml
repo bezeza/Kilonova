@@ -151,5 +151,4 @@
     <string name="fork_home_tile_normal">Normal · 2×2</string>
     <string name="fork_edit_chip_category">Category</string>
     <string name="fork_pick_category">Which category to add?</string>
-    <string name="fork_no_categories">Make a category in the app menu first</string>
 </resources>
