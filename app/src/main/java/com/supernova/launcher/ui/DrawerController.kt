@@ -23,6 +23,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.tabs.TabLayout
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerGroup
+import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.IconThread
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
@@ -49,7 +50,9 @@ import com.supernova.launcher.fork.categories.HiddenCategory
 import com.supernova.launcher.fork.categories.Orderings
 import com.supernova.launcher.fork.categories.CategoryEntry
 import com.supernova.launcher.fork.categories.ScreenLook
+import com.supernova.launcher.fork.categories.TileChange
 import com.supernova.launcher.fork.categories.TileLook
+import com.supernova.launcher.ui.settings.groups.NewGroupSheet
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.ThemeEngine
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -114,7 +117,8 @@ class DrawerController(
             onAppClick, onAppLongPress, ::openCategoryScreen, onFolderLongPress,
             CategoryEdits(
                 ::placeCategoryLarge, ::changeCategoryOptions, ::addAppsToCategory, ::changeCategoryOrder,
-                ::changeCategoryTiles, ::resetFrequentExcluded
+                ::changeCategoryTiles, ::resetFrequentExcluded, ::newCategory,
+                ::holdRecentApp, ::resetRecentExcluded
             )
         ),
         categoryAdapter
@@ -2281,10 +2285,11 @@ class DrawerController(
             settings = CategorySettings(
                 options,
                 hiddenFolders.map { HiddenCategory(it.first.id, it.first.name) },
-                prefs.categoriesRecentCount
+                prefs.categoriesRecentCount,
+                prefs.recentExcluded.size
             ),
             loose = apps,
-            recent = appsForTab(null),
+            recent = appsForTab(null).filterNot { viewModel.hiddenKey(it) in prefs.recentExcluded },
             look = TileLook(
                 textColor = Styles.resolve(binding.root.context, prefs).of(surface).text,
                 backdrop = com.supernova.launcher.ui.theme.StyleConfig.decode(prefs.styleConfig)
@@ -2358,6 +2363,23 @@ class DrawerController(
     // Fork: the apps taken off the Frequent tile come back.
     private fun resetFrequentExcluded() = viewModel.set(com.supernova.launcher.data.Pref.frequentExcluded, emptySet())
 
+    // Fork: the apps taken off the newest-installs row come back.
+    private fun resetRecentExcluded() = viewModel.set(com.supernova.launcher.data.Pref.recentExcluded, emptySet())
+
+    // Fork: an app of the newest-installs row held: its menu is the drawer's, with "Do not show here" in it.
+    private var recentHeld = false
+
+    private fun holdRecentApp(view: View, app: LaunchableApp) {
+        recentHeld = true
+        try {
+            onAppLongPress(view, app)
+        } finally {
+            recentHeld = false
+        }
+    }
+
+    fun isRecentRowHold(): Boolean = recentHeld
+
     // Fork: the screen of the Frequent category is open (the app menu then offers to take an app off it).
     fun isFrequentScreenOpen(): Boolean =
         categories.openId == FrequentTile.ID || homeCategories.any { it.openId == FrequentTile.ID }
@@ -2383,7 +2405,8 @@ class DrawerController(
                 { view, group, apps -> if (group.id != OTHER_APPS_ID) onFolderLongPress(view, group, apps) },
                 CategoryEdits(
                     ::placeCategoryLarge, ::changeCategoryOptions, ::addAppsToCategory, ::changeCategoryOrder,
-                    ::changeCategoryTiles, ::resetFrequentExcluded
+                    ::changeCategoryTiles, ::resetFrequentExcluded, ::newCategory,
+                    ::holdRecentApp, ::resetRecentExcluded
                 )
             ),
             cells
@@ -2454,7 +2477,7 @@ class DrawerController(
     }
 
     // Fork: tiles put in cells (and some given another size) in one write, as moving a tile moves others.
-    private fun changeCategoryTiles(changes: Map<String, com.supernova.launcher.fork.categories.TileChange>) {
+    private fun changeCategoryTiles(changes: Map<String, TileChange>) {
         val raw = viewModel.state.value.prefs.categoriesOptions
         val existing = viewModel.drawerGroups().map { it.id }
         viewModel.set(
@@ -2496,6 +2519,22 @@ class DrawerController(
         if (group.id == OTHER_APPS_ID || FrequentTile.isFrequent(group.id)) return
         val icons = ItemIcons(binding.root.context, viewModel)
         GroupChecklist(binding.root.context, viewModel, icons).show(group, viewModel.visibleApps())
+    }
+
+    // Fork: "New category" in a tile's menu. The folder is made when its name is given and goes again when the
+    // checklist closes with nothing ticked, so a category with no apps is never left behind.
+    private fun newCategory(spot: Pair<Int, Int>?) {
+        val context = binding.root.context
+        NewGroupSheet.show(context, viewModel, DrawerGroupType.FOLDER) { created ->
+            GroupChecklist(context, viewModel, ItemIcons(context, viewModel))
+                .show(created, viewModel.visibleApps()) { saved ->
+                    if (!saved) {
+                        viewModel.removeGroup(created)
+                    } else if (spot != null) {
+                        changeCategoryTiles(mapOf(created.id to TileChange(null, spot.first, spot.second)))
+                    }
+                }
+        }
     }
 
     private fun showCategoryScreen(

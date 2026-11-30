@@ -3450,6 +3450,7 @@ class LauncherActivity :
         // Fork: "Hide from Frequent" while that category's screen is open (fork/frequent).
         com.supernova.launcher.fork.frequent.FrequentMenu
             .addRows(this, menu, viewModel, app, drawer.isFrequentScreenOpen())
+        com.supernova.launcher.fork.categories.RecentMenu.addRows(this, menu, viewModel, app, drawer.isRecentRowHold())
         val extras = PopupRows.decode(
             viewModel.state.value.prefs.popupItemsDrawer, PopupRows.drawerDefaults
         )

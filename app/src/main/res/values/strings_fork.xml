@@ -86,7 +86,7 @@
     <string name="fork_about_original">Original: tanujnotes/Supernova</string>
     <string name="fork_whats_new">What\'s new in the fork</string>
     <string name="fork_whats_new_summary">Changes against the original</string>
-    <string name="fork_changes">• Categories style of the app menu, with a tile mosaic: 7 sizes, long-press menu, dragging, Compact\n• A categories page on the home screen\n• Recently installed: 4×1, 2×2 and 4×2\n• Columns in a category: Auto, As in the menu, 3–5\n• Choosing large icons, category icons\n• Per-folder columns, tint, name and icon\n• Ukrainian and Russian languages\n• Smart folders know Ukrainian apps, with new Shopping and Government and mobile (turn Smart folders off and on to sort again)\n• A weekly backup, with a copy in a folder you choose</string>
+    <string name="fork_changes">• Frequent: a tile with the apps you open most\n• Categories: a mosaic of tiles in the app menu and on the home screen\n• Long-press an app → Add to category…\n• Ukrainian and Russian languages, a weekly backup</string>
     <string name="fork_hint_tile_menu">Hold a tile: its sizes and menu</string>
     <string name="fork_hint_columns">Number of columns: Settings → App drawer → Columns in a category</string>
     <string name="fork_hint_ok">Got it</string>
@@ -136,4 +136,8 @@
     <string name="fork_frequent_reset_ok">Reset</string>
     <string name="fork_add_to_category">Add to category…</string>
     <string name="fork_change_style">Change style (first-run wizard)</string>
+    <string name="fork_new_category">New category</string>
+    <string name="fork_recent_empty">Newly installed apps will show up here</string>
+    <string name="fork_recent_exclude">Do not show here</string>
+    <string name="fork_recent_reset_message">The apps you took off this row can show up here again.</string>
 </resources>

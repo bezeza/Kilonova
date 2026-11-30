@@ -284,6 +284,8 @@ data class LauncherPrefs(
     // Fork: the Frequent category (fork/frequent) is on, and the apps the user took off it, by app key.
     val frequentEnabled: Boolean = false,
     val frequentExcluded: Set<String> = emptySet(),
+    // Fork: the apps taken off the row of the newest installs, by app key.
+    val recentExcluded: Set<String> = emptySet(),
     // Each folder's own options as JSON by id (fork/folders/FolderOptions).
     val folderOptions: String = "",
     val categoriesSearchBottom: Boolean = false,

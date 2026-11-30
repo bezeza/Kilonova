@@ -117,6 +117,21 @@ class CategoriesController(
 
     private val drag = MosaicDrag(recycler, dragHost).also { recycler.addOnItemTouchListener(it) }
 
+    // A long press on an empty place: a new category, its tile put in the cell held when it fits there.
+    init {
+        val hold = EmptyHold(
+            recycler,
+            { !state.isOpen && !menu.isShowing && !rows.editing && !drag.isDragging && !drag.isResizing }
+        ) { x, y ->
+            val lm = recycler.layoutManager as? MosaicLayoutManager
+            val spot = lm?.cellAt(x, y)?.let {
+                NewCategorySpot.pick(rows.placed(), it, CellFlow.footprint(CategoryOptions().size))
+            }
+            actions.edits.onNewCategory(spot)
+        }
+        recycler.addOnItemTouchListener(hold)
+    }
+
     init {
         // A menu does not outlast the list moving under it, or the list going off the screen.
         recycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -152,6 +167,8 @@ class CategoriesController(
     }
 
     // The finger holds the row of the newest installs: a menu of its sizes (it is no tile: no arc, nothing to drag).
+    private var recentHidden = 0
+
     private fun holdRecent(view: View) {
         if (rows.editing || state.isOpen) return
         val context = recycler.context
@@ -163,7 +180,14 @@ class CategoriesController(
             Triple(CategorySize.WIDE, R.drawable.ic_fork_size_wide, R.string.fork_menu_size_wide)
         ).map { (size, icon, label) -> SizeChoice(size, icon, context.getString(label)) }
         val current = RecentLayout.sizeOf(options[CategoryOptionsStore.RECENT_KEY])
-        menu.show(view, drag.lastDownX, drag.lastDownY, current, sizes, LayoutRow.NONE, emptyList(), null) { size ->
+        val extra = if (recentHidden > 0) {
+            listOf(MenuRow(context.getString(R.string.fork_frequent_reset), R.drawable.ic_menu_show) {
+                confirmReset(view.context, R.string.fork_recent_reset_message, actions.edits.onRecentReset)
+            })
+        } else {
+            emptyList()
+        }
+        menu.show(view, drag.lastDownX, drag.lastDownY, current, sizes, LayoutRow.NONE, extra, null) { size ->
             actions.edits.onOptions(CategoryOptionsStore.RECENT_KEY) { it.copy(size = size) }
         }
     }
@@ -189,7 +213,7 @@ class CategoriesController(
                 // No folder behind this tile: no settings of a category, no folder menu, but a way back for the
                 // apps the user took off it.
                 add(MenuRow(context.getString(R.string.fork_frequent_reset), R.drawable.ic_menu_show) {
-                    confirmFrequentReset(view.context)
+                    confirmReset(view.context, R.string.fork_frequent_reset_message, actions.edits.onFrequentReset)
                 })
             } else {
                 add(MenuRow(context.getString(R.string.fork_menu_options), R.drawable.ic_menu_edit) {
@@ -199,6 +223,9 @@ class CategoriesController(
                     actions.onCategoryLongPress(view, tile.entry.group, tile.entry.apps)
                 })
             }
+            add(MenuRow(context.getString(R.string.fork_new_category), R.drawable.ic_menu_add) {
+                actions.edits.onNewCategory(null)
+            })
             add(MenuRow(context.getString(R.string.fork_menu_compact), R.drawable.ic_menu_sort) {
                 commitCells(CellGrid.compact(rows.placed()), null)
             })
@@ -219,12 +246,12 @@ class CategoriesController(
         }
     }
 
-    // The apps taken off the Frequent tile come back, once the user has said yes.
-    private fun confirmFrequentReset(context: Context) {
+    // The apps taken off the Frequent tile or the newest-installs row come back, once the user has said yes.
+    private fun confirmReset(context: Context, message: Int, reset: () -> Unit) {
         MaterialAlertDialogBuilder(context)
             .setTitle(R.string.fork_frequent_reset)
-            .setMessage(R.string.fork_frequent_reset_message)
-            .setPositiveButton(R.string.fork_frequent_reset_ok) { _, _ -> actions.edits.onFrequentReset() }
+            .setMessage(message)
+            .setPositiveButton(R.string.fork_frequent_reset_ok) { _, _ -> reset() }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }
@@ -454,7 +481,11 @@ class CategoriesController(
         } else {
             emptyList()
         }
-        if (recent.isNotEmpty()) list.add(CategoryRow.Recent(recent, slots, recentSize))
+        if (showRecent) {
+            val note = if (recent.isEmpty()) context.getString(R.string.fork_recent_empty) else null
+            list.add(CategoryRow.Recent(recent, slots, recentSize, note))
+        }
+        recentHidden = data.settings.recentHidden
         data.categories.mapTo(list) { CategoryRow.Tile(it, data.settings.options[it.group.id] ?: CategoryOptions()) }
         if (data.loose.isNotEmpty()) {
             if (data.categories.isNotEmpty()) {
