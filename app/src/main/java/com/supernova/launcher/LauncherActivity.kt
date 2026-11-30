@@ -3700,10 +3700,11 @@ class LauncherActivity :
             addNotificationRows(menu, item.packageName, item.userSerial)
         }
 
-        // Fork: a category's tile (null here) only comes off; the category itself is edited in the drawer.
+        // Fork: a category's tile (null here) only comes off or changes size; its category is edited in the drawer.
         when (item.itemType.takeUnless { item.isCategoryTile }) {
             null -> if (!locked) {
                 menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item) { removeItemWithUndo(item) }
+                com.supernova.launcher.fork.categories.HomeTileHome.addSizeRow(menu, this, viewModel, item)
             }
             ItemType.FOLDER -> {
                 // Remove, Select apps, Sort, Edit. The icon is changed in
