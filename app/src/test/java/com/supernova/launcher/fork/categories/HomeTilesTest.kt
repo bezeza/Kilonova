@@ -1,0 +1,109 @@
+package com.supernova.launcher.fork.categories
+
+import com.supernova.launcher.data.ContainerType
+import com.supernova.launcher.data.ItemType
+import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.data.LauncherModel
+import com.supernova.launcher.data.LauncherRepository
+import com.supernova.launcher.data.NestedFolders
+import kotlinx.serialization.json.Json
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class HomeTilesTest {
+
+    private fun app(id: String, x: Int = 0, y: Int = 0, page: Int = 0) =
+        LauncherItem(id = id, itemType = ItemType.APP, page = page, cellX = x, cellY = y)
+
+    private fun tile(id: String = "t", category: String = "work") = LauncherItem(
+        id = id, itemType = ItemType.FOLDER, spanX = 2, spanY = 2, categoryId = category
+    )
+
+    private fun add(model: LauncherModel, page: Int = 0, cols: Int = 4, rows: Int = 4) =
+        HomeTiles.added(model, HomeTiles.tile("new", "work", "Work"), cols, rows, page)
+
+    private fun LauncherModel.added() = items.single { it.id == "new" }
+
+    @Test
+    fun aTileTakesTwoByTwoOnThePageAskedFor() {
+        val model = LauncherModel(items = listOf(app("a", page = 1)), pageCount = 2)
+        val item = add(model, page = 1)!!.added()
+        assertEquals(1, item.page)
+        assertEquals(2 to 2, item.spanX to item.spanY)
+        assertEquals("work", item.categoryId)
+        assertTrue(item.isCategoryTile)
+        assertTrue("clear of the app in the corner", item.cellX >= 1 || item.cellY >= 1)
+    }
+
+    @Test
+    fun aFullPageSendsTheTileToANewOne() {
+        val full = (0 until 4).flatMap { x -> (0 until 4).map { y -> app("a$x$y", x, y) } }
+        val result = add(LauncherModel(items = full))!!
+        assertEquals(1, result.added().page)
+        assertEquals(2, result.pageCount)
+    }
+
+    @Test
+    fun noPlaceAtAllOrAGridTooSmallGivesNothing() {
+        val full = (0 until LauncherRepository.MAX_PAGES).flatMap { page ->
+            (0 until 2).flatMap { x -> (0 until 2).map { y -> app("a$page$x$y", x, y, page) } }
+        }
+        assertNull(add(LauncherModel(items = full, pageCount = LauncherRepository.MAX_PAGES), cols = 2, rows = 2))
+        assertNull(add(LauncherModel(), cols = 1))
+    }
+
+    @Test
+    fun anEmptyTileIsNotAnEmptyFolderToRemove() {
+        val emptyFolder = LauncherItem(id = "f", itemType = ItemType.FOLDER)
+        assertEquals(listOf(tile()), NestedFolders.withEmptyFoldersRemoved(listOf(tile(), emptyFolder)))
+    }
+
+    @Test
+    fun nothingGoesIntoATileAndATileGoesIntoNothing() {
+        val folder = LauncherItem(id = "f", itemType = ItemType.FOLDER)
+        val items = listOf(tile(), folder, app("a"))
+        assertFalse(NestedFolders.canHold(items, "t", app("a")))
+        assertFalse(NestedFolders.canHold(items, "f", tile()))
+        assertTrue(NestedFolders.canHold(items, "f", app("a")))
+    }
+
+    @Test
+    fun aTileStaysOutOfTheDock() {
+        val model = LauncherModel(items = listOf(tile()))
+        val moved = LauncherRepository.movedToDock(model, "t", 0)
+        assertEquals(ContainerType.WORKSPACE, moved.items.single().container)
+    }
+
+    @Test
+    fun anItemStoredBeforeTilesReadsWithNoCategory() {
+        val old = Json.decodeFromString<LauncherItem>("""{"id":"f","itemType":"FOLDER"}""")
+        assertNull(old.categoryId)
+        assertFalse(old.isCategoryTile)
+        val kept = Json.decodeFromString<LauncherItem>(Json.encodeToString(LauncherItem.serializer(), tile()))
+        assertEquals("work", kept.categoryId)
+    }
+
+    @Test
+    fun aDeletedCategoryGivesItsTilesBackOnUndo() {
+        val categories = DeletedCategories<LauncherItem>()
+        assertTrue(categories.gone(setOf("work")).isEmpty())
+        assertTrue(categories.returned(setOf("work")).isEmpty())
+        assertEquals(setOf("work"), categories.gone(emptySet()))
+        categories.keep("work", HomeTiles.of(listOf(tile(), tile("u", "play")), setOf("work")))
+        assertTrue(categories.returned(emptySet()).isEmpty())
+        assertTrue(categories.gone(setOf("work")).isEmpty())
+        assertEquals(listOf(tile()), categories.returned(setOf("work")))
+        assertTrue("only once", categories.returned(setOf("work")).isEmpty())
+    }
+
+    @Test
+    fun aCategoryNeverSeenIsNotGone() {
+        val categories = DeletedCategories<LauncherItem>()
+        categories.gone(setOf("a"))
+        categories.returned(setOf("a"))
+        assertFalse("work" in categories.gone(setOf("a")))
+    }
+}

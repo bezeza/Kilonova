@@ -338,7 +338,7 @@ class WorkspaceDrops(
             other.itemType == ItemType.FOLDER && NestedFolders.canHold(items, other.id, moving)
         return items.firstOrNull { other ->
             other.container == ContainerType.WORKSPACE && other.page == page && other.id != excludeId &&
-                other.itemType in FOLDER_TARGETS && joinable(other) &&
+                other.itemType in FOLDER_TARGETS && joinable(other) && other.categoryId == null && // Fork
                 run {
                     val r = WorkspaceGeometry.itemRect(other, prefs.gridCols, prefs.gridRows)
                     abs((r.left + r.right) / 2f - rawCellX) <= FOLDER_CENTER_ZONE &&

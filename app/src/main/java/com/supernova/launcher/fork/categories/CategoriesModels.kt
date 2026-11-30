@@ -78,7 +78,9 @@ class CategoryEdits(
     val onNewCategory: (Pair<Int, Int>?) -> Unit = {},
     // The newest-installs row: an app of it held (its menu offers "Do not show here"), and "Reset hidden".
     val onRecentApp: (View, LaunchableApp) -> Unit = { _, _ -> },
-    val onRecentReset: () -> Unit = {}
+    val onRecentReset: () -> Unit = {},
+    // "Add to home screen" in a category's tile menu: its tile on the home screen.
+    val onToHome: (DrawerGroup) -> Unit = {}
 )
 
 internal fun appKey(app: LaunchableApp): String = "${app.userSerial}/${app.packageName}/${app.className}"
