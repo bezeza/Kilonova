@@ -3376,12 +3376,19 @@ class LauncherActivity :
         // Fork: ticks, not one choice: an app can sit in several categories (fork/categories).
         com.supernova.launcher.fork.categories.CategoryPicker.show(
             this, viewModel.drawerFolderGroups(), viewModel.hiddenKey(app),
-            onNew = {
-                com.supernova.launcher.ui.settings.groups.NewGroupSheet.show(
-                    this, viewModel, com.supernova.launcher.data.DrawerGroupType.FOLDER
-                ) { viewModel.joinNewGroup(app, it.id) }
-            }
+            onNew = { newCategoryFor(app) }
         ) { viewModel.setAppFolders(app, it) }
+    }
+
+    // Fork: a category made for this app: the name, then its apps with this one ticked already.
+    private fun newCategoryFor(app: LaunchableApp) {
+        com.supernova.launcher.ui.settings.groups.NewGroupSheet.show(
+            this, viewModel, com.supernova.launcher.data.DrawerGroupType.FOLDER
+        ) { created ->
+            viewModel.joinNewGroup(app, created.id)
+            com.supernova.launcher.ui.GroupChecklist(this, viewModel, itemIcons)
+                .show(created.copy(members = setOf(viewModel.hiddenKey(app))), viewModel.visibleApps())
+        }
     }
 
     // A hook for rows this fork adds to the next drawer item menu (the ones
