@@ -135,6 +135,7 @@
     <string name="fork_add_to_category">Додати в категорію…</string>
     <string name="fork_change_style">Змінити стиль (майстер першого запуску)</string>
     <string name="fork_new_category">Нова категорія</string>
+    <string name="fork_new_category_button">＋ Нова категорія</string>
     <string name="fork_recent_empty">Тут з\'являтимуться щойно встановлені застосунки</string>
     <string name="fork_recent_exclude">Не показувати тут</string>
     <string name="fork_recent_reset_message">Застосунки, які ви прибрали з цього ряду, знову зможуть тут з\'являтися.</string>

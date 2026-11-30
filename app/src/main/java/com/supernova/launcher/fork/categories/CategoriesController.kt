@@ -487,6 +487,7 @@ class CategoriesController(
         }
         recentHidden = data.settings.recentHidden
         data.categories.mapTo(list) { CategoryRow.Tile(it, data.settings.options[it.group.id] ?: CategoryOptions()) }
+        list.add(CategoryRow.NewCategory())
         if (data.loose.isNotEmpty()) {
             if (data.categories.isNotEmpty()) {
                 list.add(CategoryRow.Header(context.getString(R.string.fork_other_apps)))
