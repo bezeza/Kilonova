@@ -6,6 +6,7 @@ import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.NestedFolders
+import com.supernova.launcher.data.WorkspaceGeometry
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -113,5 +114,42 @@ class HomeTilesTest {
         categories.gone(setOf("a"), emptySet())
         categories.returned(setOf("a"))
         assertTrue(categories.gone(setOf("a"), setOf("restored")).isEmpty())
+    }
+
+    private fun widened(vararg items: LauncherItem, cols: Int = 4, rows: Int = 4) =
+        HomeTiles.resized(LauncherModel(items = items.toList()), "t", true, cols, rows)
+
+    private fun LauncherModel.item(id: String) = items.single { it.id == id }
+
+    @Test
+    fun aTileWidensInPlaceAndComesBack() {
+        val wide = widened(tile().copy(cellX = 2))!!
+        assertEquals(4 to 2, wide.item("t").let { it.spanX to it.spanY })
+        assertEquals("pulled inside the grid", 0, wide.item("t").cellX)
+        val back = HomeTiles.resized(wide, "t", false, 4, 4)!!
+        assertEquals(2 to 2, back.item("t").let { it.spanX to it.spanY })
+    }
+
+    @Test
+    fun aWideningTilePushesTheNeighbourAside() {
+        val wide = widened(tile(), app("a", x = 3, y = 0))!!
+        assertEquals(4, wide.item("t").spanX)
+        assertTrue("the app is below the tile now", wide.item("a").cellY >= 2)
+    }
+
+    @Test
+    fun noWideTileWithoutRoomOrColumns() {
+        val below = (0 until 4).map { app("a$it", it, 2) }.toTypedArray()
+        assertNull(widened(tile(), app("x", 2, 0), app("y", 2, 1), app("z", 3, 0), app("w", 3, 1), *below, rows = 3))
+        assertNull(widened(tile(), cols = 3))
+        assertNull(HomeTiles.resized(LauncherModel(items = listOf(app("t"))), "t", true, 4, 4))
+    }
+
+    @Test
+    fun aWideTileNarrowsOnAGridItDoesNotFit() {
+        val model = widened(tile())!!
+        val shown = WorkspaceGeometry.fitted(model, 3, 4).item("t")
+        assertEquals(2, shown.spanX)
+        assertEquals(4, WorkspaceGeometry.fitted(model, 5, 4).item("t").spanX)
     }
 }

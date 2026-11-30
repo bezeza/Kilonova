@@ -1,0 +1,106 @@
+package com.supernova.launcher.fork.categories
+
+import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.supernova.launcher.R
+import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.ui.DesktopLock
+import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.SupernovaPopupMenu
+
+// What the home screen itself offers for category tiles: the size in a tile's menu, and adding one while the home
+// screen is edited (a long press on an empty place).
+internal object HomeTileHome {
+
+    private const val CHIP_DP = 150
+    private const val SIDE_DP = 16
+    private const val GAP_DP = 8
+    private const val ICON_DP = 40
+    private const val SHADOW_RADIUS = 6f
+    private const val SHADOW_COLOR = 0x80000000.toInt()
+    private const val CHIPS = 3
+
+    // "Wide 4x2" or "Normal 2x2"; none on a grid too narrow for a wide tile.
+    fun addSizeRow(menu: SupernovaPopupMenu, context: Context, viewModel: LauncherViewModel, item: LauncherItem) {
+        val wide = item.spanX > HomeTiles.SPAN
+        if (!wide && viewModel.state.value.prefs.gridCols < HomeTiles.WIDE_SPAN) return
+        val label = if (wide) R.string.fork_home_tile_normal else R.string.fork_home_tile_wide
+        menu.addRow(context.getString(label), R.drawable.ic_menu_resize) {
+            if (!viewModel.setCategoryTileWide(item.id, !wide)) {
+                Toast.makeText(context, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    // A "Category" button beside Wallpapers and Settings. [leave] ends the editing before the choice is shown.
+    fun addEditChip(context: Context, chips: ViewGroup, viewModel: LauncherViewModel, leave: () -> Unit) {
+        val density = context.resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+        val chip = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(GAP_DP), dp(GAP_DP), dp(GAP_DP), dp(GAP_DP))
+        }
+        chip.addView(ImageView(context).apply {
+            setImageResource(R.drawable.ic_fork_add)
+            imageTintList = ColorStateList.valueOf(Color.WHITE)
+        }, LinearLayout.LayoutParams(dp(ICON_DP), dp(ICON_DP)))
+        chip.addView(TextView(context).apply {
+            setText(R.string.fork_edit_chip_category)
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, context.resources.getDimension(R.dimen.text_body))
+            setShadowLayer(SHADOW_RADIUS, 0f, 0f, SHADOW_COLOR)
+            gravity = Gravity.CENTER
+        }, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = context.resources.getDimensionPixelSize(R.dimen.space_sm) })
+        chip.setOnClickListener {
+            if (!DesktopLock.refused(context, viewModel)) {
+                leave()
+                pick(context, viewModel)
+            }
+        }
+        chips.addView(chip, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT))
+        shareWidth(context, chips, dp(CHIP_DP), dp(SIDE_DP), dp(GAP_DP))
+    }
+
+    // Three buttons where two stood: each as wide as the screen allows.
+    private fun shareWidth(context: Context, chips: ViewGroup, most: Int, side: Int, gap: Int) {
+        val room = context.resources.displayMetrics.widthPixels - 2 * side - (CHIPS - 1) * gap
+        val width = minOf(most, room / CHIPS)
+        for (index in 0 until chips.childCount) {
+            val child: View = chips.getChildAt(index)
+            val params = child.layoutParams as LinearLayout.LayoutParams
+            params.width = width
+            params.marginStart = if (index == 0) 0 else gap
+            child.layoutParams = params
+        }
+    }
+
+    private fun pick(context: Context, viewModel: LauncherViewModel) {
+        val groups = viewModel.drawerFolderGroups()
+        if (groups.isEmpty()) {
+            Toast.makeText(context, R.string.fork_no_categories, Toast.LENGTH_LONG).show()
+            return
+        }
+        MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.fork_pick_category)
+            .setItems(groups.map { it.name }.toTypedArray()) { _, which ->
+                if (!viewModel.addCategoryTile(groups[which])) {
+                    Toast.makeText(context, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+}

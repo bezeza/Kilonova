@@ -54,7 +54,7 @@ internal fun homeTileSignature(state: LauncherUiState, item: LauncherItem): Stri
         "${state.prefs.hiddenApps.hashCode()},${state.prefs.categoriesOptions.hashCode()}"
 }
 
-// The card of a drawer tile with the category's name under it, in the 2x2 cells the page gives it.
+// The card of a drawer tile with the category's name under it, in the 2x2 or 4x2 cells the page gives it.
 @SuppressLint("ViewConstructor")
 internal class HomeTileView(
     context: Context,
@@ -65,6 +65,10 @@ internal class HomeTileView(
 
     private val card = CategoryTileCard(context)
     private val name = TextView(context)
+
+    // How many times wider than high the card is: a 4x2 tile shows the drawer's double one.
+    private val wide = item.spanX > HomeTiles.SPAN
+    private val ratio = if (wide) 2 else 1
 
     init {
         val prefs = viewModel.state.value.prefs
@@ -90,7 +94,9 @@ internal class HomeTileView(
             edits = CategoryEdits({ _, _ -> }, { _, _ -> }, {}, {})
         )
         val icons = CategoryIcons(viewModel.appCatalog()) { icon, _ -> icon }
-        card.bind(CategoryLayout.tile(apps), icons, taps, open, hold)
+        val slots = if (wide) TileSlots.double() else TileSlots.normal(CategoryLayout.LARGE_SLOTS)
+        card.setSlots(slots)
+        card.bind(CategoryLayout.tile(apps, slots), icons, taps, open, hold)
 
         listOf<View>(this, name).forEach { view ->
             view.setOnClickListener(open)
@@ -101,7 +107,7 @@ internal class HomeTileView(
         addView(name)
     }
 
-    // The page gives the exact size of the 2x2 cells; the card is as wide as that and the name leave room for.
+    // The page gives the exact size of the cells; the card is as wide as that and the name leave room for.
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val height = MeasureSpec.getSize(heightMeasureSpec)
@@ -111,7 +117,7 @@ internal class HomeTileView(
             MeasureSpec.makeMeasureSpec(height, MeasureSpec.AT_MOST)
         )
         val inset = (INSET_DP * resources.displayMetrics.density).toInt()
-        val side = minOf(width - 2 * inset, height - name.measuredHeight - 2 * inset).coerceAtLeast(0)
+        val side = minOf(width - 2 * inset, (height - name.measuredHeight - 2 * inset) * ratio).coerceAtLeast(0)
         card.measure(
             MeasureSpec.makeMeasureSpec(side, MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)

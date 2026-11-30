@@ -1429,6 +1429,12 @@ class LiveDragController(
         )
     }
 
+    // Fork: a widget lands on its cells, inset by its padding; a category's tile on its cells, with none.
+    private fun landsOnCells(item: LauncherItem): Boolean = item.itemType == ItemType.WIDGET || item.isCategoryTile
+
+    private fun cellsPaddingDp(item: LauncherItem): Int =
+        if (item.isCategoryTile) 0 else viewModel.widgetPaddingDp(item)
+
     // Where the settle flies to: the icon's box where the canvas will lay it
     // out, or the widget's cells inset by the widget padding.
     private fun settleRectOnCanvas(canvas: View, payload: DragPayload, p: FloatArray, prefs: LauncherPrefs): RectF {
@@ -1437,14 +1443,15 @@ class LiveDragController(
         val widget = when (payload) {
             is DragPayload.NewWidget -> payload.spanX to payload.spanY
             is DragPayload.ExistingItem -> itemById(payload.itemId)
-                ?.takeIf { it.itemType == ItemType.WIDGET }?.let { it.spanX to it.spanY }
+                ?.takeIf(::landsOnCells) // Fork
+                ?.let { it.spanX to it.spanY }
             is DragPayload.DrawerApp, is DragPayload.DrawerShortcut, is DragPayload.DrawerFolder,
             is DragPayload.NewShortcut -> null
         }
         if (widget != null) {
             // A placed widget keeps its own padding; a new one has the setting's.
             val paddingDp = (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }
-                ?.let(viewModel::widgetPaddingDp) ?: prefs.widgetPadding
+                ?.let(::cellsPaddingDp) ?: prefs.widgetPadding
             val inset = context.dp(paddingDp)
             // The cells the drop takes, as the hover outlined them: a placed
             // widget may sit on half cells.
