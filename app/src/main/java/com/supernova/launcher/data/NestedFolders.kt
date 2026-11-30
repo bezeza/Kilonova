@@ -32,8 +32,11 @@ object NestedFolders {
     // Whether `moving` may go into folder `folderId`: an app or a shortcut
     // always, a folder when it isn't that folder and doesn't hold it.
     fun canHold(items: List<LauncherItem>, folderId: String, moving: LauncherItem): Boolean = when (moving.itemType) {
-        ItemType.APP, ItemType.SHORTCUT -> true
-        ItemType.FOLDER -> moving.id != folderId && contents(items, moving.id).none { it.id == folderId }
+        // Fork: nothing goes into a category's tile.
+        ItemType.APP, ItemType.SHORTCUT -> items.none { it.id == folderId && it.categoryId != null }
+        // Fork: a category's tile goes into no folder.
+        ItemType.FOLDER -> moving.id != folderId && moving.categoryId == null &&
+            contents(items, moving.id).none { it.id == folderId }
         ItemType.WIDGET -> false
     }
 
@@ -57,7 +60,9 @@ object NestedFolders {
             val held = kept.mapNotNullTo(HashSet()) { item ->
                 item.folderId.takeIf { item.container == ContainerType.FOLDER }
             }
-            val empty = kept.filter { it.itemType == ItemType.FOLDER && it.id !in held }.mapTo(HashSet()) { it.id }
+            // Fork: a category's tile holds nothing by design.
+            val empty = kept.filter { it.itemType == ItemType.FOLDER && it.categoryId == null && it.id !in held }
+                .mapTo(HashSet()) { it.id }
             if (empty.isEmpty()) return kept
             kept = kept.filterNot { it.id in empty }
         }

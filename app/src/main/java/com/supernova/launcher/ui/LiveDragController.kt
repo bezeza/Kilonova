@@ -38,6 +38,7 @@ import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.databinding.ActivityLauncherBinding
+import com.supernova.launcher.fork.categories.isCategoryTile
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.widget.WidgetResizeFrame
 import com.supernova.launcher.widget.WidgetSizing
@@ -837,7 +838,11 @@ class LiveDragController(
     // What the add sheet hands out (a widget, a shortcut row) goes to the
     // home screen only, as does a placed widget.
     private fun dockable(payload: DragPayload): Boolean =
-        !isWidgetPayload(payload) && payload !is DragPayload.NewShortcut
+        !isWidgetPayload(payload) && payload !is DragPayload.NewShortcut && !isCategoryTilePayload(payload)
+
+    // Fork: a category's tile stays on the pages, and is drawn from its whole view as it is dragged.
+    private fun isCategoryTilePayload(payload: DragPayload): Boolean =
+        (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }?.isCategoryTile == true
 
     // What the drag layer carries: an icon drawn at the size it is seen (the
     // picture starts exactly over it), a widget's own frame, or a picker
@@ -862,7 +867,7 @@ class LiveDragController(
         }
         is DragPayload.ExistingItem -> {
             val item = itemById(payload.itemId)
-            if (item?.itemType == ItemType.WIDGET) {
+            if (item?.itemType == ItemType.WIDGET || item?.isCategoryTile == true) { // Fork: the tile too
                 if (anchor.width > 0 && anchor.height > 0) {
                     // A snapshot ignores the host view's outline clip, so the
                     // corner radius is cut into the picture by hand.
@@ -1316,7 +1321,11 @@ class LiveDragController(
         // and the fly-back alone didn't say why.
         val overDock = aimedAtDock(rawX.toInt(), rawY.toInt())
         if (overDock && !dockable(payload)) {
-            val why = if (isWidgetPayload(payload)) R.string.widget_not_in_dock else R.string.shortcut_not_in_dock
+            val why = when {
+                isWidgetPayload(payload) -> R.string.widget_not_in_dock
+                isCategoryTilePayload(payload) -> R.string.fork_home_tile_not_in_dock // Fork
+                else -> R.string.shortcut_not_in_dock
+            }
             android.widget.Toast.makeText(context, why, android.widget.Toast.LENGTH_SHORT).show()
         }
         // Nowhere to land: an item flies back to where it came from; a drawer
@@ -1420,6 +1429,12 @@ class LiveDragController(
         )
     }
 
+    // Fork: a widget lands on its cells, inset by its padding; a category's tile on its cells, with none.
+    private fun landsOnCells(item: LauncherItem): Boolean = item.itemType == ItemType.WIDGET || item.isCategoryTile
+
+    private fun cellsPaddingDp(item: LauncherItem): Int =
+        if (item.isCategoryTile) 0 else viewModel.widgetPaddingDp(item)
+
     // Where the settle flies to: the icon's box where the canvas will lay it
     // out, or the widget's cells inset by the widget padding.
     private fun settleRectOnCanvas(canvas: View, payload: DragPayload, p: FloatArray, prefs: LauncherPrefs): RectF {
@@ -1428,14 +1443,15 @@ class LiveDragController(
         val widget = when (payload) {
             is DragPayload.NewWidget -> payload.spanX to payload.spanY
             is DragPayload.ExistingItem -> itemById(payload.itemId)
-                ?.takeIf { it.itemType == ItemType.WIDGET }?.let { it.spanX to it.spanY }
+                ?.takeIf(::landsOnCells) // Fork
+                ?.let { it.spanX to it.spanY }
             is DragPayload.DrawerApp, is DragPayload.DrawerShortcut, is DragPayload.DrawerFolder,
             is DragPayload.NewShortcut -> null
         }
         if (widget != null) {
             // A placed widget keeps its own padding; a new one has the setting's.
             val paddingDp = (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }
-                ?.let(viewModel::widgetPaddingDp) ?: prefs.widgetPadding
+                ?.let(::cellsPaddingDp) ?: prefs.widgetPadding
             val inset = context.dp(paddingDp)
             // The cells the drop takes, as the hover outlined them: a placed
             // widget may sit on half cells.

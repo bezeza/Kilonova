@@ -180,6 +180,9 @@ class HomeEditController(
         isOpen = true
         val ov = overlay ?: ViewEditModeBinding.bind(binding.editModeStub.inflate()).also { inflated ->
             overlay = inflated
+            // Fork: add a category's tile from here.
+            com.supernova.launcher.fork.categories.HomeTileHome
+                .addEditChip(activity, inflated.editChips, viewModel, ::exit)
             inflated.editHomeMarker.setOnClickListener {
                 // The slot isn't a page to make home.
                 if (host.onAddPage()) return@setOnClickListener

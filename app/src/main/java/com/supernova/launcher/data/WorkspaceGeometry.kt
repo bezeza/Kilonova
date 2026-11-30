@@ -115,7 +115,12 @@ object WorkspaceGeometry {
         val rect = itemRect(item, cols, rows)
         val widget = item.itemType == ItemType.WIDGET
         // An icon keeps its span: a large icon stays large on a new grid.
-        val spanX = if (widget) ceil(rect.right - rect.left - EPSILON).toInt().coerceIn(1, cols) else item.spanX
+        // Fork: a wide category tile narrows on a grid it doesn't fit (HomeTiles.spanOn).
+        val spanX = if (widget) {
+            ceil(rect.right - rect.left - EPSILON).toInt().coerceIn(1, cols)
+        } else {
+            com.supernova.launcher.fork.categories.HomeTiles.spanOn(item, cols)
+        }
         val spanY = if (widget) ceil(rect.bottom - rect.top - EPSILON).toInt().coerceIn(1, rows) else item.spanY
         fun free(cell: Pair<Int, Int>): Boolean {
             val area = cellRect(cell.first, cell.second, spanX, spanY)
@@ -132,7 +137,9 @@ object WorkspaceGeometry {
         }
         val near = (rect.left + rect.right) / 2f to (rect.top + rect.bottom) / 2f
         val cell = stayed?.takeIf(::free) ?: nearest(near, spanX to spanY, cols, rows, ::free) ?: return item
-        return placedOn(item, cellRect(cell.first, cell.second, spanX, spanY), cols, rows)
+        // Fork: with the width it is placed at.
+        val sized = if (spanX == item.spanX || widget) item else item.copy(spanX = spanX)
+        return placedOn(sized, cellRect(cell.first, cell.second, spanX, spanY), cols, rows)
     }
 
     private fun placedOn(item: LauncherItem, area: CellRect, cols: Int, rows: Int): LauncherItem {
