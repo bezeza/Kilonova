@@ -147,8 +147,6 @@
     <string name="fork_home_tile_added">The category tile is on the home screen</string>
     <string name="fork_home_tile_empty">Empty</string>
     <string name="fork_home_tile_not_in_dock">A category tile stays on the home screen pages</string>
-    <string name="fork_home_tile_wide">Wide · 4×2</string>
-    <string name="fork_home_tile_normal">Normal · 2×2</string>
     <string name="fork_edit_chip_category">Category</string>
     <string name="fork_pick_category">Which category to add?</string>
 </resources>

@@ -36,6 +36,9 @@ internal class MenuRow(val label: String, @DrawableRes val icon: Int, val onClic
 // The side in pixels of a button of the menu's rows of icons: [SIZE_ICON_DP], or less where [count] of them
 // would not fit the screen's width.
 private const val SIZE_ICON_DP = 48f
+private const val ACTIVE_ALPHA = 0x33
+private const val ALPHA_SHIFT = 24
+private const val COLOR_MASK = 0xFFFFFF
 private const val SCREEN_MARGIN_DP = 8f
 private const val MENU_PAD_DP = 8f
 
@@ -48,6 +51,8 @@ private fun buttonSide(context: Context, count: Int): Int {
 // The menu of a tile: the sizes it can have as a row of icons, the one it has marked in the accent colour, and under
 // them the things to do with it. It is a window over the list that does not take the finger: the touch that opened it
 // goes on, and a move of it takes the tile off to be dragged ([MosaicDrag]), which closes the menu.
+// A menu is many small builders, so the count of functions is not a measure of it.
+@Suppress("TooManyFunctions")
 internal class TileMenu(private val context: Context, private val look: TileLook) {
 
     private val density = context.resources.displayMetrics.density
@@ -82,23 +87,10 @@ internal class TileMenu(private val context: Context, private val look: TileLook
             setPadding(dp(PAD_DP), dp(PAD_DP), dp(PAD_DP), dp(PAD_DP))
             minimumWidth = dp(MIN_WIDTH_DP)
         }
-        if (sizes.isNotEmpty()) {
-            content.addView(sizeRow(sizes, current) { size ->
-                dismiss()
-                onSize(size)
-            })
-            sizes.firstOrNull { it.size == current }?.let { choice ->
-                val footprint = CellFlow.footprint(choice.size)
-                val text = context.getString(R.string.fork_menu_caption, choice.label, footprint.w, footprint.h)
-                content.addView(caption(text))
-            }
-            if (layouts.choices.isNotEmpty() || rows.isNotEmpty()) content.addView(divider())
-        }
-        if (layouts.choices.isNotEmpty()) {
-            content.addView(layoutRow(layouts))
-            layouts.choices.firstOrNull { it.count == layouts.current }?.let { content.addView(caption(it.label)) }
-            content.addView(divider())
-        }
+        addChoices(content, current, sizes, layouts, rows.isNotEmpty(), { size ->
+            dismiss()
+            onSize(size)
+        }, ::dismiss)
         rows.forEach { row -> content.addView(rowView(row)) }
         val window = PopupWindow(content, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         // Not focusable: the touches outside it reach the list, where the corner arc of the tile is.
@@ -128,6 +120,52 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         window.showAtLocation(anchor, Gravity.NO_GRAVITY, spot.first, spot.second)
     }
 
+    // The sizes and layouts alone, for a menu that is not this one (the home screen's). [onPicked] closes it.
+    fun choices(
+        current: CategorySize,
+        sizes: List<SizeChoice>,
+        layouts: LayoutRow,
+        onSize: (CategorySize) -> Unit,
+        onPicked: () -> Unit
+    ): View {
+        val content = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(PAD_DP), dp(PAD_DP), dp(PAD_DP), dp(PAD_DP))
+        }
+        addChoices(content, current, sizes, layouts, true, { size ->
+            onPicked()
+            onSize(size)
+        }, onPicked)
+        return content
+    }
+
+    // The row of sizes with the one marked named under it, then the row of layouts; [more] when rows follow.
+    @Suppress("LongParameterList") // What the two rows are made of, each part used once.
+    private fun addChoices(
+        content: LinearLayout,
+        current: CategorySize,
+        sizes: List<SizeChoice>,
+        layouts: LayoutRow,
+        more: Boolean,
+        onSize: (CategorySize) -> Unit,
+        onLayoutPicked: () -> Unit
+    ) {
+        if (sizes.isNotEmpty()) {
+            content.addView(sizeRow(sizes, current, onSize))
+            sizes.firstOrNull { it.size == current }?.let { choice ->
+                val footprint = CellFlow.footprint(choice.size)
+                val text = context.getString(R.string.fork_menu_caption, choice.label, footprint.w, footprint.h)
+                content.addView(caption(text))
+            }
+            if (layouts.choices.isNotEmpty() || more) content.addView(divider())
+        }
+        if (layouts.choices.isNotEmpty()) {
+            content.addView(layoutRow(layouts, onLayoutPicked))
+            layouts.choices.firstOrNull { it.count == layouts.current }?.let { content.addView(caption(it.label)) }
+            content.addView(divider())
+        }
+    }
+
     fun dismiss() {
         popup?.dismiss()
         popup = null
@@ -145,7 +183,7 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         return row
     }
 
-    private fun layoutRow(layouts: LayoutRow): View {
+    private fun layoutRow(layouts: LayoutRow, onPicked: () -> Unit): View {
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -153,7 +191,7 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         val button = buttonSide(context, layouts.choices.size)
         layouts.choices.forEach { choice ->
             row.addView(iconButton(choice.icon, choice.label, choice.count == layouts.current, button) {
-                dismiss()
+                onPicked()
                 layouts.onPick(choice.count)
             })
         }
@@ -181,18 +219,12 @@ internal class TileMenu(private val context: Context, private val look: TileLook
             imageTintList = ColorStateList.valueOf(if (active) look.accent else look.menuText)
             val pad = button / PAD_DIVISOR
             setPadding(pad, pad, pad, pad)
-            if (active) background = activeBackground()
+            if (active) background = activeBackground(look.accent)
             contentDescription = label
             TooltipCompat.setTooltipText(this, label)
             setOnClickListener { onClick() }
             layoutParams = LinearLayout.LayoutParams(button, button)
         }
-
-    // The round wash of the accent behind the size the tile has.
-    private fun activeBackground() = GradientDrawable().apply {
-        shape = GradientDrawable.OVAL
-        setColor((look.accent and COLOR_MASK) or (ACTIVE_ALPHA shl ALPHA_SHIFT))
-    }
 
     private fun divider(): View = View(context).apply {
         setBackgroundColor((DIVIDER_ALPHA shl ALPHA_SHIFT) or (look.menuText and COLOR_MASK))
@@ -247,9 +279,12 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         const val ROW_ICON_DP = 22f
         const val ROW_GAP_DP = 16f
         const val ROW_TEXT_SP = 16f
-        const val ACTIVE_ALPHA = 0x33
         const val DIVIDER_ALPHA = 0x33
-        const val ALPHA_SHIFT = 24
-        const val COLOR_MASK = 0xFFFFFF
     }
+}
+
+// The round wash of the accent behind the size the tile has.
+private fun activeBackground(accent: Int) = GradientDrawable().apply {
+    shape = GradientDrawable.OVAL
+    setColor((accent and COLOR_MASK) or (ACTIVE_ALPHA shl ALPHA_SHIFT))
 }

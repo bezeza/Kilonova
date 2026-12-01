@@ -117,7 +117,7 @@ class HomeTilesTest {
     }
 
     private fun widened(vararg items: LauncherItem, cols: Int = 4, rows: Int = 4) =
-        HomeTiles.resized(LauncherModel(items = items.toList()), "t", true, cols, rows)
+        HomeTiles.resized(LauncherModel(items = items.toList()), "t", CategorySize.WIDE, cols, rows)
 
     private fun LauncherModel.item(id: String) = items.single { it.id == id }
 
@@ -126,7 +126,7 @@ class HomeTilesTest {
         val wide = widened(tile().copy(cellX = 2))!!
         assertEquals(4 to 2, wide.item("t").let { it.spanX to it.spanY })
         assertEquals("pulled inside the grid", 0, wide.item("t").cellX)
-        val back = HomeTiles.resized(wide, "t", false, 4, 4)!!
+        val back = HomeTiles.resized(wide, "t", CategorySize.NORMAL, 4, 4)!!
         assertEquals(2 to 2, back.item("t").let { it.spanX to it.spanY })
     }
 
@@ -142,7 +142,7 @@ class HomeTilesTest {
         val below = (0 until 4).map { app("a$it", it, 2) }.toTypedArray()
         assertNull(widened(tile(), app("x", 2, 0), app("y", 2, 1), app("z", 3, 0), app("w", 3, 1), *below, rows = 3))
         assertNull(widened(tile(), cols = 3))
-        assertNull(HomeTiles.resized(LauncherModel(items = listOf(app("t"))), "t", true, 4, 4))
+        assertNull(HomeTiles.resized(LauncherModel(items = listOf(app("t"))), "t", CategorySize.WIDE, 4, 4))
     }
 
     @Test
@@ -160,5 +160,31 @@ class HomeTilesTest {
         assertTrue(DeletedCategories<LauncherItem>().gone(HomeTiles.live(setOf("work"), true), named).isEmpty())
         val off = DeletedCategories<LauncherItem>().gone(HomeTiles.live(setOf("work"), false), named)
         assertEquals(listOf("f"), HomeTiles.of(items, off).map { it.id })
+    }
+
+    @Test
+    fun everySizeIsReadBackFromTheCellsItTakes() {
+        val model = LauncherModel(items = listOf(tile()))
+        for (size in CategorySize.entries) {
+            val sized = HomeTiles.resized(model, "t", size, 5, 5)!!.item("t")
+            assertEquals(size, HomeTiles.sizeOf(sized))
+        }
+    }
+
+    @Test
+    fun onlySizesTheGridHasRoomForAreOffered() {
+        assertEquals(
+            setOf(CategorySize.SMALL, CategorySize.HALF, CategorySize.NORMAL),
+            HomeTiles.sizesOn(3, 3).toSet()
+        )
+        assertEquals(CategorySize.entries.toSet(), HomeTiles.sizesOn(4, 4).toSet())
+    }
+
+    @Test
+    fun aStripNarrowsToTwoCellsAndTheLargeCountIsKept() {
+        val strip = HomeTiles.resized(LauncherModel(items = listOf(tile().copy(tileLarge = 5))), "t",
+            CategorySize.STRIP, 5, 5)!!
+        assertEquals(5, HomeTiles.optionsOf(strip.item("t")).large)
+        assertEquals(2, WorkspaceGeometry.fitted(strip, 3, 5).item("t").spanX)
     }
 }

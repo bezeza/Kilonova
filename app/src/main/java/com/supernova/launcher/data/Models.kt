@@ -109,7 +109,9 @@ data class LauncherItem(
     val appEdit: AppOverride? = null,
     // Fork: FOLDER items only, a drawer category's tile on the home screen (fork/categories/HomeTiles):
     // the category's id. Such a folder has no members of its own.
-    val categoryId: String? = null
+    val categoryId: String? = null,
+    // Fork: category tiles only, how many large icons a tile of a size with a choice has; null = the default.
+    val tileLarge: Int? = null
 )
 
 // Per-app customization, keyed "userSerial/pkg/cls" in LauncherModel: the
