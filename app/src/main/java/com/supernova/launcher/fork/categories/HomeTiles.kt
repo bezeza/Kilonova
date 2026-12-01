@@ -89,6 +89,17 @@ internal object HomeTiles {
     fun spanOn(item: LauncherItem, cols: Int): Int =
         if (item.isCategoryTile && item.spanX > cols) minOf(SPAN, cols) else item.spanX
 
+    // The cells to try for an item on a grid of [cols] columns, best first: its own (narrowed, spanOn), and for a
+    // tile then the smaller sizes, the largest first, so that one with no room shrinks instead of lying over others.
+    fun shapesOn(item: LauncherItem, cols: Int): List<Pair<Int, Int>> {
+        val own = spanOn(item, cols) to item.spanY
+        if (!item.isCategoryTile) return listOf(own)
+        val smaller = CategorySize.entries.map { CellFlow.footprint(it).let { cells -> cells.w to cells.h } }
+            .filter { (w, h) -> w <= own.first && h <= own.second && (w to h) != own }
+            .sortedByDescending { (w, h) -> w * h }
+        return listOf(own) + smaller
+    }
+
     // A tile of the category, not yet in a place.
     fun tile(itemId: String, categoryId: String, label: String): LauncherItem = LauncherItem(
         id = itemId,
