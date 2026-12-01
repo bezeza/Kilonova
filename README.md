@@ -4,9 +4,9 @@
 
 **🇺🇦 [Українською](#-українською) · 🇷🇺 [По-русски](#-по-русски) · 🇬🇧 [In English](#-in-english)**
 
-<img src="docs/screenshots/1-mosaic.png" width="19%" alt="Mosaic of category tiles"> <img src="docs/screenshots/2-drag-block.png" width="19%" alt="Dragging a block of four small tiles"> <img src="docs/screenshots/3-tile-menu.png" width="19%" alt="Tile menu with sizes"> <img src="docs/screenshots/4-open-category.png" width="19%" alt="An open category with big icons"> <img src="docs/screenshots/5-pick-large-icons.png" width="19%" alt="Choosing large icons">
+<img src="docs/screenshots/1-mosaic.png" width="13.5%" alt="Mosaic of category tiles"> <img src="docs/screenshots/2-drag-block.png" width="13.5%" alt="Dragging a block of four small tiles"> <img src="docs/screenshots/3-tile-menu.png" width="13.5%" alt="Tile menu with sizes"> <img src="docs/screenshots/4-open-category.png" width="13.5%" alt="An open category with big icons"> <img src="docs/screenshots/5-pick-large-icons.png" width="13.5%" alt="Choosing large icons"> <img src="docs/screenshots/6-home-tiles.png" width="13.5%" alt="Category tiles of different sizes on the home screen"> <img src="docs/screenshots/7-tile-sizes.png" width="13.5%" alt="A home tile's menu: sizes, large icons, Fill the screen, and the corner to drag">
 
-*Mosaic · block drag · tile menu · open category · large icons*
+*Mosaic · block drag · tile menu · open category · large icons · tiles on the home screen · any tile size*
 
 **No ads. No tracking. Open source.** AGPL-3.0 · Telegram **[@Bezeza](https://t.me/Bezeza)** · 💛 **[Monobank jar](https://send.monobank.ua/jar/8Hqt4ZL4oD)**
 
