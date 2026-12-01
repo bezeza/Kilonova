@@ -187,4 +187,46 @@ class HomeTilesTest {
         assertEquals(5, HomeTiles.optionsOf(strip.item("t")).large)
         assertEquals(2, WorkspaceGeometry.fitted(strip, 3, 5).item("t").spanX)
     }
+
+    // A page of [cols] x [rows] cells, all taken by icons but the [free] ones.
+    private fun icons(cols: Int, rows: Int, vararg free: Pair<Int, Int>) =
+        (0 until cols).flatMap { x -> (0 until rows).map { y -> x to y } }
+            .filter { it !in free }
+            .map { (x, y) -> app("a$x$y", x, y) }
+
+    private fun LauncherModel.overlapping(): List<String> {
+        val cells = items.flatMap { item ->
+            (item.cellX until item.cellX + item.spanX).flatMap { x ->
+                (item.cellY until item.cellY + item.spanY).map { y -> Triple(item.page, x, y) to item.id }
+            }
+        }
+        return cells.groupBy({ it.first }, { it.second }).values.filter { it.size > 1 }.flatten()
+    }
+
+    @Test
+    fun aTileWithNoRoomForItsSizeShrinksRatherThanLieOverIcons() {
+        // Two cells side by side are all that is left: the 2x2 tile, set on a wider grid, takes them as 2x1.
+        val wide = tile().copy(cellX = 2, cellY = 2)
+        val model = LauncherModel(items = icons(3, 3, 0 to 2, 1 to 2) + wide)
+        val shown = WorkspaceGeometry.fitted(model, 3, 3)
+        assertEquals(2 to 1, shown.item("t").let { it.spanX to it.spanY })
+        assertEquals(emptyList<String>(), shown.overlapping())
+        assertEquals("the stored size stays", 2, model.item("t").spanY)
+    }
+
+    @Test
+    fun aMisfitTileGivesWayToTheIconsThatCannotShrink() {
+        // The tile comes first in reading order and would take the cells the last icon needs.
+        val wide = HomeTiles.resized(LauncherModel(items = listOf(tile())), "t", CategorySize.WIDE, 4, 4)!!.items
+        val model = LauncherModel(items = wide + icons(3, 3, 0 to 0, 1 to 0, 0 to 1, 1 to 1) + app("z", 3, 3))
+        val shown = WorkspaceGeometry.fitted(model, 3, 3)
+        assertEquals(emptyList<String>(), shown.overlapping())
+    }
+
+    @Test
+    fun aTileOnAPageWithoutASingleFreeCellStaysAsItWas() {
+        val stuck = tile().copy(cellX = 3, cellY = 3)
+        val model = LauncherModel(items = icons(3, 3) + stuck)
+        assertEquals(stuck, WorkspaceGeometry.fitted(model, 3, 3).item("t"))
+    }
 }
