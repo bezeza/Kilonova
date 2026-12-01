@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The window's home tile corner: the arc offered and the drag of it (fork/categories/HomeTileCorner). -->
+    <item name="fork_tag_tile_corner" type="id" />
+</resources>

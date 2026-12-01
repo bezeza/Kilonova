@@ -364,6 +364,9 @@ class LiveDragController(
                 activeItemPopup?.makeModal()
             }
         }
+        // Fork: the corner of a home tile whose menu is up resizes it.
+        val corner = com.supernova.launcher.fork.categories.HomeTileCorner
+        if (window == null && corner.route(dragLayer.rootView, ev)) return true
         // A drag still inside its own window owns the stream the same way.
         windowDrag?.let { state ->
             if (state.window === window) routeWindowDrag(state, ev)

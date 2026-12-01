@@ -245,6 +245,21 @@ class SupernovaPopupMenu(
 
     val hasRows: Boolean get() = rowCount > 0
 
+    // Fork: a box of the window the menu keeps clear of: a home tile's resize arc.
+    var keepClear: android.graphics.Rect? = null
+
+    // Fork: [action] once the menu is off the screen, beside whatever the dismiss listener does.
+    fun doOnClosed(action: () -> Unit) {
+        popup.contentView.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) = Unit
+
+            override fun onViewDetachedFromWindow(v: View) {
+                v.removeOnAttachStateChangeListener(this)
+                action()
+            }
+        })
+    }
+
     fun setOnDismissListener(listener: (() -> Unit)?) {
         popup.setOnDismissListener(listener?.let { PopupWindow.OnDismissListener(it) })
     }
@@ -507,10 +522,21 @@ class SupernovaPopupMenu(
         // long-press). The card fills the window, so its coordinates are the
         // window's too.
         val appWindow = (context as? android.app.Activity)?.window?.decorView ?: anchor
-        popup.showAtLocation(
-            appWindow, Gravity.NO_GRAVITY, cardLeft - pad,
-            cardTop.coerceAtLeast(edge) - pad
+        // Fork: off keepClear, by the gutter too, which takes touches of its own.
+        // A menu that opens under its anchor goes further down rather than flipping over it, where it still fits.
+        val under = keepClear?.let { it.bottom + pad }
+            ?.takeIf { cardTop > location[1] && it + cardHeight <= window.height - navBar - edge }
+        val top = under?.let { maxOf(it, cardTop) } ?: cardTop.coerceAtLeast(edge)
+        val (x, y) = com.supernova.launcher.fork.categories.MenuSpot.place(
+            com.supernova.launcher.fork.categories.MenuSpot.Box(cardLeft, top, cardLeft + cardWidth, top + cardHeight),
+            keepClear?.let {
+                com.supernova.launcher.fork.categories.MenuSpot.Box(
+                    it.left - pad, it.top - pad, it.right + pad, it.bottom + pad
+                )
+            },
+            com.supernova.launcher.fork.categories.MenuSpot.Room(window.width, window.height - navBar, edge, 0)
         )
+        popup.showAtLocation(appWindow, Gravity.NO_GRAVITY, x - pad, y - pad)
         return this
     }
 
