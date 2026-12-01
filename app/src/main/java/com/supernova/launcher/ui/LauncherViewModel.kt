@@ -191,6 +191,11 @@ class LauncherViewModel(
     // the shared catalog.
     private val appChangeListener: (AppChange) -> Unit
 
+    // Fork: declared above the init blocks. The startup scan they launch reads it on a worker thread, and a
+    // property declared below them could still be null when the scan got there (a crash at launch, seen as an NPE in
+    // runStartupScan on a CI emulator).
+    private val appListCache by lazy { com.supernova.launcher.data.AppListCache(getApplication()) }
+
     init {
         // The one place the app list is enumerated. A single collector makes
         // the scans single-file and ordered: before this, every package
@@ -470,8 +475,6 @@ class LauncherViewModel(
         pruneUninstalled(apps)
         catalog.warmIcons(apps)
     }
-
-    private val appListCache by lazy { com.supernova.launcher.data.AppListCache(getApplication()) }
 
     // Catching up on uninstalls the launcher missed (its process was gone
     // when the app went): an item whose app is no longer installed goes, as
