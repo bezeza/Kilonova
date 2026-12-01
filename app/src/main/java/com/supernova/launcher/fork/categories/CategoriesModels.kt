@@ -33,7 +33,9 @@ class CategoriesData(
     val loose: List<LaunchableApp>,
     val recent: List<LaunchableApp>,
     val look: TileLook,
-    val settings: CategorySettings = CategorySettings()
+    val settings: CategorySettings = CategorySettings(),
+    // The newest installs that are nowhere yet, by appKey: they get the "+" (WhereToPut).
+    val unplaced: Set<String> = emptySet()
 )
 
 // Each category's own settings by folder id, the categories taken off the
@@ -80,7 +82,9 @@ class CategoryEdits(
     val onRecentApp: (View, LaunchableApp) -> Unit = { _, _ -> },
     val onRecentReset: () -> Unit = {},
     // "Add to home screen" in a category's tile menu: its tile on the home screen.
-    val onToHome: (DrawerGroup) -> Unit = {}
+    val onToHome: (DrawerGroup) -> Unit = {},
+    // The "+" on a newest install that is nowhere yet: ask where it goes.
+    val onPlaceApp: (View, LaunchableApp) -> Unit = { _, _ -> }
 )
 
 internal fun appKey(app: LaunchableApp): String = "${app.userSerial}/${app.packageName}/${app.className}"
