@@ -77,7 +77,8 @@ object WorkspaceGeometry {
                 val taken = model.items
                     .filter { it.container == ContainerType.WORKSPACE && it.page == page && it.id !in misfitIds }
                     .mapTo(ArrayList()) { itemRect(it, cols, rows) }
-                items.sortedWith(compareBy({ it.cellY }, { it.cellX })).forEach { item ->
+                // Fork: category tiles last, since they alone can shrink to what is left (HomeTiles.shapesOn).
+                items.sortedWith(compareBy({ it.categoryId != null }, { it.cellY }, { it.cellX })).forEach { item ->
                     val fit = refit(item, taken, cols, rows)
                     placed[item.id] = fit
                     taken += itemRect(fit, cols, rows)
@@ -113,15 +114,30 @@ object WorkspaceGeometry {
 
     private fun refit(item: LauncherItem, taken: List<CellRect>, cols: Int, rows: Int): LauncherItem {
         val rect = itemRect(item, cols, rows)
-        val widget = item.itemType == ItemType.WIDGET
-        // An icon keeps its span: a large icon stays large on a new grid.
-        // Fork: a wide category tile narrows on a grid it doesn't fit (HomeTiles.spanOn).
-        val spanX = if (widget) {
-            ceil(rect.right - rect.left - EPSILON).toInt().coerceIn(1, cols)
+        // Fork: a category tile narrows on a grid it doesn't fit, and shrinks where it has no room.
+        val shapes = if (item.itemType == ItemType.WIDGET) {
+            listOf(
+                ceil(rect.right - rect.left - EPSILON).toInt().coerceIn(1, cols) to
+                    ceil(rect.bottom - rect.top - EPSILON).toInt().coerceIn(1, rows)
+            )
         } else {
-            com.supernova.launcher.fork.categories.HomeTiles.spanOn(item, cols)
+            // An icon keeps its span: a large icon stays large on a new grid.
+            com.supernova.launcher.fork.categories.HomeTiles.shapesOn(item, cols)
         }
-        val spanY = if (widget) ceil(rect.bottom - rect.top - EPSILON).toInt().coerceIn(1, rows) else item.spanY
+        return shapes.firstNotNullOfOrNull { refitAs(item, it, taken, cols, rows) } ?: item
+    }
+
+    // The item on [shape] cells, in its old place or the nearest free one; null where there is none.
+    private fun refitAs(
+        item: LauncherItem,
+        shape: Pair<Int, Int>,
+        taken: List<CellRect>,
+        cols: Int,
+        rows: Int
+    ): LauncherItem? {
+        val rect = itemRect(item, cols, rows)
+        val widget = item.itemType == ItemType.WIDGET
+        val (spanX, spanY) = shape
         fun free(cell: Pair<Int, Int>): Boolean {
             val area = cellRect(cell.first, cell.second, spanX, spanY)
             return inBounds(area, cols, rows) && taken.none { overlaps(it, area) }
@@ -136,9 +152,9 @@ object WorkspaceGeometry {
             else -> null
         }
         val near = (rect.left + rect.right) / 2f to (rect.top + rect.bottom) / 2f
-        val cell = stayed?.takeIf(::free) ?: nearest(near, spanX to spanY, cols, rows, ::free) ?: return item
-        // Fork: with the width it is placed at.
-        val sized = if (spanX == item.spanX || widget) item else item.copy(spanX = spanX)
+        val cell = stayed?.takeIf(::free) ?: nearest(near, spanX to spanY, cols, rows, ::free) ?: return null
+        // Fork: with the size it is placed at.
+        val sized = if (widget) item else item.copy(spanX = spanX, spanY = spanY)
         return placedOn(sized, cellRect(cell.first, cell.second, spanX, spanY), cols, rows)
     }
 
