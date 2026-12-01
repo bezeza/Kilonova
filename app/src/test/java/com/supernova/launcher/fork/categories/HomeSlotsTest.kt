@@ -1,0 +1,61 @@
+package com.supernova.launcher.fork.categories
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+// The icons of a home tile on a grid with tall cells.
+class HomeSlotsTest {
+
+    private fun normal(large: Int = 3) = CategoryOptions(size = CategorySize.NORMAL, large = large)
+
+    @Test
+    fun aTallCardGetsMoreRowsAndASquareOneKeepsItsLayout() {
+        assertEquals(4 to 6, HomeSlots.grid(normal(), 2, 500, 800))
+        assertNull(HomeSlots.grid(normal(), 2, 500, 500))
+        assertNull(HomeSlots.grid(normal(), 2, 500, 560))
+        assertNull(HomeSlots.grid(CategoryOptions(size = CategorySize.SMALL), 1, 200, 600))
+        assertNull(HomeSlots.grid(CategoryOptions(size = CategorySize.TALL), 2, 500, 1000))
+    }
+
+    @Test
+    fun theLargeIconsStandOnTopAndEveryOtherCellLaunches() {
+        val slots = HomeSlots.of(4, 6, 1, 10)
+        assertEquals("one large and the twenty other cells", 21, TileSlots.largeCount(slots))
+        assertEquals(0, TileSlots.miniCount(slots))
+        assertEquals(2f / 6f, slots.first().size, 0.001f)
+        assertEquals(4f / 6f, TileSlots.contentWidth(slots), 0.001f)
+    }
+
+    @Test
+    fun appsLeftOverGetACornerInTheLastCell() {
+        val slots = HomeSlots.of(4, 6, 0, 40)
+        assertEquals(23, TileSlots.largeCount(slots))
+        assertEquals(4, TileSlots.miniCount(slots))
+        val corner = slots.last()
+        assertEquals(1f, corner.y + corner.size, 0.001f)
+        assertEquals(4f / 6f, corner.x + corner.size, 0.001f)
+    }
+
+    @Test
+    fun noSlotsLieOverOneAnother() {
+        for (large in 0..3) {
+            val slots = HomeSlots.of(4, 5, large, 99)
+            slots.forEachIndexed { index, a ->
+                slots.drop(index + 1).forEach { b ->
+                    val apart = a.x + a.size <= b.x + 0.001f || b.x + b.size <= a.x + 0.001f ||
+                        a.y + a.size <= b.y + 0.001f || b.y + b.size <= a.y + 0.001f
+                    assertTrue("large=$large", apart)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun onlyAsManyLargeIconsAsHaveRoom() {
+        assertEquals("one row has no room for two by two", 4, TileSlots.largeCount(HomeSlots.of(4, 1, 3, 4)))
+        assertEquals(1f / 1f, HomeSlots.of(4, 1, 3, 4).first().size, 0.001f)
+        assertEquals(2 + 4, TileSlots.largeCount(HomeSlots.of(4, 3, 3, 4)))
+    }
+}

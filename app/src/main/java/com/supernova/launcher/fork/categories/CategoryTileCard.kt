@@ -21,7 +21,8 @@ import com.supernova.launcher.data.LaunchableApp
 internal class CategoryTileCard(context: Context) : EditableCard(context) {
 
     private val corner = View(context)
-    private val large = List(CategoryLayout.LARGE_MAX) { ImageView(context) }
+    // More are made for a layout that asks for them (a tall home tile's).
+    private val large = MutableList(CategoryLayout.LARGE_MAX) { ImageView(context) }
     private val mini = List(CategoryLayout.MINI_MAX) { ImageView(context) }
     private val shape = GradientDrawable()
     private var slots: List<TileSlots.Slot> = TileSlots.normal(CategoryLayout.LARGE_SLOTS)
@@ -68,6 +69,11 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
     fun setSlots(layout: List<TileSlots.Slot>) {
         if (layout === slots) return
         slots = layout
+        while (large.size < TileSlots.largeCount(layout)) {
+            val view = ImageView(context).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
+            large.add(view)
+            addView(view, indexOfChild(corner))
+        }
         val named = TileSlots.nameShare(layout) > 0f
         name.visibility = if (named) VISIBLE else GONE
         requestLayout()
