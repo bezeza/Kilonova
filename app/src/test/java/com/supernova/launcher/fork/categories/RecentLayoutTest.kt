@@ -41,4 +41,10 @@ class RecentLayoutTest {
         assertEquals(CategorySize.STRIP, RecentLayout.sizeOf(CategoryOptions(size = CategorySize.TALL)))
         assertEquals(CategorySize.WIDE, RecentLayout.sizeOf(CategoryOptions(size = CategorySize.WIDE)))
     }
+
+    @Test
+    fun aRowWithANoteDoesNotShareItsHeightWithOneOfIcons() {
+        val kinds = CategorySize.entries.flatMap { listOf(RecentLayout.kind(it, false), RecentLayout.kind(it, true)) }
+        assertEquals(kinds.size, kinds.toSet().size)
+    }
 }
