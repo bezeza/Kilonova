@@ -23,8 +23,10 @@ internal sealed class CategoryRow(val key: String, val content: String) {
         val apps: List<LaunchableApp>,
         val slots: Int,
         val size: CategorySize = RecentLayout.DEFAULT,
-        val note: String? = null
-    ) : CategoryRow("recent", "$slots:$size:$note:" + apps.joinToString(",") { appKey(it) })
+        val note: String? = null,
+        // The apps that are nowhere yet, by appKey: each wears the "+" (WhereToPut).
+        val unplaced: Set<String> = emptySet()
+    ) : CategoryRow("recent", "$slots:$size:$note:$unplaced:" + apps.joinToString(",") { appKey(it) })
 
     class Tile(val entry: CategoryEntry, val options: CategoryOptions = CategoryOptions()) : CategoryRow(
         "tile/${entry.group.id}",
@@ -375,6 +377,35 @@ internal class CategoriesAdapter(
         private val slots = List(CategoryLayout.RECENT_MAX) { ImageView(context) }
         private val iconSize = dp(context, RECENT_ICON_DP)
 
+        // Each icon in a box of its own, with the "+" of an app that is nowhere yet over its corner.
+        private val badges = slots.map { badge(context) }
+        private val boxes = slots.mapIndexed { index, slot ->
+            FrameLayout(context).apply {
+                addView(slot, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, iconSize))
+                val size = dp(context, BADGE_DP)
+                addView(badges[index], FrameLayout.LayoutParams(size, size, Gravity.CENTER))
+                badges[index].translationX = (iconSize - size) / 2f + dp(context, BADGE_OUT_DP)
+                badges[index].translationY = (iconSize - size) / 2f
+            }
+        }
+
+        private fun badge(context: Context) = ImageView(context).apply {
+            setImageResource(R.drawable.ic_fork_add)
+            val inset = dp(context, BADGE_INSET_DP)
+            setPadding(inset, inset, inset, inset)
+        }
+
+        private fun bindBadge(badge: ImageView, app: LaunchableApp?, marked: Boolean) {
+            badge.visibility = if (app != null && marked) View.VISIBLE else View.GONE
+            if (app == null || !marked) return
+            badge.background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(look.accent)
+            }
+            badge.contentDescription = badge.context.getString(R.string.fork_where_badge, app.label)
+            badge.setOnClickListener { actions.edits.onPlaceApp(it, app) }
+        }
+
         init {
             val column = itemView as LinearLayout
             column.orientation = LinearLayout.VERTICAL
@@ -414,14 +445,16 @@ internal class CategoriesAdapter(
             lines.forEach { it.removeAllViews() }
             slots.forEachIndexed { index, slot ->
                 val line = index / across
-                if (line < rowsOfCard) lines[line].addView(slot, LinearLayout.LayoutParams(0, iconSize, 1f))
+                val box = boxes[index]
+                if (line < rowsOfCard) lines[line].addView(box, LinearLayout.LayoutParams(0, iconSize, 1f))
                 val app = item.apps.getOrNull(index)
                 // Slots past the size's room are not in a row at all.
-                slot.visibility = when {
+                box.visibility = when {
                     line >= rowsOfCard || index >= RecentLayout.capacity(item.size, item.slots) -> View.GONE
                     app == null -> View.INVISIBLE
                     else -> View.VISIBLE
                 }
+                bindBadge(badges[index], app, app != null && appKey(app) in item.unplaced)
                 if (app == null) {
                     icons.clear(slot)
                     slot.setOnClickListener(null)
@@ -571,6 +604,9 @@ internal class CategoriesAdapter(
         const val NOTE_ALPHA = 0.7f
         const val RECENT_CORNER_DP = 24f
         const val RECENT_ICON_DP = 52f
+        const val BADGE_DP = 22f
+        const val BADGE_INSET_DP = 3f
+        const val BADGE_OUT_DP = 3f
         const val HEADER_PADDING_DP = 14f
         const val LOOSE_PADDING_DP = 6f
         const val LOOSE_ICON_DP = 48f

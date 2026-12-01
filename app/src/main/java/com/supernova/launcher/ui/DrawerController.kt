@@ -119,7 +119,7 @@ class DrawerController(
             CategoryEdits(
                 ::placeCategoryLarge, ::changeCategoryOptions, ::addAppsToCategory, ::changeCategoryOrder,
                 ::changeCategoryTiles, ::resetFrequentExcluded, ::newCategory,
-                ::holdRecentApp, ::resetRecentExcluded, ::addCategoryToHome
+                ::holdRecentApp, ::resetRecentExcluded, ::addCategoryToHome, ::placeRecentApp
             )
         ),
         categoryAdapter
@@ -2277,7 +2277,9 @@ class DrawerController(
         )
         val withFrequent = listOfNotNull(frequentTile?.let { it.group to it.apps }) + folders
         val (hiddenFolders, shownFolders) = withFrequent.partition { options[it.first.id]?.hidden == true }
+        val recent = appsForTab(null).filterNot { viewModel.hiddenKey(it) in prefs.recentExcluded }
         return CategoriesData(
+            unplaced = com.supernova.launcher.fork.categories.WhereToPut.unplaced(viewModel, recent),
             categories = shownFolders.map { (group, folderApps) ->
                 val sort = options[group.id]?.sort ?: CategorySort.DRAWER
                 val note = frequentTile?.note?.takeIf { FrequentTile.isFrequent(group.id) }
@@ -2290,7 +2292,7 @@ class DrawerController(
                 prefs.recentExcluded.size
             ),
             loose = apps,
-            recent = appsForTab(null).filterNot { viewModel.hiddenKey(it) in prefs.recentExcluded },
+            recent = recent,
             look = TileLook(
                 textColor = Styles.resolve(binding.root.context, prefs).of(surface).text,
                 backdrop = com.supernova.launcher.ui.theme.StyleConfig.decode(prefs.styleConfig)
@@ -2381,6 +2383,10 @@ class DrawerController(
 
     fun isRecentRowHold(): Boolean = recentHeld
 
+    // Fork: the "+" on a newest install: where it goes (fork/categories/WhereToPut).
+    private fun placeRecentApp(view: View, app: LaunchableApp) =
+        com.supernova.launcher.fork.categories.WhereToPut.show(view.context, viewModel, app)
+
     // Fork: the screen of the Frequent category is open (the app menu then offers to take an app off it).
     fun isFrequentScreenOpen(): Boolean =
         categories.openId == FrequentTile.ID || homeCategories.any { it.openId == FrequentTile.ID }
@@ -2407,7 +2413,7 @@ class DrawerController(
                 CategoryEdits(
                     ::placeCategoryLarge, ::changeCategoryOptions, ::addAppsToCategory, ::changeCategoryOrder,
                     ::changeCategoryTiles, ::resetFrequentExcluded, ::newCategory,
-                    ::holdRecentApp, ::resetRecentExcluded, ::addCategoryToHome
+                    ::holdRecentApp, ::resetRecentExcluded, ::addCategoryToHome, ::placeRecentApp
                 )
             ),
             cells

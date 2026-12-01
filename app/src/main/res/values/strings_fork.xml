@@ -149,4 +149,6 @@
     <string name="fork_home_tile_not_in_dock">A category tile stays on the home screen pages</string>
     <string name="fork_edit_chip_category">Category</string>
     <string name="fork_pick_category">Which category to add?</string>
+    <string name="fork_where_title">Where to put %1$s?</string>
+    <string name="fork_where_badge">Choose a place for %1$s</string>
 </resources>

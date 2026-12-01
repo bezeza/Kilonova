@@ -461,7 +461,8 @@ class CategoriesController(
         }
         if (showRecent) {
             val note = if (recent.isEmpty()) context.getString(R.string.fork_recent_empty) else null
-            list.add(CategoryRow.Recent(recent, slots, recentSize, note))
+            val unplaced = data.unplaced.intersect(recent.mapTo(mutableSetOf(), ::appKey))
+            list.add(CategoryRow.Recent(recent, slots, recentSize, note, unplaced))
         }
         recentHidden = data.settings.recentHidden
         data.categories.mapTo(list) { CategoryRow.Tile(it, data.settings.options[it.group.id] ?: CategoryOptions()) }

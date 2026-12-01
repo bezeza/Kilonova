@@ -147,4 +147,6 @@
     <string name="fork_home_tile_not_in_dock">Плитка категории остаётся на страницах рабочего стола</string>
     <string name="fork_edit_chip_category">Категория</string>
     <string name="fork_pick_category">Какую категорию добавить?</string>
+    <string name="fork_where_title">Куда положить %1$s?</string>
+    <string name="fork_where_badge">Выбрать место для %1$s</string>
 </resources>
