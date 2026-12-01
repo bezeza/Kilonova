@@ -3715,7 +3715,7 @@ class LauncherActivity :
         // Fork: a category's tile (null here) only comes off or changes size; its category is edited in the drawer.
         when (item.itemType.takeUnless { item.isCategoryTile }) {
             null -> if (!locked) {
-                com.supernova.launcher.fork.categories.HomeTileHome.addSizes(menu, this, viewModel, item)
+                com.supernova.launcher.fork.categories.HomeTileHome.addSizes(menu, anchor, viewModel, item)
                 menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item) { removeItemWithUndo(item) }
             }
             ItemType.FOLDER -> {

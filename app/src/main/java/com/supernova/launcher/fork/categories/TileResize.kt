@@ -9,8 +9,8 @@ internal object TileResize {
 
     // The size whose footprint, in cells across and down, is nearest to where a corner dragged to [cols] by [rows]
     // cells has taken the tile: the one the tile snaps to while its corner is held.
-    fun sizeForCells(cols: Float, rows: Float): CategorySize =
-        CategorySize.entries.minByOrNull { size ->
+    fun sizeForCells(cols: Float, rows: Float, among: List<CategorySize> = CategorySize.entries): CategorySize =
+        among.minByOrNull { size ->
             val footprint = CellFlow.footprint(size)
             hypot(footprint.w - cols, footprint.h - rows)
         } ?: CategorySize.NORMAL

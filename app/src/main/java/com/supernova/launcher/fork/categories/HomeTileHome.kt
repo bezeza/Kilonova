@@ -40,7 +40,9 @@ internal object HomeTileHome {
     private const val CHIPS = 3
 
     // The sizes and layouts at the top of a tile's menu, as the drawer's tile menu has them.
-    fun addSizes(menu: SupernovaPopupMenu, context: Context, viewModel: LauncherViewModel, item: LauncherItem) {
+    fun addSizes(menu: SupernovaPopupMenu, tile: View, viewModel: LauncherViewModel, item: LauncherItem) {
+        val context = tile.context
+        HomeTileCorner.offer(menu, tile, viewModel, item)
         val prefs = viewModel.state.value.prefs
         val popup = Styles.resolve(context, prefs).of(SurfaceId.POPUP)
         val look = TileLook(
