@@ -1,0 +1,9 @@
+Fork of Supernova v0.3.0.
+- Category tiles on the home screen: 7 sizes, resize by the corner
+- Frequent tile with the apps you open most
+- New category from the home screen, ready ones included
+- App menu: Add to category
+- "+ New category" button under the tiles
+- Smoother tab swipes
+- Status bar icons follow the wallpaper
+From upstream: folders in folders, fullscreen Feed widgets, one icon size.

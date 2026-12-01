@@ -85,7 +85,7 @@
     <string name="fork_about_original">Оригінал: tanujnotes/Supernova</string>
     <string name="fork_whats_new">Що нового у форку</string>
     <string name="fork_whats_new_summary">Зміни проти оригіналу</string>
-    <string name="fork_changes">• Часті: плитка застосунків, які ви відкриваєте найчастіше\n• Категорії: мозаїка плиток у меню застосунків і на робочому столі\n• Довгий тап по застосунку → Додати в категорію…\n• Українська й російська мови, тижневий бекап</string>
+    <string name="fork_changes">• Плитки категорій на робочому столі: 7 розмірів, розмір тягнеться за кут\n• Нова категорія прямо зі столу, є готові\n• Довгий тап по застосунку → Додати в категорію…\n• Часті: плитка застосунків, які ви відкриваєте найчастіше\n• На основі Supernova v0.3.0</string>
     <string name="fork_hint_tile_menu">Утримуйте плитку: розміри й меню</string>
     <string name="fork_hint_columns">Кількість колонок: Налаштування → Шухляда застосунків → Колонки в категорії</string>
     <string name="fork_hint_ok">Зрозуміло</string>
