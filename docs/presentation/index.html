@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Supernova · мозаїка на твоєму столі</title>
+<meta name="description" content="Open-source Android-лаунчер: плитки-категорії на столі будь-якого розміру. Без реклами, без дозволу на інтернет.">
+<style>
+  :root {
+    --bg: #0E1117; --tile: #171C26; --tile2: #1f2633; --line: #2a3242;
+    --text: #F3F6FA; --muted: #9aa6b8; --accent: #38BDF8; --warm: #F59E0B; --ok: #34d399;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #F6F7F9; --tile: #FFFFFF; --tile2: #eef1f6; --line: #dfe4ec;
+            --text: #131720; --muted: #5b6678; --accent: #0284c7; --warm: #b45309; --ok: #059669; }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--text);
+               font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  .deck { display: flex; height: 100dvh; overflow-x: auto; overflow-y: hidden;
+          scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+  .deck::-webkit-scrollbar { display: none; }
+  section { flex: 0 0 100vw; height: 100dvh; scroll-snap-align: start; position: relative;
+            display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 64px);
+            align-items: center; padding: clamp(24px, 6vh, 64px) clamp(24px, 6vw, 96px) 84px; }
+  section.solo { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+  .copy { max-width: 560px; }
+  section.solo .copy { max-width: 760px; }
+  .kicker { font: 600 13px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 18px; }
+  h1, h2 { margin: 0 0 18px; line-height: 1.05; letter-spacing: -.02em; }
+  h1 { font-size: clamp(34px, 6vw, 72px); }
+  h2 { font-size: clamp(30px, 4.6vw, 54px); }
+  p { font-size: clamp(16px, 1.7vw, 21px); line-height: 1.5; color: var(--muted); margin: 0 0 16px; }
+  .chip { display: inline-block; margin-top: 8px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 999px;
+          font-size: clamp(14px, 1.4vw, 17px); color: var(--text); background: var(--tile); }
+  .chip::before { content: "“"; color: var(--accent); margin-right: 2px; } .chip::after { content: "”"; color: var(--accent); margin-left: 2px; }
+  .stage { display: flex; justify-content: center; align-items: center; min-width: 0; }
+  .card { background: var(--tile); border: 1px solid var(--line); border-radius: 22px; padding: 18px; }
+  .mono { font-family: var(--mono); }
+  .hint { font: 13px/1.4 var(--mono); color: var(--muted); margin-top: 12px; text-align: center; }
+  /* abstract icons: no brands, just colour */
+  .ic { aspect-ratio: 1; border-radius: 26%; background: var(--c, #6b7280); box-shadow: inset 0 -6px 12px rgba(0,0,0,.18); }
+  .c0{--c:linear-gradient(135deg,#f97316,#ef4444)} .c1{--c:linear-gradient(135deg,#38bdf8,#6366f1)} .c2{--c:linear-gradient(135deg,#34d399,#0ea5e9)}
+  .c3{--c:linear-gradient(135deg,#fbbf24,#f97316)} .c4{--c:linear-gradient(135deg,#a78bfa,#ec4899)} .c5{--c:linear-gradient(135deg,#22d3ee,#34d399)}
+  .c6{--c:linear-gradient(135deg,#f43f5e,#a855f7)} .c7{--c:linear-gradient(135deg,#84cc16,#22c55e)} .c8{--c:linear-gradient(135deg,#60a5fa,#22d3ee)}
+  .c9{--c:linear-gradient(135deg,#fb7185,#f59e0b)} .c10{--c:linear-gradient(135deg,#818cf8,#38bdf8)} .c11{--c:linear-gradient(135deg,#2dd4bf,#a3e635)}
+  /* slide 1: before / after */
+  .ba { position: relative; height: min(66vh, 640px); aspect-ratio: 9 / 19.5; border-radius: 34px; overflow: hidden;
+        border: 6px solid #2a3242; user-select: none; touch-action: none; box-shadow: 0 30px 80px rgba(0,0,0,.45); background: #0b0e14; }
+  .ba .after, .ba .before { position: absolute; inset: 0; }
+  .ba .after img { width: 100%; height: 100%; object-fit: cover; }
+  .ba .before { clip-path: inset(0 var(--cut, 50%) 0 0); background: linear-gradient(160deg,#101826,#0b0e14); padding: 26px 14px 20px;
+                display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px 8px; align-content: start; }
+  .ba .before .ic { width: 100%; opacity: .92; } .ba .before span { grid-column: 1 / -1; font: 11px var(--mono); color: #7f8aa0; text-align: center; margin-bottom: 4px; }
+  .ba .tag { position: absolute; bottom: 12px; padding: 5px 10px; border-radius: 999px; font: 600 11px var(--mono); background: rgba(0,0,0,.6); color: #fff; }
+  .ba .tag.l { left: 12px; } .ba .tag.r { right: 12px; }
+  .ba .bar { position: absolute; top: 0; bottom: 0; left: calc(100% - var(--cut, 50%)); width: 3px; margin-left: -1.5px; background: var(--accent); }
+  .ba .bar::after { content: "⇄"; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 36px; height: 36px; border-radius: 50%;
+                    background: var(--accent); color: #04121a; display: grid; place-items: center; font-weight: 700; }
+  /* slide 2: resizable tile */
+  .board { position: relative; width: min(340px, 78vw); aspect-ratio: 1; display: grid; grid-template: repeat(4, 1fr) / repeat(4, 1fr); gap: 8px;
+           padding: 10px; background: var(--tile2); border: 1px dashed var(--line); border-radius: 22px; touch-action: none; user-select: none; }
+  .board .slot { border-radius: 14px; background: color-mix(in srgb, var(--line) 35%, transparent); }
+  .rtile { position: absolute; top: 10px; left: 10px; background: var(--tile); border: 1px solid var(--accent); border-radius: 16px; padding: 8px;
+           display: grid; align-content: start; gap: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.35); transition: width .08s, height .08s; overflow: hidden; }
+  .rtile .name { font: 600 11px var(--mono); color: var(--muted); grid-column: 1 / -1; }
+  .arc { position: absolute; right: -2px; bottom: -2px; width: 34px; height: 34px; border-right: 4px solid var(--accent); border-bottom: 4px solid var(--accent);
+         border-bottom-right-radius: 18px; cursor: nwse-resize; touch-action: none; }
+  .size { font: 700 clamp(26px, 4vw, 44px) var(--mono); color: var(--accent); margin-top: 14px; text-align: center; }
+  /* slide 3: Frequent */
+  .freq { width: min(320px, 80vw); }
+  .freq .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 12px; }
+  .freq .top { display: flex; justify-content: space-between; font: 600 12px var(--mono); color: var(--muted); }
+  .freq .bar { height: 6px; border-radius: 3px; background: var(--line); margin-top: 16px; overflow: hidden; } .freq .bar i { display: block; height: 100%; width: 62%; background: var(--accent); }
+  /* slide 4: categories with ticks */
+  .cats { display: grid; gap: 14px; width: min(380px, 84vw); }
+  .app { display: flex; align-items: center; gap: 14px; }
+  .app .ic { width: 52px; } .app b { font-size: 18px; }
+  .ticks { display: grid; gap: 8px; margin-top: 12px; }
+  .tick { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; cursor: pointer; background: var(--tile2); font-size: 17px; color: var(--text); }
+  .tick .box { width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--muted); display: grid; place-items: center; font-size: 14px; color: transparent; }
+  .tick.on { border-color: var(--accent); } .tick.on .box { background: var(--accent); border-color: var(--accent); color: #04121a; }
+  .minis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .mini { border: 1px solid var(--line); border-radius: 14px; padding: 8px 8px 10px; min-height: 76px; background: var(--tile2); }
+  .mini small { display: block; font: 600 10px var(--mono); color: var(--muted); margin-bottom: 6px; }
+  .mini .ic { width: 28px; opacity: 0; transform: scale(.6); transition: .18s; } .mini.has .ic { opacity: 1; transform: none; }
+  /* slide 5: plus badge */
+  .fresh { position: relative; width: 96px; margin: 8px auto 0; }
+  .fresh .ic { width: 96px; } .badge { position: absolute; top: -8px; right: -8px; width: 34px; height: 34px; border-radius: 50%; background: var(--warm); color: #1a1100;
+        font: 800 24px/34px var(--sans); text-align: center; cursor: pointer; animation: pulse 1.6s infinite; border: 0; padding: 0; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(245,158,11,.55)} 70%{box-shadow:0 0 0 14px rgba(245,158,11,0)} 100%{box-shadow:0 0 0 0 rgba(245,158,11,0)} }
+  .pop { margin: 18px auto 0; width: min(300px, 80vw); display: none; }
+  .pop.show { display: block; } .pop h4 { margin: 0 0 10px; font-size: 16px; } .pop .tick { margin-bottom: 8px; }
+  .done { margin-top: 12px; text-align: center; color: var(--ok); font: 600 14px var(--mono); min-height: 20px; }
+  /* slide 6: proof terminal */
+  .term { width: min(520px, 88vw); background: #0a0d12; color: #d6deeb; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .term .tb { padding: 10px 14px; border-bottom: 1px solid #1c2330; font: 12px var(--mono); color: #7f8aa0; display: flex; gap: 6px; align-items: center; }
+  .term .tb i { width: 10px; height: 10px; border-radius: 50%; background: #2a3242; display: inline-block; }
+  .term pre { margin: 0; padding: 16px; font: 14px/1.7 var(--mono); white-space: pre-wrap; word-break: break-word; }
+  .term .ok { color: var(--ok); } .term .dim { color: #7f8aa0; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--tile);
+         color: var(--text); text-decoration: none; font-size: 17px; font-weight: 600; cursor: pointer; font-family: var(--sans); }
+  .btn.primary { background: var(--accent); color: #04121a; border-color: var(--accent); }
+  .btn:focus-visible, .tick:focus-visible, .badge:focus-visible, .nav button:focus-visible { outline: 3px solid var(--warm); outline-offset: 2px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .langs { display: flex; gap: 8px; margin-bottom: 14px; justify-content: center; }
+  .langs button { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--tile2); color: var(--text); font: 600 14px var(--mono); cursor: pointer; }
+  .langs button[aria-pressed="true"] { background: var(--accent); color: #04121a; border-color: var(--accent); }
+  .settings { width: min(380px, 84vw); } .settings .line { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 17px; }
+  .settings .line:last-child { border: 0; } .settings .v { color: var(--accent); font-family: var(--mono); font-size: 15px; text-align: right; }
+  .facts { display: grid; gap: 10px; margin-top: 8px; } .facts div { padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--tile); font-size: 17px; text-align: left; }
+  .facts b { color: var(--accent); font-family: var(--mono); }
+  /* chrome */
+  .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 14px; padding: 14px clamp(16px, 4vw, 40px) calc(14px + env(safe-area-inset-bottom));
+         background: linear-gradient(to top, var(--bg) 60%, transparent); }
+  .nav button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--tile); color: var(--text); font-size: 20px; cursor: pointer; }
+  .prog { flex: 1; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; } .prog i { display: block; height: 100%; width: 11%; background: var(--accent); transition: width .25s; }
+  .count { font: 13px var(--mono); color: var(--muted); min-width: 52px; text-align: right; }
+  @media (max-width: 820px) {
+    section { grid-template-columns: minmax(0, 1fr); align-content: center; text-align: center; gap: 22px; padding-bottom: 96px; overflow-y: auto; }
+    .copy { margin: 0 auto; } .stage { order: 2; }
+    .ba { height: min(50vh, 420px); }
+  }
+  @media (prefers-reduced-motion: reduce) { .deck { scroll-behavior: auto; } .badge { animation: none; } .rtile { transition: none; } }
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+  <!-- 1 -->
+  <section>
+    <div class="copy">
+      <p class="kicker">Supernova · лаунчер для Android</p>
+      <h1>Меню як мозаїка, а не список</h1>
+      <p>Замість нескінченного скролу чи жорсткої сітки: плитки-категорії, які можна винести прямо на стіл. Потягни межу й порівняй.</p>
+      <span class="chip">Іконки люблять порядок, а не чергу</span>
+    </div>
+    <div class="stage" style="flex-direction:column">
+      <div class="ba" id="ba" aria-label="Порівняння: звичайна сітка іконок і плитки на столі">
+        <div class="after"><img src="../screenshots/6-home-tiles.png" alt="Плитки категорій різних розмірів на робочому столі" draggable="false"></div>
+        <div class="before" id="beforeGrid"><span>звичайна сітка</span></div>
+        <div class="bar"></div>
+        <div class="tag l">було</div><div class="tag r">стало</div>
+      </div>
+      <p class="hint">тягни повзунок ⇄</p>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section>
+    <div class="copy">
+      <p class="kicker">02 · будь-який розмір</p>
+      <h2>Розтягуй кут від 1×1 до екрана</h2>
+      <p>Плитка змінює форму під задачу, а значки в ній самі лягають за формою. Без ручного перетягування кожного значка.</p>
+      <span class="chip">Один кут: будь-який масштаб</span>
+    </div>
+    <div class="stage" style="flex-direction:column">
+      <div class="board" id="board" aria-label="Потягни кут плитки">
+        <div class="rtile" id="rtile"><div class="name">Подорожі</div><div class="arc" id="arc" role="slider" aria-label="Розмір плитки" tabindex="0"></div></div>
+      </div>
+      <div class="size" id="size">2×2</div>
+      <p class="hint">тягни кут · стрілки на клавіатурі теж працюють</p>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section>
+    <div class="copy">
+      <p class="kicker">03 · «Часті»</p>
+      <h2>«Часті» без фонових сторожів</h2>
+      <p>Плитка збирає те, що ти справді відкриваєш найчастіше. Склад рахується раз на добу, на самому телефоні, без постійно запущених служб.</p>
+      <span class="chip">Що під рукою, з'являється само</span>
+    </div>
+    <div class="stage">
+      <div class="card freq">
+        <div class="top"><span>ЧАСТІ</span><span>оновлено сьогодні</span></div>
+        <div class="row" id="freqRow"></div>
+        <div class="bar"><i></i></div>
+        <p class="hint" style="margin-top:10px">усе на телефоні · без мережі</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section>
+    <div class="copy">
+      <p class="kicker">04 · «Додати в категорію…»</p>
+      <h2>Один застосунок: кілька категорій</h2>
+      <p>Карти можуть жити і в «Подорожах», і в «Роботі». Став галочки в меню застосунка: ніяких «обери одну полицю».</p>
+      <span class="chip">Не треба обирати одну полицю</span>
+    </div>
+    <div class="stage">
+      <div class="cats card">
+        <div class="app"><div class="ic c8"></div><b>Карти</b></div>
+        <div class="ticks" id="ticks"></div>
+        <div class="minis" id="minis"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section>
+    <div class="copy">
+      <p class="kicker">05 · «Куди покласти?»</p>
+      <h2>Новий застосунок: одразу «+»</h2>
+      <p>Щойно встановив програму, на її значку з'являється «+». Один тап, і вона вже на столі або в потрібній категорії. Не шукати по всьому списку.</p>
+      <span class="chip">Поставив і одразу прибрав на місце</span>
+    </div>
+    <div class="stage" style="flex-direction:column">
+      <div class="card" style="min-width:min(340px,84vw)">
+        <p class="hint" style="margin:0 0 8px">Нещодавно встановлені</p>
+        <div class="fresh"><div class="ic c3"></div><button class="badge" id="plus" aria-label="Куди покласти?">+</button></div>
+        <div class="pop card" id="pop">
+          <h4>Куди покласти?</h4>
+          <div class="tick" data-w="на стіл"><span class="box">✓</span>На робочий стіл</div>
+          <div class="tick" data-w="у «Подорожі»"><span class="box">✓</span>Подорожі</div>
+          <div class="tick" data-w="у нову категорію"><span class="box">✓</span>＋ Нова категорія</div>
+        </div>
+        <div class="done" id="done"></div>
+      </div>
+      <p class="hint">торкнись «+»</p>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section>
+    <div class="copy">
+      <p class="kicker">06 · довіра</p>
+      <h2>Без реклами й без дозволу на інтернет</h2>
+      <p>Усе працює на самому телефоні. У маніфесті застосунку просто немає дозволу INTERNET, тож лаунчер фізично не може ходити в мережу. Код відкритий, ліцензія AGPL-3.0. Перевірити можна самому.</p>
+      <span class="chip">Твій лаунчер не ходить у мережу без тебе</span>
+    </div>
+    <div class="stage" style="flex-direction:column">
+      <div class="term" id="term">
+        <div class="tb"><i></i><i></i><i></i>&nbsp; перевір сам</div>
+        <pre id="termOut"><span class="dim">$ </span>git clone https://github.com/bezeza/Supernova
+<span class="dim">$ </span>grep -c INTERNET app/src/main/AndroidManifest.xml
+<span class="ok">0</span>   <span class="dim"># дозволу на інтернет немає</span></pre>
+      </div>
+      <p class="hint">Мережа: вимкнена · Реклама: немає · Код: відкритий</p>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section>
+    <div class="copy">
+      <p class="kicker">07 · мова й бекап</p>
+      <h2>Своя мова і тихий бекап</h2>
+      <p>Інтерфейс українською, російською та англійською. Налаштування можна експортувати й імпортувати, а раз на тиждень лаунчер сам робить копію.</p>
+      <span class="chip">Налаштував раз: не втратиш після скидання</span>
+    </div>
+    <div class="stage" style="flex-direction:column">
+      <div class="langs" id="langs">
+        <button aria-pressed="true" data-l="uk">UA</button><button aria-pressed="false" data-l="ru">RU</button><button aria-pressed="false" data-l="en">EN</button>
+      </div>
+      <div class="card settings" id="settings"></div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="solo">
+    <div class="copy">
+      <p class="kicker">08 · хто й навіщо</p>
+      <h2>Зроблено у вільний час, чесно</h2>
+      <p>Це форк <b style="color:var(--text)">bezeza/Supernova</b> від розробника з України, що росте поверх чудового Supernova автора tanujnotes. Не «ідеальний лаунчер для всіх», а те, чого мені не вистачало.</p>
+      <div class="facts">
+        <div><b>форк</b> на базі Supernova v0.3.0 · AGPL-3.0</div>
+        <div><b>працює</b> уже зараз: плитки, «Часті», категорії, «+»</div>
+        <div><b>відкрито</b> код, issue і pull request на GitHub</div>
+      </div>
+      <span class="chip" style="margin-top:18px">Зроблено ввечері, щоб вдень не дратувало</span>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="solo">
+    <div class="copy">
+      <p class="kicker">09 · спробуй</p>
+      <h2>Став за дві хвилини</h2>
+      <p>Обери зручний шлях. Android 9 і новіший. Якщо стоїть оригінальний Supernova, спершу експортуй бекап: підпис інший, пакет той самий.</p>
+      <div class="row" style="justify-content:center">
+        <a class="btn primary" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Supernova">Додати в Obtainium</a>
+        <a class="btn" href="https://github.com/bezeza/Supernova/releases/latest">GitHub Releases</a>
+        <a class="btn" href="https://t.me/Bezeza">Telegram @Bezeza</a>
+      </div>
+      <p class="hint" style="margin-top:26px">github.com/bezeza/Supernova · AGPL-3.0</p>
+    </div>
+  </section>
+
+</main>
+
+<nav class="nav" aria-label="Слайди">
+  <button id="prev" aria-label="Назад">←</button>
+  <div class="prog"><i id="progBar"></i></div>
+  <span class="count mono" id="count">1 / 9</span>
+  <button id="next" aria-label="Далі">→</button>
+</nav>
+
+<script>
+(function () {
+  var deck = document.getElementById('deck');
+  var slides = deck.querySelectorAll('section');
+  var idx = 0;
+  function show(i) {
+    idx = Math.max(0, Math.min(slides.length - 1, i));
+    deck.scrollTo({ left: slides[idx].offsetLeft, behavior: 'smooth' });
+  }
+  function sync() {
+    idx = Math.round(deck.scrollLeft / deck.clientWidth);
+    document.getElementById('count').textContent = (idx + 1) + ' / ' + slides.length;
+    document.getElementById('progBar').style.width = ((idx + 1) / slides.length * 100) + '%';
+  }
+  deck.addEventListener('scroll', function () { window.requestAnimationFrame(sync); });
+  document.getElementById('prev').onclick = function () { show(idx - 1); };
+  document.getElementById('next').onclick = function () { show(idx + 1); };
+  document.addEventListener('keydown', function (e) {
+    var t = e.target && e.target.id;
+    if (t === 'arc') return; // arrows resize the tile there
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); show(idx + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(idx - 1); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+  });
+  window.addEventListener('resize', function () { deck.scrollTo({ left: slides[idx].offsetLeft, behavior: 'auto' }); });
+  sync();
+
+  function icons(n, start) {
+    var out = '';
+    for (var i = 0; i < n; i++) out += '<div class="ic c' + ((i + (start || 0)) % 12) + '"></div>';
+    return out;
+  }
+
+  // 1: before / after
+  var grid = document.getElementById('beforeGrid');
+  grid.insertAdjacentHTML('beforeend', icons(35, 0));
+  var ba = document.getElementById('ba');
+  function setCut(clientX) {
+    var r = ba.getBoundingClientRect();
+    var p = Math.min(0.97, Math.max(0.03, (clientX - r.left) / r.width));
+    ba.style.setProperty('--cut', ((1 - p) * 100) + '%');
+  }
+  var dragging = false;
+  ba.addEventListener('pointerdown', function (e) { dragging = true; ba.setPointerCapture(e.pointerId); setCut(e.clientX); });
+  ba.addEventListener('pointermove', function (e) { if (dragging) setCut(e.clientX); });
+  ba.addEventListener('pointerup', function () { dragging = false; });
+  ba.addEventListener('pointercancel', function () { dragging = false; });
+
+  // 2: resizable tile
+  var board = document.getElementById('board'), tile = document.getElementById('rtile'), arc = document.getElementById('arc');
+  for (var s = 0; s < 16; s++) board.insertAdjacentHTML('afterbegin', '<div class="slot"></div>');
+  board.appendChild(tile);
+  var cols = 2, rows = 2;
+  function paint() {
+    var pad = 10, gap = 8, w = board.clientWidth - pad * 2, cw = (w - gap * 3) / 4;
+    tile.style.width = (cols * cw + (cols - 1) * gap) + 'px';
+    tile.style.height = (rows * cw + (rows - 1) * gap) + 'px';
+    var area = cols * rows, n = Math.max(2, Math.min(12, Math.round(area * 1.4)));
+    var inner = Math.max(2, Math.min(5, Math.round(cols * 1.6)));
+    tile.style.gridTemplateColumns = 'repeat(' + inner + ', 1fr)';
+    tile.querySelectorAll('.ic').forEach(function (n2) { n2.remove(); });
+    tile.insertAdjacentHTML('beforeend', icons(n, 6));
+    var el = tile.querySelector('.name'); el.style.display = (cols * rows === 1) ? 'none' : '';
+    document.getElementById('size').textContent = cols + '×' + rows + (cols === 4 && rows === 4 ? ' · весь стіл' : '');
+    arc.setAttribute('aria-valuetext', cols + ' на ' + rows);
+  }
+  function fromPointer(e) {
+    var r = board.getBoundingClientRect(), pad = 10, gap = 8, cw = (r.width - pad * 2 - gap * 3) / 4;
+    var x = e.clientX - r.left - pad, y = e.clientY - r.top - pad;
+    cols = Math.max(1, Math.min(4, Math.round((x + gap) / (cw + gap))));
+    rows = Math.max(1, Math.min(4, Math.round((y + gap) / (cw + gap))));
+    paint();
+  }
+  var rs = false;
+  arc.addEventListener('pointerdown', function (e) { rs = true; arc.setPointerCapture(e.pointerId); e.preventDefault(); });
+  arc.addEventListener('pointermove', function (e) { if (rs) fromPointer(e); });
+  arc.addEventListener('pointerup', function () { rs = false; });
+  arc.addEventListener('pointercancel', function () { rs = false; });
+  arc.addEventListener('keydown', function (e) {
+    var k = e.key, ch = true;
+    if (k === 'ArrowRight') cols = Math.min(4, cols + 1);
+    else if (k === 'ArrowLeft') cols = Math.max(1, cols - 1);
+    else if (k === 'ArrowDown') rows = Math.min(4, rows + 1);
+    else if (k === 'ArrowUp') rows = Math.max(1, rows - 1);
+    else ch = false;
+    if (ch) { e.preventDefault(); paint(); }
+  });
+  window.addEventListener('resize', paint);
+  paint();
+
+  // 3: frequent
+  document.getElementById('freqRow').innerHTML = icons(6, 2);
+
+  // 4: ticks
+  var cats = ['Подорожі', 'Робота', 'Улюблені'], on = [true, false, false];
+  var ticks = document.getElementById('ticks'), minis = document.getElementById('minis');
+  function drawCats() {
+    ticks.innerHTML = ''; minis.innerHTML = '';
+    cats.forEach(function (c, i) {
+      var t = document.createElement('div');
+      t.className = 'tick' + (on[i] ? ' on' : ''); t.tabIndex = 0; t.setAttribute('role', 'checkbox'); t.setAttribute('aria-checked', on[i]);
+      t.innerHTML = '<span class="box">✓</span>' + c;
+      function flip() { on[i] = !on[i]; drawCats(); }
+      t.onclick = flip; t.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } };
+      ticks.appendChild(t);
+      minis.insertAdjacentHTML('beforeend', '<div class="mini' + (on[i] ? ' has' : '') + '"><small>' + c + '</small><div class="ic c8"></div></div>');
+    });
+  }
+  drawCats();
+
+  // 5: plus badge
+  var plus = document.getElementById('plus'), pop = document.getElementById('pop'), done = document.getElementById('done');
+  plus.onclick = function () { pop.classList.toggle('show'); done.textContent = ''; };
+  pop.querySelectorAll('.tick').forEach(function (t) {
+    t.tabIndex = 0;
+    function pick() { t.classList.add('on'); done.textContent = '✓ додано ' + t.getAttribute('data-w'); setTimeout(function () { pop.classList.remove('show'); t.classList.remove('on'); }, 700); }
+    t.onclick = pick; t.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
+  });
+
+  // 7: languages
+  var L = {
+    uk: [['Мова', 'Українська'], ['Автобекап', 'раз на тиждень'], ['Експорт налаштувань', 'файл на телефоні'], ['Імпорт', 'з файла або з іншого лаунчера']],
+    ru: [['Язык', 'Русский'], ['Автобэкап', 'раз в неделю'], ['Экспорт настроек', 'файл на телефоне'], ['Импорт', 'из файла или из другого лаунчера']],
+    en: [['Language', 'English'], ['Auto backup', 'once a week'], ['Export settings', 'a file on the phone'], ['Import', 'from a file or another launcher']]
+  };
+  var langs = document.getElementById('langs'), settings = document.getElementById('settings');
+  function lang(l) {
+    settings.innerHTML = L[l].map(function (r) { return '<div class="line"><span>' + r[0] + '</span><span class="v">' + r[1] + '</span></div>'; }).join('');
+    langs.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-l') === l); });
+  }
+  langs.querySelectorAll('button').forEach(function (b) { b.onclick = function () { lang(b.getAttribute('data-l')); }; });
+  lang('uk');
+})();
+</script>
+</body>
+</html>
