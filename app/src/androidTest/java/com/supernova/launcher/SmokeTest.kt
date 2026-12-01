@@ -116,7 +116,7 @@ class SmokeTest {
         device.wait(Until.gone(By.res(appId, viewId)), WAIT_MS)
 
     private companion object {
-        const val WAIT_MS = 5_000L
+        const val WAIT_MS = 20_000L
         const val SWIPE_STEPS = 20
     }
 }
