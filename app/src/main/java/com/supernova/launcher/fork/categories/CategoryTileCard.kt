@@ -21,7 +21,8 @@ import com.supernova.launcher.data.LaunchableApp
 internal class CategoryTileCard(context: Context) : EditableCard(context) {
 
     private val corner = View(context)
-    private val large = List(CategoryLayout.LARGE_MAX) { ImageView(context) }
+    // More are made for a layout that asks for them (a tall home tile's).
+    private val large = MutableList(CategoryLayout.LARGE_MAX) { ImageView(context) }
     private val mini = List(CategoryLayout.MINI_MAX) { ImageView(context) }
     private val shape = GradientDrawable()
     private var slots: List<TileSlots.Slot> = TileSlots.normal(CategoryLayout.LARGE_SLOTS)
@@ -58,6 +59,9 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         background = shape
     }
 
+    // True: the card is as high as it is told to be (a home tile fills its cells), its icons centred in it.
+    var fillHeight = false
+
     // True: a tap on a large icon launches the app, as in iOS. False: every tap opens the category.
     var launchFromIcons = true
 
@@ -65,6 +69,11 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
     fun setSlots(layout: List<TileSlots.Slot>) {
         if (layout === slots) return
         slots = layout
+        while (large.size < TileSlots.largeCount(layout)) {
+            val view = ImageView(context).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
+            large.add(view)
+            addView(view, indexOfChild(corner))
+        }
         val named = TileSlots.nameShare(layout) > 0f
         name.visibility = if (named) VISIBLE else GONE
         requestLayout()
@@ -141,7 +150,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
-        val height = geometry.height(width)
+        val height = if (fillHeight) MeasureSpec.getSize(heightMeasureSpec) else geometry.height(width)
         setMeasuredDimension(width, height)
         val ref = geometry.reference(width, height)
         val largeSlots = slots.filter { it.large }
@@ -182,7 +191,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         mini.forEachIndexed { index, view -> place(view, miniSlots.getOrNull(index), x0, y0, ref) }
         val target = geometry.cornerTarget(width, height)
         corner.layout(target?.left ?: 0, target?.top ?: 0, target?.right ?: 0, target?.bottom ?: 0)
-        centre(empty, pad, pad, width - 2 * pad, ref)
+        centre(empty, pad, y0, width - 2 * pad, ref)
         name.layout(pad, y0, pad + name.measuredWidth, y0 + name.measuredHeight)
     }
 

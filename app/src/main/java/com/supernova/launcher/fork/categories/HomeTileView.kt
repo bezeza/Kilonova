@@ -86,14 +86,22 @@ internal class HomeTileView(
 
     // The drawer's layout for the size the tile's cells make.
     private val options = HomeTiles.optionsOf(item)
-    private val slots = TileSlots.of(options)
-    private val shape = CardGeometry({ slots }, { 0 })
+    private var slots = TileSlots.of(options)
 
     // A small tile has its name inside the card, as in the drawer, and none under it.
     private val small = options.size == CategorySize.SMALL
 
     private val frequent = FrequentTile.isFrequent(item.categoryId)
     private var following: Job? = null
+    private val span = item.spanX
+
+    // What the card was last given, to give it again to a layout of another shape.
+    private var shown: Shown? = null
+    private var gridShown: Pair<Int, Int>? = null
+    private var frequentState: FrequentState? = null
+
+    private class Shown(val apps: List<LaunchableApp>, val open: (View) -> Unit)
+
     private val textColor =
         LabelStyler.parseColor(viewModel.state.value.prefs.labelColor, context.getColor(R.color.onWallpaper))
 
@@ -103,6 +111,8 @@ internal class HomeTileView(
         name.gravity = Gravity.CENTER
         card.setColors(CategoryTint.cardColor(textColor, 0f), textColor)
         card.setSlots(slots)
+        // As large as the cells: a card with its own shape left a strip of them that looked free and was not.
+        card.fillHeight = true
         if (small) name.visibility = View.GONE
         addView(card)
         addView(name)
@@ -131,6 +141,9 @@ internal class HomeTileView(
             onCategoryLongPress = { view, _, _ -> hold(view) },
             edits = CategoryEdits({ _, _ -> }, { _, _ -> }, {}, {})
         )
+        shown = Shown(apps, open)
+        gridShown?.let { slots = tall(it, apps.size) }
+        card.setSlots(slots)
         val icons = CategoryIcons(viewModel.appCatalog()) { icon, _ -> icon }
         card.bind(CategoryLayout.tile(apps, slots), icons, taps, open, hold)
         listOf<View>(this, name).forEach { view ->
@@ -155,7 +168,29 @@ internal class HomeTileView(
         super.onDetachedFromWindow()
     }
 
+    private fun tall(grid: Pair<Int, Int>, apps: Int) =
+        HomeSlots.of(grid.first, grid.second, HomeSlots.largeAsked(options), apps)
+
+    // The card of [width] by [height]: taller than its size's shape, it takes as many rows as it holds, and what it
+    // shows is given again.
+    private fun fitSlots(width: Int, height: Int) {
+        val padding = CardGeometry({ slots }, { 0 }).padding(width, height)
+        val grid = HomeSlots.grid(options, span, width - 2 * padding, height - 2 * padding)
+        if (grid == gridShown) return
+        gridShown = grid
+        if (grid == null) slots = TileSlots.of(options)
+        val state = frequentState
+        if (frequent && state != null) {
+            // As many Frequent apps as the new layout has places.
+            grid?.let { slots = tall(it, 0) }
+            showFrequent(state)
+        } else {
+            shown?.let { show(name.text.toString(), it.apps, null, it.open) }
+        }
+    }
+
     private fun showFrequent(state: FrequentState) {
+        frequentState = state
         val byKey = viewModel.visibleApps().associateBy(viewModel::hiddenKey)
         val places = slots.size.coerceAtMost(FrequentConfig.MAX_SLOTS)
         val excluded = viewModel.state.value.prefs.frequentExcluded
@@ -166,7 +201,7 @@ internal class HomeTileView(
         show(context.getString(R.string.fork_frequent_name), apps, empty) { actions.onFrequent() }
     }
 
-    // The page gives the exact size of the cells; the card is as wide as that and the name leave room for.
+    // The page gives the exact size of the cells; the card takes all of it but what the name needs.
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val height = MeasureSpec.getSize(heightMeasureSpec)
@@ -178,12 +213,10 @@ internal class HomeTileView(
         val inset = (INSET_DP * resources.displayMetrics.density).toInt()
         val across = (width - 2 * inset).coerceAtLeast(0)
         val down = (height - labelHeight() - 2 * inset).coerceAtLeast(0)
-        // As wide as the cells allow, narrower if the card's shape would not fit them in height.
-        val tall = shape.height(across)
-        val side = if (tall <= down || tall == 0) across else across * down / tall
+        fitSlots(across, down)
         card.measure(
-            MeasureSpec.makeMeasureSpec(side, MeasureSpec.EXACTLY),
-            MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+            MeasureSpec.makeMeasureSpec(across, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(down, MeasureSpec.EXACTLY)
         )
     }
 

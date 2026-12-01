@@ -1,0 +1,71 @@
+package com.supernova.launcher.fork.categories
+
+// Where the icons of a home tile go when its card is taller than the shape its size has in the drawer (a grid with
+// tall cells): half a home cell to a column and as many rows as the height holds, the large icons (two by two) on
+// top, every other cell an icon that launches too, and the last cell the corner of small ones when apps are left
+// over. Slots are fractions of the grid's height, as TileSlots' are. Plain arithmetic, so it can be tested.
+internal object HomeSlots {
+
+    private const val PER_CELL = 2
+    private const val BIG = 2
+    private const val MINI_ACROSS = 2
+
+    // A card this much taller than its size's own shape is laid out anew; a little more is not worth it.
+    private const val TALLER = 1.2f
+
+    // What rounding may lose of a row.
+    private const val SLACK = 0.05f
+    private const val SEVEN = 7
+    private const val FIFTEEN = 15
+
+    // The columns and rows of the grid for a card of [width] by [height] inside its padding; null where the card is
+    // about its own shape (or smaller), which then keeps the drawer's layout. A small tile always does.
+    fun grid(options: CategoryOptions, spanX: Int, width: Int, height: Int): Pair<Int, Int>? {
+        if (options.size == CategorySize.SMALL || width <= 0) return null
+        val taller = height.toFloat() / width > ownShape(options) * TALLER
+        val cols = spanX * PER_CELL
+        val rows = (cols * height.toFloat() / width + SLACK).toInt()
+        return (cols to rows).takeIf { taller && rows >= 1 }
+    }
+
+    // Height over width of the card of this size in the drawer.
+    private fun ownShape(options: CategoryOptions): Float {
+        val slots = TileSlots.of(options)
+        return slots.maxOf { it.y + it.size } / TileSlots.contentWidth(slots)
+    }
+
+    // The large icons a size asks for.
+    fun largeAsked(options: CategoryOptions): Int = when (options.size) {
+        CategorySize.SMALL -> 0
+        CategorySize.NORMAL -> minOf(options.large, CategoryLayout.LARGE_SLOTS)
+        CategorySize.HALF -> BIG
+        CategorySize.STRIP -> CategoryOptions.stripCount(options.large)
+        CategorySize.WIDE, CategorySize.TALL -> SEVEN
+        CategorySize.LARGE -> FIFTEEN
+    }
+
+    // The slots of a [cols] by [rows] grid with up to [large] large icons, for [apps] apps: the large ones first,
+    // then the other cells row by row, then the small corner's.
+    fun of(cols: Int, rows: Int, large: Int, apps: Int): List<TileSlots.Slot> {
+        val unit = 1f / rows
+        val across = cols / BIG
+        val fitting = minOf(large, across * (rows / BIG))
+        val big = List(fitting) { (it % across) * BIG to (it / across) * BIG }
+        val taken = big.flatMapTo(HashSet()) { (x, y) ->
+            (0 until BIG).flatMap { dx -> (0 until BIG).map { dy -> x + dx to y + dy } }
+        }
+        val cells = (0 until rows).flatMap { y -> (0 until cols).map { x -> x to y } }.filter { it !in taken }
+        val corner = cells.lastOrNull()?.takeIf { apps > fitting + cells.size }
+        val single = if (corner == null) cells else cells.dropLast(1)
+        return big.map { (x, y) -> TileSlots.Slot(x * unit, y * unit, BIG * unit, true) } +
+            single.map { (x, y) -> TileSlots.Slot(x * unit, y * unit, unit, true) } +
+            corner?.let { mini(it.first, it.second, unit) }.orEmpty()
+    }
+
+    private fun mini(x: Int, y: Int, unit: Float): List<TileSlots.Slot> {
+        val size = unit / MINI_ACROSS
+        return (0 until MINI_ACROSS).flatMap { dy ->
+            (0 until MINI_ACROSS).map { dx -> TileSlots.Slot(x * unit + dx * size, y * unit + dy * size, size, false) }
+        }
+    }
+}
