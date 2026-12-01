@@ -42,10 +42,9 @@ class TileResizeTest {
     }
 
     @Test
-    fun onlyTheSizesGivenAreTaken() {
-        // A grid of three columns has no room for a tile four wide.
-        val narrow = listOf(CategorySize.SMALL, CategorySize.HALF, CategorySize.NORMAL, CategorySize.TALL)
-        assertEquals(CategorySize.NORMAL, TileResize.sizeForCells(4f, 2f, narrow))
-        assertEquals(CategorySize.TALL, TileResize.sizeForCells(4f, 4f, narrow))
+    fun aHomeTileTakesAnyWholeCellsOfTheGrid() {
+        assertEquals(3 to 3, TileResize.cellsFor(2.6f, 3.4f, 3, 6))
+        assertEquals(1 to 5, TileResize.cellsFor(0.2f, 5f, 3, 6))
+        assertEquals(3 to 6, TileResize.cellsFor(9f, 9f, 3, 6))
     }
 }

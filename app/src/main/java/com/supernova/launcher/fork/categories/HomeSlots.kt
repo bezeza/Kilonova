@@ -17,15 +17,34 @@ internal object HomeSlots {
     private const val SLACK = 0.05f
     private const val SEVEN = 7
     private const val FIFTEEN = 15
+    private const val SMALL_ROWS = 6
 
     // The columns and rows of the grid for a card of [width] by [height] inside its padding; null where the card is
-    // about its own shape (or smaller), which then keeps the drawer's layout. A small tile always does.
-    fun grid(options: CategoryOptions, spanX: Int, width: Int, height: Int): Pair<Int, Int>? {
+    // about its own shape (or smaller), which then keeps the drawer's layout. A small tile always does; one of its
+    // [own] cells has no shape in the drawer and always takes the grid.
+    fun grid(options: CategoryOptions, spanX: Int, width: Int, height: Int, own: Boolean = false): Pair<Int, Int>? {
         if (options.size == CategorySize.SMALL || width <= 0) return null
-        val taller = height.toFloat() / width > ownShape(options) * TALLER
+        val taller = own || height.toFloat() / width > ownShape(options) * TALLER
         val cols = spanX * PER_CELL
         val rows = (cols * height.toFloat() / width + SLACK).toInt()
-        return (cols to rows).takeIf { taller && rows >= 1 }
+        return (cols to maxOf(rows, if (own) 1 else 0)).takeIf { taller && it.second >= 1 }
+    }
+
+    // A 1x1 tile on a tall cell: the name's strip, as high as in a square card, and under it as many rows of two
+    // miniatures as the height holds. Null where that is no more than the square card's two.
+    fun small(width: Int, height: Int): List<TileSlots.Slot>? {
+        val name = TileSlots.SMALL_NAME * width
+        val rows = if (width <= 0) 0 else minOf(SMALL_ROWS, ((height - name) * MINI_ACROSS / width + SLACK).toInt())
+        return if (rows <= MINI_ACROSS) null else miniatures(width, name, rows)
+    }
+
+    private fun miniatures(width: Int, name: Float, rows: Int): List<TileSlots.Slot> {
+        val total = name + rows * width / MINI_ACROSS.toFloat()
+        val top = name / total
+        val cell = (1f - top) / rows
+        return (0 until rows).flatMap { y ->
+            (0 until MINI_ACROSS).map { x -> TileSlots.Slot(x * cell, top + y * cell, cell, false) }
+        }
     }
 
     // Height over width of the card of this size in the drawer.

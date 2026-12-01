@@ -900,10 +900,10 @@ class LauncherViewModel(
     fun removeItem(itemId: String) = persist { repository.removeItem(itemId) }
 
     // Fork: a category's tile given another size; false when its page has no room for that.
-    fun setCategoryTileSize(itemId: String, size: com.supernova.launcher.fork.categories.CategorySize): Boolean {
+    fun setCategoryTileSize(itemId: String, span: Pair<Int, Int>): Boolean {
         val prefs = state.value.prefs
         fun resized(model: com.supernova.launcher.data.LauncherModel) = com.supernova.launcher.fork.categories
-            .HomeTiles.resized(model, itemId, size, prefs.gridCols, prefs.gridRows)
+            .HomeTiles.resizedTo(model, itemId, span, prefs.gridCols, prefs.gridRows)
         val shown = com.supernova.launcher.data.WorkspaceGeometry
             .fitted(state.value.model, prefs.gridCols, prefs.gridRows)
         if (resized(shown) == null) return false

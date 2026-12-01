@@ -58,4 +58,19 @@ class HomeSlotsTest {
         assertEquals(1f / 1f, HomeSlots.of(4, 1, 3, 4).first().size, 0.001f)
         assertEquals(2 + 4, TileSlots.largeCount(HomeSlots.of(4, 3, 3, 4)))
     }
+
+    @Test
+    fun cellsOfItsOwnAlwaysTakeTheGrid() {
+        assertEquals(6 to 6, HomeSlots.grid(normal(), 3, 600, 600, own = true))
+        assertEquals(6 to 1, HomeSlots.grid(normal(), 3, 900, 100, own = true))
+    }
+
+    @Test
+    fun aSmallTileOnATallCellHasMoreMiniatures() {
+        assertNull(HomeSlots.small(300, 300))
+        val slots = HomeSlots.small(300, 520)!!
+        assertEquals(6, slots.size)
+        assertEquals(0, TileSlots.largeCount(slots))
+        assertEquals(1f, slots.last().y + slots.last().size, 0.001f)
+    }
 }

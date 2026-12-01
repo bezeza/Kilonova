@@ -2,6 +2,7 @@ package com.supernova.launcher.fork.categories
 
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -47,7 +48,7 @@ internal object HomeTileCorner {
 
     private class Drag(val handle: Handle, val downX: Float, val downY: Float) {
         val outline = GradientDrawable()
-        var size: CategorySize = HomeTiles.sizeOf(handle.item)
+        var span: Pair<Int, Int> = handle.item.spanX to handle.item.spanY
     }
 
     // Kept on the window, not here: it holds views, which go with their window.
@@ -78,13 +79,22 @@ internal object HomeTileCorner {
         val handle = Handle(menu, tile, canvas, viewModel, item, arc)
         val state = stateOf(canvas.rootView)
         state.offered = handle
+        keepGestureOff(canvas, listOf(handle.hit))
         val at = IntArray(2)
         canvas.getLocationInWindow(at)
         menu.keepClear = Rect(handle.hit).apply { offset(at[0], at[1]) }
         menu.doOnClosed {
-            if (state.dragging?.handle !== handle) canvas.overlay.remove(arc)
+            if (state.dragging?.handle !== handle) {
+                canvas.overlay.remove(arc)
+                keepGestureOff(canvas, emptyList())
+            }
             if (state.offered === handle) state.offered = null
         }
+    }
+
+    // The system's Back gesture at the screen's edge does not take a touch on the arc: a wide tile's is right there.
+    private fun keepGestureOff(canvas: View, rects: List<Rect>) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) canvas.systemGestureExclusionRects = rects
     }
 
     // True while the touch is the corner's. [root] is the window's.
@@ -120,22 +130,23 @@ internal object HomeTileCorner {
         }
     }
 
-    // The size nearest to where the corner has been taken, and the place it would have, as an outline.
+    // The cells the corner has been taken to, and the place it would have, as an outline.
     private fun aim(drag: Drag, dx: Float, dy: Float) {
         val handle = drag.handle
         val prefs = handle.viewModel.state.value.prefs
         val cellWidth = cellSize(handle.canvas.width, prefs.gridCols).coerceAtLeast(1)
         val cellHeight = cellSize(handle.canvas.height, prefs.gridRows).coerceAtLeast(1)
-        val size = TileResize.sizeForCells(
+        val span = TileResize.cellsFor(
             handle.item.spanX + dx / cellWidth,
             handle.item.spanY + dy / cellHeight,
-            HomeTiles.sizesOn(prefs.gridCols, prefs.gridRows)
+            prefs.gridCols,
+            prefs.gridRows
         )
-        if (size == drag.size) return
-        drag.size = size
+        if (span == drag.span) return
+        drag.span = span
         val shown = WorkspaceGeometry.fitted(handle.viewModel.state.value.model, prefs.gridCols, prefs.gridRows)
         val from = shown.items.firstOrNull { it.id == handle.item.id }
-        val to = HomeTiles.resized(shown, handle.item.id, size, prefs.gridCols, prefs.gridRows)
+        val to = HomeTiles.resizedTo(shown, handle.item.id, span, prefs.gridCols, prefs.gridRows)
             ?.items?.firstOrNull { it.id == handle.item.id }
         handle.canvas.overlay.remove(drag.outline)
         if (from != null && to != null) {
@@ -163,9 +174,10 @@ internal object HomeTileCorner {
         state.dragging = null
         handle.canvas.overlay.remove(drag.outline)
         handle.canvas.overlay.remove(handle.arc)
+        keepGestureOff(handle.canvas, emptyList())
         handle.canvas.invalidate()
-        val changed = drag.size != HomeTiles.sizeOf(handle.item)
-        if (commit && changed && !handle.viewModel.setCategoryTileSize(handle.item.id, drag.size)) {
+        val changed = drag.span != handle.item.spanX to handle.item.spanY
+        if (commit && changed && !handle.viewModel.setCategoryTileSize(handle.item.id, drag.span)) {
             Toast.makeText(handle.tile.context, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()
         }
     }
