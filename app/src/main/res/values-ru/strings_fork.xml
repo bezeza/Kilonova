@@ -147,5 +147,4 @@
     <string name="fork_home_tile_not_in_dock">Плитка категории остаётся на страницах рабочего стола</string>
     <string name="fork_edit_chip_category">Категория</string>
     <string name="fork_pick_category">Какую категорию добавить?</string>
-    <string name="fork_no_categories">Сначала создайте категорию в меню приложений</string>
 </resources>

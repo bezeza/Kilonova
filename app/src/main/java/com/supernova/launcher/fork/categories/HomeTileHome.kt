@@ -14,11 +14,15 @@ import android.widget.Toast
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerGroup
+import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.fork.frequent.FrequentTile
 import com.supernova.launcher.ui.DesktopLock
+import com.supernova.launcher.ui.GroupChecklist
+import com.supernova.launcher.ui.ItemIcons
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.SupernovaPopupMenu
+import com.supernova.launcher.ui.settings.groups.NewGroupSheet
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.ThemeEngine
@@ -111,18 +115,49 @@ internal object HomeTileHome {
         val frequent = DrawerGroup(context.getString(R.string.fork_frequent_name), emptySet(), id = FrequentTile.ID)
             .takeIf { viewModel.state.value.prefs.frequentEnabled }
         val groups = listOfNotNull(frequent) + viewModel.drawerFolderGroups()
-        if (groups.isEmpty()) {
-            Toast.makeText(context, R.string.fork_no_categories, Toast.LENGTH_LONG).show()
-            return
-        }
+        val rows = listOf(context.getString(R.string.fork_new_category_button)) + groups.map { it.name }
         MaterialAlertDialogBuilder(context)
             .setTitle(R.string.fork_pick_category)
-            .setItems(groups.map { it.name }.toTypedArray()) { _, which ->
-                if (!viewModel.addCategoryTile(groups[which])) {
-                    Toast.makeText(context, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()
-                }
+            .setItems(rows.toTypedArray()) { _, which ->
+                if (which == 0) newCategory(context, viewModel) else place(context, viewModel, groups[which - 1])
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    private fun place(context: Context, viewModel: LauncherViewModel, group: DrawerGroup) {
+        if (!viewModel.addCategoryTile(group)) {
+            Toast.makeText(context, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    // As "New category" in the drawer does: a standard one, filled at once, or one of the user's own; then its tile.
+    private fun newCategory(context: Context, viewModel: LauncherViewModel) {
+        viewModel.readyCategories { offers ->
+            if (offers.isEmpty()) {
+                ownCategory(context, viewModel)
+            } else {
+                ReadyCategories.choose(context, offers, { ownCategory(context, viewModel) }) { offer ->
+                    viewModel.createReadyCategory(offer) { id ->
+                        place(context, viewModel, DrawerGroup(offer.name, offer.members, id = id))
+                    }
+                }
+            }
+        }
+    }
+
+    // The name, then the apps; nothing ticked, nothing made.
+    private fun ownCategory(context: Context, viewModel: LauncherViewModel) {
+        NewGroupSheet.show(context, viewModel, DrawerGroupType.FOLDER) { created ->
+            GroupChecklist(context, viewModel, ItemIcons(context, viewModel))
+                .show(created, viewModel.visibleApps()) { saved ->
+                    if (saved) {
+                        val stored = viewModel.drawerGroups().firstOrNull { it.id == created.id }
+                        place(context, viewModel, stored ?: created)
+                    } else {
+                        viewModel.removeGroup(created)
+                    }
+                }
+        }
     }
 }
