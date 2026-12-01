@@ -294,3 +294,6 @@ PR маленькі: одна тема на один PR. Перед PR:
 ## Розмір плитки перетягуванням за кут (стіл)
 - Довгий тап по плитці категорії на столі → меню, а в куті картки дуга (та сама `CornerArc`, що й праворуч). Палець на дузі й рух: контур показує розмір і місце, які дістане плитка (`HomeTiles.resized`, найближчий із семи, що вміщаються в сітку), відпущено — записано. Меню не лягає на дугу (`MenuSpot`). Під замкненим столом дуги нема.
 - Код: `fork/categories/HomeTileCorner.kt`; хуки з позначкою `Fork`: `LiveDragController.routeGesture` (один виклик), `SupernovaPopupMenu` (`keepClear`, `doOnClosed`). `dispatchTouchEvent` в `LauncherActivity` не змінено.
+
+## Реліз v0.3.0-fork.1
+Версія в коді (`versionCode 3001`), нотатки `fastlane/metadata/android/{en-US,uk,ru-RU}/changelogs/3001.txt`, картка «Що нового» (`fork_changes`, `WelcomePlan.NEWS = 3`). APK підписує й публікує власник; перед публікацією перевірити оновлення поверх v0.2.9-fork.1.
