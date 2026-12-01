@@ -149,4 +149,5 @@
     <string name="fork_pick_category">Яку категорію додати?</string>
     <string name="fork_where_title">Куди покласти %1$s?</string>
     <string name="fork_where_badge">Вибрати місце для %1$s</string>
+    <string name="fork_tile_fill">На весь стіл</string>
 </resources>

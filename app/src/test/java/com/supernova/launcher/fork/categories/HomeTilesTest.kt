@@ -7,6 +7,7 @@ import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.NestedFolders
 import com.supernova.launcher.data.WorkspaceGeometry
+import com.supernova.launcher.data.isLargeIcon
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -149,7 +150,7 @@ class HomeTilesTest {
     fun aWideTileNarrowsOnAGridItDoesNotFit() {
         val model = widened(tile())!!
         val shown = WorkspaceGeometry.fitted(model, 3, 4).item("t")
-        assertEquals(2, shown.spanX)
+        assertEquals(3, shown.spanX)
         assertEquals(4, WorkspaceGeometry.fitted(model, 5, 4).item("t").spanX)
     }
 
@@ -181,11 +182,11 @@ class HomeTilesTest {
     }
 
     @Test
-    fun aStripNarrowsToTwoCellsAndTheLargeCountIsKept() {
+    fun aStripNarrowsToTheGridAndTheLargeCountIsKept() {
         val strip = HomeTiles.resized(LauncherModel(items = listOf(tile().copy(tileLarge = 5))), "t",
             CategorySize.STRIP, 5, 5)!!
         assertEquals(5, HomeTiles.optionsOf(strip.item("t")).large)
-        assertEquals(2, WorkspaceGeometry.fitted(strip, 3, 5).item("t").spanX)
+        assertEquals(3, WorkspaceGeometry.fitted(strip, 3, 5).item("t").spanX)
     }
 
     // A page of [cols] x [rows] cells, all taken by icons but the [free] ones.
@@ -228,5 +229,25 @@ class HomeTilesTest {
         val stuck = tile().copy(cellX = 3, cellY = 3)
         val model = LauncherModel(items = icons(3, 3) + stuck)
         assertEquals(stuck, WorkspaceGeometry.fitted(model, 3, 3).item("t"))
+    }
+
+    @Test
+    fun aTileTakesAnyCellsTheGridHolds() {
+        val model = LauncherModel(items = listOf(tile()))
+        val whole = HomeTiles.resizedTo(model, "t", 3 to 6, 3, 6)!!.item("t")
+        assertEquals(3 to 6, whole.spanX to whole.spanY)
+        assertNull(HomeTiles.presetOf(whole))
+        assertEquals(3, HomeTiles.optionsOf(whole).large)
+        assertNull(HomeTiles.resizedTo(model, "t", 4 to 1, 3, 6))
+        assertNull(HomeTiles.resizedTo(model, "t", 0 to 1, 3, 6))
+    }
+
+    @Test
+    fun aThinTileHasNoLargeIconsUnlessAskedAndStillTakesItsCells() {
+        val thin = HomeTiles.resizedTo(LauncherModel(items = listOf(tile())), "t", 1 to 3, 4, 4)!!.item("t")
+        assertEquals(0, HomeTiles.optionsOf(thin).large)
+        assertEquals(2, HomeTiles.optionsOf(thin.copy(tileLarge = 2)).large)
+        assertTrue(thin.isLargeIcon)
+        assertFalse(app("a").copy(spanY = 3).isLargeIcon)
     }
 }

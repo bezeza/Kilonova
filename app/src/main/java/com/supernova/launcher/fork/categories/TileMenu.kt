@@ -121,12 +121,15 @@ internal class TileMenu(private val context: Context, private val look: TileLook
     }
 
     // The sizes and layouts alone, for a menu that is not this one (the home screen's). [onPicked] closes it.
+    // [own] names the cells of a tile that has none of the sizes ([current] null).
+    @Suppress("LongParameterList") // What the two rows are made of, each part used once.
     fun choices(
-        current: CategorySize,
+        current: CategorySize?,
         sizes: List<SizeChoice>,
         layouts: LayoutRow,
         onSize: (CategorySize) -> Unit,
-        onPicked: () -> Unit
+        onPicked: () -> Unit,
+        own: String? = null
     ): View {
         val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -135,7 +138,7 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         addChoices(content, current, sizes, layouts, true, { size ->
             onPicked()
             onSize(size)
-        }, onPicked)
+        }, onPicked, own)
         return content
     }
 
@@ -143,12 +146,13 @@ internal class TileMenu(private val context: Context, private val look: TileLook
     @Suppress("LongParameterList") // What the two rows are made of, each part used once.
     private fun addChoices(
         content: LinearLayout,
-        current: CategorySize,
+        current: CategorySize?,
         sizes: List<SizeChoice>,
         layouts: LayoutRow,
         more: Boolean,
         onSize: (CategorySize) -> Unit,
-        onLayoutPicked: () -> Unit
+        onLayoutPicked: () -> Unit,
+        own: String? = null
     ) {
         if (sizes.isNotEmpty()) {
             content.addView(sizeRow(sizes, current, onSize))
@@ -157,6 +161,7 @@ internal class TileMenu(private val context: Context, private val look: TileLook
                 val text = context.getString(R.string.fork_menu_caption, choice.label, footprint.w, footprint.h)
                 content.addView(caption(text))
             }
+            own?.let { content.addView(caption(it)) }
             if (layouts.choices.isNotEmpty() || more) content.addView(divider())
         }
         if (layouts.choices.isNotEmpty()) {
@@ -171,7 +176,7 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         popup = null
     }
 
-    private fun sizeRow(sizes: List<SizeChoice>, current: CategorySize, onSize: (CategorySize) -> Unit): View {
+    private fun sizeRow(sizes: List<SizeChoice>, current: CategorySize?, onSize: (CategorySize) -> Unit): View {
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER

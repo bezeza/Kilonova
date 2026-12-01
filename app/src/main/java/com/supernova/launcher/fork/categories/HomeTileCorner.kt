@@ -47,7 +47,7 @@ internal object HomeTileCorner {
 
     private class Drag(val handle: Handle, val downX: Float, val downY: Float) {
         val outline = GradientDrawable()
-        var size: CategorySize = HomeTiles.sizeOf(handle.item)
+        var span: Pair<Int, Int> = handle.item.spanX to handle.item.spanY
     }
 
     // Kept on the window, not here: it holds views, which go with their window.
@@ -120,22 +120,23 @@ internal object HomeTileCorner {
         }
     }
 
-    // The size nearest to where the corner has been taken, and the place it would have, as an outline.
+    // The cells the corner has been taken to, and the place it would have, as an outline.
     private fun aim(drag: Drag, dx: Float, dy: Float) {
         val handle = drag.handle
         val prefs = handle.viewModel.state.value.prefs
         val cellWidth = cellSize(handle.canvas.width, prefs.gridCols).coerceAtLeast(1)
         val cellHeight = cellSize(handle.canvas.height, prefs.gridRows).coerceAtLeast(1)
-        val size = TileResize.sizeForCells(
+        val span = TileResize.cellsFor(
             handle.item.spanX + dx / cellWidth,
             handle.item.spanY + dy / cellHeight,
-            HomeTiles.sizesOn(prefs.gridCols, prefs.gridRows)
+            prefs.gridCols,
+            prefs.gridRows
         )
-        if (size == drag.size) return
-        drag.size = size
+        if (span == drag.span) return
+        drag.span = span
         val shown = WorkspaceGeometry.fitted(handle.viewModel.state.value.model, prefs.gridCols, prefs.gridRows)
         val from = shown.items.firstOrNull { it.id == handle.item.id }
-        val to = HomeTiles.resized(shown, handle.item.id, size, prefs.gridCols, prefs.gridRows)
+        val to = HomeTiles.resizedTo(shown, handle.item.id, span, prefs.gridCols, prefs.gridRows)
             ?.items?.firstOrNull { it.id == handle.item.id }
         handle.canvas.overlay.remove(drag.outline)
         if (from != null && to != null) {
@@ -164,8 +165,8 @@ internal object HomeTileCorner {
         handle.canvas.overlay.remove(drag.outline)
         handle.canvas.overlay.remove(handle.arc)
         handle.canvas.invalidate()
-        val changed = drag.size != HomeTiles.sizeOf(handle.item)
-        if (commit && changed && !handle.viewModel.setCategoryTileSize(handle.item.id, drag.size)) {
+        val changed = drag.span != handle.item.spanX to handle.item.spanY
+        if (commit && changed && !handle.viewModel.setCategoryTileSize(handle.item.id, drag.span)) {
             Toast.makeText(handle.tile.context, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()
         }
     }

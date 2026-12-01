@@ -53,18 +53,25 @@ internal object HomeTileHome {
         )
         val room = HomeTiles.sizesOn(prefs.gridCols, prefs.gridRows)
         val options = HomeTiles.optionsOf(item)
+        val preset = HomeTiles.presetOf(item)
+        fun resize(span: Pair<Int, Int>) {
+            if (!viewModel.setCategoryTileSize(item.id, span)) {
+                Toast.makeText(context, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()
+            }
+        }
         val panel = TileMenu(context, look).choices(
-            current = options.size,
+            current = preset,
             sizes = TileChoices.sizes(context).filter { it.size in room },
             layouts = TileChoices.layouts(context, options) { viewModel.setCategoryTileLarge(item.id, it) },
-            onSize = { size ->
-                if (!viewModel.setCategoryTileSize(item.id, size)) {
-                    Toast.makeText(context, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()
-                }
-            },
-            onPicked = menu::dismiss
+            onSize = { size -> CellFlow.footprint(size).let { resize(it.w to it.h) } },
+            onPicked = menu::dismiss,
+            own = "${item.spanX}×${item.spanY}".takeIf { preset == null }
         )
         menu.addPanel(panel)
+        val whole = prefs.gridCols to prefs.gridRows
+        if (item.spanX to item.spanY != whole) {
+            menu.addRow(context.getString(R.string.fork_tile_fill), R.drawable.ic_fork_size_large) { resize(whole) }
+        }
     }
 
     // A "Category" button beside Wallpapers and Settings. [leave] ends the editing before the choice is shown.

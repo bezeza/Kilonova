@@ -20,25 +20,42 @@ internal object HomeTiles {
 
     const val SPAN = 2
 
-    // The size a tile of these cells is.
-    fun sizeOf(item: LauncherItem): CategorySize = CategorySize.entries.firstOrNull {
+    // The drawer's size of these cells; null for cells of the tile's own, as a corner can make them.
+    fun presetOf(item: LauncherItem): CategorySize? = CategorySize.entries.firstOrNull {
         CellFlow.footprint(it).let { cells -> cells.w == item.spanX && cells.h == item.spanY }
-    } ?: CategorySize.NORMAL
+    }
+
+    // The size a tile counts as: cells of its own count as a normal one (its menu's layouts).
+    fun sizeOf(item: LauncherItem): CategorySize = presetOf(item) ?: CategorySize.NORMAL
 
     // The sizes a grid of [cols] x [rows] has room for.
     fun sizesOn(cols: Int, rows: Int): List<CategorySize> =
         CategorySize.entries.filter { CellFlow.footprint(it).let { cells -> cells.w <= cols && cells.h <= rows } }
 
     // The tile's size and its choice of large icons, as the drawer's tiles keep them.
-    fun optionsOf(item: LauncherItem): CategoryOptions =
-        CategoryOptions(size = sizeOf(item), large = item.tileLarge ?: CategoryOptions.LARGE_DEFAULT)
+    fun optionsOf(item: LauncherItem): CategoryOptions {
+        // A tile of its own cells that is one wide or one high has no large icons unless asked for.
+        val thin = presetOf(item) == null && minOf(item.spanX, item.spanY) < SPAN
+        val large = item.tileLarge ?: if (thin) 0 else CategoryOptions.LARGE_DEFAULT
+        return CategoryOptions(size = sizeOf(item), large = large)
+    }
 
-    // The tile [itemId] given [size]: in its place where that is free, else with the neighbours pushed aside, else at
-    // the nearest free place of its page. Null when there is none, or no such tile.
-    fun resized(current: LauncherModel, itemId: String, size: CategorySize, cols: Int, rows: Int): LauncherModel? {
+    // The tile [itemId] given [size], as [resizedTo] does with its cells.
+    fun resized(current: LauncherModel, itemId: String, size: CategorySize, cols: Int, rows: Int): LauncherModel? =
+        CellFlow.footprint(size).let { resizedTo(current, itemId, it.w to it.h, cols, rows) }
+
+    // The tile [itemId] given [span] cells, any number the grid holds: in its place where that is free, else with the
+    // neighbours pushed aside, else at the nearest free place of its page. Null when there is none, or no such tile.
+    fun resizedTo(
+        current: LauncherModel,
+        itemId: String,
+        span: Pair<Int, Int>,
+        cols: Int,
+        rows: Int
+    ): LauncherModel? {
         val item = current.items.firstOrNull { it.id == itemId && it.isCategoryTile }
-        return item?.takeIf { size in sizesOn(cols, rows) }
-            ?.let { placed(current, it, CellFlow.footprint(size).let { cells -> cells.w to cells.h }, cols, rows) }
+        return item?.takeIf { span.first in 1..cols && span.second in 1..rows }
+            ?.let { placed(current, it, span, cols, rows) }
     }
 
     private fun placed(
@@ -85,19 +102,18 @@ internal object HomeTiles {
         }
     }
 
-    // The width a tile has on a grid of [cols] columns: one too wide for it is 2 cells there, or 1.
+    // The width a tile has on a grid of [cols] columns: one too wide for it takes them all.
     fun spanOn(item: LauncherItem, cols: Int): Int =
-        if (item.isCategoryTile && item.spanX > cols) minOf(SPAN, cols) else item.spanX
+        if (item.isCategoryTile) minOf(item.spanX, cols) else item.spanX
 
     // The cells to try for an item on a grid of [cols] columns, best first: its own (narrowed, spanOn), and for a
-    // tile then the smaller sizes, the largest first, so that one with no room shrinks instead of lying over others.
+    // tile then every smaller rectangle, the largest first, so that one with no room shrinks instead of lying over
+    // others.
     fun shapesOn(item: LauncherItem, cols: Int): List<Pair<Int, Int>> {
         val own = spanOn(item, cols) to item.spanY
         if (!item.isCategoryTile) return listOf(own)
-        val smaller = CategorySize.entries.map { CellFlow.footprint(it).let { cells -> cells.w to cells.h } }
-            .filter { (w, h) -> w <= own.first && h <= own.second && (w to h) != own }
+        return (own.first downTo 1).flatMap { w -> (own.second downTo 1).map { h -> w to h } }
             .sortedByDescending { (w, h) -> w * h }
-        return listOf(own) + smaller
     }
 
     // A tile of the category, not yet in a place.

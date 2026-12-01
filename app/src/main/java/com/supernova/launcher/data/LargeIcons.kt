@@ -8,7 +8,9 @@ package com.supernova.launcher.data
 const val LARGE_ICON_SPAN = 2
 
 val LauncherItem.isLargeIcon: Boolean
-    get() = itemType != ItemType.WIDGET && container == ContainerType.WORKSPACE && spanX > 1
+    // Fork: a category's tile may be one cell wide and several high, and takes its cells all the same.
+    get() = itemType != ItemType.WIDGET && container == ContainerType.WORKSPACE &&
+        (spanX > 1 || categoryId != null && spanY > 1)
 
 // The layout changes that make an icon large or small: pure, for tests, and
 // run by LauncherRepository.

@@ -95,6 +95,9 @@ internal class HomeTileView(
     private var following: Job? = null
     private val span = item.spanX
 
+    // Cells of its own, none of the drawer's sizes.
+    private val ownCells = HomeTiles.presetOf(item) == null
+
     // What the card was last given, to give it again to a layout of another shape.
     private var shown: Shown? = null
     private var gridShown: Pair<Int, Int>? = null
@@ -175,7 +178,8 @@ internal class HomeTileView(
     // shows is given again.
     private fun fitSlots(width: Int, height: Int) {
         val padding = CardGeometry({ slots }, { 0 }).padding(width, height)
-        val grid = HomeSlots.grid(options, span, width - 2 * padding, height - 2 * padding)
+        if (small) return fitSmall(width - 2 * padding, height - 2 * padding)
+        val grid = HomeSlots.grid(options, span, width - 2 * padding, height - 2 * padding, ownCells)
         if (grid == gridShown) return
         gridShown = grid
         if (grid == null) slots = TileSlots.of(options)
@@ -183,6 +187,19 @@ internal class HomeTileView(
         if (frequent && state != null) {
             // As many Frequent apps as the new layout has places.
             grid?.let { slots = tall(it, 0) }
+            showFrequent(state)
+        } else {
+            shown?.let { show(name.text.toString(), it.apps, null, it.open) }
+        }
+    }
+
+    // A 1x1 tile on a tall cell takes more rows of miniatures.
+    private fun fitSmall(width: Int, height: Int) {
+        val fitted = HomeSlots.small(width, height) ?: TileSlots.small()
+        if (fitted.size == slots.size) return
+        slots = fitted
+        val state = frequentState
+        if (frequent && state != null) {
             showFrequent(state)
         } else {
             shown?.let { show(name.text.toString(), it.apps, null, it.open) }
