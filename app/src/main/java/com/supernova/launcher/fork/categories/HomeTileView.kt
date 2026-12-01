@@ -87,7 +87,6 @@ internal class HomeTileView(
     // The drawer's layout for the size the tile's cells make.
     private val options = HomeTiles.optionsOf(item)
     private val slots = TileSlots.of(options)
-    private val shape = CardGeometry({ slots }, { 0 })
 
     // A small tile has its name inside the card, as in the drawer, and none under it.
     private val small = options.size == CategorySize.SMALL
@@ -103,6 +102,8 @@ internal class HomeTileView(
         name.gravity = Gravity.CENTER
         card.setColors(CategoryTint.cardColor(textColor, 0f), textColor)
         card.setSlots(slots)
+        // As large as the cells: a card with its own shape left a strip of them that looked free and was not.
+        card.fillHeight = true
         if (small) name.visibility = View.GONE
         addView(card)
         addView(name)
@@ -166,7 +167,7 @@ internal class HomeTileView(
         show(context.getString(R.string.fork_frequent_name), apps, empty) { actions.onFrequent() }
     }
 
-    // The page gives the exact size of the cells; the card is as wide as that and the name leave room for.
+    // The page gives the exact size of the cells; the card takes all of it but what the name needs.
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val height = MeasureSpec.getSize(heightMeasureSpec)
@@ -178,12 +179,9 @@ internal class HomeTileView(
         val inset = (INSET_DP * resources.displayMetrics.density).toInt()
         val across = (width - 2 * inset).coerceAtLeast(0)
         val down = (height - labelHeight() - 2 * inset).coerceAtLeast(0)
-        // As wide as the cells allow, narrower if the card's shape would not fit them in height.
-        val tall = shape.height(across)
-        val side = if (tall <= down || tall == 0) across else across * down / tall
         card.measure(
-            MeasureSpec.makeMeasureSpec(side, MeasureSpec.EXACTLY),
-            MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+            MeasureSpec.makeMeasureSpec(across, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(down, MeasureSpec.EXACTLY)
         )
     }
 

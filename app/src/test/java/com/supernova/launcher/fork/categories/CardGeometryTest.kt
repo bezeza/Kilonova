@@ -104,4 +104,23 @@ class CardGeometryTest {
         assertTrue(strip > 0)
         assertTrue(ref <= height)
     }
+
+    @Test
+    fun aCardTallerThanItsShapeHasItsIconsInTheMiddle() {
+        // A home tile fills its cells: on a grid with tall cells a normal card is taller than it is wide.
+        val geometry = CardGeometry({ TileSlots.normal(3) }, { 0 })
+        val height = 2 * normal
+        val ref = geometry.reference(normal, height)
+        assertEquals("as large as in a square card", geometry.reference(normal, normal), ref)
+        assertEquals((height - ref) / 2, geometry.top(normal, height))
+    }
+
+    @Test
+    fun aCardLowerThanItsShapeHasSmallerIconsThatStillFit() {
+        val geometry = CardGeometry({ TileSlots.normal(3) }, { 0 })
+        val height = normal / 2
+        val ref = geometry.reference(normal, height)
+        assertTrue(ref <= height)
+        assertTrue(geometry.left(normal, height) >= 0)
+    }
 }

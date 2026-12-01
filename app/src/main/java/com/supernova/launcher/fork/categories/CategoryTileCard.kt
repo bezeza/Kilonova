@@ -58,6 +58,9 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         background = shape
     }
 
+    // True: the card is as high as it is told to be (a home tile fills its cells), its icons centred in it.
+    var fillHeight = false
+
     // True: a tap on a large icon launches the app, as in iOS. False: every tap opens the category.
     var launchFromIcons = true
 
@@ -141,7 +144,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
-        val height = geometry.height(width)
+        val height = if (fillHeight) MeasureSpec.getSize(heightMeasureSpec) else geometry.height(width)
         setMeasuredDimension(width, height)
         val ref = geometry.reference(width, height)
         val largeSlots = slots.filter { it.large }
@@ -182,7 +185,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         mini.forEachIndexed { index, view -> place(view, miniSlots.getOrNull(index), x0, y0, ref) }
         val target = geometry.cornerTarget(width, height)
         corner.layout(target?.left ?: 0, target?.top ?: 0, target?.right ?: 0, target?.bottom ?: 0)
-        centre(empty, pad, pad, width - 2 * pad, ref)
+        centre(empty, pad, y0, width - 2 * pad, ref)
         name.layout(pad, y0, pad + name.measuredWidth, y0 + name.measuredHeight)
     }
 
