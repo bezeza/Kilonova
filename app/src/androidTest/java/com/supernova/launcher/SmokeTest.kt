@@ -43,6 +43,7 @@ class SmokeTest {
 
     @Before
     fun showHome() {
+        finishFirstRun(context)
         // By class: this build needn't be the default home app.
         context.startActivity(
             Intent(context, LauncherActivity::class.java)
@@ -73,11 +74,16 @@ class SmokeTest {
 
         val width = device.displayWidth
         val height = device.displayHeight
-        device.swipe(width / 2, height * 2 / 3, width / 2, height / 5, SWIPE_STEPS)
+        // Past the half-way point: the drawer settles open by how far it was
+        // pulled when the injected swipe carries no speed of its own.
+        device.swipe(width / 2, height * 17 / 20, width / 2, height * 3 / 20, SWIPE_STEPS)
         assertTrue("the drawer didn't open", shows("drawerSheet"))
 
         device.waitForIdle()
         device.pressBack()
+        // A fresh install opens the drawer with the keyboard up, and the
+        // first Back only puts that away.
+        if (!gone("drawerSheet")) device.pressBack()
         assertTrue("the drawer didn't close", gone("drawerSheet"))
     }
 
