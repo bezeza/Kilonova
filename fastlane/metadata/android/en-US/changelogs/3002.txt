@@ -1,0 +1,6 @@
+Fork of Supernova v0.3.0.
+- Category tiles take any size, from 1x1 to the whole screen
+- Fill the screen in a tile's menu; icons follow the tile's shape
+- A new app gets a "+": add it to the home screen or a category
+- A tile no longer overlaps others on a tight grid
+- Dragging the tile's corner at the screen edge no longer goes Back
