@@ -43,6 +43,7 @@ class SmokeTest {
 
     @Before
     fun showHome() {
+        finishFirstRun(context)
         // By class: this build needn't be the default home app.
         context.startActivity(
             Intent(context, LauncherActivity::class.java)

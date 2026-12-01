@@ -71,6 +71,7 @@ class LayoutEditTest {
             modelBefore = graph.repository.modelFlow.first()
             backup = graph.repository.exportBackup(prefsBefore)
         }
+        finishFirstRun(context)
         autoBackupsKept.deleteRecursively()
         if (autoBackups.exists()) autoBackups.copyRecursively(autoBackupsKept, overwrite = true)
 
