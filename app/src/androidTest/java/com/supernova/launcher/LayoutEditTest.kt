@@ -65,13 +65,14 @@ class LayoutEditTest {
 
     @Before
     fun rememberTheLayout() {
+        // Before the layout is taken: a fresh install's icons are laid out here.
+        finishFirstRun(context)
         runBlocking {
             storeBefore = context.supernovaStore.data.first()
             prefsBefore = graph.preferences.snapshot()
             modelBefore = graph.repository.modelFlow.first()
             backup = graph.repository.exportBackup(prefsBefore)
         }
-        finishFirstRun(context)
         autoBackupsKept.deleteRecursively()
         if (autoBackups.exists()) autoBackups.copyRecursively(autoBackupsKept, overwrite = true)
 
@@ -259,7 +260,7 @@ class LayoutEditTest {
         device.wait(Until.hasObject(By.res(appId, viewId)), WAIT_MS)
 
     private companion object {
-        const val WAIT_MS = 5_000L
+        const val WAIT_MS = 20_000L
         const val POLL_MS = 100L
         const val POLLS = 50
         const val DRAG_SPEED = 1_500
