@@ -2,6 +2,7 @@ package com.supernova.launcher.fork.categories
 
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -78,13 +79,22 @@ internal object HomeTileCorner {
         val handle = Handle(menu, tile, canvas, viewModel, item, arc)
         val state = stateOf(canvas.rootView)
         state.offered = handle
+        keepGestureOff(canvas, listOf(handle.hit))
         val at = IntArray(2)
         canvas.getLocationInWindow(at)
         menu.keepClear = Rect(handle.hit).apply { offset(at[0], at[1]) }
         menu.doOnClosed {
-            if (state.dragging?.handle !== handle) canvas.overlay.remove(arc)
+            if (state.dragging?.handle !== handle) {
+                canvas.overlay.remove(arc)
+                keepGestureOff(canvas, emptyList())
+            }
             if (state.offered === handle) state.offered = null
         }
+    }
+
+    // The system's Back gesture at the screen's edge does not take a touch on the arc: a wide tile's is right there.
+    private fun keepGestureOff(canvas: View, rects: List<Rect>) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) canvas.systemGestureExclusionRects = rects
     }
 
     // True while the touch is the corner's. [root] is the window's.
@@ -164,6 +174,7 @@ internal object HomeTileCorner {
         state.dragging = null
         handle.canvas.overlay.remove(drag.outline)
         handle.canvas.overlay.remove(handle.arc)
+        keepGestureOff(handle.canvas, emptyList())
         handle.canvas.invalidate()
         val changed = drag.span != handle.item.spanX to handle.item.spanY
         if (commit && changed && !handle.viewModel.setCategoryTileSize(handle.item.id, drag.span)) {
