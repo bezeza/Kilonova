@@ -8,6 +8,8 @@
 
 *Mosaic · block drag · tile menu · open category · large icons · tiles on the home screen · any tile size*
 
+▶ **[Інтерактивна презентація · Interactive presentation](https://bezeza.github.io/Supernova/presentation/)** (потягни кут плитки, порівняй «було/стало»)
+
 **No ads. No tracking. Open source.** AGPL-3.0 · Telegram **[@Bezeza](https://t.me/Bezeza)** · 💛 **[Monobank jar](https://send.monobank.ua/jar/8Hqt4ZL4oD)**
 
 </div>
