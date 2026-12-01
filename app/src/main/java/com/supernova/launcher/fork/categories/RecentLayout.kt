@@ -24,6 +24,15 @@ internal object RecentLayout {
         else -> slots
     }
 
+    // What the row's height is remembered under, to add to its view type. A row with a note instead of icons is
+    // lower: measured while the apps are still loading, its height must not stay for the icons that come after, or
+    // they are cut off.
+    fun kind(size: CategorySize, noted: Boolean): Int = (size.ordinal + 1) * KIND_STEP + if (noted) NOTED_STEP else 0
+
+    // View types are small, so a multiple of this never meets one; the second keeps clear of every size's.
+    private const val KIND_STEP = 100
+    private const val NOTED_STEP = 10_000
+
     fun rows(size: CategorySize): Int = if (size == CategorySize.STRIP) 1 else ROWS_OF_CARD
 
     // How many of the newest installs the row shows.

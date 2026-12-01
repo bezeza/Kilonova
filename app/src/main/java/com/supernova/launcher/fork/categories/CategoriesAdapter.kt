@@ -134,11 +134,12 @@ internal class CategoriesAdapter(
         (items.getOrNull(position) as? CategoryRow.Tile)?.let { cells[it.entry.group.id] }
 
     // Rows of one kind are as high as each other, measured once: the row of the newest installs is a kind for each
-    // of its sizes, as a strip, a half-width card and a full-width one are not as high.
+    // of its sizes, as a strip, a half-width card and a full-width one are not as high, and another while it only
+    // has its note (RecentLayout.kind).
     override fun kindAt(position: Int): Int {
         val type = getItemViewType(position)
-        val size = (items.getOrNull(position) as? CategoryRow.Recent)?.size ?: return type
-        return type + (size.ordinal + 1) * KIND_STEP
+        val recent = items.getOrNull(position) as? CategoryRow.Recent ?: return type
+        return type + RecentLayout.kind(recent.size, recent.note != null)
     }
 
     // The name under a tile, on one line (a longer name is cut short: the cell has no room for a second), and the
@@ -547,9 +548,6 @@ internal class CategoriesAdapter(
         // The text a name under a tile is measured with: only its height is wanted.
         const val NAME_PROBE = "Ag"
         const val TYPE_RECENT = 0
-
-        // View types are small: a size of the recent row adds a multiple of this to its own.
-        private const val KIND_STEP = 100
         const val TYPE_TILE = 1
         const val TYPE_HEADER = 2
         const val TYPE_LOOSE = 3
