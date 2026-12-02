@@ -9,7 +9,7 @@ body:
       options:
         - label: This is a bug in this fork, not a feature request.
           required: true
-        - label: I'm on the latest version from [this fork's releases](https://github.com/bezeza/Supernova/releases) and searched existing issues.
+        - label: I'm on the latest version from [this fork's releases](https://github.com/bezeza/Kilonova/releases) and searched existing issues.
           required: true
   - type: input
     id: version

@@ -12,7 +12,7 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 WORK=${FDROID_WORK:-$HOME/fdroid-supernova}
 DEST=${FDROID_DEST:-$ROOT/docs/fdroid/repo}
 FDROID=${FDROID:-fdroid}
-URL=${FDROID_URL:-https://bezeza.github.io/Supernova/fdroid/repo}
+URL=${FDROID_URL:-https://bezeza.github.io/Kilonova/fdroid/repo}
 
 case "$(cd "$WORK" 2>/dev/null && pwd)/" in
   "$ROOT"/*) echo "FDROID_WORK must be outside the checkout, the key lives there" >&2; exit 1 ;;
@@ -27,7 +27,7 @@ cat >> "$WORK/config.yml" <<CFG
 # --- supernova fork ---
 repo_url: $URL
 repo_name: "Kilonova"
-repo_description: "Releases of Kilonova, a fork of Supernova (github.com/bezeza/Supernova)."
+repo_description: "Releases of Kilonova, a fork of Supernova (github.com/bezeza/Kilonova)."
 CFG
 
 mkdir -p "$WORK/metadata" "$WORK/repo/icons"
