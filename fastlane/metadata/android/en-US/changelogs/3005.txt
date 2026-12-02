@@ -1,0 +1,6 @@
+Kilonova v0.3.0-fork.5
+- Logo on the first screen and the language choice
+- Clearer menu labels and order
+- Keyboard in the app drawer is off by default
+- Clearer tile sizes setting
+- New screenshots; own F-Droid repo and donate links
