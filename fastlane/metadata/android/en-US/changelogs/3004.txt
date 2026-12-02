@@ -1,0 +1,6 @@
+Kilonova, a fork of Supernova v0.3.0.
+- Its own package name: installs beside the original Supernova
+- New app icon and name
+- The dock takes up to 15 icons (Labs, Big grid size)
+- Fewer test failures on the CI emulator
+From an older fork: export a backup, install Kilonova, import, remove the old fork.
