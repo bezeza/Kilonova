@@ -379,3 +379,9 @@ PR маленькі: одна тема на один PR. Перед PR:
 
 `ic_launcher_settings` (запис «Налаштування» у меню застосунків і на свіжому столі) тепер біла шестерня на тих самих чотирьох плитках, що й іконка застосунку: шари `ic_launcher_fork_gear_fg` і `ic_launcher_fork_gear_mono` (для тем Android 13+), фон `ic_launcher_fork_bg`. Старий `ic_launcher_gear` (червоно-синя шестерня оригіналу) лишено без змін з `tools:ignore="UnusedResources"`, щоб синхронізація йшла чисто. В upstream-файлі змінено лише `mipmap-anydpi/ic_launcher_settings.xml`.
 
+## Меню: зрозуміліші підписи й безпечніший порядок (2026-12-02)
+
+Меню плитки в меню застосунків: **Open → Add to home screen → Tile settings → Category menu → New category → Close gaps → Reorder tiles** (у «Частих»: Open → Add to home screen → Restore removed apps → New category → Close gaps → Reorder tiles). Підписи (en / uk / ru): «Options…» стало «Tile settings / Налаштування плитки / Настройки плитки» (це діалог із сортуванням, розміром, великими іконками й приховуванням); «Folder menu…» стало «Category menu / Меню категорії / Меню категории» (звичайне меню групи з оригіналу, без трикрапки); «Compact» стало «Close gaps / Прибрати проміжки / Убрать промежутки» (прибирає порожні клітинки); «Arrange tiles» стало «Reorder tiles / Розставити плитки / Расставить плитки» (режим перетягування); «Do not show here» стало «Hide from this row / Прибрати з цього рядка / Убрать из этой строки» (лише з рядка нових); «Reset hidden» стало «Restore removed apps / Повернути прибрані / Вернуть убранные»; «Add to home screen» стало «Add to Home» (як у оригіналу, щоб один пункт не мав двох назв).
+
+В меню застосунка в меню застосунків «Uninstall» тепер останній рядок, під «Edit», «Hide from drawer» і додатковими рядками (одна зміна в `LauncherActivity.showDrawerItemMenu`, позначена `Fork`). Решта порядку не змінена. Не чіпано: «Remove» першим у меню застосунка на столі (оригінал).
+

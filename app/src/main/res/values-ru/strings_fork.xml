@@ -25,7 +25,7 @@
     <string name="fork_tap_large_icon_summary">Включено: запускает приложение, как в iOS. Выключено: любое касание плитки открывает категорию</string>
     <string name="fork_sort_inside">Сортировка внутри: %1$s</string>
     <string name="fork_hide_category">Скрыть категорию</string>
-    <string name="fork_folder_menu">Меню папки…</string>
+    <string name="fork_folder_menu">Меню категории</string>
     <string name="fork_sort_drawer">Как в меню</string>
     <string name="fork_sort_manual">Вручную</string>
     <string name="fork_sort_alpha">По алфавиту</string>
@@ -59,9 +59,9 @@
     <string name="fork_size_large">Большая (2×2): размером в четыре плитки</string>
     <string name="fork_size_tall">Высокая (1×2): две плитки одна над другой</string>
     <string name="fork_menu_open">Открыть</string>
-    <string name="fork_menu_options">Параметры…</string>
+    <string name="fork_menu_options">Настройки плитки</string>
     <string name="fork_menu_arrange">Расставить плитки</string>
-    <string name="fork_menu_compact">Уплотнить</string>
+    <string name="fork_menu_compact">Убрать промежутки</string>
     <string name="fork_menu_size_small">Малая</string>
     <string name="fork_menu_size_normal">Обычная</string>
     <string name="fork_menu_size_tall">Высокая</string>
@@ -129,7 +129,7 @@
     <string name="fork_frequent_collecting">Собираю статистику…</string>
     <string name="fork_frequent_empty">Пока нет данных</string>
     <string name="fork_frequent_exclude">Не показывать в Частых</string>
-    <string name="fork_frequent_reset">Сбросить скрытые</string>
+    <string name="fork_frequent_reset">Вернуть убранные</string>
     <string name="fork_frequent_reset_message">Приложения, которые вы убрали из Частых, снова смогут там показываться.</string>
     <string name="fork_frequent_reset_ok">Сбросить</string>
     <string name="fork_add_to_category">Добавить в категорию…</string>
@@ -139,9 +139,9 @@
     <string name="fork_ready_row">%1$s · %2$d</string>
     <string name="fork_new_category_button">＋ Новая категория</string>
     <string name="fork_recent_empty">Здесь будут появляться только что установленные приложения</string>
-    <string name="fork_recent_exclude">Не показывать здесь</string>
+    <string name="fork_recent_exclude">Убрать из этой строки</string>
     <string name="fork_recent_reset_message">Приложения, которые вы убрали из этого ряда, снова смогут здесь появляться.</string>
-    <string name="fork_menu_to_home">На рабочий стол</string>
+    <string name="fork_menu_to_home">Добавить на главный экран</string>
     <string name="fork_home_tile_added">Плитка категории на рабочем столе</string>
     <string name="fork_home_tile_empty">Пусто</string>
     <string name="fork_home_tile_not_in_dock">Плитка категории остаётся на страницах рабочего стола</string>
