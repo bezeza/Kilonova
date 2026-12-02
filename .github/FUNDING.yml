@@ -1,3 +1,4 @@
 # The Sponsor button on the repository page. It used to point at the original Supernova author
-# (this file came with the fork); it now leads to this fork's own Monobank jar.
-custom: ["https://send.monobank.ua/jar/8Hqt4ZL4oD"]
+# (this file came with the fork); it now leads to this fork's own Monobank jar and its support page
+# (USDT on TRON, with a QR code).
+custom: ["https://send.monobank.ua/jar/8Hqt4ZL4oD", "https://bezeza.github.io/Kilonova/donate.html"]

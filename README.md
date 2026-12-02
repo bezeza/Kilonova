@@ -16,7 +16,7 @@
 
 [⬇ **Завантажити APK**](https://github.com/bezeza/Kilonova/releases/latest) · [📲 **Obtainium**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova) · [▶ **Інтерактивна презентація**](https://bezeza.github.io/Kilonova/presentation/)
 
-**No ads. No tracking. Open source.** AGPL-3.0 · Telegram **[@Bezeza](https://t.me/Bezeza)** · 💛 **[Monobank jar](https://send.monobank.ua/jar/8Hqt4ZL4oD)**
+**No ads. No tracking. Open source.** AGPL-3.0 · Telegram **[@Bezeza](https://t.me/Bezeza)** · 💛 **[Monobank jar](https://send.monobank.ua/jar/8Hqt4ZL4oD)** · **[USDT TRC-20](https://bezeza.github.io/Kilonova/donate.html)**
 
 </div>
 
@@ -52,6 +52,10 @@
 
 ### 💛 Підтримати
 Форк безкоштовний і без реклами. Якщо він тобі став у пригоді, можна кинути на каву й розвиток у [банку Monobank](https://send.monobank.ua/jar/8Hqt4ZL4oD). Дякую, це справді мотивує!
+
+**USDT (мережа TRON, TRC-20):** `TPgnqxC4VuKwbFXtJAjd9JEarvongrYfuM`
+
+<sub>Перевір: починається на `TPgnqx`, закінчується на `grYfuM`. Лише USDT у мережі **TRON**, інші мережі втратяться. QR і докладно: [сторінка підтримки](https://bezeza.github.io/Kilonova/donate.html).</sub>
 
 ### 🤝 Подяка й ліцензія
 Усе найкраще в основі, це робота [@tanujnotes](https://github.com/tanujnotes) і спільноти Supernova. Форк тримається поруч з оригіналом (синхронізація з upstream, окремий код у пакеті `fork`). Ліцензія **AGPL-3.0**, див. [LICENSE](LICENSE). Як усе влаштовано: [FORK.md](FORK.md).
@@ -89,6 +93,10 @@
 ### 💛 Поддержать
 Форк бесплатный и без рекламы. Если он вам пригодился, можно бросить на кофе и развитие в [банку Monobank](https://send.monobank.ua/jar/8Hqt4ZL4oD). Спасибо, это правда мотивирует!
 
+**USDT (сеть TRON, TRC-20):** `TPgnqxC4VuKwbFXtJAjd9JEarvongrYfuM`
+
+<sub>Проверьте: начинается на `TPgnqx`, заканчивается на `grYfuM`. Только USDT в сети **TRON**, другие сети потеряются. QR и подробнее: [страница поддержки](https://bezeza.github.io/Kilonova/donate.html).</sub>
+
 ### 🤝 Благодарность и лицензия
 Всё лучшее в основе, это работа [@tanujnotes](https://github.com/tanujnotes) и сообщества Supernova. Форк держится рядом с оригиналом (синхронизация с upstream, отдельный код в пакете `fork`). Лицензия **AGPL-3.0**, см. [LICENSE](LICENSE). Как всё устроено: [FORK.md](FORK.md).
 
@@ -124,6 +132,10 @@ Build it yourself: `./gradlew assembleRelease` (needs JDK 17 and the Android SDK
 
 ### 💛 Support
 The fork is free and ad-free. If it helped you, you can toss in for coffee and further work via a [Monobank jar](https://send.monobank.ua/jar/8Hqt4ZL4oD). Thank you, it really keeps me going!
+
+**USDT (TRON network, TRC-20):** `TPgnqxC4VuKwbFXtJAjd9JEarvongrYfuM`
+
+<sub>Check it: starts with `TPgnqx`, ends with `grYfuM`. USDT on the **TRON** network only; other networks are lost. QR and details: [support page](https://bezeza.github.io/Kilonova/donate.html).</sub>
 
 ### 🤝 Credits & license
 The best of it is the base, the work of [@tanujnotes](https://github.com/tanujnotes) and the Supernova community. This fork stays close to the original (synced with upstream, its own code in the `fork` package). License **AGPL-3.0**, see [LICENSE](LICENSE). How it is built: [FORK.md](FORK.md).
