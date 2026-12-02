@@ -12,5 +12,4 @@ Description: |-
   mosaic board, drag a block of four small tiles, Frequent, big icons.
   Ukrainian, Russian, English. No ads, no trackers, no network permission.
 
-  The package name is the same as the original, so the original has to be removed
-  first (export a backup from its settings, install this one, import the copy).
+  Its package name is its own, so it can be installed beside the original Supernova.

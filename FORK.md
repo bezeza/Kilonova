@@ -359,6 +359,10 @@ PR маленькі: одна тема на один PR. Перед PR:
 
 Репозиторій перейменовано з `bezeza/Supernova` на `bezeza/Kilonova` (він, як і раніше, форк `tanujnotes/Supernova`). GitHub перенаправляє старі адреси репозиторію, релізів і git (301), тож старі посилання й remote працюють. Адреса GitHub Pages змінилась на `https://bezeza.github.io/Kilonova/`; стара `.../Supernova/` більше не відповідає. Тому сховище F-Droid перезібране з новою адресою (APK і ключ сховища ті самі, відбиток не змінився), а посилання в README, презентації, довідці в застосунку, AGENTS.md і `tools/fdroid` оновлено. Команди `gh` тепер з `-R bezeza/Kilonova`.
 
+## Власний пакет: io.github.bezeza.kilonova (2026-12-02)
+
+`applicationId` форка тепер `io.github.bezeza.kilonova` (debug: `.debug`). Оригінальний Supernova (`com.supernova.launcher`) і Kilonova можна тримати на одному телефоні. `namespace` (імена класів) лишається `com.supernova.launcher`, як і рядок іконпаків `com.supernova.launcher.APPLY_ICON_THEME`. Для Android це новий застосунок: оновлення поверх форка до `v0.3.0-fork.4` не буде, дані переносяться експортом і імпортом копії (див. README і `docs/testing/manual-test-plan.md`, розділ 7). У коді змінено лише `applicationId` у `app/build.gradle.kts` (все інше береться з `${applicationId}`). Метадані сховища F-Droid перейменовано на `tools/fdroid/metadata/io.github.bezeza.kilonova.yml`.
+
 ## Док до 15 значків (2026-12-02)
 
 Стеля повзунка «кількість у доку» з «Labs → Big grid size» піднята з 12 до 15 (`GridLimits.DOCK_BIG`): користувач 4PDA на широкому екрані ТВ-боксу просив 15. Без цього режиму максимум лишається 7. Ранги значків у доку зберігаються як сторінка × кількість + слот, тож підвищення стелі збережені розкладки не змінює. Тест `DockLimitTest`.

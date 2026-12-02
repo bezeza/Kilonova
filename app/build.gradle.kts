@@ -25,7 +25,9 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.supernova.launcher"
+        // Fork: its own package name, so it installs beside the original Supernova
+        // (com.supernova.launcher). The namespace below stays: it names the classes.
+        applicationId = "io.github.bezeza.kilonova"
         minSdk = 28
         targetSdk = 36
         // Fork: upstream's code times 100 plus the fork's own number; the name says both.
@@ -50,7 +52,8 @@ android {
     buildTypes {
         // A separate app beside the release one, so the dev build and the
         // APK testers get can sit on one phone. The namespace (and so every
-        // class name and the settings alias) stays com.supernova.launcher.
+        // class name and the settings alias) stays com.supernova.launcher; the
+        // package name is io.github.bezeza.kilonova (and .debug).
         debug {
             applicationIdSuffix = ".debug"
         }
