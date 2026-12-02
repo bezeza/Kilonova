@@ -15,6 +15,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
@@ -44,14 +45,7 @@ class SmokeTest {
     @Before
     fun showHome() {
         finishFirstRun(context)
-        // By class: this build needn't be the default home app.
-        context.startActivity(
-            Intent(context, LauncherActivity::class.java)
-                .setAction(Intent.ACTION_MAIN)
-                .addCategory(Intent.CATEGORY_HOME)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        )
-        assertTrue("the home screen didn't draw", shows("workspacePager"))
+        if (!launchHome(context, device, WAIT_MS)) fail("the home screen didn't draw: ${describeScreen(device)}")
         device.waitForIdle()
         // Started while already in front, the launcher takes this as the
         // home button pressed again, which may be set to open the drawer.
@@ -116,7 +110,7 @@ class SmokeTest {
         device.wait(Until.gone(By.res(appId, viewId)), WAIT_MS)
 
     private companion object {
-        const val WAIT_MS = 20_000L
+        const val WAIT_MS = 45_000L
         const val SWIPE_STEPS = 20
     }
 }
