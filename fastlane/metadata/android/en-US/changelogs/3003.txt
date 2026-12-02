@@ -1,0 +1,3 @@
+Fork of Supernova v0.3.0.
+- Fixed a rare crash at start-up (a race in the app list)
+- The icon cache is given back when the system is short of memory
