@@ -5,7 +5,7 @@
 **Посилання для користувача** (діє, коли сховище опубліковане в `docs/fdroid/repo`):
 
 ```
-https://bezeza.github.io/Supernova/fdroid/repo?fingerprint=D84BF74BC51A00C1AA0525691522D46E736208D57C11BE6CCB3736DCCFE86F99
+https://bezeza.github.io/Kilonova/fdroid/repo?fingerprint=D84BF74BC51A00C1AA0525691522D46E736208D57C11BE6CCB3736DCCFE86F99
 ```
 
 Відбиток ключа сховища (SHA-256): `D84BF74BC51A00C1AA0525691522D46E736208D57C11BE6CCB3736DCCFE86F99`. Якщо клієнт показує інший, сховище не наше.

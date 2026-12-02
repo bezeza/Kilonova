@@ -14,7 +14,7 @@
 > 🧩 Не список і не папки. Дошка, де кожна категорія займає стільки місця, скільки заслужила.
 > 🔒 Без реклами, без трекерів, **без дозволу на інтернет**. Відкритий код.
 
-[⬇ **Завантажити APK**](https://github.com/bezeza/Supernova/releases/latest) · [📲 **Obtainium**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Supernova) · [▶ **Інтерактивна презентація**](https://bezeza.github.io/Supernova/presentation/)
+[⬇ **Завантажити APK**](https://github.com/bezeza/Kilonova/releases/latest) · [📲 **Obtainium**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova) · [▶ **Інтерактивна презентація**](https://bezeza.github.io/Kilonova/presentation/)
 
 **No ads. No tracking. Open source.** AGPL-3.0 · Telegram **[@Bezeza](https://t.me/Bezeza)** · 💛 **[Monobank jar](https://send.monobank.ua/jar/8Hqt4ZL4oD)**
 
@@ -41,8 +41,8 @@
 - 🌍 **Українська й російська мови** з коробки.
 
 ### 📲 Встановлення
-1. Завантаж APK з **[останнього релізу](https://github.com/bezeza/Supernova/releases/latest)** (Android 9 і новіший).
-2. Або додай у [Obtainium](https://github.com/ImranR98/Obtainium), щоб отримувати оновлення: **[Додати в Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Supernova)**.
+1. Завантаж APK з **[останнього релізу](https://github.com/bezeza/Kilonova/releases/latest)** (Android 9 і новіший).
+2. Або додай у [Obtainium](https://github.com/ImranR98/Obtainium), щоб отримувати оновлення: **[Додати в Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova)**.
 
 ✅ **Оригінальний Supernova й Kilonova можна тримати разом**: це різні застосунки з різними назвами пакета.
 
@@ -77,8 +77,8 @@
 - 🌍 **Украинский и русский языки** из коробки.
 
 ### 📲 Установка
-1. Скачайте APK из **[последнего релиза](https://github.com/bezeza/Supernova/releases/latest)** (Android 9 и новее).
-2. Или добавьте в [Obtainium](https://github.com/ImranR98/Obtainium), чтобы получать обновления: **[Добавить в Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Supernova)**.
+1. Скачайте APK из **[последнего релиза](https://github.com/bezeza/Kilonova/releases/latest)** (Android 9 и новее).
+2. Или добавьте в [Obtainium](https://github.com/ImranR98/Obtainium), чтобы получать обновления: **[Добавить в Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova)**.
 
 ✅ **Оригинальный Supernova и Kilonova можно держать вместе**: это разные приложения с разными именами пакета.
 
@@ -113,8 +113,8 @@ A fork of the wonderful [Supernova](https://github.com/tanujnotes/Supernova) lau
 - 🌍 **Ukrainian and Russian** out of the box.
 
 ### 📲 Install
-1. Download the APK from the **[latest release](https://github.com/bezeza/Supernova/releases/latest)** (Android 9 and newer).
-2. Or add it to [Obtainium](https://github.com/ImranR98/Obtainium) to get updates: **[Add to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Supernova)**.
+1. Download the APK from the **[latest release](https://github.com/bezeza/Kilonova/releases/latest)** (Android 9 and newer).
+2. Or add it to [Obtainium](https://github.com/ImranR98/Obtainium) to get updates: **[Add to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova)**.
 
 ✅ **The original Supernova and Kilonova can live side by side**: they are different apps with different package names.
 

@@ -1,6 +1,6 @@
 # Agents
 
-Read [FORK.md](FORK.md) and [docs/architecture/LauncherActivity-map.md](docs/architecture/LauncherActivity-map.md) before editing this repo. `main` of bezeza/Supernova carries the fork's own merged work on top of [tanujnotes/Supernova](https://github.com/tanujnotes/Supernova): it is no longer a fast-forward mirror, and upstream is merged into it with a merge commit. Line numbers in the map are for commit `5b63c43` and drift on every upstream sync.
+Read [FORK.md](FORK.md) and [docs/architecture/LauncherActivity-map.md](docs/architecture/LauncherActivity-map.md) before editing this repo. `main` of bezeza/Kilonova carries the fork's own merged work on top of [tanujnotes/Supernova](https://github.com/tanujnotes/Supernova): it is no longer a fast-forward mirror, and upstream is merged into it with a merge commit. Line numbers in the map are for commit `5b63c43` and drift on every upstream sync.
 
 ## Hard rules
 
