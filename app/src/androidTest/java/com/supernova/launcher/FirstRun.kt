@@ -1,6 +1,11 @@
 package com.supernova.launcher
 
 import android.content.Context
+import android.content.Intent
+import java.io.ByteArrayOutputStream
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
 import com.supernova.launcher.fork.welcome.WelcomeFlags
 import com.supernova.launcher.onboarding.DefaultLayoutBuilder
 import kotlinx.coroutines.runBlocking
@@ -25,3 +30,37 @@ internal fun finishFirstRun(context: Context) = runBlocking {
     preferences.markOnboardingComplete()
     WelcomeFlags(context).newsSeen = Int.MAX_VALUE
 }
+
+// The home screen up, true once its pager is on screen. A cold start on a slow CI
+// emulator (software rendering) sometimes outlasts one wait, and about one run in
+// three lost the first test to it; the app can't be force-stopped from here (the
+// tests run in its own process), so the launch is sent once more and waited on again.
+internal fun launchHome(context: Context, device: UiDevice, waitMs: Long): Boolean {
+    val appId = context.packageName
+    repeat(LAUNCH_TRIES) {
+        // By class: this build needn't be the default home app.
+        context.startActivity(
+            Intent(context, LauncherActivity::class.java)
+                .setAction(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_HOME)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+        if (device.wait(Until.hasObject(By.res(appId, "workspacePager")), waitMs)) return true
+    }
+    return false
+}
+
+private const val LAUNCH_TRIES = 2
+
+// What the screen shows, for a failure message: the foreground package and the
+// packages and texts in the window tree. A launch that "never draws" is then
+// readable from the CI report alone (a system dialog, the keyguard, another home).
+internal fun describeScreen(device: UiDevice): String {
+    val tree = ByteArrayOutputStream().also { device.dumpWindowHierarchy(it) }.toString(Charsets.UTF_8.name())
+    val packages = Regex("package=\"([^\"]*)\"").findAll(tree).map { it.groupValues[1] }.toSet()
+    val texts = Regex("text=\"([^\"]+)\"").findAll(tree).map { it.groupValues[1] }.distinct().take(DESCRIBED_TEXTS)
+    return "foreground=${device.currentPackageName}, packages=$packages, texts=${texts.toList()}"
+}
+
+private const val DESCRIBED_TEXTS = 15
+

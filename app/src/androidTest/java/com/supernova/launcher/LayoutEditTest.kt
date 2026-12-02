@@ -1,7 +1,6 @@
 package com.supernova.launcher
 
 import android.appwidget.AppWidgetManager
-import android.content.Intent
 import android.graphics.Point
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.datastore.preferences.core.Preferences
@@ -31,6 +30,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Assume.assumeFalse
 import org.junit.Assume.assumeNotNull
 import org.junit.Assume.assumeTrue
@@ -76,14 +76,7 @@ class LayoutEditTest {
         autoBackupsKept.deleteRecursively()
         if (autoBackups.exists()) autoBackups.copyRecursively(autoBackupsKept, overwrite = true)
 
-        // By class: this build needn't be the default home app.
-        context.startActivity(
-            Intent(context, LauncherActivity::class.java)
-                .setAction(Intent.ACTION_MAIN)
-                .addCategory(Intent.CATEGORY_HOME)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        )
-        assertTrue("the home screen didn't draw", shows("workspacePager"))
+        if (!launchHome(context, device, WAIT_MS)) fail("the home screen didn't draw: ${describeScreen(device)}")
         // The page is there before its icons are: a fresh process binds
         // them once they have been rendered.
         modelBefore.items.firstOrNull { it.container == ContainerType.WORKSPACE && it.label.isNotBlank() }
@@ -260,7 +253,7 @@ class LayoutEditTest {
         device.wait(Until.hasObject(By.res(appId, viewId)), WAIT_MS)
 
     private companion object {
-        const val WAIT_MS = 20_000L
+        const val WAIT_MS = 45_000L
         const val POLL_MS = 100L
         const val POLLS = 50
         const val DRAG_SPEED = 1_500
