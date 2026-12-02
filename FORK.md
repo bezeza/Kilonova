@@ -379,3 +379,7 @@ PR маленькі: одна тема на один PR. Перед PR:
 
 `ic_launcher_settings` (запис «Налаштування» у меню застосунків і на свіжому столі) тепер біла шестерня на тих самих чотирьох плитках, що й іконка застосунку: шари `ic_launcher_fork_gear_fg` і `ic_launcher_fork_gear_mono` (для тем Android 13+), фон `ic_launcher_fork_bg`. Старий `ic_launcher_gear` (червоно-синя шестерня оригіналу) лишено без змін з `tools:ignore="UnusedResources"`, щоб синхронізація йшла чисто. В upstream-файлі змінено лише `mipmap-anydpi/ic_launcher_settings.xml`.
 
+## Метадані для IzzyOnDroid і F-Droid (2026-12-02)
+
+`fastlane/metadata/android`: власні `title`, `short_description` (до 80 знаків) і `full_description` для en-US, uk і ru-RU (раніше короткий і повний опис були копією оригіналу, а форк у IzzyOnDroid має мати свої), новий набір скрінів у `en-US/images/phoneScreenshots` (7 PNG 720×1440, співвідношення рівно 2:1: перевірка F-Droid вимагає не більше 2:1, наші попередні 540×1200 не проходили) і `featureGraphic.png` 1024×500. Старі скріни оригіналу (`1.jpg`, `2.jpg`) прибрано. Зображення збирає `tools/make_fastlane_images.py` з повнорозмірних знімків емулятора (обрізає рядок стану й панель навігації). Журнали змін (`changelogs/<versionCode>.txt`) не довші за 500 байт.
+
