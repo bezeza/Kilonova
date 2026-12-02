@@ -1,0 +1,16 @@
+Categories:
+  - Theming
+License: AGPL-3.0-only
+AuthorName: bezeza (fork of tanujnotes/Supernova)
+WebSite: https://github.com/bezeza/Supernova
+SourceCode: https://github.com/bezeza/Supernova
+IssueTracker: https://github.com/bezeza/Supernova/issues
+Name: Supernova Categories fork
+Summary: Launcher with category tiles of 7 sizes on a mosaic board
+Description: |-
+  Fork of the Supernova launcher (by tanujnotes). Category tiles in seven sizes on a
+  mosaic board, drag a block of four small tiles, Frequent, big icons.
+  Ukrainian, Russian, English. No ads, no trackers, no network permission.
+
+  The package name is the same as the original, so the original has to be removed
+  first (export a backup from its settings, install this one, import the copy).
