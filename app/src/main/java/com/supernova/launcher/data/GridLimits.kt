@@ -8,7 +8,8 @@ object GridLimits {
     const val DESKTOP = 12
     const val DESKTOP_BIG = 24
     const val DOCK = 7
-    const val DOCK_BIG = 12
+    // Fork: 15 (was 12), asked for on 4PDA for a wide TV-box screen.
+    const val DOCK_BIG = 15
     const val DRAWER_COLUMNS = 8
     const val DRAWER_COLUMNS_BIG = 12
     const val DRAWER_ROWS = 12
