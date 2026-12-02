@@ -26,8 +26,8 @@ sed -i '/^# --- supernova fork ---$/,$d' "$WORK/config.yml"
 cat >> "$WORK/config.yml" <<CFG
 # --- supernova fork ---
 repo_url: $URL
-repo_name: "Supernova Categories fork"
-repo_description: "Releases of the Supernova Categories fork (github.com/bezeza/Supernova)."
+repo_name: "Kilonova"
+repo_description: "Releases of Kilonova, a fork of Supernova (github.com/bezeza/Supernova)."
 CFG
 
 mkdir -p "$WORK/metadata" "$WORK/repo/icons"

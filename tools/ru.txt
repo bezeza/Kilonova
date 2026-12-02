@@ -52,12 +52,12 @@ widget_provider_missing|Виджет больше недоступен
 widget_finish_setup|%1$s\nНажмите, чтобы завершить настройку
 export_backup|Экспортировать резервную копию
 import_backup|Импортировать резервную копию
-import_backup_subtitle|Копия Supernova или файл копии другого лаунчера
+import_backup_subtitle|Копия Kilonova или Supernova либо файл копии другого лаунчера
 backup_exported|Резервная копия экспортирована
 backup_imported_count|Восстановлен %1$d элемент|Восстановлено %1$d элемента|Восстановлено %1$d элементов|Восстановлено %1$d элемента
 backup_dropped_apps|, пропущено %1$d отсутствующее приложение|, пропущено %1$d отсутствующих приложения|, пропущено %1$d отсутствующих приложений|, пропущено %1$d отсутствующего приложения
 backup_widgets_rebind|, %1$d виджет, возможно, придётся настроить заново|, %1$d виджета, возможно, придётся настроить заново|, %1$d виджетов, возможно, придётся настроить заново|, %1$d виджета, возможно, придётся настроить заново
-backup_left_out|, пропущен %1$d элемент, для которого в Supernova нет места|, пропущено %1$d элемента, для которых в Supernova нет места|, пропущено %1$d элементов, для которых в Supernova нет места|, пропущено %1$d элемента, для которых в Supernova нет места
+backup_left_out|, пропущен %1$d элемент, для которого в Kilonova нет места|, пропущено %1$d элемента, для которых в Kilonova нет места|, пропущено %1$d элементов, для которых в Kilonova нет места|, пропущено %1$d элемента, для которых в Kilonova нет места
 backup_export_failed|Не удалось экспортировать: %1$s
 backup_import_failed|Не удалось импортировать: %1$s
 shortcut_failed|Не удалось запустить ярлык
@@ -72,14 +72,14 @@ badges|Значки уведомлений
 badges_need_access_summary|Нажмите, чтобы разрешить, и значки появятся
 popup_needs_access_summary|Нажмите, чтобы разрешить, и меню покажет уведомления
 notification_access_title|Разрешить доступ к уведомлениям
-notification_access_badges|Значки считаются по вашим уведомлениям, поэтому Supernova нужен доступ к ним. Они читаются только на этом телефоне.
-notification_access_popup|Меню долгого нажатия показывает уведомления приложения, поэтому Supernova нужен доступ к ним. Они читаются только на этом телефоне.
-notification_access_restricted|Если переключатель доступа к уведомлениям неактивен, Android блокирует его, потому что Supernova установлена не из Play Маркета. Откройте «О приложении», нажмите меню ⋮ вверху справа, выберите «Разрешить ограниченные настройки», затем снова откройте экран доступа к уведомлениям.
+notification_access_badges|Значки считаются по вашим уведомлениям, поэтому Kilonova нужен доступ к ним. Они читаются только на этом телефоне.
+notification_access_popup|Меню долгого нажатия показывает уведомления приложения, поэтому Kilonova нужен доступ к ним. Они читаются только на этом телефоне.
+notification_access_restricted|Если переключатель доступа к уведомлениям неактивен, Android блокирует его, потому что Kilonova установлена не из Play Маркета. Откройте «О приложении», нажмите меню ⋮ вверху справа, выберите «Разрешить ограниченные настройки», затем снова откройте экран доступа к уведомлениям.
 open_settings|Открыть настройки
 not_now|Не сейчас
 continue_label|Продолжить
 accessibility_needed_title|Включите службу специальных возможностей
-accessibility_needed_message|Supernova использует API специальных возможностей Android только для блокировки экрана, открытия недавних приложений и быстрых настроек, когда вы пользуетесь жестом, привязанным к одному из этих действий.\n\nОна не читает, что на экране или что вы вводите, и не собирает данных. У Supernova нет доступа к интернету, так что ничего не покидает этот телефон.\n\nЕсли вы согласны, включите Supernova на следующем экране. Выключить её там можно в любой момент.
+accessibility_needed_message|Kilonova использует API специальных возможностей Android только для блокировки экрана, открытия недавних приложений и быстрых настроек, когда вы пользуетесь жестом, привязанным к одному из этих действий.\n\nОна не читает, что на экране или что вы вводите, и не собирает данных. У Kilonova нет доступа к интернету, так что ничего не покидает этот телефон.\n\nЕсли вы согласны, включите Kilonova на следующем экране. Выключить её там можно в любой момент.
 gestures_need_accessibility|Нужна служба специальных возможностей
 gestures_need_accessibility_summary|Некоторые жесты требуют её. Нажмите, чтобы включить
 device_admin_confirm_title|Блокировать через администратора устройства?
@@ -104,7 +104,7 @@ custom_icon_apps|%d приложение|%d приложения|%d прилож
 custom_icon_folders|%d папка|%d папки|%d папок|%d папки
 custom_icon_shortcuts|%d ярлык|%d ярлыка|%d ярлыков|%d ярлыка
 gestures|Жесты
-accessibility_description|Позволяет Supernova блокировать экран жестом. Необязательно; содержимое экрана не считывается.
+accessibility_description|Позволяет Kilonova блокировать экран жестом. Необязательно; содержимое экрана не считывается.
 hidden_apps|Скрытые приложения
 drawer_groups|Группы меню приложений
 drawer_style|Стиль меню приложений
@@ -250,8 +250,8 @@ badge_test|Проверить значок уведомления
 badge_test_summary|Отправить уведомление, чтобы показать значок на значке настроек
 badge_test_channel|Тестовые уведомления
 badge_test_title|Тестовое уведомление
-badge_test_text|Теперь на настройках Supernova есть значок. Нажмите, чтобы убрать его.
-badge_test_blocked|Supernova не разрешено отправлять уведомления
+badge_test_text|Теперь на настройках Kilonova есть значок. Нажмите, чтобы убрать его.
+badge_test_blocked|Kilonova не разрешено отправлять уведомления
 badge_test_badges_off|Отправлено. Включите «Значки уведомлений», чтобы увидеть значок.
 shortcut_unusable|Не удалось использовать этот ярлык
 pos_top_right|Вверху справа
@@ -486,9 +486,9 @@ crash_log_recovered_message|Сбоев не записано, но в журна
 crash_log_share|Отправить журнал сбоев
 crash_log_share_button|Отправить
 crash_log_clear|Очистить
-crash_log_subject|Журнал сбоев Supernova
+crash_log_subject|Журнал сбоев Kilonova
 crash_log_share_failed|Не удалось отправить журнал сбоев: %1$s
-about_license_text|Supernova — свободное программное обеспечение, выпущенное под лицензией GNU Affero General Public License v3.0. Вы можете распространять и изменять его на условиях этой лицензии; оно поставляется без каких-либо гарантий. Полный текст находится в файле LICENSE в репозитории с исходным кодом.
+about_license_text|Kilonova — свободное программное обеспечение, выпущенное под лицензией GNU Affero General Public License v3.0. Вы можете распространять и изменять его на условиях этой лицензии; оно поставляется без каких-либо гарантий. Полный текст находится в файле LICENSE в репозитории с исходным кодом.
 section_home_subtitle|Сетка, значки, подписи и страницы
 section_dock_subtitle|Значки, фон и страницы
 section_drawer_subtitle|Раскладка, стиль и группы
@@ -619,7 +619,7 @@ dock_auto_close|Закрывать автоматически
 dock_remember_position|Запоминать позицию
 settings_group_screens|Экраны
 settings_group_customize|Настройка
-settings_group_app|Supernova
+settings_group_app|Kilonova
 style_group_theme|Тема
 style_group_surfaces|Поверхности
 style_tab|Стиль
@@ -653,7 +653,7 @@ labs_export_png_summary|Добавляет «Экспорт PNG» в меню э
 export_png|Экспорт PNG
 export_png_saved|PNG сохранён
 export_png_failed|Не удалось сохранить PNG: %1$s
-export_png_lost|Не удалось сохранить PNG: Supernova перезапустилась, пока было открыто окно выбора файла
+export_png_lost|Не удалось сохранить PNG: Kilonova перезапустилась, пока было открыто окно выбора файла
 labs_export_icons|Экспорт значков
 labs_export_icons_summary|Сохранить все значки приложений и appfilter.xml в zip
 labs_export_icons_failed|Не удалось экспортировать значки: %1$s
@@ -766,11 +766,11 @@ action_desktop_previews|Обзор страниц главного экрана
 action_open_feed|Страница ленты
 action_voice_search|Голосовой поиск
 action_private_space|Частное пространство
-settings_launcher_label|Настройки Supernova
+settings_launcher_label|Настройки Kilonova
 lock_method|Способ блокировки экрана
 lock_method_accessibility|Служба специальных возможностей
 lock_method_device_admin|Администратор устройства
-lock_admin_explanation|Позволяет Supernova блокировать экран. Она никогда не стирает данные и не управляет паролями.
+lock_admin_explanation|Позволяет Kilonova блокировать экран. Она никогда не стирает данные и не управляет паролями.
 lock_admin_note|Администратор устройства блокирует мгновенно, но биометрическая разблокировка сразу после этого отключена; выключите администратора перед удалением.
 voice_search_unavailable|Приложение голосового поиска не найдено
 page_number|Страница %1$d
@@ -878,7 +878,7 @@ onboarding_welcome_to|Добро пожаловать в
 onboarding_tagline|Бесконечно настраиваемый главный экран
 onboarding_design_home|Оформить мой главный экран
 onboarding_animations_title|Анимации лаунчера
-onboarding_animations_message|Анимации вашего телефона выключены. У анимаций Supernova свой переключатель. Оставить их включёнными? Это можно изменить позже в настройках.
+onboarding_animations_message|Анимации вашего телефона выключены. У анимаций Kilonova свой переключатель. Оставить их включёнными? Это можно изменить позже в настройках.
 onboarding_animations_keep|Оставить
 onboarding_animations_off|Выключить
 onboarding_previous|Назад
@@ -925,8 +925,8 @@ reset_done|Лаунчер сброшен до стандартных настр�
 reset_failed|Не удалось сбросить: %1$s
 quick_start|Быстрый старт
 quick_start_subtitle|Запустить начальную настройку ещё раз
-restart_supernova|Перезапустить Supernova
-restart_launcher_q|Перезапустить Supernova?
+restart_supernova|Перезапустить Kilonova
+restart_launcher_q|Перезапустить Kilonova?
 restart_launcher_message|Настройки и главный экран закроются и откроются снова. Ничего не потеряется.
 restart|Перезапустить
 widgets_row|Виджеты
@@ -999,7 +999,7 @@ merge_folder|Объединить с…
 merge_folder_title|Объединить «%1$s» с
 widget_search_no_matches|Ничего не подходит к «%1$s»
 shortcut_not_in_dock|Сначала добавьте его на главный экран, а затем перенесите в док
-notification_access_media|Карточка медиа показывает, что сейчас играет, по уведомлениям, поэтому Supernova нужен доступ к уведомлениям. Они читаются только на этом телефоне.
+notification_access_media|Карточка медиа показывает, что сейчас играет, по уведомлениям, поэтому Kilonova нужен доступ к уведомлениям. Они читаются только на этом телефоне.
 permission_in_app_info|Android больше не спросит. Разрешите здесь, в разделе «Разрешения»
 accessibility_agree|Согласен
 accessibility_decline|Отклонить
@@ -1011,7 +1011,7 @@ auto_backups_latest|Последняя: %1$s
 group_put_in|Положить в
 group_put_in_nowhere|Без вкладки или папки
 group_folder_in|Папка в «%1$s»
-about_device_details|Supernova %1$s, Android %2$s (API %3$d), %4$s
+about_device_details|Kilonova %1$s, Android %2$s (API %3$d), %4$s
 about_privacy|Политика конфиденциальности
 about_privacy_summary|Данные не собираются, ничего не покидает этот телефон
 group_editing|Редактирование
@@ -1032,7 +1032,7 @@ home_return_default_page|Возвращаться на страницу по у�
 home_return_default_page_summary|Кнопка «Домой» из приложения или после выключения экрана ведёт на страницу по умолчанию
 onboarding_import_lead|Переходите с другого лаунчера?
 onboarding_import_action|<u>Импортируйте настройки</u>
-onboarding_privacy_line|Supernova не собирает данных. Ничего не покидает ваш телефон.
+onboarding_privacy_line|Kilonova не собирает данных. Ничего не покидает ваш телефон.
 onboarding_privacy_link|<u>Политика конфиденциальности</u>
 restart_supernova_subtitle|Закрыть и снова открыть лаунчер
 normalize_icon_size|Нормализовать размер значков
