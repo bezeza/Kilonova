@@ -31,8 +31,8 @@ android {
         minSdk = 28
         targetSdk = 36
         // Fork: upstream's code times 100 plus the fork's own number; the name says both.
-        versionCode = 3003
-        versionName = "v0.3.0-fork.3"
+        versionCode = 3004
+        versionName = "v0.3.0-fork.4"
         // For app/src/androidTest (SmokeTest): read its warning before
         // running it on a phone in use.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
