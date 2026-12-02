@@ -3486,11 +3486,6 @@ class LauncherActivity :
         menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info) {
             viewModel.appCatalog().openAppInfo(app.packageName, app.className, app.userSerial)
         }
-        if (PopupExtraRow.UNINSTALL in extras) {
-            menu.addRow(getString(R.string.uninstall), R.drawable.ic_menu_uninstall) {
-                startActivity(viewModel.appCatalog().uninstallIntent(app.packageName, app.userSerial))
-            }
-        }
         menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
             source?.dismiss()
             AppEditSheet.show(this, lifecycleScope, viewModel, app, ::pickPhoto, fromDrawer = true)
@@ -3517,6 +3512,12 @@ class LauncherActivity :
             }
         }
         addExtraRows(menu, extras, app)
+        // Fork: Uninstall is the last row, away from Edit and Hide, so a quick tap does not remove an app.
+        if (PopupExtraRow.UNINSTALL in extras) {
+            menu.addRow(getString(R.string.uninstall), R.drawable.ic_menu_uninstall) {
+                startActivity(viewModel.appCatalog().uninstallIntent(app.packageName, app.userSerial))
+            }
+        }
 
         // Drawer semantics: tapping a shortcut pins it to the workspace. A
         // locked desktop takes nothing new, so there the row opens the
