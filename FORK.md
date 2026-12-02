@@ -337,3 +337,7 @@ PR маленькі: одна тема на один PR. Перед PR:
 
 `tools/fdroid` (`make_repo.sh`, `README.md`, `metadata`). Форк не може потрапити в головний F-Droid (той самий ідентифікатор пакета, що й в оригіналу), тож є власне сховище на GitHub Pages: `docs/fdroid/repo`. APK лишаються з підписом релізу, ключ сховища (лише індекс) лежить у `~/fdroid-supernova`, поза репозиторієм. Посилання з відбитком і порядок нового релізу в `tools/fdroid/README.md`. Саме сховище публікується окремим PR після `v0.3.0-fork.3`.
 
+## Своя іконка застосунку (2026-12-02)
+
+Біла іскра на чотирьох плитках мозаїки (синя, червона, бірюзова, бурштинова) замість червоно-синьої іскри оригіналу. Шари адаптивної іконки: `ic_launcher_fork_bg`, `ic_launcher_fork_fg`, `ic_launcher_fork_mono` (для тем Android 13+). В upstream-файлі змінено лише `mipmap-anydpi/ic_launcher.xml` (три посилання). Старі `ic_launcher_spark` і `ic_launcher_spark_mono` лишені без змін (позначені `tools:ignore="UnusedResources"`), щоб синхронізація йшла чисто. Значок налаштувань (`ic_launcher_settings`, шестерня) і логотип майстра першого запуску не чіпані. У `fastlane` оновлено `en-US/images/icon.png`.
+
