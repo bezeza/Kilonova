@@ -1,10 +1,12 @@
 <div align="center">
 
-# Supernova · Categories fork 🌌
+# Kilonova 🌌
+
+*A fork of [Supernova](https://github.com/tanujnotes/Supernova) with category tiles, by [bezeza](https://github.com/bezeza)*
 
 **🇺🇦 [Українською](#-українською) · 🇷🇺 [По-русски](#-по-русски) · 🇬🇧 [In English](#-in-english)**
 
-<img src="docs/screenshots/hero.png" alt="Supernova Categories fork: tiles of every size, block drag, big icons" width="100%">
+<img src="docs/screenshots/hero.png" alt="Kilonova: tiles of every size, block drag, big icons" width="100%">
 
 ### Меню застосунків, яке складаєш сам, як мозаїку
 **Категорії-плитки 7 розмірів · тягни блок з чотирьох · «Часті» · UA / RU / EN**
