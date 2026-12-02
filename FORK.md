@@ -379,3 +379,7 @@ PR маленькі: одна тема на один PR. Перед PR:
 
 `ic_launcher_settings` (запис «Налаштування» у меню застосунків і на свіжому столі) тепер біла шестерня на тих самих чотирьох плитках, що й іконка застосунку: шари `ic_launcher_fork_gear_fg` і `ic_launcher_fork_gear_mono` (для тем Android 13+), фон `ic_launcher_fork_bg`. Старий `ic_launcher_gear` (червоно-синя шестерня оригіналу) лишено без змін з `tools:ignore="UnusedResources"`, щоб синхронізація йшла чисто. В upstream-файлі змінено лише `mipmap-anydpi/ic_launcher_settings.xml`.
 
+## F-Droid на видноті й стартова сторінка (2026-12-02)
+
+README (три мови) і кнопки нагорі тепер ведуть на власне сховище F-Droid форка (`https://bezeza.github.io/Kilonova/fdroid/repo`) із відбитком ключа сховища; прямо сказано, що це не головний каталог F-Droid. Додано `docs/index.html` (корінь `bezeza.github.io/Kilonova/` раніше віддавав 404): коротка сторінка з посиланнями й переходом на презентацію. Поле Website і теми репозиторію на GitHub оновлені окремо (налаштування репозиторію, не в git).
+
