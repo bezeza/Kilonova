@@ -1,10 +1,10 @@
 # Fork notes
 
-**English summary.** [bezeza/Supernova](https://github.com/bezeza/Supernova) is a fork of [tanujnotes/Supernova](https://github.com/tanujnotes/Supernova). Fork `main` carries the fork's own merged work and takes upstream by merge commit in a separate sync PR (last: v0.3.0, merge of tag `v0.3.0`, PR sync/upstream-v0.3.0); a fast-forward is no longer possible. Fork features are on `main` (the old `translations-uk-ru-odesa` line is merged). CI, Dependabot, and the Gradle wrapper checksum came in with [PR #2](https://github.com/bezeza/Supernova/pull/2) (merged 2026-11-21); do not add those files again. New fork behavior belongs in `com.supernova.launcher.fork`, entered by `ForkHooks.attach(this)` at the end of `LauncherActivity.onCreate`; a few more small delegate calls in upstream files are marked `Fork` (about 160 marks; keep them on a sync). Do not change `namespace`, `applicationId`, or the icon-pack intent action and extra strings. The map of `LauncherActivity.kt` is [docs/architecture/LauncherActivity-map.md](docs/architecture/LauncherActivity-map.md). Line numbers there are for `5b63c43` and will drift.
+**English summary.** [bezeza/Kilonova](https://github.com/bezeza/Kilonova) is a fork of [tanujnotes/Supernova](https://github.com/tanujnotes/Supernova). Fork `main` carries the fork's own merged work and takes upstream by merge commit in a separate sync PR (last: v0.3.0, merge of tag `v0.3.0`, PR sync/upstream-v0.3.0); a fast-forward is no longer possible. Fork features are on `main` (the old `translations-uk-ru-odesa` line is merged). CI, Dependabot, and the Gradle wrapper checksum came in with [PR #2](https://github.com/bezeza/Kilonova/pull/2) (merged 2026-11-21); do not add those files again. New fork behavior belongs in `com.supernova.launcher.fork`, entered by `ForkHooks.attach(this)` at the end of `LauncherActivity.onCreate`; a few more small delegate calls in upstream files are marked `Fork` (about 160 marks; keep them on a sync). Do not change `namespace`, `applicationId`, or the icon-pack intent action and extra strings. The map of `LauncherActivity.kt` is [docs/architecture/LauncherActivity-map.md](docs/architecture/LauncherActivity-map.md). Line numbers there are for `5b63c43` and will drift.
 
 ## Що це за форк
 
-Репозиторій `bezeza/Supernova` — форк `tanujnotes/Supernova` (GitHub: `fork: true`, `parent: tanujnotes/Supernova`). Застосунок той самий: Android-лаунчер Supernova, Kotlin, пакет `com.supernova.launcher`.
+Репозиторій `bezeza/Kilonova` — форк `tanujnotes/Supernova` (GitHub: `fork: true`, `parent: tanujnotes/Supernova`). Застосунок той самий: Android-лаунчер Supernova, Kotlin, пакет `com.supernova.launcher`.
 
 `main` форка несе власні злиті зміни (переклади, категорії й плитки, CI) поверх upstream; upstream зливається в нього merge-комітом (востаннє v0.3.0). Власний код лежить у пакеті `com.supernova.launcher.fork`, а в файлах upstream лише малі виклики, позначені `Fork`.
 
@@ -14,7 +14,7 @@
 
 > **Застаріло.** `main` уже має власні коміти, тож fast-forward не проходить. Чинна процедура: розділ «Синхронізація з оригіналом (upstream)» нижче.
 
-Перевірено 2026-11-21: `git ls-remote` для `refs/heads/main` у `tanujnotes/Supernova` і `bezeza/Supernova` дає один SHA, `5b63c43b9e0f61a3efd9755bd2f1f1a92a091294`.
+Перевірено 2026-11-21: `git ls-remote` для `refs/heads/main` у `tanujnotes/Supernova` і `bezeza/Kilonova` дає один SHA, `5b63c43b9e0f61a3efd9755bd2f1f1a92a091294`.
 
 ```bash
 git remote add upstream https://github.com/tanujnotes/Supernova.git   # один раз
@@ -30,7 +30,7 @@ git push origin main
 
 ## Синхронізація з оригіналом (upstream)
 
-Тут і далі `origin` — це `bezeza/Supernova`, `upstream` — `tanujnotes/Supernova`.
+Тут і далі `origin` — це `bezeza/Kilonova`, `upstream` — `tanujnotes/Supernova`.
 
 1. **Синхронізуємо регулярно, бажано щотижня.** Чим рідше, тим більше конфліктів: на `LauncherActivity.kt` upstream робить по 10–15 комітів у піковий день.
 2. **Fast-forward більше не працює**, бо `main` має власні коміти. Кнопку «Sync fork» на GitHub не використовуємо, якщо вона пропонує discard commits: вона знищила б наші зміни.
@@ -52,7 +52,7 @@ git push origin main
    ```
 
    Скрипт повідомляє про відсутні й зайві рядки та про розбіжності плейсхолдерів (`theme_schedule_range` і `notification_access_restricted` дають відомі хибні попередження про `\u` — їх можна ігнорувати).
-5. **Пушимо гілку й відкриваємо PR у `bezeza/Supernova`** (НЕ в `tanujnotes`). Чекаємо, поки CI (lint, detekt, assembleRelease) стане зеленим. Локально перед пушем: `./gradlew testDebugUnitTest detekt lintDebug assembleDebug`.
+5. **Пушимо гілку й відкриваємо PR у `bezeza/Kilonova`** (НЕ в `tanujnotes`). Чекаємо, поки CI (lint, detekt, assembleRelease) стане зеленим. Локально перед пушем: `./gradlew testDebugUnitTest detekt lintDebug assembleDebug`.
 6. **Мерджимо лише після OK власника.** Перед мерджем вручну перевіряємо головне за [docs/testing/manual-test-plan.md](docs/testing/manual-test-plan.md).
 7. **Нічого не пушимо в upstream `tanujnotes/Supernova`.** Ключі й секрети не комітимо (`keystore.properties`, `*.jks`, `*.keystore` уже в `.gitignore`).
 
@@ -65,10 +65,10 @@ git push origin main
 | `main` | `5b63c43` | збігається з upstream | — | Дзеркало upstream. Сюди не кладуть форк-фічі, доки `main` має лишатися fast-forward. |
 | `translations-uk-ru-odesa` | `e620219` | diverged, +12 / −74 | `1bf20b8`, v0.2.4 | Українська, російська й одеська локалі (`values-uk`, `values-ru`, `values-b+ru+Cyrl+UA+odesa`), вибір мови, далі теки шухляди, трансліт пошуку, док до 7 сторінок. У `main` цих перекладів немає: на `main` лише `values` і `values-night`. |
 | `feature/more-dock-pages-and-reset-folder-order` | `b4583d5` | diverged, +8 / −74 | той самий `1bf20b8` | Перші 8 комітів лінії перекладів, від «Add Ukrainian, Russian and Odesa translations…» до «Move apps within a drawer folder». Вони входять у `translations-uk-ru-odesa`. Назва гілки ширша за вміст: комітів про 9 сторінок дока і «скинути порядок папки» на ній немає. |
-| `cursor/dock-pages-and-folder-order-0a37` | `443a1d8` | diverged, +10 / −74 | той самий `1bf20b8` | Гілка [PR #1](https://github.com/bezeza/Supernova/pull/1) «Більше сторінок дока (до 9) і „Скинути порядок папки“». Відкритий, база PR — `translations-uk-ru-odesa`. Два коміти понад `feature/…`: `109407f` (док до 9 сторінок) і `443a1d8` (скидання ручного порядку теки). Цих двох комітів у поточному `translations-uk-ru-odesa` немає; там замість них інший коміт, `48b7eef` («Dock up to 7 pages…»). |
+| `cursor/dock-pages-and-folder-order-0a37` | `443a1d8` | diverged, +10 / −74 | той самий `1bf20b8` | Гілка [PR #1](https://github.com/bezeza/Kilonova/pull/1) «Більше сторінок дока (до 9) і „Скинути порядок папки“». Відкритий, база PR — `translations-uk-ru-odesa`. Два коміти понад `feature/…`: `109407f` (док до 9 сторінок) і `443a1d8` (скидання ручного порядку теки). Цих двох комітів у поточному `translations-uk-ru-odesa` немає; там замість них інший коміт, `48b7eef` («Dock up to 7 pages…»). |
 | `dev` | `7e86f2f` | behind, +0 / −56 | кінєць гілки і є предок `main` | Призначення в репозиторії не записане. Фактично це зріз upstream «Privacy policy» (2026-11-18). Власних комітів немає, `main` попереду на 56. |
 | `ccr-c6390468-djw86f` | `98584d4` | diverged, +18 / −25 | `f547998`, v0.2.6 | Назва `ccr-*` у репозиторії не розшифрована. Коміти поверх лінії перекладів: merge upstream v0.2.6, `.github/workflows/build-apk.yml`, збірка підписаного release APK, потім slim-збірка (en/ru, `armeabi-v7a` + `arm64-v8a`, xxhdpi). У `main` цього workflow немає. |
-| `ci-dependabot-gradle-checksum` | `7c2b9f5` | ahead, +1 / −0 | прямо на `main` | [PR #2](https://github.com/bezeza/Supernova/pull/2), відкритий, чекає мерджу. Один коміт: `.github/workflows/ci.yml`, `.github/dependabot.yml`, `distributionSha256Sum` для Gradle 9.7.1. Перевірка `build` на `7c2b9f5` завершилась `success` (run `44957860794`). Цих файлів на `main` ще немає; другий раз їх не додають. |
+| `ci-dependabot-gradle-checksum` | `7c2b9f5` | ahead, +1 / −0 | прямо на `main` | [PR #2](https://github.com/bezeza/Kilonova/pull/2), відкритий, чекає мерджу. Один коміт: `.github/workflows/ci.yml`, `.github/dependabot.yml`, `distributionSha256Sum` для Gradle 9.7.1. Перевірка `build` на `7c2b9f5` завершилась `success` (run `44957860794`). Цих файлів на `main` ще немає; другий раз їх не додають. |
 
 Інших гілок `feature/*` і `ccr-*` на origin немає.
 
@@ -80,7 +80,7 @@ git push origin main
 - Теки шухляди: «Move up» / «Move down», «Move to folder…» (`move_to_folder`), ручний порядок усередині теки (`manualOrder`), «Reset order» (`reset_folder_order`), «Merge into…» (`merge_folder`).
 - Автосортування нових застосунків за вмістом власних тек і підказка покласти щойно встановлене в теку, яка пасує (`suggest_folder`: «%1$s fits the folder %2$s», дія `suggest_folder_action`: «Put it there»).
 - Пошук із чужою розкладкою клавіатури і за вимовленим ім’ям. У `AppMatcher` є пара `"вайбер" to "viber"` (і «вибер», «телеграм» та інші).
-- Док до 7 сторінок: `Pref.DOCK_PAGES_MAX = 7`. [PR #1](https://github.com/bezeza/Supernova/pull/1) піднімає стелю до 9 (`DOCK_PAGES_MAX = 9` на `443a1d8`). Цей коміт у кінець гілки перекладів не входить: там окремий коміт `48b7eef` («Dock up to 7 pages…»).
+- Док до 7 сторінок: `Pref.DOCK_PAGES_MAX = 7`. [PR #1](https://github.com/bezeza/Kilonova/pull/1) піднімає стелю до 9 (`DOCK_PAGES_MAX = 9` на `443a1d8`). Цей коміт у кінець гілки перекладів не входить: там окремий коміт `48b7eef` («Dock up to 7 pages…»).
 - README гілки пише «Smaller release build (R8 and resource shrinking)». Виміру «5 МБ замість 28 МБ» у git немає. На `main` v0.2.8 `isMinifyEnabled` і `isShrinkResources` уже увімкнені; diff `app/build.gradle.kts` проти цієї гілки — лише `versionCode` / `versionName`. Профіль `-Pslim` (en/ru, `armeabi-v7a` + `arm64-v8a`, xxhdpi) є на `ccr-c6390468-djw86f`, не на гілці перекладів.
 
 ## Стиль меню «Категорії»
@@ -192,11 +192,11 @@ PR маленькі: одна тема на один PR. Перед PR:
 
 - **Одеську локаль прибрано з `main` (2026-11-22)**: теку `values-b+ru+Cyrl+UA+odesa`, `tools/make_odesa.py`, `tools/odesa*.txt`, пункт у виборі мови (`AppLanguage`) і запис у `locales_config.xml`. Хто мав її обраною, при запуску отримує українську: `AppLanguage.migrateRemoved()`, один виклик у `SupernovaApp.onCreate`. У бекапі налаштувань мови немає (вона зберігається як локаль застосунку), тож старі бекапи цього не зачіпають. Відновити можна з історії git (коміт перед цією зміною) або з гілки `translations-uk-ru-odesa`.
 
-- **`main` більше не чисте дзеркало upstream.** У ньому вже власні коміти: CI ([PR #2](https://github.com/bezeza/Supernova/pull/2)), ці нотатки ([PR #3](https://github.com/bezeza/Supernova/pull/3)), переклади й фічі гілки перекладів ([PR #5](https://github.com/bezeza/Supernova/pull/5)). Тож `git merge --ff-only upstream/main` з розділу про синк більше не пройде, поки upstream не зрушить далі; підтягувати його доведеться звичайним merge з розв'язанням конфліктів. Розділи вище описують стан до цих PR і ще не переписані.
+- **`main` більше не чисте дзеркало upstream.** У ньому вже власні коміти: CI ([PR #2](https://github.com/bezeza/Kilonova/pull/2)), ці нотатки ([PR #3](https://github.com/bezeza/Kilonova/pull/3)), переклади й фічі гілки перекладів ([PR #5](https://github.com/bezeza/Kilonova/pull/5)). Тож `git merge --ff-only upstream/main` з розділу про синк більше не пройде, поки upstream не зрушить далі; підтягувати його доведеться звичайним merge з розв'язанням конфліктів. Розділи вище описують стан до цих PR і ще не переписані.
 - **Той самий `applicationId`, що в upstream:** `com.supernova.launcher` (`app/build.gradle.kts`). Debug-збірка додає суфікс `.debug`, тож debug ставиться поруч. Release-ідентифікатор збігається з F-Droid/upstream збіркою.
-- **Фічі форка лежать поза пакетом `fork`.** Код із PR #5 (`search/AppQuery.kt`, `ui/settings/ForkSettings.kt`, `data/FolderAutoSort.kt`, меню папок у `LauncherActivity`) з'явився до правила про `com.supernova.launcher.fork`. Новий код пишуть через `ForkHooks` ([PR #4](https://github.com/bezeza/Supernova/pull/4), злито).
+- **Фічі форка лежать поза пакетом `fork`.** Код із PR #5 (`search/AppQuery.kt`, `ui/settings/ForkSettings.kt`, `data/FolderAutoSort.kt`, меню папок у `LauncherActivity`) з'явився до правила про `com.supernova.launcher.fork`. Новий код пишуть через `ForkHooks` ([PR #4](https://github.com/bezeza/Kilonova/pull/4), злито).
 - **Перевірки.** На `main` проходить `./gradlew testDebugUnitTest detekt lintDebug assembleDebug` без змін baseline. Нові файли форка пройшли detekt без baseline; не додавайте записів у `detekt-baseline.xml` і `lint-baseline.xml`, а виправляйте код. Release-збірка (R8) збирається; на пристрої нічого з фіч форка не запускалось.
-- **«Скинути порядок папки» дублюється.** На `main` вона вже є з PR #5 (простий варіант). Коміт `443a1d8` з [PR #1](https://github.com/bezeza/Supernova/pull/1) (живе оновлення картки, Undo) з нею конфліктує у 7 файлах і змінює `detekt-baseline.xml`; рішення за власником.
+- **«Скинути порядок папки» дублюється.** На `main` вона вже є з PR #5 (простий варіант). Коміт `443a1d8` з [PR #1](https://github.com/bezeza/Kilonova/pull/1) (живе оновлення картки, Undo) з нею конфліктує у 7 файлах і змінює `detekt-baseline.xml`; рішення за власником.
 
 ## Іконки меню
 
@@ -221,7 +221,7 @@ PR маленькі: одна тема на один PR. Перед PR:
 
 - **Розширені налаштування категорій і папок (затверджено власником), стан.** A (налаштування категорії, PR #18), B (розмір плитки, великі іконки, PR #19), D (PR #20, «+» і «папки на весь екран» на екрані категорії) і C (налаштування окремої папки, PR #21) зроблено, чекають перевірки на пристрої. Не зроблено з C: сортування для кожної папки окремо (для категорій воно є в PR A), «+» у самому вікні папки. Червоні крапки сповіщень на плитках окремим PR.
 - **Ландшафт: більше колонок (на потім, 2026-11-23).** В альбомній орієнтації сітка категорій лишається в 4 колонки, тож плитки виходять дуже великими (звичайна ~900 px завширшки на емуляторі 2400×1080, велика 2×2 займає весь рядок). Це зручність, не поломка: у ландшафті брати більше колонок за шириною екрана. Знайдено емуляторним прогоном.
-- Док до 9 сторінок уже на `main`: [PR #9](https://github.com/bezeza/Supernova/pull/9), коміт `03b78a6` (`DOCK_PAGES_MAX = 9`). Це була перша половина PR #1.
+- Док до 9 сторінок уже на `main`: [PR #9](https://github.com/bezeza/Kilonova/pull/9), коміт `03b78a6` (`DOCK_PAGES_MAX = 9`). Це була перша половина PR #1.
 - Вирішити долю PR #1: його «скидання порядку» вже частково на `main`, див. вище.
 - Дати форку власний `applicationId`, щоб release не збігався з upstream.
 - Прибрати зайві гілки. `dev` повністю входить у `main`. `feature/more-dock-pages-and-reset-folder-order` і `translations-uk-ru-odesa` тепер у `main` через PR #5 (squash). Назва `ccr-*` у репозиторії не розшифрована. Видаляти гілки лише після підтвердження власника.
@@ -341,9 +341,13 @@ PR маленькі: одна тема на один PR. Перед PR:
 
 Застосунок і проєкт тепер називаються **Kilonova** (форк Supernova, автор оригіналу tanujnotes). Змінено лише те, що бачить користувач: `app_label` і `app_name` у `strings.xml`, рядки англійською, українською й російською (116 рядків, у тому числі `tools/uk.txt` і `tools/ru.txt`, щоб генерація не повернула стару назву), заголовок README, `fastlane/en-US/title.txt`, опис сховища F-Droid, шаблон повідомлення про помилку. Згадки оригіналу лишені як були: «На основі Supernova v0.3.0», `Оригінал: tanujnotes/Supernova`, посилання на PRIVACY оригіналу, імпорт копії «Kilonova чи Supernova».
 
-**Не змінено навмисно:** `applicationId` і `namespace` `com.supernova.launcher` (оновлення поверх і дані користувачів), рядки іконпаків, ключ підпису, теги журналу `Supernova`, назва файлу копії `Supernova_<дата>.json` (імпорт і повернення коригуються за назвою), посилання на репозиторій `bezeza/Supernova` (до самого перейменування на GitHub; воно потім лишить перенаправлення). Під час синхронізації з upstream нові рядки з назвою `Supernova` у `strings.xml` та `tools/*.txt` треба міняти на `Kilonova` вручну.
+**Не змінено навмисно:** `applicationId` і `namespace` `com.supernova.launcher` (оновлення поверх і дані користувачів), рядки іконпаків, ключ підпису, теги журналу `Supernova`, назва файлу копії `Supernova_<дата>.json` (імпорт і повернення коригуються за назвою), посилання на репозиторій `bezeza/Kilonova` (до самого перейменування на GitHub; воно потім лишить перенаправлення). Під час синхронізації з upstream нові рядки з назвою `Supernova` у `strings.xml` та `tools/*.txt` треба міняти на `Kilonova` вручну.
 
 ## Своя іконка застосунку (2026-12-02)
 
 Біла іскра на чотирьох плитках мозаїки (синя, червона, бірюзова, бурштинова) замість червоно-синьої іскри оригіналу. Шари адаптивної іконки: `ic_launcher_fork_bg`, `ic_launcher_fork_fg`, `ic_launcher_fork_mono` (для тем Android 13+). В upstream-файлі змінено лише `mipmap-anydpi/ic_launcher.xml` (три посилання). Старі `ic_launcher_spark` і `ic_launcher_spark_mono` лишені без змін (позначені `tools:ignore="UnusedResources"`), щоб синхронізація йшла чисто. Значок налаштувань (`ic_launcher_settings`, шестерня) і логотип майстра першого запуску не чіпані. У `fastlane` оновлено `en-US/images/icon.png`.
+
+## Репозиторій: bezeza/Kilonova (2026-12-02)
+
+Репозиторій перейменовано з `bezeza/Supernova` на `bezeza/Kilonova` (він, як і раніше, форк `tanujnotes/Supernova`). GitHub перенаправляє старі адреси репозиторію, релізів і git (301), тож старі посилання й remote працюють. Адреса GitHub Pages змінилась на `https://bezeza.github.io/Kilonova/`; стара `.../Supernova/` більше не відповідає. Тому сховище F-Droid перезібране з новою адресою (APK і ключ сховища ті самі, відбиток не змінився), а посилання в README, презентації, довідці в застосунку, AGENTS.md і `tools/fdroid` оновлено. Команди `gh` тепер з `-R bezeza/Kilonova`.
 

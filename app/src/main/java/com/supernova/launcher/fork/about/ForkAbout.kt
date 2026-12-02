@@ -11,7 +11,7 @@ import com.supernova.launcher.ui.settings.SettingItem
 // original's "What's new"; "Source code" and "Report an issue" point at the fork through about_source_url.
 object ForkAbout {
 
-    const val REPOSITORY = "https://github.com/bezeza/Supernova"
+    const val REPOSITORY = "https://github.com/bezeza/Kilonova"
     const val AUTHOR_GITHUB = "https://github.com/bezeza"
     const val AUTHOR_TELEGRAM = "https://t.me/Bezeza"
     const val ORIGINAL = "https://github.com/tanujnotes/Supernova"
