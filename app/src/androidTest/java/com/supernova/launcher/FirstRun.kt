@@ -2,10 +2,12 @@ package com.supernova.launcher
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import java.io.ByteArrayOutputStream
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
+import java.util.regex.Pattern
 import com.supernova.launcher.fork.welcome.WelcomeFlags
 import com.supernova.launcher.onboarding.DefaultLayoutBuilder
 import kotlinx.coroutines.runBlocking
@@ -37,6 +39,7 @@ internal fun finishFirstRun(context: Context) = runBlocking {
 // tests run in its own process), so the launch is sent once more and waited on again.
 internal fun launchHome(context: Context, device: UiDevice, waitMs: Long): Boolean {
     val appId = context.packageName
+    hideErrorDialogs(device)
     repeat(LAUNCH_TRIES) {
         // By class: this build needn't be the default home app.
         context.startActivity(
@@ -46,9 +49,29 @@ internal fun launchHome(context: Context, device: UiDevice, waitMs: Long): Boole
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
         if (device.wait(Until.hasObject(By.res(appId, "workspacePager")), waitMs)) return true
+        dismissNotResponding(device)
     }
     return false
 }
+
+// On the CI emulator the stock Pixel Launcher now and then stops responding, and
+// Android's "isn't responding" dialog covers every window, ours too: the tests
+// then see only "android" and "systemui" and wait for a pager that is drawn
+// behind it (the CI report of a failed run showed exactly that). On an emulator
+// only, error dialogs are switched off; on a phone in use nothing is written.
+internal fun hideErrorDialogs(device: UiDevice) {
+    if (!isEmulator()) return
+    device.executeShellCommand("settings put global hide_error_dialogs 1")
+}
+
+// If the dialog is up anyway, "Wait" dismisses it.
+internal fun dismissNotResponding(device: UiDevice) {
+    if (device.hasObject(By.text(Pattern.compile(".*isn't responding.*")))) {
+        device.findObject(By.text("Wait"))?.click()
+    }
+}
+
+private fun isEmulator() = Build.HARDWARE == "ranchu" || Build.HARDWARE == "goldfish" || Build.PRODUCT.contains("sdk")
 
 private const val LAUNCH_TRIES = 2
 
