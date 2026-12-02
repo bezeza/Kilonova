@@ -10,6 +10,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.SystemBarStyle
@@ -79,6 +80,18 @@ class ForkLanguageActivity : AppCompatActivity() {
             view.updatePadding(side, bars.top + side, side, bars.bottom + side)
             insets
         }
+        // The same mark as the wizard's welcome page: the app's own, from the very first screen.
+        val logo = ImageView(context).apply {
+            setImageResource(R.drawable.ic_onboarding_logo)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        addView(
+            logo,
+            LinearLayout.LayoutParams(dp(LOGO_DP), dp(LOGO_DP)).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                bottomMargin = dp(SIDE_DP)
+            }
+        )
         addView(text(R.string.fork_language_title, TITLE_SP), row(bottom = GAP_DP * 2))
         AppLanguage.choices.forEach { (tag, name) ->
             val choice = TextView(context).apply {
@@ -147,6 +160,7 @@ class ForkLanguageActivity : AppCompatActivity() {
         const val CHOICE_HEIGHT_DP = 56
         const val BUTTON_HEIGHT_DP = 52
         const val SIDE_DP = 24
+        const val LOGO_DP = 96
         const val GAP_DP = 12
         const val CORNER_DP = 16
         const val STROKE_ON_DP = 3
