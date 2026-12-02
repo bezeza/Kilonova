@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The welcome page's mark: the launcher icon's spark in the logo's
-     colours, brick red over denim blue (ic_launcher_spark), with the home
-     cut out of the centre (even-odd holes) so the page shows through. -->
+<!-- Fork: the welcome page's mark is the Kilonova icon: four rounded mosaic
+     tiles (denim blue, brick red, teal, amber) with the Supernova spark in
+     white over their meeting point. It replaces the original's red-over-blue
+     spark with the house cut out. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="120dp"
     android:height="120dp"
@@ -9,10 +10,17 @@
     android:viewportHeight="120">
     <path
         android:fillColor="#3F72AF"
-        android:fillType="evenOdd"
-        android:pathData="M8,60Q54,54 60,8Q66,54 112,60Q66,66 60,112Q54,66 8,60Z M58.5,50.25Q60,49 61.5,50.25L69.69,57.07Q71,58.17 71,59.88L71,69.29Q71,71 69.29,71L63.18,71Q62.44,71 62.44,70.27L62.44,64.64Q62.44,63.67 61.47,63.67L58.53,63.67Q57.56,63.67 57.56,64.64L57.56,70.27Q57.56,71 56.82,71L50.71,71Q49,71 49,69.29L49,59.88Q49,58.17 50.31,57.07Z" />
+        android:pathData="M18,6H46Q58,6 58,18V46Q58,58 46,58H18Q6,58 6,46V18Q6,6 18,6Z" />
     <path
         android:fillColor="#D4574B"
-        android:fillType="evenOdd"
-        android:pathData="M8,60Q54,54 60,8Q66,54 112,60Z M49,60L49,59.88Q49,58.17 50.31,57.07L58.5,50.25Q60,49 61.5,50.25L69.69,57.07Q71,58.17 71,59.88L71,60Z" />
+        android:pathData="M74,6H102Q114,6 114,18V46Q114,58 102,58H74Q62,58 62,46V18Q62,6 74,6Z" />
+    <path
+        android:fillColor="#36AAA0"
+        android:pathData="M18,62H46Q58,62 58,74V102Q58,114 46,114H18Q6,114 6,102V74Q6,62 18,62Z" />
+    <path
+        android:fillColor="#F5B842"
+        android:pathData="M74,62H102Q114,62 114,74V102Q114,114 102,114H74Q62,114 62,102V74Q62,62 74,62Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,60Q55,55 60,24Q65,55 96,60Q65,65 60,96Q55,65 24,60Z" />
 </vector>

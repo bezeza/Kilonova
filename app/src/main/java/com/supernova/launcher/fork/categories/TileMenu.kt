@@ -13,6 +13,7 @@ import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.annotation.DrawableRes
+import androidx.appcompat.widget.AppCompatImageView
 import androidx.appcompat.widget.TooltipCompat
 import androidx.core.content.withStyledAttributes
 import com.supernova.launcher.R
@@ -155,18 +156,17 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         own: String? = null
     ) {
         if (sizes.isNotEmpty()) {
-            content.addView(sizeRow(sizes, current, onSize))
-            sizes.firstOrNull { it.size == current }?.let { choice ->
-                val footprint = CellFlow.footprint(choice.size)
-                val text = context.getString(R.string.fork_menu_caption, choice.label, footprint.w, footprint.h)
-                content.addView(caption(text))
-            }
+            // The name of the size the finger is on, for any of the icons, then back to the tile's own.
+            val sizeCaption = sizes.firstOrNull { it.size == current }?.let { caption(sizeText(it)) }
+            content.addView(sizeRow(sizes, current, onSize, sizeCaption))
+            sizeCaption?.let { content.addView(it) }
             own?.let { content.addView(caption(it)) }
             if (layouts.choices.isNotEmpty() || more) content.addView(divider())
         }
         if (layouts.choices.isNotEmpty()) {
-            content.addView(layoutRow(layouts, onLayoutPicked))
-            layouts.choices.firstOrNull { it.count == layouts.current }?.let { content.addView(caption(it.label)) }
+            val layoutCaption = layouts.choices.firstOrNull { it.count == layouts.current }?.let { caption(it.label) }
+            content.addView(layoutRow(layouts, onLayoutPicked, layoutCaption))
+            layoutCaption?.let { content.addView(it) }
             content.addView(divider())
         }
     }
@@ -176,35 +176,57 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         popup = null
     }
 
-    private fun sizeRow(sizes: List<SizeChoice>, current: CategorySize?, onSize: (CategorySize) -> Unit): View {
+    // "Wide · 4×2": the name and the cells of the board the size covers.
+    private fun sizeText(choice: SizeChoice): String {
+        val footprint = CellFlow.footprint(choice.size)
+        return context.getString(R.string.fork_menu_caption, choice.label, footprint.w, footprint.h)
+    }
+
+    private fun sizeRow(
+        sizes: List<SizeChoice>,
+        current: CategorySize?,
+        onSize: (CategorySize) -> Unit,
+        caption: TextView?
+    ): View {
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
         val button = buttonSide(context, sizes.size)
+        val own = caption?.text
         sizes.forEach { choice ->
-            row.addView(iconButton(choice.icon, choice.label, choice.size == current, button) { onSize(choice.size) })
+            val picture = Pictogram(choice.icon, choice.label, choice.size == current)
+            row.addView(iconButton(picture, button, preview(caption, sizeText(choice), own)) { onSize(choice.size) })
         }
         return row
     }
 
-    private fun layoutRow(layouts: LayoutRow, onPicked: () -> Unit): View {
+    private fun layoutRow(layouts: LayoutRow, onPicked: () -> Unit, caption: TextView?): View {
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
         val button = buttonSide(context, layouts.choices.size)
+        val own = caption?.text
         layouts.choices.forEach { choice ->
-            row.addView(iconButton(choice.icon, choice.label, choice.count == layouts.current, button) {
-                onPicked()
-                layouts.onPick(choice.count)
-            })
+            val picture = Pictogram(choice.icon, choice.label, choice.count == layouts.current)
+            row.addView(
+                iconButton(picture, button, preview(caption, choice.label, own)) {
+                    onPicked()
+                    layouts.onPick(choice.count)
+                }
+            )
         }
         return row
     }
 
+    // While a finger is on an icon, the caption names that icon; let go, and it names what the tile has again.
+    private fun preview(caption: TextView?, text: CharSequence, own: CharSequence?): (Boolean) -> Unit = { down ->
+        caption?.text = if (down) text else own
+    }
+
     // The name of what is marked, one line under the icons, as the icons alone are small to tell apart.
-    private fun caption(text: String): View = TextView(context).apply {
+    private fun caption(text: String): TextView = TextView(context).apply {
         this.text = text
         gravity = Gravity.CENTER
         setTextSize(TypedValue.COMPLEX_UNIT_SP, CAPTION_SP)
@@ -212,21 +234,29 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         setPadding(0, dp(CAPTION_TOP_DP), 0, 0)
     }
 
+    // What an icon button shows: its picture, its name (for the tooltip and a screen reader), and whether it is marked.
+    private class Pictogram(@DrawableRes val icon: Int, val label: String, val active: Boolean)
+
     private fun iconButton(
-        @DrawableRes icon: Int,
-        label: String,
-        active: Boolean,
+        picture: Pictogram,
         button: Int,
+        onHold: (Boolean) -> Unit,
         onClick: () -> Unit
     ): View =
-        ImageView(context).apply {
-            setImageResource(icon)
-            imageTintList = ColorStateList.valueOf(if (active) look.accent else look.menuText)
+        object : AppCompatImageView(context) {
+            // Pressed while a finger is on it: the caption names this icon, and lets go with the finger.
+            override fun setPressed(pressed: Boolean) {
+                super.setPressed(pressed)
+                onHold(pressed)
+            }
+        }.apply {
+            setImageResource(picture.icon)
+            imageTintList = ColorStateList.valueOf(if (picture.active) look.accent else look.menuText)
             val pad = button / PAD_DIVISOR
             setPadding(pad, pad, pad, pad)
-            if (active) background = activeBackground(look.accent)
-            contentDescription = label
-            TooltipCompat.setTooltipText(this, label)
+            if (picture.active) background = activeBackground(look.accent)
+            contentDescription = picture.label
+            TooltipCompat.setTooltipText(this, picture.label)
             setOnClickListener { onClick() }
             layoutParams = LinearLayout.LayoutParams(button, button)
         }

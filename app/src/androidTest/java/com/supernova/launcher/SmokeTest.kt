@@ -51,7 +51,7 @@ class SmokeTest {
         // home button pressed again, which may be set to open the drawer.
         if (device.hasObject(By.res(appId, "drawerSheet"))) {
             device.pressBack()
-            assertTrue("the drawer didn't close", gone("drawerSheet"))
+            if (!gone("drawerSheet")) fail("the drawer didn't close: ${describeScreen(device)}")
         }
     }
 
@@ -71,14 +71,14 @@ class SmokeTest {
         // Past the half-way point: the drawer settles open by how far it was
         // pulled when the injected swipe carries no speed of its own.
         device.swipe(width / 2, height * 17 / 20, width / 2, height * 3 / 20, SWIPE_STEPS)
-        assertTrue("the drawer didn't open", shows("drawerSheet"))
+        if (!shows("drawerSheet")) fail("the drawer didn't open: ${describeScreen(device)}")
 
         device.waitForIdle()
         device.pressBack()
         // A fresh install opens the drawer with the keyboard up, and the
         // first Back only puts that away.
         if (!gone("drawerSheet")) device.pressBack()
-        assertTrue("the drawer didn't close", gone("drawerSheet"))
+        if (!gone("drawerSheet")) fail("the drawer didn't close: ${describeScreen(device)}")
     }
 
     @Test
@@ -86,7 +86,7 @@ class SmokeTest {
         context.startActivity(
             Intent(context, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
-        assertTrue("Settings didn't open", shows("settingsCoordinator"))
+        if (!shows("settingsCoordinator")) fail("Settings didn't open: ${describeScreen(device)}")
         device.pressBack()
     }
 
