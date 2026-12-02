@@ -14,7 +14,7 @@
 > 🧩 Не список і не папки. Дошка, де кожна категорія займає стільки місця, скільки заслужила.
 > 🔒 Без реклами, без трекерів, **без дозволу на інтернет**. Відкритий код.
 
-[⬇ **Завантажити APK**](https://github.com/bezeza/Kilonova/releases/latest) · [📲 **Obtainium**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova) · [▶ **Інтерактивна презентація**](https://bezeza.github.io/Kilonova/presentation/)
+[⬇ **Завантажити APK**](https://github.com/bezeza/Kilonova/releases/latest) · [📲 **Obtainium**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova) · [▶ **Інтерактивна презентація**](https://bezeza.github.io/Kilonova/presentation/) · [📦 **F-Droid**](https://bezeza.github.io/Kilonova/fdroid/repo?fingerprint=D84BF74BC51A00C1AA0525691522D46E736208D57C11BE6CCB3736DCCFE86F99)
 
 **No ads. No tracking. Open source.** AGPL-3.0 · Telegram **[@Bezeza](https://t.me/Bezeza)** · 💛 **[Monobank jar](https://send.monobank.ua/jar/8Hqt4ZL4oD)**
 
@@ -43,6 +43,7 @@
 ### 📲 Встановлення
 1. Завантаж APK з **[останнього релізу](https://github.com/bezeza/Kilonova/releases/latest)** (Android 9 і новіший).
 2. Або додай у [Obtainium](https://github.com/ImranR98/Obtainium), щоб отримувати оновлення: **[Додати в Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova)**.
+3. Або додай **власне сховище F-Droid** форка: [https://bezeza.github.io/Kilonova/fdroid/repo](https://bezeza.github.io/Kilonova/fdroid/repo?fingerprint=D84BF74BC51A00C1AA0525691522D46E736208D57C11BE6CCB3736DCCFE86F99) (відкрий це посилання на телефоні, або в клієнті F-Droid: Налаштування → Сховища → «+»). Це сховище Kilonova, а не головний каталог F-Droid; там APK з підписом автора, відбиток ключа сховища `D84BF74BC51A00C1AA0525691522D46E736208D57C11BE6CCB3736DCCFE86F99`.
 
 ✅ **Оригінальний Supernova й Kilonova можна тримати разом**: це різні застосунки з різними назвами пакета.
 
@@ -79,6 +80,7 @@
 ### 📲 Установка
 1. Скачайте APK из **[последнего релиза](https://github.com/bezeza/Kilonova/releases/latest)** (Android 9 и новее).
 2. Или добавьте в [Obtainium](https://github.com/ImranR98/Obtainium), чтобы получать обновления: **[Добавить в Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova)**.
+3. Или добавьте **собственный репозиторий F-Droid** форка: [https://bezeza.github.io/Kilonova/fdroid/repo](https://bezeza.github.io/Kilonova/fdroid/repo?fingerprint=D84BF74BC51A00C1AA0525691522D46E736208D57C11BE6CCB3736DCCFE86F99) (откройте ссылку на телефоне или в клиенте F-Droid: Настройки → Репозитории → «+»). Это репозиторий Kilonova, а не основной каталог F-Droid; в нём APK с подписью автора, отпечаток ключа репозитория `D84BF74BC51A00C1AA0525691522D46E736208D57C11BE6CCB3736DCCFE86F99`.
 
 ✅ **Оригинальный Supernova и Kilonova можно держать вместе**: это разные приложения с разными именами пакета.
 
@@ -115,6 +117,7 @@ A fork of the wonderful [Supernova](https://github.com/tanujnotes/Supernova) lau
 ### 📲 Install
 1. Download the APK from the **[latest release](https://github.com/bezeza/Kilonova/releases/latest)** (Android 9 and newer).
 2. Or add it to [Obtainium](https://github.com/ImranR98/Obtainium) to get updates: **[Add to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova)**.
+3. Or add the fork's **own F-Droid repository**: [https://bezeza.github.io/Kilonova/fdroid/repo](https://bezeza.github.io/Kilonova/fdroid/repo?fingerprint=D84BF74BC51A00C1AA0525691522D46E736208D57C11BE6CCB3736DCCFE86F99) (open the link on the phone, or in the F-Droid client: Settings → Repositories → "+"). It is Kilonova's own repository, not the main F-Droid catalogue; it serves the APK signed by the author; the repository key fingerprint is `D84BF74BC51A00C1AA0525691522D46E736208D57C11BE6CCB3736DCCFE86F99`.
 
 ✅ **The original Supernova and Kilonova can live side by side**: they are different apps with different package names.
 
