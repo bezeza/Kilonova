@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Supernova logo: a four-point spark split across the middle, brick red
+<!-- Fork: no longer the app icon (see ic_launcher_fork_*), kept as in the
+     original so a sync stays clean. The Supernova logo: a four-point spark split across the middle, brick red
      on top and denim blue below, meeting on the midline with no gap, and a
      small rounded home at its centre in the icon's paper colour, so it reads
      as cut out. The whole spark is painted blue and the red top half laid
@@ -7,6 +8,8 @@
      120-unit box and scaled so its tips sit 29dp from the centre, inside the
      adaptive icon's 66dp safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="UnusedResources"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"

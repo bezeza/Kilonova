@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The spark for themed icons, where only alpha counts: the top half solid
+<!-- Fork: no longer the app icon (see ic_launcher_fork_mono), kept as in the
+     original so a sync stays clean. The spark for themed icons, where only alpha counts: the top half solid
      and the bottom half at 55%, so the split still reads in one tint, with
      the home at the centre cut clean through both (even-odd holes). Same box
      and scale as ic_launcher_spark. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="UnusedResources"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
