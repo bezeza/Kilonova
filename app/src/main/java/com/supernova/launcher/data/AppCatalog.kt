@@ -464,6 +464,13 @@ class AppCatalog(
         dominantColors.clear()
     }
 
+    // Fork: the system is short of memory (fork/memory). Keeps the given
+    // fraction of the icon cache and drops the rest; they render again on
+    // demand. Unlike clearIconCache the pack and the disk cache stay.
+    fun trimIconCache(keepFraction: Float) = synchronized(renderLock) {
+        iconCache.trimToSize((iconCache.maxSize() * keepFraction).toInt())
+    }
+
     fun applyIconShape(shape: IconShape, custom: CustomShapeSpec? = null) = synchronized(renderLock) {
         if (shape == iconShape && custom == customShapeSpec) return
         iconShape = shape

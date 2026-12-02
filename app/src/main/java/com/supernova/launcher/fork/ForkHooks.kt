@@ -40,6 +40,10 @@ object ForkHooks {
     fun attach(activity: LauncherActivity) {
         activity.lifecycle.addObserver(observer)
         HomeTileKeeper.watch(activity)
+        com.supernova.launcher.fork.memory.MemoryTrim.install(
+            activity.application,
+            (activity.application as com.supernova.launcher.SupernovaApp).graph.catalog
+        )
     }
 
     /**
