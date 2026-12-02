@@ -15,6 +15,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
@@ -44,7 +45,7 @@ class SmokeTest {
     @Before
     fun showHome() {
         finishFirstRun(context)
-        assertTrue("the home screen didn't draw", launchHome(context, device, WAIT_MS))
+        if (!launchHome(context, device, WAIT_MS)) fail("the home screen didn't draw: ${describeScreen(device)}")
         device.waitForIdle()
         // Started while already in front, the launcher takes this as the
         // home button pressed again, which may be set to open the drawer.

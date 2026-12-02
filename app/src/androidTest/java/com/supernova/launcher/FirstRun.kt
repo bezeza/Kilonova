@@ -2,6 +2,7 @@ package com.supernova.launcher
 
 import android.content.Context
 import android.content.Intent
+import java.io.ByteArrayOutputStream
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
@@ -50,4 +51,16 @@ internal fun launchHome(context: Context, device: UiDevice, waitMs: Long): Boole
 }
 
 private const val LAUNCH_TRIES = 2
+
+// What the screen shows, for a failure message: the foreground package and the
+// packages and texts in the window tree. A launch that "never draws" is then
+// readable from the CI report alone (a system dialog, the keyguard, another home).
+internal fun describeScreen(device: UiDevice): String {
+    val tree = ByteArrayOutputStream().also { device.dumpWindowHierarchy(it) }.toString(Charsets.UTF_8.name())
+    val packages = Regex("package=\"([^\"]*)\"").findAll(tree).map { it.groupValues[1] }.toSet()
+    val texts = Regex("text=\"([^\"]+)\"").findAll(tree).map { it.groupValues[1] }.distinct().take(DESCRIBED_TEXTS)
+    return "foreground=${device.currentPackageName}, packages=$packages, texts=${texts.toList()}"
+}
+
+private const val DESCRIBED_TEXTS = 15
 

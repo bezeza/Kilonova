@@ -30,6 +30,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Assume.assumeFalse
 import org.junit.Assume.assumeNotNull
 import org.junit.Assume.assumeTrue
@@ -75,7 +76,7 @@ class LayoutEditTest {
         autoBackupsKept.deleteRecursively()
         if (autoBackups.exists()) autoBackups.copyRecursively(autoBackupsKept, overwrite = true)
 
-        assertTrue("the home screen didn't draw", launchHome(context, device, WAIT_MS))
+        if (!launchHome(context, device, WAIT_MS)) fail("the home screen didn't draw: ${describeScreen(device)}")
         // The page is there before its icons are: a fresh process binds
         // them once they have been rendered.
         modelBefore.items.firstOrNull { it.container == ContainerType.WORKSPACE && it.label.isNotBlank() }
