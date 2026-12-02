@@ -44,7 +44,9 @@
 1. Завантаж APK з **[останнього релізу](https://github.com/bezeza/Kilonova/releases/latest)** (Android 9 і новіший).
 2. Або додай у [Obtainium](https://github.com/ImranR98/Obtainium), щоб отримувати оновлення: **[Додати в Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova)**.
 
-⚠️ **Якщо в тебе стоїть оригінальний Supernova** (з F-Droid, Play чи GitHub), поверх нього форк не встановиться: підпис інший, а пакет той самий. Спершу зроби **Налаштування → Резервна копія → Експортувати**, видали оригінал, встанови форк і імпортуй копію.
+✅ **Оригінальний Supernova й Kilonova можна тримати разом**: це різні застосунки з різними назвами пакета.
+
+⚠️ **Якщо в тебе стоїть форк до `v0.3.0-fork.4`** (пакет `com.supernova.launcher`), оновитись поверх не вийде: пакет новий. Зроби **Налаштування → Резервна копія → Експортувати**, встанови Kilonova, імпортуй копію, потім видали старий форк. Домашнім лаунчером і доступами до сповіщень та спецможливостей доведеться вибрати наново, віджети, ймовірно, додати знову.
 
 Зібрати самому: `./gradlew assembleRelease` (потрібен JDK 17 і Android SDK). Питання: Telegram **[@Bezeza](https://t.me/Bezeza)**.
 
@@ -78,7 +80,9 @@
 1. Скачайте APK из **[последнего релиза](https://github.com/bezeza/Kilonova/releases/latest)** (Android 9 и новее).
 2. Или добавьте в [Obtainium](https://github.com/ImranR98/Obtainium), чтобы получать обновления: **[Добавить в Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova)**.
 
-⚠️ **Если стоит оригинальный Supernova** (из F-Droid, Play или GitHub), поверх него форк не установится: подпись другая, а пакет тот же. Сначала сделайте **Настройки → Резервная копия → Экспорт**, удалите оригинал, установите форк и импортируйте копию.
+✅ **Оригинальный Supernova и Kilonova можно держать вместе**: это разные приложения с разными именами пакета.
+
+⚠️ **Если стоит форк до `v0.3.0-fork.4`** (пакет `com.supernova.launcher`), обновиться поверх не получится: пакет новый. Сделайте **Настройки → Резервная копия → Экспорт**, установите Kilonova, импортируйте копию, затем удалите старый форк. Домашний лаунчер и доступы к уведомлениям и спецвозможностям придётся выбрать заново, виджеты, вероятно, добавить снова.
 
 Собрать самому: `./gradlew assembleRelease` (нужны JDK 17 и Android SDK). Вопросы: Telegram **[@Bezeza](https://t.me/Bezeza)**.
 
@@ -112,7 +116,9 @@ A fork of the wonderful [Supernova](https://github.com/tanujnotes/Supernova) lau
 1. Download the APK from the **[latest release](https://github.com/bezeza/Kilonova/releases/latest)** (Android 9 and newer).
 2. Or add it to [Obtainium](https://github.com/ImranR98/Obtainium) to get updates: **[Add to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova)**.
 
-⚠️ **If you have the original Supernova** (from F-Droid, Play or GitHub), the fork will not install over it: another signature, same package. First **Settings → Backup → Export**, uninstall the original, install the fork and import your backup.
+✅ **The original Supernova and Kilonova can live side by side**: they are different apps with different package names.
+
+⚠️ **If you have a fork older than `v0.3.0-fork.4`** (package `com.supernova.launcher`), it cannot be updated in place: the package is new. **Settings → Backup → Export**, install Kilonova, import the backup, then remove the old fork. You will pick the home app and the notification and accessibility access again, and probably re-add widgets.
 
 Build it yourself: `./gradlew assembleRelease` (needs JDK 17 and the Android SDK). Questions: Telegram **[@Bezeza](https://t.me/Bezeza)**.
 
