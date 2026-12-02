@@ -350,3 +350,8 @@ PR маленькі: одна тема на один PR. Перед PR:
 ## Тести на емуляторі: головний екран «не малюється» (2026-12-02)
 
 Приблизно кожен третій запуск `ui-tests` втрачав перший тест (`LayoutEditTest.anIconDragsToAFreeCell`, «the home screen didn't draw»). Збої були й до кеш-тріммінгу, тож він ні до чого. З logcat збійного запуску видно: лаунчер намалювався за ~1 с (`Displayed`, `Fully drawn`), а `workspacePager` тест не бачив і через 90 с, навіть після повторного запуску. Тож це не повільний холодний старт, а щось, що закриває вікно чи не потрапляє в дерево UiAutomator (причину не з'ясовано). Тому: очікування 45 с, `launchHome` у `FirstRun.kt` посилає запуск ще раз, а на збої повідомлення містить `describeScreen`: активний пакет, пакети й тексти з дерева вікон. Наступний збій у звіті CI покаже, що було на екрані. Лише тести, застосунок не змінено.
+
+## Власний пакет: io.github.bezeza.kilonova (2026-12-02)
+
+`applicationId` форка тепер `io.github.bezeza.kilonova` (debug: `.debug`). Оригінальний Supernova (`com.supernova.launcher`) і Kilonova можна тримати на одному телефоні. `namespace` (імена класів) лишається `com.supernova.launcher`, як і рядок іконпаків `com.supernova.launcher.APPLY_ICON_THEME`. Для Android це новий застосунок: оновлення поверх форка до `v0.3.0-fork.4` не буде, дані переносяться експортом і імпортом копії (див. README і `docs/testing/manual-test-plan.md`, розділ 7). У коді змінено лише `applicationId` у `app/build.gradle.kts` (все інше береться з `${applicationId}`). Метадані сховища F-Droid перейменовано на `tools/fdroid/metadata/io.github.bezeza.kilonova.yml`.
+
