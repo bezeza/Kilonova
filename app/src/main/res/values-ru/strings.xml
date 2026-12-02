@@ -62,7 +62,7 @@
     <string name="widget_finish_setup">%1$s\nНажмите, чтобы завершить настройку</string>
     <string name="export_backup">Экспортировать резервную копию</string>
     <string name="import_backup">Импортировать резервную копию</string>
-    <string name="import_backup_subtitle">Копия Supernova или файл копии другого лаунчера</string>
+    <string name="import_backup_subtitle">Копия Kilonova или Supernova либо файл копии другого лаунчера</string>
     <string name="backup_exported">Резервная копия экспортирована</string>
     <plurals name="backup_imported_count">
         <item quantity="one">Восстановлен %1$d элемент</item>
@@ -83,10 +83,10 @@
         <item quantity="other">, %1$d виджета, возможно, придётся настроить заново</item>
     </plurals>
     <plurals name="backup_left_out">
-        <item quantity="one">, пропущен %1$d элемент, для которого в Supernova нет места</item>
-        <item quantity="few">, пропущено %1$d элемента, для которых в Supernova нет места</item>
-        <item quantity="many">, пропущено %1$d элементов, для которых в Supernova нет места</item>
-        <item quantity="other">, пропущено %1$d элемента, для которых в Supernova нет места</item>
+        <item quantity="one">, пропущен %1$d элемент, для которого в Kilonova нет места</item>
+        <item quantity="few">, пропущено %1$d элемента, для которых в Kilonova нет места</item>
+        <item quantity="many">, пропущено %1$d элементов, для которых в Kilonova нет места</item>
+        <item quantity="other">, пропущено %1$d элемента, для которых в Kilonova нет места</item>
     </plurals>
     <string name="backup_export_failed">Не удалось экспортировать: %1$s</string>
     <string name="backup_import_failed">Не удалось импортировать: %1$s</string>
@@ -103,16 +103,16 @@
     <string name="badges_need_access_summary">Нажмите, чтобы разрешить, и значки появятся</string>
     <string name="popup_needs_access_summary">Нажмите, чтобы разрешить, и меню покажет уведомления</string>
     <string name="notification_access_title">Разрешить доступ к уведомлениям</string>
-    <string name="notification_access_badges">Значки считаются по вашим уведомлениям, поэтому Supernova нужен доступ к ним. Они читаются только на этом телефоне.</string>
-    <string name="notification_access_popup">Меню долгого нажатия показывает уведомления приложения, поэтому Supernova нужен доступ к ним. Они читаются только на этом телефоне.</string>
-    <string name="notification_access_media">Карточка медиа показывает, что сейчас играет, по уведомлениям, поэтому Supernova нужен доступ к уведомлениям. Они читаются только на этом телефоне.</string>
+    <string name="notification_access_badges">Значки считаются по вашим уведомлениям, поэтому Kilonova нужен доступ к ним. Они читаются только на этом телефоне.</string>
+    <string name="notification_access_popup">Меню долгого нажатия показывает уведомления приложения, поэтому Kilonova нужен доступ к ним. Они читаются только на этом телефоне.</string>
+    <string name="notification_access_media">Карточка медиа показывает, что сейчас играет, по уведомлениям, поэтому Kilonova нужен доступ к уведомлениям. Они читаются только на этом телефоне.</string>
     <string name="permission_in_app_info">Android больше не спросит. Разрешите здесь, в разделе «Разрешения»</string>
-    <string name="notification_access_restricted">Если переключатель доступа к уведомлениям неактивен, Android блокирует его, потому что Supernova установлена не из Play Маркета. Откройте «О приложении», нажмите меню ⋮ вверху справа, выберите «Разрешить ограниченные настройки», затем снова откройте экран доступа к уведомлениям.</string>
+    <string name="notification_access_restricted">Если переключатель доступа к уведомлениям неактивен, Android блокирует его, потому что Kilonova установлена не из Play Маркета. Откройте «О приложении», нажмите меню ⋮ вверху справа, выберите «Разрешить ограниченные настройки», затем снова откройте экран доступа к уведомлениям.</string>
     <string name="open_settings">Открыть настройки</string>
     <string name="not_now">Не сейчас</string>
     <string name="continue_label">Продолжить</string>
     <string name="accessibility_needed_title">Включите службу специальных возможностей</string>
-    <string name="accessibility_needed_message">Supernova использует API специальных возможностей Android только для блокировки экрана, открытия недавних приложений и быстрых настроек, когда вы пользуетесь жестом, привязанным к одному из этих действий.\n\nОна не читает, что на экране или что вы вводите, и не собирает данных. У Supernova нет доступа к интернету, так что ничего не покидает этот телефон.\n\nЕсли вы согласны, включите Supernova на следующем экране. Выключить её там можно в любой момент.</string>
+    <string name="accessibility_needed_message">Kilonova использует API специальных возможностей Android только для блокировки экрана, открытия недавних приложений и быстрых настроек, когда вы пользуетесь жестом, привязанным к одному из этих действий.\n\nОна не читает, что на экране или что вы вводите, и не собирает данных. У Kilonova нет доступа к интернету, так что ничего не покидает этот телефон.\n\nЕсли вы согласны, включите Kilonova на следующем экране. Выключить её там можно в любой момент.</string>
     <string name="accessibility_agree">Согласен</string>
     <string name="accessibility_decline">Отклонить</string>
     <string name="gestures_need_accessibility">Нужна служба специальных возможностей</string>
@@ -154,7 +154,7 @@
         <item quantity="other">%d ярлыка</item>
     </plurals>
     <string name="gestures">Жесты</string>
-    <string name="accessibility_description">Позволяет Supernova блокировать экран жестом. Необязательно; содержимое экрана не считывается.</string>
+    <string name="accessibility_description">Позволяет Kilonova блокировать экран жестом. Необязательно; содержимое экрана не считывается.</string>
     <string name="hidden_apps">Скрытые приложения</string>
     <string name="drawer_groups">Группы меню приложений</string>
     <string name="drawer_style">Стиль меню приложений</string>
@@ -319,8 +319,8 @@
     <string name="badge_test_summary">Отправить уведомление, чтобы показать значок на значке настроек</string>
     <string name="badge_test_channel">Тестовые уведомления</string>
     <string name="badge_test_title">Тестовое уведомление</string>
-    <string name="badge_test_text">Теперь на настройках Supernova есть значок. Нажмите, чтобы убрать его.</string>
-    <string name="badge_test_blocked">Supernova не разрешено отправлять уведомления</string>
+    <string name="badge_test_text">Теперь на настройках Kilonova есть значок. Нажмите, чтобы убрать его.</string>
+    <string name="badge_test_blocked">Kilonova не разрешено отправлять уведомления</string>
     <string name="badge_test_badges_off">Отправлено. Включите «Значки уведомлений», чтобы увидеть значок.</string>
     <string name="shortcut_unusable">Не удалось использовать этот ярлык</string>
     <string name="pos_top_right">Вверху справа</string>
@@ -564,7 +564,7 @@
     <string name="about_whats_new_none">В этой сборке нет заметок о выпуске.</string>
     <string name="about_report_issue">Сообщить об ошибке</string>
     <string name="about_report_issue_summary">Открывает новое обращение на GitHub</string>
-    <string name="about_device_details">Supernova %1$s, Android %2$s (API %3$d), %4$s</string>
+    <string name="about_device_details">Kilonova %1$s, Android %2$s (API %3$d), %4$s</string>
     <string name="about_no_browser">Нет приложения, открывающего ссылки</string>
     <string name="about_source">Исходный код</string>
     <string name="about_privacy">Политика конфиденциальности</string>
@@ -587,9 +587,9 @@
     <string name="crash_log_share">Отправить журнал сбоев</string>
     <string name="crash_log_share_button">Отправить</string>
     <string name="crash_log_clear">Очистить</string>
-    <string name="crash_log_subject">Журнал сбоев Supernova</string>
+    <string name="crash_log_subject">Журнал сбоев Kilonova</string>
     <string name="crash_log_share_failed">Не удалось отправить журнал сбоев: %1$s</string>
-    <string name="about_license_text">Supernova — свободное программное обеспечение, выпущенное под лицензией GNU Affero General Public License v3.0. Вы можете распространять и изменять его на условиях этой лицензии; оно поставляется без каких-либо гарантий. Полный текст находится в файле LICENSE в репозитории с исходным кодом.</string>
+    <string name="about_license_text">Kilonova — свободное программное обеспечение, выпущенное под лицензией GNU Affero General Public License v3.0. Вы можете распространять и изменять его на условиях этой лицензии; оно поставляется без каких-либо гарантий. Полный текст находится в файле LICENSE в репозитории с исходным кодом.</string>
     <string name="section_home_subtitle">Сетка, значки, подписи и страницы</string>
     <string name="section_dock_subtitle">Значки, фон и страницы</string>
     <string name="section_drawer_subtitle">Раскладка, стиль и группы</string>
@@ -730,7 +730,7 @@
     <string name="dock_remember_position">Запоминать позицию</string>
     <string name="settings_group_screens">Экраны</string>
     <string name="settings_group_customize">Настройка</string>
-    <string name="settings_group_app">Supernova</string>
+    <string name="settings_group_app">Kilonova</string>
     <string name="style_group_theme">Тема</string>
     <string name="style_group_surfaces">Поверхности</string>
     <string name="style_tab">Стиль</string>
@@ -764,7 +764,7 @@
     <string name="export_png">Экспорт PNG</string>
     <string name="export_png_saved">PNG сохранён</string>
     <string name="export_png_failed">Не удалось сохранить PNG: %1$s</string>
-    <string name="export_png_lost">Не удалось сохранить PNG: Supernova перезапустилась, пока было открыто окно выбора файла</string>
+    <string name="export_png_lost">Не удалось сохранить PNG: Kilonova перезапустилась, пока было открыто окно выбора файла</string>
     <string name="labs_export_icons">Экспорт значков</string>
     <string name="labs_export_icons_summary">Сохранить все значки приложений и appfilter.xml в zip</string>
     <string name="labs_export_icons_failed">Не удалось экспортировать значки: %1$s</string>
@@ -890,11 +890,11 @@
     <string name="action_open_feed">Страница ленты</string>
     <string name="action_voice_search">Голосовой поиск</string>
     <string name="action_private_space">Частное пространство</string>
-    <string name="settings_launcher_label">Настройки Supernova</string>
+    <string name="settings_launcher_label">Настройки Kilonova</string>
     <string name="lock_method">Способ блокировки экрана</string>
     <string name="lock_method_accessibility">Служба специальных возможностей</string>
     <string name="lock_method_device_admin">Администратор устройства</string>
-    <string name="lock_admin_explanation">Позволяет Supernova блокировать экран. Она никогда не стирает данные и не управляет паролями.</string>
+    <string name="lock_admin_explanation">Позволяет Kilonova блокировать экран. Она никогда не стирает данные и не управляет паролями.</string>
     <string name="lock_admin_note">Администратор устройства блокирует мгновенно, но биометрическая разблокировка сразу после этого отключена; выключите администратора перед удалением.</string>
     <string name="voice_search_unavailable">Приложение голосового поиска не найдено</string>
     <string name="page_number">Страница %1$d</string>
@@ -1018,10 +1018,10 @@
     <string name="onboarding_design_home">Оформить мой главный экран</string>
     <string name="onboarding_import_lead">Переходите с другого лаунчера?</string>
     <string name="onboarding_import_action"><u>Импортируйте настройки</u></string>
-    <string name="onboarding_privacy_line">Supernova не собирает данных. Ничего не покидает ваш телефон.</string>
+    <string name="onboarding_privacy_line">Kilonova не собирает данных. Ничего не покидает ваш телефон.</string>
     <string name="onboarding_privacy_link"><u>Политика конфиденциальности</u></string>
     <string name="onboarding_animations_title">Анимации лаунчера</string>
-    <string name="onboarding_animations_message">Анимации вашего телефона выключены. У анимаций Supernova свой переключатель. Оставить их включёнными? Это можно изменить позже в настройках.</string>
+    <string name="onboarding_animations_message">Анимации вашего телефона выключены. У анимаций Kilonova свой переключатель. Оставить их включёнными? Это можно изменить позже в настройках.</string>
     <string name="onboarding_animations_keep">Оставить</string>
     <string name="onboarding_animations_off">Выключить</string>
     <string name="onboarding_previous">Назад</string>
@@ -1068,10 +1068,10 @@
     <string name="reset_failed">Не удалось сбросить: %1$s</string>
     <string name="quick_start">Быстрый старт</string>
     <string name="quick_start_subtitle">Запустить начальную настройку ещё раз</string>
-    <string name="restart_supernova">Перезапустить Supernova</string>
+    <string name="restart_supernova">Перезапустить Kilonova</string>
     <string name="restart_link">Перезапустить</string>
     <string name="restart_supernova_subtitle">Закрыть и снова открыть лаунчер</string>
-    <string name="restart_launcher_q">Перезапустить Supernova?</string>
+    <string name="restart_launcher_q">Перезапустить Kilonova?</string>
     <string name="restart_launcher_message">Настройки и главный экран закроются и откроются снова. Ничего не потеряется.</string>
     <string name="restart">Перезапустить</string>
     <string name="widgets_row">Виджеты</string>
