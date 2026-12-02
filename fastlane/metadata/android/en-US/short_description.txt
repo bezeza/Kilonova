@@ -1,1 +1,1 @@
-A deeply customizable, offline home screen with gestures, folders and a feed.
+Category tiles in seven sizes on a mosaic board. A Supernova fork.

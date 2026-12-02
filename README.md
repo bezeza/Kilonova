@@ -14,13 +14,13 @@
 > 🧩 Не список і не папки. Дошка, де кожна категорія займає стільки місця, скільки заслужила.
 > 🔒 Без реклами, без трекерів, **без дозволу на інтернет**. Відкритий код.
 
-[⬇ **Завантажити APK**](https://github.com/bezeza/Kilonova/releases/latest) · [📲 **Obtainium**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova) · [▶ **Інтерактивна презентація**](https://bezeza.github.io/Kilonova/presentation/)
+[⬇ **Завантажити APK**](https://github.com/bezeza/Kilonova/releases/latest) · [📲 **Obtainium**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova) · [▶ **Інтерактивна презентація**](https://bezeza.github.io/Kilonova/presentation/) · [📦 **F-Droid**](https://bezeza.github.io/Kilonova/fdroid/repo?fingerprint=D84BF74BC51A00C1AA0525691522D46E736208D57C11BE6CCB3736DCCFE86F99)
 
 <img src="docs/screenshots/2-tile-menu.png" width="23%" alt="A tile's menu: seven sizes and how many big icons"> <img src="docs/screenshots/7-beside-supernova.png" width="23%" alt="Kilonova and Supernova Fork in the system's choice of a home app: different packages, side by side">
 
 *Меню плитки: сім розмірів і кількість великих іконок · Kilonova і старий форк у виборі домашнього лаунчера: різні пакети, стоять поруч*
 
-**No ads. No tracking. Open source.** AGPL-3.0 · Telegram **[@Bezeza](https://t.me/Bezeza)** · 💛 **[Monobank jar](https://send.monobank.ua/jar/8Hqt4ZL4oD)**
+**No ads. No tracking. Open source.** AGPL-3.0 · Telegram **[@Bezeza](https://t.me/Bezeza)** · 💛 **[Monobank jar](https://send.monobank.ua/jar/8Hqt4ZL4oD)** · **[USDT TRC-20](https://bezeza.github.io/Kilonova/donate.html)**
 
 </div>
 
@@ -47,6 +47,7 @@
 ### 📲 Встановлення
 1. Завантаж APK з **[останнього релізу](https://github.com/bezeza/Kilonova/releases/latest)** (Android 9 і новіший).
 2. Або додай у [Obtainium](https://github.com/ImranR98/Obtainium), щоб отримувати оновлення: **[Додати в Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova)**.
+3. Або додай **власне сховище F-Droid** форка: [https://bezeza.github.io/Kilonova/fdroid/repo](https://bezeza.github.io/Kilonova/fdroid/repo?fingerprint=D84BF74BC51A00C1AA0525691522D46E736208D57C11BE6CCB3736DCCFE86F99) (відкрий це посилання на телефоні, або в клієнті F-Droid: Налаштування → Сховища → «+»). Це сховище Kilonova, а не головний каталог F-Droid; там APK з підписом автора, відбиток ключа сховища `D84BF74BC51A00C1AA0525691522D46E736208D57C11BE6CCB3736DCCFE86F99`.
 
 ✅ **Оригінальний Supernova й Kilonova можна тримати разом**: це різні застосунки з різними назвами пакета.
 
@@ -56,6 +57,10 @@
 
 ### 💛 Підтримати
 Форк безкоштовний і без реклами. Якщо він тобі став у пригоді, можна кинути на каву й розвиток у [банку Monobank](https://send.monobank.ua/jar/8Hqt4ZL4oD). Дякую, це справді мотивує!
+
+**USDT (мережа TRON, TRC-20):** `TPgnqxC4VuKwbFXtJAjd9JEarvongrYfuM`
+
+<sub>Перевір: починається на `TPgnqx`, закінчується на `grYfuM`. Лише USDT у мережі **TRON**, інші мережі втратяться. QR і докладно: [сторінка підтримки](https://bezeza.github.io/Kilonova/donate.html).</sub>
 
 ### 🤝 Подяка й ліцензія
 Усе найкраще в основі, це робота [@tanujnotes](https://github.com/tanujnotes) і спільноти Supernova. Форк тримається поруч з оригіналом (синхронізація з upstream, окремий код у пакеті `fork`). Ліцензія **AGPL-3.0**, див. [LICENSE](LICENSE). Як усе влаштовано: [FORK.md](FORK.md).
@@ -83,6 +88,7 @@
 ### 📲 Установка
 1. Скачайте APK из **[последнего релиза](https://github.com/bezeza/Kilonova/releases/latest)** (Android 9 и новее).
 2. Или добавьте в [Obtainium](https://github.com/ImranR98/Obtainium), чтобы получать обновления: **[Добавить в Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova)**.
+3. Или добавьте **собственный репозиторий F-Droid** форка: [https://bezeza.github.io/Kilonova/fdroid/repo](https://bezeza.github.io/Kilonova/fdroid/repo?fingerprint=D84BF74BC51A00C1AA0525691522D46E736208D57C11BE6CCB3736DCCFE86F99) (откройте ссылку на телефоне или в клиенте F-Droid: Настройки → Репозитории → «+»). Это репозиторий Kilonova, а не основной каталог F-Droid; в нём APK с подписью автора, отпечаток ключа репозитория `D84BF74BC51A00C1AA0525691522D46E736208D57C11BE6CCB3736DCCFE86F99`.
 
 ✅ **Оригинальный Supernova и Kilonova можно держать вместе**: это разные приложения с разными именами пакета.
 
@@ -92,6 +98,10 @@
 
 ### 💛 Поддержать
 Форк бесплатный и без рекламы. Если он вам пригодился, можно бросить на кофе и развитие в [банку Monobank](https://send.monobank.ua/jar/8Hqt4ZL4oD). Спасибо, это правда мотивирует!
+
+**USDT (сеть TRON, TRC-20):** `TPgnqxC4VuKwbFXtJAjd9JEarvongrYfuM`
+
+<sub>Проверьте: начинается на `TPgnqx`, заканчивается на `grYfuM`. Только USDT в сети **TRON**, другие сети потеряются. QR и подробнее: [страница поддержки](https://bezeza.github.io/Kilonova/donate.html).</sub>
 
 ### 🤝 Благодарность и лицензия
 Всё лучшее в основе, это работа [@tanujnotes](https://github.com/tanujnotes) и сообщества Supernova. Форк держится рядом с оригиналом (синхронизация с upstream, отдельный код в пакете `fork`). Лицензия **AGPL-3.0**, см. [LICENSE](LICENSE). Как всё устроено: [FORK.md](FORK.md).
@@ -119,6 +129,7 @@ A fork of the wonderful [Supernova](https://github.com/tanujnotes/Supernova) lau
 ### 📲 Install
 1. Download the APK from the **[latest release](https://github.com/bezeza/Kilonova/releases/latest)** (Android 9 and newer).
 2. Or add it to [Obtainium](https://github.com/ImranR98/Obtainium) to get updates: **[Add to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova)**.
+3. Or add the fork's **own F-Droid repository**: [https://bezeza.github.io/Kilonova/fdroid/repo](https://bezeza.github.io/Kilonova/fdroid/repo?fingerprint=D84BF74BC51A00C1AA0525691522D46E736208D57C11BE6CCB3736DCCFE86F99) (open the link on the phone, or in the F-Droid client: Settings → Repositories → "+"). It is Kilonova's own repository, not the main F-Droid catalogue; it serves the APK signed by the author; the repository key fingerprint is `D84BF74BC51A00C1AA0525691522D46E736208D57C11BE6CCB3736DCCFE86F99`.
 
 ✅ **The original Supernova and Kilonova can live side by side**: they are different apps with different package names.
 
@@ -128,6 +139,10 @@ Build it yourself: `./gradlew assembleRelease` (needs JDK 17 and the Android SDK
 
 ### 💛 Support
 The fork is free and ad-free. If it helped you, you can toss in for coffee and further work via a [Monobank jar](https://send.monobank.ua/jar/8Hqt4ZL4oD). Thank you, it really keeps me going!
+
+**USDT (TRON network, TRC-20):** `TPgnqxC4VuKwbFXtJAjd9JEarvongrYfuM`
+
+<sub>Check it: starts with `TPgnqx`, ends with `grYfuM`. USDT on the **TRON** network only; other networks are lost. QR and details: [support page](https://bezeza.github.io/Kilonova/donate.html).</sub>
 
 ### 🤝 Credits & license
 The best of it is the base, the work of [@tanujnotes](https://github.com/tanujnotes) and the Supernova community. This fork stays close to the original (synced with upstream, its own code in the `fork` package). License **AGPL-3.0**, see [LICENSE](LICENSE). How it is built: [FORK.md](FORK.md).
