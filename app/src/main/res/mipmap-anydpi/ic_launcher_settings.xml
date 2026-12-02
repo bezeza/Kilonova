@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Supernova Settings' entry in the drawer and on a fresh home screen: a
-     gear split red and blue like the logo's spark, on its paper. -->
+<!-- Fork: Kilonova Settings' entry in the drawer and on a fresh home screen: a
+     white gear over the same four mosaic tiles as the app icon, and the gear
+     alone for themed icons. The original's red-and-blue gear
+     (ic_launcher_gear) stays in the tree, untouched. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/launcherIconBackground" />
-    <foreground android:drawable="@drawable/ic_launcher_gear" />
-    <monochrome android:drawable="@drawable/ic_launcher_gear" />
+    <background android:drawable="@drawable/ic_launcher_fork_bg" />
+    <foreground android:drawable="@drawable/ic_launcher_fork_gear_fg" />
+    <monochrome android:drawable="@drawable/ic_launcher_fork_gear_mono" />
 </adaptive-icon>

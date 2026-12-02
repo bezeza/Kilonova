@@ -375,3 +375,7 @@ PR маленькі: одна тема на один PR. Перед PR:
 
 `docs/fdroid/repo` перезібране з APK `v0.3.0-fork.4` (пакет `io.github.bezeza.kilonova`, `versionCode` 3004, підпис релізу `8bb059fd…`, SHA-256 APK `83a8341c…dc42`). Старий пакет `com.supernova.launcher` (fork.3) зі сховища прибрано. Ключ сховища той самий, відбиток не змінився. PR зливається разом із публікацією релізу, бо після цього APK стає публічним.
 
+## Значок налаштувань під нову іконку (2026-12-02)
+
+`ic_launcher_settings` (запис «Налаштування» у меню застосунків і на свіжому столі) тепер біла шестерня на тих самих чотирьох плитках, що й іконка застосунку: шари `ic_launcher_fork_gear_fg` і `ic_launcher_fork_gear_mono` (для тем Android 13+), фон `ic_launcher_fork_bg`. Старий `ic_launcher_gear` (червоно-синя шестерня оригіналу) лишено без змін з `tools:ignore="UnusedResources"`, щоб синхронізація йшла чисто. В upstream-файлі змінено лише `mipmap-anydpi/ic_launcher_settings.xml`.
+
