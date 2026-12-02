@@ -9,6 +9,8 @@ build/
 .externalNativeBuild
 .cxx
 *.apk
+# The fork's F-Droid repository serves its release APKs from here.
+!docs/fdroid/repo/*.apk
 *.aab
 output-metadata.json
 /app/release
