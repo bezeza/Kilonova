@@ -25,7 +25,7 @@
     <string name="fork_tap_large_icon_summary">Увімкнено: запускає застосунок, як в iOS. Вимкнено: будь-який тап по плитці відкриває категорію</string>
     <string name="fork_sort_inside">Сортування всередині: %1$s</string>
     <string name="fork_hide_category">Приховати категорію</string>
-    <string name="fork_folder_menu">Меню папки…</string>
+    <string name="fork_folder_menu">Меню категорії</string>
     <string name="fork_sort_drawer">Як у меню</string>
     <string name="fork_sort_manual">Вручну</string>
     <string name="fork_sort_alpha">За абеткою</string>
@@ -59,9 +59,9 @@
     <string name="fork_size_large">На всю ширину (4×4): чотири звичайні плитки</string>
     <string name="fork_size_tall">Висока (2×4): дві плитки одна над одною</string>
     <string name="fork_menu_open">Відкрити</string>
-    <string name="fork_menu_options">Параметри…</string>
-    <string name="fork_menu_arrange">Розкласти плитки</string>
-    <string name="fork_menu_compact">Ущільнити</string>
+    <string name="fork_menu_options">Налаштування плитки</string>
+    <string name="fork_menu_arrange">Розставити плитки</string>
+    <string name="fork_menu_compact">Прибрати проміжки</string>
     <string name="fork_menu_size_small">Мала</string>
     <string name="fork_menu_size_normal">Звичайна</string>
     <string name="fork_menu_size_tall">Висока</string>
@@ -129,7 +129,7 @@
     <string name="fork_frequent_collecting">Збираю статистику…</string>
     <string name="fork_frequent_empty">Поки що немає даних</string>
     <string name="fork_frequent_exclude">Не показувати в Частих</string>
-    <string name="fork_frequent_reset">Скинути приховані</string>
+    <string name="fork_frequent_reset">Повернути прибрані</string>
     <string name="fork_frequent_reset_message">Застосунки, які ви прибрали з Частих, знову зможуть там показуватися.</string>
     <string name="fork_frequent_reset_ok">Скинути</string>
     <string name="fork_add_to_category">Додати в категорію…</string>
@@ -139,9 +139,9 @@
     <string name="fork_ready_row">%1$s · %2$d</string>
     <string name="fork_new_category_button">＋ Нова категорія</string>
     <string name="fork_recent_empty">Тут з\'являтимуться щойно встановлені застосунки</string>
-    <string name="fork_recent_exclude">Не показувати тут</string>
+    <string name="fork_recent_exclude">Прибрати з цього рядка</string>
     <string name="fork_recent_reset_message">Застосунки, які ви прибрали з цього ряду, знову зможуть тут з\'являтися.</string>
-    <string name="fork_menu_to_home">На робочий стіл</string>
+    <string name="fork_menu_to_home">Додати на головний екран</string>
     <string name="fork_home_tile_added">Плитка категорії на робочому столі</string>
     <string name="fork_home_tile_empty">Порожньо</string>
     <string name="fork_home_tile_not_in_dock">Плитка категорії лишається на сторінках робочого столу</string>
