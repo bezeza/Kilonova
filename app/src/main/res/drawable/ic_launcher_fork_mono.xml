@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The fork's icon for themed icons (Android 13+): the spark alone, which the
+     system tints. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#000000"
+        android:pathData="M24,54Q49,49 54,24Q59,49 84,54Q59,59 54,84Q49,59 24,54Z" />
+</vector>
