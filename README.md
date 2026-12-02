@@ -16,6 +16,10 @@
 
 [⬇ **Завантажити APK**](https://github.com/bezeza/Kilonova/releases/latest) · [📲 **Obtainium**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova) · [▶ **Інтерактивна презентація**](https://bezeza.github.io/Kilonova/presentation/)
 
+<img src="docs/screenshots/2-tile-menu.png" width="23%" alt="A tile's menu: seven sizes and how many big icons"> <img src="docs/screenshots/7-beside-supernova.png" width="23%" alt="Kilonova and Supernova Fork in the system's choice of a home app: different packages, side by side">
+
+*Меню плитки: сім розмірів і кількість великих іконок · Kilonova і старий форк у виборі домашнього лаунчера: різні пакети, стоять поруч*
+
 **No ads. No tracking. Open source.** AGPL-3.0 · Telegram **[@Bezeza](https://t.me/Bezeza)** · 💛 **[Monobank jar](https://send.monobank.ua/jar/8Hqt4ZL4oD)**
 
 </div>

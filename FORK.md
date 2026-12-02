@@ -379,3 +379,7 @@ PR маленькі: одна тема на один PR. Перед PR:
 
 `ic_launcher_settings` (запис «Налаштування» у меню застосунків і на свіжому столі) тепер біла шестерня на тих самих чотирьох плитках, що й іконка застосунку: шари `ic_launcher_fork_gear_fg` і `ic_launcher_fork_gear_mono` (для тем Android 13+), фон `ic_launcher_fork_bg`. Старий `ic_launcher_gear` (червоно-синя шестерня оригіналу) лишено без змін з `tools:ignore="UnusedResources"`, щоб синхронізація йшла чисто. В upstream-файлі змінено лише `mipmap-anydpi/ic_launcher_settings.xml`.
 
+## Нові скріни README й афіша (2026-12-02)
+
+`docs/screenshots` перезнято на збірці Kilonova (нова іконка й шестерня видно в меню та на столі): `1-mosaic`, `2-tile-menu`, `3-open-category`, `4-pick-large-icons`, `5-home-tiles`, `6-home-tile-menu`, `7-beside-supernova` (системне вікно вибору домашнього лаунчера, де Kilonova й старий форк стоять поруч). Афішу `hero.png` зібрано `tools/make_hero.py` з п'яти з них. Презентація (`docs/presentation`) тепер бере `5-home-tiles.png`. У кадрах підписи debug-збірки («Kilonova Debug», «Debug Settings»), бо знято debug-пакет на емуляторі. Лише документи, застосунок не змінено.
+
