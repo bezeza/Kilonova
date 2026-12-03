@@ -48,6 +48,15 @@
 - 🏠 **Сторінка категорій на робочому столі**, 20 значків категорій, пошук, що розуміє «не ту розкладку» (*вайбер* знайде Viber).
 - 🌍 **Українська й російська мови** з коробки.
 
+### 🆓 Шукаєш заміну Nova Launcher?
+У Nova ці функції позначені «Prime» (платні), у Kilonova вони безкоштовні:
+- жести свайпів на робочому столі
+- приховування застосунків
+- вкладки й папки в меню застосунків
+- значки сповіщень
+
+<sub>Перевірено на Nova Launcher 8.0.18 (3 грудня 2026), в інших версіях може відрізнятись. Kilonova не пов'язана з Nova Launcher.</sub>
+
 ### 📲 Встановлення
 1. Завантаж APK з **[останнього релізу](https://github.com/bezeza/Kilonova/releases/latest)** (Android 9 і новіший).
 2. Або додай у [Obtainium](https://github.com/ImranR98/Obtainium), щоб отримувати оновлення: **[Додати в Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova)**.
@@ -89,6 +98,15 @@
 - 🏠 **Страница категорий на рабочем столе**, 20 значков категорий, поиск, который понимает «не ту раскладку» (*вайбер* найдёт Viber).
 - 🌍 **Украинский и русский языки** из коробки.
 
+### 🆓 Ищешь замену Nova Launcher?
+В Nova эти функции помечены «Prime» (платные), в Kilonova они бесплатны:
+- жесты свайпов на рабочем столе
+- скрытие приложений
+- вкладки и папки в меню приложений
+- значки уведомлений
+
+<sub>Проверено на Nova Launcher 8.0.18 (3 декабря 2026), в других версиях может отличаться. Kilonova не связана с Nova Launcher.</sub>
+
 ### 📲 Установка
 1. Скачайте APK из **[последнего релиза](https://github.com/bezeza/Kilonova/releases/latest)** (Android 9 и новее).
 2. Или добавьте в [Obtainium](https://github.com/ImranR98/Obtainium), чтобы получать обновления: **[Добавить в Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova)**.
@@ -129,6 +147,15 @@ A fork of the wonderful [Supernova](https://github.com/tanujnotes/Supernova) lau
 - 🎯 **Large icons, no guessing.** The picking mode shows itself: a bright "Choose large icon 1 of 3" bar, a frame and a number on the chosen apps, a second tap takes one back.
 - 🏠 **A categories page on the home screen**, 20 category glyphs, search that understands the wrong keyboard layout (*вайбер* finds Viber).
 - 🌍 **Ukrainian and Russian** out of the box.
+
+### 🆓 Looking for a Nova Launcher alternative?
+Nova marks these as “Prime” (paid); in Kilonova they are free:
+- swipe gestures on the home screen
+- hiding apps
+- tabs and folders in the app drawer
+- notification badges
+
+<sub>Checked on Nova Launcher 8.0.18 (3 December 2026); other versions may differ. Kilonova is not affiliated with Nova Launcher.</sub>
 
 ### 📲 Install
 1. Download the APK from the **[latest release](https://github.com/bezeza/Kilonova/releases/latest)** (Android 9 and newer).
