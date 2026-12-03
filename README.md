@@ -20,9 +20,9 @@
 
 <sub>F-Droid: власне сховище Kilonova, не головний каталог · own repository, not the main catalogue</sub>
 
-<img src="docs/screenshots/2-tile-menu.png" width="23%" alt="A tile's menu: seven sizes and how many big icons"> <img src="docs/screenshots/7-beside-supernova.png" width="23%" alt="Kilonova and Supernova Fork in the system's choice of a home app: different packages, side by side">
+<img src="docs/screenshots/1-mosaic.png" width="23%" alt="Category tiles in different sizes"> <img src="docs/screenshots/5-home-tiles.png" width="23%" alt="Tiles on the home screen"> <img src="docs/screenshots/2-tile-menu.png" width="23%" alt="A tile's menu: seven sizes"> <img src="docs/screenshots/3-open-category.png" width="23%" alt="An open category">
 
-*Меню плитки: сім розмірів і кількість великих іконок · Kilonova і старий форк у виборі домашнього лаунчера: різні пакети, стоять поруч*
+*Мозаїка плиток · плитки на робочому столі · сім розмірів · відкрита категорія*
 
 **No ads. No tracking. Open source.** AGPL-3.0 · Telegram **[@Bezeza](https://t.me/Bezeza)** · 💛 **[Monobank jar](https://send.monobank.ua/jar/8Hqt4ZL4oD)** · **[USDT TRC-20](https://bezeza.github.io/Kilonova/donate.html)**
 
