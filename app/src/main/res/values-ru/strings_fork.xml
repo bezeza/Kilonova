@@ -153,4 +153,5 @@
     <string name="fork_all_tab_name">Название вкладки «Все»</string>
     <string name="fork_tab_text_size">Размер текста вкладок</string>
     <string name="fork_dock_spread">Значки дока равномерно по ширине</string>
+    <string name="fork_rename_tab">Переименовать</string>
 </resources>
