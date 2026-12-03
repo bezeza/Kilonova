@@ -154,4 +154,6 @@
     <string name="fork_tab_text_size">Размер текста вкладок</string>
     <string name="fork_dock_spread">Значки дока равномерно по ширине</string>
     <string name="fork_rename_tab">Переименовать</string>
+    <string name="fork_tiles_no_plate">Плитки без подложки</string>
+    <string name="fork_tiles_no_plate_summary">Значки лежат прямо на фоне: в меню и на рабочем столе</string>
 </resources>

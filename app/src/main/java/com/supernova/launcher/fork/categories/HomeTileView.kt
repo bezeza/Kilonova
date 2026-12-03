@@ -112,7 +112,8 @@ internal class HomeTileView(
         LabelStyler.apply(name, viewModel.state.value.prefs, onWallpaper = true, context = LabelContext.DESKTOP)
         name.maxLines = 1
         name.gravity = Gravity.CENTER
-        card.setColors(CategoryTint.cardColor(textColor, 0f), textColor)
+        val plate = !viewModel.state.value.prefs.tilesNoPlate
+        card.setColors(if (plate) CategoryTint.cardColor(textColor, 0f) else 0, textColor)
         card.setSlots(slots)
         // As large as the cells: a card with its own shape left a strip of them that looked free and was not.
         card.fillHeight = true

@@ -16,6 +16,8 @@ data class TileLook(
     val backdrop: Float = 1f,
     // The category's icon before its name, a setting that is off unless chosen.
     val showIcons: Boolean = false,
+    // False draws no plate behind a tile: the icons lie on the background itself.
+    val plate: Boolean = true,
     // A tap on a tile's large icon launches the app (iOS), or opens the category.
     val launchFromIcons: Boolean = true,
     // The menu of a tile: its surface and text colours (the popup surface of the style) and the accent that
