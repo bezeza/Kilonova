@@ -8,6 +8,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.databinding.ItemGroupAddBinding
+import com.supernova.launcher.fork.tabs.AllTabHolder
 import com.supernova.launcher.databinding.ItemGroupCaptionBinding
 import com.supernova.launcher.databinding.ItemGroupEmptyBinding
 import com.supernova.launcher.databinding.ItemGroupPreviewBinding
@@ -25,6 +26,7 @@ class GroupListAdapter(
     interface Listener {
         fun open(group: DrawerGroup)
         fun add(type: DrawerGroupType)
+        fun renameAllTab() // Fork
         // A step up or down among its own kind, for a screen reader, which
         // cannot drag.
         fun step(group: DrawerGroup, delta: Int)
@@ -40,7 +42,8 @@ class GroupListAdapter(
     fun row(position: Int): GroupListRow? = rows.getOrNull(position)
 
     // A row on a card: a group, or its card's New row.
-    fun isCardRow(position: Int): Boolean = row(position).let { it is GroupListRow.Group || it is GroupListRow.Add }
+    fun isCardRow(position: Int): Boolean =
+        row(position).let { it is GroupListRow.Group || it is GroupListRow.Add || it is GroupListRow.AllTab }
 
     fun submit(next: List<GroupListRow>) {
         val diff = DiffUtil.calculateDiff(RowDiff(rows, next))
@@ -88,6 +91,7 @@ class GroupListAdapter(
         is GroupListRow.Header -> R.layout.item_setting_group_label
         is GroupListRow.Group -> R.layout.item_group_row
         is GroupListRow.Add -> R.layout.item_group_add
+        is GroupListRow.AllTab -> R.layout.item_group_all_tab // Fork
         is GroupListRow.Caption -> R.layout.item_group_caption
         is GroupListRow.Empty -> R.layout.item_group_empty
     }
@@ -101,6 +105,7 @@ class GroupListAdapter(
                 GroupHeaderHolder(ItemSettingGroupLabelBinding.inflate(inflater, parent, false))
             R.layout.item_group_row ->
                 GroupRowHolder(ItemGroupRowBinding.inflate(inflater, parent, false), icons, listener)
+            R.layout.item_group_all_tab -> AllTabHolder.create(parent) { listener.renameAllTab() } // Fork
             R.layout.item_group_add -> GroupAddHolder(ItemGroupAddBinding.inflate(inflater, parent, false), listener)
             R.layout.item_group_caption ->
                 GroupCaptionHolder(ItemGroupCaptionBinding.inflate(inflater, parent, false))
@@ -114,6 +119,7 @@ class GroupListAdapter(
             is GroupListRow.Header -> (holder as GroupHeaderHolder).bind(row)
             is GroupListRow.Group -> (holder as GroupRowHolder).bind(row)
             is GroupListRow.Add -> (holder as GroupAddHolder).bind(row)
+            is GroupListRow.AllTab -> (holder as AllTabHolder).bind(row.name) // Fork
             is GroupListRow.Caption -> (holder as GroupCaptionHolder).bind(row)
             is GroupListRow.Empty -> (holder as GroupEmptyHolder).bind(row, cardColor)
         }

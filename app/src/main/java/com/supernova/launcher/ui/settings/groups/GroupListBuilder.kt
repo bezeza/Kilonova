@@ -32,6 +32,9 @@ class GroupListBuilder(private val context: Context, private val viewModel: Laun
         return buildList {
             if (tabs.isNotEmpty()) add(preview(tabs, apps))
             add(GroupListRow.Header(R.string.group_tabs_header))
+            val prefs = viewModel.state.value.prefs // Fork: the All tab is renamed here
+            val allShown = tabs.isNotEmpty() && !prefs.drawerHideAllTab
+            if (allShown) add(GroupListRow.AllTab(DrawerTabLabels.all(context, prefs)))
             tabs.forEach { add(row(it, apps, TabFolders.inTab(it, folders).size, it.id == defaultTab)) }
             add(GroupListRow.Add(DrawerGroupType.TAB))
             if (tabs.size > 1) add(GroupListRow.Caption(R.string.group_tab_hint))

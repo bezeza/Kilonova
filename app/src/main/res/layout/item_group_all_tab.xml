@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork: the All tab, first on the Tabs card of Drawer groups; a tap renames it. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/groupAllTab"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:drawableEndCompat="@drawable/ic_menu_edit"
+    android:fontFamily="sans-serif-medium"
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="64dp"
+    android:paddingStart="72dp"
+    android:paddingEnd="@dimen/space_md"
+    android:textColor="?attr/colorOnSurface"
+    android:textSize="@dimen/text_body" />

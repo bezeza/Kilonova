@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
+import com.supernova.launcher.fork.tabs.DrawerTabRows
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
@@ -152,6 +153,8 @@ class DrawerGroupsPane(
         title = group.name
         refresh()
     }
+
+    override fun renameAllTab() = DrawerTabRows.rename(activity, viewModel) // Fork
 
     override fun add(type: DrawerGroupType) {
         NewGroupSheet.show(activity, viewModel, type) { created ->

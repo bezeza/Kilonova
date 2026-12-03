@@ -72,9 +72,13 @@ object DrawerTabRows {
     // "Rename" in the menu a held All tab opens: where one looks for it.
     fun addRename(menu: SupernovaPopupMenu, context: Context, viewModel: LauncherViewModel) {
         menu.addRow(context.getString(R.string.fork_rename_tab), R.drawable.ic_menu_edit) {
-            askName(context, options(viewModel.state.value.prefs).allName) { name ->
-                save(viewModel) { it.copy(allName = DrawerTabOptions.cleanName(name)) }
-            }
+            rename(context, viewModel)
+        }
+    }
+
+    fun rename(context: Context, viewModel: LauncherViewModel) {
+        askName(context, options(viewModel.state.value.prefs).allName) { name ->
+            save(viewModel) { it.copy(allName = DrawerTabOptions.cleanName(name)) }
         }
     }
 
