@@ -1,2 +1,2 @@
-Kilonova v0.3.0-fork.6
+Kilonova v0.3.0-fork.5.1
 - Hold an empty place among the tiles: a menu with New category, Reorder tiles, Close gaps and Launcher settings
