@@ -1,0 +1,4 @@
+Kilonova v0.3.0-fork.5.3
+• Optional: dock icons spread evenly across the width (Dock settings)
+• Rename the All tab: hold it, or in Drawer groups
+• Automatic copies are written more safely and stay out of Android backup
