@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
     <include domain="file" path="." />
+    <!-- Fork: the launcher's own backup copies and the crash log stay on the phone. -->
+    <exclude domain="file" path="auto_backups/" />
+    <exclude domain="file" path="weekly_backups/" />
+    <exclude domain="file" path="supernova_crash.log" />
 </full-backup-content>
