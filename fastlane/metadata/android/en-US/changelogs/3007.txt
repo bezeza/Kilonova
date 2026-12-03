@@ -1,0 +1,4 @@
+Kilonova v0.3.0-fork.5.2
+• The All tab of the app drawer can have your own name
+• Text size of the drawer tabs (12-20)
+Both are in settings, App drawer.
