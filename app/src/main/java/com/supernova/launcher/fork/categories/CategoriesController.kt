@@ -1,6 +1,7 @@
 package com.supernova.launcher.fork.categories
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.drawable.Drawable
 import android.view.Gravity
 import android.view.MotionEvent
@@ -17,6 +18,7 @@ import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.fork.frequent.FrequentTile
 import com.supernova.launcher.ui.AppDrawerAdapter
+import com.supernova.launcher.SettingsActivity
 
 // The Categories drawer: a list of its own that sits over the drawer's usual
 // one while the style is on, the All tab is showing and nothing is searched.
@@ -117,18 +119,12 @@ class CategoriesController(
 
     private val drag = MosaicDrag(recycler, dragHost).also { recycler.addOnItemTouchListener(it) }
 
-    // A long press on an empty place: a new category, its tile put in the cell held when it fits there.
+    // A long press on an empty place: a short menu of what can be done with the board.
     init {
         val hold = EmptyHold(
             recycler,
             { !state.isOpen && !menu.isShowing && !rows.editing && !drag.isDragging && !drag.isResizing }
-        ) { x, y ->
-            val lm = recycler.layoutManager as? MosaicLayoutManager
-            val spot = lm?.cellAt(x, y)?.let {
-                NewCategorySpot.pick(rows.placed(), it, CellFlow.footprint(CategoryOptions().size))
-            }
-            actions.edits.onNewCategory(spot)
-        }
+        ) { x, y -> openBoardMenu(x, y) }
         recycler.addOnItemTouchListener(hold)
     }
 
@@ -190,6 +186,36 @@ class CategoriesController(
         menu.show(view, drag.lastDownX, drag.lastDownY, current, sizes, LayoutRow.NONE, extra, null) { size ->
             actions.edits.onOptions(CategoryOptionsStore.RECENT_KEY) { it.copy(size = size) }
         }
+    }
+
+    // The menu of an empty place [x], [y] (the list's coordinates). A new category's tile goes to that cell when
+    // it fits there.
+    private fun openBoardMenu(x: Float, y: Float) {
+        val lm = recycler.layoutManager as? MosaicLayoutManager
+        val spot = lm?.cellAt(x, y)?.let {
+            NewCategorySpot.pick(rows.placed(), it, CellFlow.footprint(CategoryOptions().size))
+        }
+        val context = recycler.context
+        hint.seen()
+        closeMenu()
+        menuOwner = null
+        val rowsOfMenu = listOf(
+            MenuRow(context.getString(R.string.fork_new_category), R.drawable.ic_menu_add) {
+                actions.edits.onNewCategory(spot)
+            },
+            MenuRow(context.getString(R.string.fork_menu_arrange), R.drawable.ic_menu_widgets) { arranger.start() },
+            MenuRow(context.getString(R.string.fork_menu_compact), R.drawable.ic_menu_sort) {
+                commitCells(CellGrid.compact(rows.placed()), null)
+            },
+            MenuRow(context.getString(R.string.settings_title), R.drawable.ic_menu_settings) {
+                context.startActivity(Intent(context, SettingsActivity::class.java))
+            }
+        )
+        // No sizes and no layouts: the rows alone (the size passed marks nothing).
+        menu.show(
+            recycler, drag.lastDownX, drag.lastDownY, CategorySize.NORMAL, emptyList(), LayoutRow.NONE, rowsOfMenu,
+            null
+        ) {}
     }
 
     private fun openMenuAtCentre(view: View, id: String) {
