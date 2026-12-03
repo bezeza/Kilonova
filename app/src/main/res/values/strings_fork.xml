@@ -154,4 +154,6 @@
     <string name="fork_tile_fill">Fill the screen</string>
     <string name="fork_all_tab_name">Name of the All tab</string>
     <string name="fork_tab_text_size">Tab text size</string>
+    <string name="fork_dock_spread">Spread dock icons evenly</string>
+    <item name="tag_fork_dock_spread" type="id" />
 </resources>

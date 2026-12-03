@@ -44,6 +44,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.supernova.launcher.fork.dock.DockSpread
 import com.supernova.launcher.fork.tabs.DrawerTabLabels
 import com.supernova.launcher.fork.categories.isCategoryTile
 import com.supernova.launcher.ui.ShortcutItem
@@ -2247,6 +2248,7 @@ class LauncherActivity :
         // up whether or not its neighbour's label wrapped. The chrome goes on
         // after the slots: the height it spaces from is theirs.
         applyDockChrome(prefs)
+        DockSpread.watch(binding.dockBar) { viewModel.state.value.prefs.dockSpread && !drag.isDragging } // Fork
         leaving?.let { dockSlide.play(it, slide, Animations.duration(prefs, DOCK_SLIDE_MS)) }
     }
 
@@ -2336,7 +2338,7 @@ class LauncherActivity :
         val count = prefs.dockCount.coerceAtLeast(1)
         val slot = ((available - dp(SHARED_BAR_MIN_DP) - padding) / count)
             .coerceAtMost(dockSlotPx(prefs, tight = false))
-        if (slot < dockSlotPx(prefs, tight = true)) return null
+        if (prefs.dockSpread || slot < dockSlotPx(prefs, tight = true)) return null // Fork: spread has its own row
         val dock = slot * count + padding
         return SharedRow(available - dock, dock)
     }
@@ -2352,7 +2354,8 @@ class LauncherActivity :
         val padding = 2 * dp(prefs.dockPaddingH)
         val roomy = prefs.dockCount * dockSlotPx(prefs, tight = false) + padding
         val tight = prefs.dockCount * dockSlotPx(prefs, tight = true) + padding
-        return maxOf(minOf(cap, roomy), tight).coerceAtMost(available)
+        val width = if (prefs.dockSpread) available else maxOf(minOf(cap, roomy), tight) // Fork: spread takes all
+        return width.coerceAtMost(available)
     }
 
     // The dock's margin at each side. A dock without a background spans the

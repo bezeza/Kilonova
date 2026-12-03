@@ -230,6 +230,7 @@ object Pref {
     val recentExcluded = textSet("recent_excluded")
     val folderOptions = text("folder_options")
     val drawerTabOptions = text("drawer_tab_options") // Fork
+    val dockSpread = bool("dock_spread") // Fork
     val categoriesSearchBottom = bool("categories_search_bottom")
     val smartFoldersDismissed = textSet("smart_folders_dismissed")
     val drawerIconScale = float("drawer_icon_scale", ICON_SCALE_MIN..ICON_SCALE_MAX)
