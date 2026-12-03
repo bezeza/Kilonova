@@ -46,6 +46,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.supernova.launcher.fork.dock.DockSpread
 import com.supernova.launcher.fork.tabs.DrawerTabLabels
+import com.supernova.launcher.fork.tabs.DrawerTabRows
 import com.supernova.launcher.fork.categories.isCategoryTile
 import com.supernova.launcher.ui.ShortcutItem
 import com.supernova.launcher.ui.dp
@@ -4793,6 +4794,7 @@ class LauncherActivity :
                 menu.addRow(getString(R.string.show_hidden_apps), R.drawable.ic_menu_show) { drawer.toggleHiddenApps() }
             }
             menu.addRow(getString(R.string.hide_apps), R.drawable.ic_menu_hide) { showHiddenAppsChecklist() }
+            DrawerTabRows.addRename(menu, this, viewModel) // Fork: the All tab's own name
         } else {
             // Same rows, same order as a drawer folder's menu (#241).
             menu.addRow(getString(R.string.select_apps), R.drawable.ic_menu_select_apps) {

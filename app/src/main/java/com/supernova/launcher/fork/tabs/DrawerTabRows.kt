@@ -11,6 +11,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.SupernovaPopupMenu
 import com.supernova.launcher.ui.settings.SettingItem
 import com.supernova.launcher.ui.settings.SettingsSection
 
@@ -66,6 +67,19 @@ object DrawerTabRows {
             },
             visibleIf = { viewModel.drawerTabGroups().isNotEmpty() }
         )
+    }
+
+    // "Rename" in the menu a held All tab opens: where one looks for it.
+    fun addRename(menu: SupernovaPopupMenu, context: Context, viewModel: LauncherViewModel) {
+        menu.addRow(context.getString(R.string.fork_rename_tab), R.drawable.ic_menu_edit) {
+            rename(context, viewModel)
+        }
+    }
+
+    fun rename(context: Context, viewModel: LauncherViewModel) {
+        askName(context, options(viewModel.state.value.prefs).allName) { name ->
+            save(viewModel) { it.copy(allName = DrawerTabOptions.cleanName(name)) }
+        }
     }
 
     private fun allName(context: Context, viewModel: LauncherViewModel): SettingItem = SettingItem.Row(

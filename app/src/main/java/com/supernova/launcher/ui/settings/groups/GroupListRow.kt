@@ -48,6 +48,11 @@ sealed class GroupListRow {
         override val key: String get() = "group:${group.id}"
     }
 
+    // Fork: the All tab, which is no group, first on the Tabs card.
+    data class AllTab(val name: String) : GroupListRow() {
+        override val key: String get() = "allTab"
+    }
+
     // New tab / New folder, the last row of its card.
     data class Add(val type: DrawerGroupType) : GroupListRow() {
         override val key: String get() = "add:$type"
