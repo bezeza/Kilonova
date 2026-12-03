@@ -3,6 +3,7 @@ package com.supernova.launcher.ui.settings
 import androidx.core.graphics.toColorInt
 import android.content.Context
 import com.supernova.launcher.R
+import com.supernova.launcher.fork.tabs.DrawerTabRows
 import com.supernova.launcher.SupernovaApp
 import com.supernova.launcher.data.IconGlass
 import com.supernova.launcher.data.IconShape
@@ -1982,7 +1983,7 @@ object SettingsCatalogue {
                 )
             }
         )
-    )
+    ).map { DrawerTabRows.addTo(it, context, viewModel) } // Fork
     }
 
     // The Style bottom tab. Theme and accent moved here from Look & feel; the

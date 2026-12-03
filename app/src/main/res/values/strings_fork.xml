@@ -152,4 +152,6 @@
     <string name="fork_where_title">Where to put %1$s?</string>
     <string name="fork_where_badge">Choose a place for %1$s</string>
     <string name="fork_tile_fill">Fill the screen</string>
+    <string name="fork_all_tab_name">Name of the All tab</string>
+    <string name="fork_tab_text_size">Tab text size</string>
 </resources>

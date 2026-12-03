@@ -44,6 +44,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.supernova.launcher.fork.tabs.DrawerTabLabels
 import com.supernova.launcher.fork.categories.isCategoryTile
 import com.supernova.launcher.ui.ShortcutItem
 import com.supernova.launcher.ui.dp
@@ -4077,7 +4078,8 @@ class LauncherActivity :
         byId.forEach { (id, target) ->
             val chip = layoutInflater.inflate(R.layout.chip_move_tab, group, false) as Chip
             chip.id = id
-            chip.text = if (target is DrawerTarget.InTab) target.label else getString(R.string.drawer_all)
+            val allName = DrawerTabLabels.all(this, viewModel.state.value.prefs) // Fork
+            chip.text = if (target is DrawerTarget.InTab) target.label else allName
             group.addView(chip)
         }
         group.check(byId.keys.first())

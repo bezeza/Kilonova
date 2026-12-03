@@ -22,6 +22,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.tabs.TabLayout
 import com.supernova.launcher.R
+import com.supernova.launcher.fork.tabs.DrawerTabLabels
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.IconThread
@@ -2817,7 +2818,11 @@ class DrawerController(
     // Icon only: the name stays as the tab's description, for TalkBack and
     // the tooltip.
     private fun labelTab(tab: TabLayout.Tab, label: String, content: DrawerTabContent) {
-        tab.text = if (content.showsLabel) label else null
+        tab.text = if (content.showsLabel) {
+            DrawerTabLabels.sized(binding.root.context, viewModel.state.value.prefs, label) // Fork
+        } else {
+            null
+        }
         tab.contentDescription = label
     }
 
@@ -2826,7 +2831,8 @@ class DrawerController(
         if (group.hasCustomIcon) "${group.iconPack}/${group.iconName}/${group.iconBase64?.hashCode()}" else ""
 
     private fun allTabLabel(): String =
-        binding.root.context.getString(R.string.drawer_all) + if (hiddenAppsShown) "*" else ""
+        DrawerTabLabels.all(binding.root.context, viewModel.state.value.prefs) + // Fork
+            if (hiddenAppsShown) "*" else ""
 
     // The bar's tabs in order: All, Work, the group tabs (none while the bar
     // is off), Private. Added unselected; see rebuildTabs.
@@ -2872,7 +2878,7 @@ class DrawerController(
         val tabsOff = tabBarMode == DrawerTabBar.NONE
         val hideAll = prefs.drawerHideAllTab && groups.isNotEmpty() && !tabsOff
         val key = "${tabBarMode.name}|${groups.joinToString { "${it.id}:${it.name}:${it.order}:${iconKey(it)}" }}|" +
-            "$workTab|$privateTab|$hideAll|${prefs.drawerDefaultTab}|${prefs.drawerTabContent.name}"
+            "$workTab$privateTab$hideAll|" + prefs.run { "$drawerDefaultTab$drawerTabContent$drawerTabOptions" } // Fork
         if (key == renderedTabsKey) return
         renderedTabsKey = key
         // A dragged tab and the ones it moved stay offset until here, where
