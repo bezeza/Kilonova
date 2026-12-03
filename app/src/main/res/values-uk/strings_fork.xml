@@ -154,4 +154,6 @@
     <string name="fork_tab_text_size">Розмір тексту вкладок</string>
     <string name="fork_dock_spread">Іконки доку рівномірно по ширині</string>
     <string name="fork_rename_tab">Перейменувати</string>
+    <string name="fork_tiles_no_plate">Плитки без підкладки</string>
+    <string name="fork_tiles_no_plate_summary">Іконки лежать прямо на тлі: у меню та на робочому столі</string>
 </resources>

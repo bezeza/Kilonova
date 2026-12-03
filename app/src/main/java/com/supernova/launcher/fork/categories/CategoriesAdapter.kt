@@ -271,7 +271,7 @@ internal class CategoriesAdapter(
         fun applyEditing(on: Boolean)
     }
 
-    private fun cardColor(): Int = CategoryTint.cardColor(textColor, look.backdrop)
+    private fun cardColor(): Int = if (look.plate) CategoryTint.cardColor(textColor, look.backdrop) else 0
 
     private fun label(context: Context, sizeSp: Float, centred: Boolean, lines: Int = 1): TextView =
         TextView(context).apply {

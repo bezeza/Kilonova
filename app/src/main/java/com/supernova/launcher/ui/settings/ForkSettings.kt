@@ -84,6 +84,10 @@ object ForkSettings {
             { it.categoriesShowIcons }
         ) { viewModel.set(Pref.categoriesShowIcons, it) },
         categoriesToggle(
+            R.string.fork_tiles_no_plate, R.string.fork_tiles_no_plate_summary,
+            { it.tilesNoPlate }
+        ) { viewModel.set(Pref.tilesNoPlate, it) },
+        categoriesToggle(
             R.string.fork_tap_large_icon, R.string.fork_tap_large_icon_summary,
             { it.categoriesLaunchLarge }
         ) { viewModel.set(Pref.categoriesLaunchLarge, it) },

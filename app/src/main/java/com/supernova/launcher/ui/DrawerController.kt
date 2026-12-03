@@ -2299,6 +2299,7 @@ class DrawerController(
                 backdrop = com.supernova.launcher.ui.theme.StyleConfig.decode(prefs.styleConfig)
                     .styleFor(surface).alpha ?: prefs.drawerBgOpacity,
                 showIcons = prefs.categoriesShowIcons,
+                plate = !prefs.tilesNoPlate, // Fork
                 launchFromIcons = prefs.categoriesLaunchLarge,
                 menuSurface = Styles.resolve(binding.root.context, prefs).of(SurfaceId.POPUP).surface,
                 menuText = Styles.resolve(binding.root.context, prefs).of(SurfaceId.POPUP).text,
