@@ -1,0 +1,30 @@
+package com.supernova.launcher.fork.backup
+
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class SafeWriteTest {
+
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    @Test
+    fun writesAndReplacesWithoutLeftovers() {
+        val target = File(folder.root, "layout-1.json")
+        SafeWrite.text(target, "first")
+        SafeWrite.text(target, "друга копія")
+        assertEquals("друга копія", target.readText())
+        assertEquals(listOf("layout-1.json"), folder.root.list()?.toList())
+    }
+
+    @Test
+    fun aFailedWriteLeavesNothingUnderTheName() {
+        val target = File(File(folder.root, "missing"), "layout-2.json")
+        assertTrue(runCatching { SafeWrite.text(target, "x") }.isFailure)
+        assertTrue(!target.exists())
+    }
+}
