@@ -152,4 +152,5 @@
     <string name="fork_tile_fill">На весь стіл</string>
     <string name="fork_all_tab_name">Назва вкладки «Усі»</string>
     <string name="fork_tab_text_size">Розмір тексту вкладок</string>
+    <string name="fork_dock_spread">Іконки доку рівномірно по ширині</string>
 </resources>
