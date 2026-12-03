@@ -295,6 +295,7 @@ data class LauncherPrefs(
     val recentExcluded: Set<String> = emptySet(),
     // Each folder's own options as JSON by id (fork/folders/FolderOptions).
     val folderOptions: String = "",
+    val drawerTabOptions: String = "", // Fork
     val categoriesSearchBottom: Boolean = false,
     // Smart folders the user deleted, or a fresh install left out as too big,
     // by name: regenerating on an install leaves them out. Turning Smart

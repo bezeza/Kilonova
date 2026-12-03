@@ -1,0 +1,27 @@
+package com.supernova.launcher.fork.tabs
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class DrawerTabOptionsTest {
+
+    @Test
+    fun defaultsAreNotWritten() {
+        assertEquals("", DrawerTabOptions.encode(DrawerTabOptions()))
+        assertEquals(DrawerTabOptions(), DrawerTabOptions.decode(""))
+        assertEquals(DrawerTabOptions(), DrawerTabOptions.decode("not json"))
+    }
+
+    @Test
+    fun optionsComeBack() {
+        val options = DrawerTabOptions("Приложения", 18)
+        assertEquals(options, DrawerTabOptions.decode(DrawerTabOptions.encode(options)))
+    }
+
+    @Test
+    fun badValuesAreCleaned() {
+        assertEquals(0, DrawerTabOptions.decode("""{"textSize":99}""").textSize)
+        assertEquals("a b", DrawerTabOptions.cleanName("  a\nb  "))
+        assertEquals(DrawerTabOptions.NAME_MAX, DrawerTabOptions.cleanName("x".repeat(80)).length)
+    }
+}

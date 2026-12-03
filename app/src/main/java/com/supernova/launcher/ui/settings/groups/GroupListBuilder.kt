@@ -2,6 +2,7 @@ package com.supernova.launcher.ui.settings.groups
 
 import android.content.Context
 import com.supernova.launcher.R
+import com.supernova.launcher.fork.tabs.DrawerTabLabels
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.LabelOrder
@@ -69,7 +70,7 @@ class GroupListBuilder(private val context: Context, private val viewModel: Laun
         val prefs = viewModel.state.value.prefs
         val work = viewModel.workTabActive()
         val builtIn = buildList {
-            if (!prefs.drawerHideAllTab) add(context.getString(R.string.drawer_all))
+            if (!prefs.drawerHideAllTab) add(DrawerTabLabels.all(context, prefs)) // Fork
             if (work) add(context.getString(R.string.drawer_work))
         }
         val opensOn = tabs.firstOrNull { it.id == prefs.drawerDefaultTab }

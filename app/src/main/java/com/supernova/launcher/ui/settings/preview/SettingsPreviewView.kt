@@ -12,6 +12,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.drawable.toDrawable
 import com.supernova.launcher.R
+import com.supernova.launcher.fork.tabs.DrawerTabLabels
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
@@ -1430,14 +1431,15 @@ class SettingsPreviewView @JvmOverloads constructor(
         val all = !prefs.drawerHideAllTab || groups.isEmpty()
         val glyph = com.supernova.launcher.ui.TabIcons
         val entries = buildList {
-            if (all) add(Triple(null, context.getString(R.string.drawer_all)) { glyph.glyph(context, glyph.ALL) })
+            val allName = DrawerTabLabels.all(context, prefs) // Fork
+            if (all) add(Triple(null, allName) { glyph.glyph(context, glyph.ALL) })
             if (work) add(Triple(null, context.getString(R.string.drawer_work)) { glyph.glyph(context, glyph.WORK) })
             groups.forEach { group -> add(Triple(group.id, group.name) { glyph.groupGlyph(context, group.name) }) }
         }
         val content = prefs.drawerTabContent
         entries.forEach { (_, label, icon) ->
             val tab = tabs.newTab()
-            tab.text = if (content.showsLabel) label else null
+            tab.text = if (content.showsLabel) DrawerTabLabels.sized(context, prefs, label) else null // Fork
             if (content.showsIcon) tab.icon = icon()
             tabs.addTab(tab, false)
         }
