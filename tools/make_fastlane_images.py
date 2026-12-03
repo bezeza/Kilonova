@@ -9,8 +9,7 @@ import sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-SHOTS = ["5-home-tiles", "1-mosaic", "3-open-category", "6-home-tile-menu", "2-tile-menu", "4-pick-large-icons",
-         "7-beside-supernova"]
+SHOTS = ["5-home-tiles", "1-mosaic", "3-open-category", "6-home-tile-menu", "2-tile-menu", "4-pick-large-icons"]
 OUT = Path("fastlane/metadata/android/en-US/images")
 FONT = "/usr/share/fonts/google-noto/NotoSans-%s.ttf"
 
