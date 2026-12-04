@@ -7,6 +7,12 @@ import java.io.FileOutputStream
 // so a process killed mid-write leaves no half of a backup under its name.
 internal object SafeWrite {
 
+    // A process killed mid-write leaves its ".part" behind; left in the folder it
+    // would be counted as one of the copies kept.
+    fun sweep(folder: File) {
+        folder.listFiles()?.filter { it.name.endsWith(".part") }?.forEach { it.delete() }
+    }
+
     fun text(target: File, contents: String) {
         val part = File(target.parentFile, "${target.name}.part")
         try {

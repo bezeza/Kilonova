@@ -19,6 +19,12 @@ class DrawerTabOptionsTest {
     }
 
     @Test
+    fun anEmojiIsNeverCutInHalf() {
+        val name = "x".repeat(DrawerTabOptions.NAME_MAX - 1) + "\uD83C\uDF50"
+        assertEquals("x".repeat(DrawerTabOptions.NAME_MAX - 1), DrawerTabOptions.cleanName(name))
+    }
+
+    @Test
     fun badValuesAreCleaned() {
         assertEquals(0, DrawerTabOptions.decode("""{"textSize":99}""").textSize)
         assertEquals("a b", DrawerTabOptions.cleanName("  a\nb  "))
