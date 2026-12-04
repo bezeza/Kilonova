@@ -931,7 +931,14 @@ class WidgetController(
         item.appWidgetId?.let(appWidgetManager::getAppWidgetInfo)?.let(WidgetFeatures::reconfigurable) == true
 
     fun openWidgetSettings(item: LauncherItem) {
-        val widgetId = item.appWidgetId ?: return
+        openWidgetSettings(item.appWidgetId ?: return)
+    }
+
+    // Fork: a feed card holds a widget id and no item.
+    fun isReconfigurableId(widgetId: Int): Boolean =
+        appWidgetManager.getAppWidgetInfo(widgetId)?.let(WidgetFeatures::reconfigurable) == true
+
+    fun openWidgetSettings(widgetId: Int) {
         val opened = runCatching {
             appWidgetHost.startAppWidgetConfigureActivityForResult(
                 activity, widgetId, 0, REQUEST_RECONFIGURE_WIDGET, PendingStarts.options()

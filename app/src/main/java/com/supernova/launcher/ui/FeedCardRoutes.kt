@@ -145,6 +145,11 @@ class FeedCardRoutes(
         // leads the menu, where nothing can be hit by mistake.
         entries.add(R.string.card_menu_add to { add() })
         entries.add(R.string.card_menu_edit to { edit(card) })
+        // Fork: the widget's own setup screen, as the home screen offers it.
+        val widgetId = card.appWidgetId.takeIf { widget }
+        if (widgetId != null && widgets().isReconfigurableId(widgetId)) {
+            entries.add(R.string.widget_settings to { widgets().openWidgetSettings(widgetId) })
+        }
         if (widget && onResize != null && !card.fillPage) {
             entries.add(R.string.card_menu_resize to { onResize(card, anchor) })
         }
