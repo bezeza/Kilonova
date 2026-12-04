@@ -159,4 +159,5 @@
     <string name="fork_rename_tab">Rename</string>
     <string name="fork_tiles_no_plate">Tiles without a plate</string>
     <string name="fork_tiles_no_plate_summary">Icons lie right on the background, in the drawer and on the home screen</string>
+    <string name="fork_language_refused">The phone refused to change the language. Set it in the system settings of this app.</string>
 </resources>

@@ -156,4 +156,5 @@
     <string name="fork_rename_tab">Перейменувати</string>
     <string name="fork_tiles_no_plate">Плитки без підкладки</string>
     <string name="fork_tiles_no_plate_summary">Іконки лежать прямо на тлі: у меню та на робочому столі</string>
+    <string name="fork_language_refused">Телефон не дав змінити мову. Виберіть її в системних налаштуваннях застосунку.</string>
 </resources>

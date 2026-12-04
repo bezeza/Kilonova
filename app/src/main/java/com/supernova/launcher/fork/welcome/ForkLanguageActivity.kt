@@ -13,13 +13,13 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
-import androidx.core.os.LocaleListCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
@@ -144,8 +144,10 @@ class ForkLanguageActivity : AppCompatActivity() {
         WelcomeFlags(this).languageAsked = true
         if (tag == null) {
             openWizard()
-        } else {
-            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+        } else if (!SafeLocales.apply(tag)) {
+            // The system refused: go on in the language there is.
+            Toast.makeText(this, R.string.fork_language_refused, Toast.LENGTH_LONG).show()
+            openWizard()
         }
     }
 
