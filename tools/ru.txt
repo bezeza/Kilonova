@@ -126,8 +126,8 @@ tab_bar_bottom|Внизу
 tab_bar_none|Скрыта
 drawer_tab_bar_hidden_note|Скрыта — меню показывает все приложения
 drawer_tab_bar_no_tabs|%1$s · добавьте вкладки в «Группах меню приложений»
-drawer_frequent_row|Верхний ряд
-drawer_frequent_row_summary|Ряд приложений над общим списком
+drawer_frequent_row|Ряд приложений сверху
+drawer_frequent_row_summary|Недавно открытые над списком. Это не плитка «Частые»
 drawer_sort_buttons|Кнопки сортировки
 drawer_sort_buttons_summary|Меняйте порядок вверху списка приложений
 drawer_sort_apps_desc|Порядок приложений: %1$s

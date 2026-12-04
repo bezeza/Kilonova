@@ -126,8 +126,8 @@ tab_bar_bottom|Внизу
 tab_bar_none|Приховано
 drawer_tab_bar_hidden_note|Приховано — шухляда показує всі застосунки
 drawer_tab_bar_no_tabs|%1$s · додайте вкладки в «Групах шухляди»
-drawer_frequent_row|Верхній рядок
-drawer_frequent_row_summary|Рядок застосунків над загальним списком
+drawer_frequent_row|Ряд застосунків зверху
+drawer_frequent_row_summary|Недавно відкриті над списком. Це не плитка «Часті»
 drawer_sort_buttons|Кнопки сортування
 drawer_sort_buttons_summary|Змінюйте порядок угорі списку застосунків
 drawer_sort_apps_desc|Порядок застосунків: %1$s

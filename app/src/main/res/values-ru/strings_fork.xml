@@ -124,8 +124,8 @@
     <string name="fork_updates">Проверить обновления</string>
     <string name="fork_updates_summary">Открывает страницу релизов в браузере</string>
     <string name="fork_frequent_name">Частые</string>
-    <string name="fork_frequent_title">Частые приложения</string>
-    <string name="fork_frequent_summary">Плитка приложений, которые вы открываете чаще всего. Учитываются запуски из лаунчера: из меню, дока, рабочего стола, папок и поиска. Запуски из уведомлений, виджетов и ссылок не учитываются. Всё остаётся на этом телефоне.</string>
+    <string name="fork_frequent_title">Плитка «Частые»</string>
+    <string name="fork_frequent_summary">Что открываете чаще всего; это не ряд сверху. Плитка приложений, которые вы открываете чаще всего. Учитываются запуски из лаунчера: из меню, дока, рабочего стола, папок и поиска. Запуски из уведомлений, виджетов и ссылок не учитываются. Всё остаётся на этом телефоне.</string>
     <string name="fork_frequent_collecting">Собираю статистику…</string>
     <string name="fork_frequent_empty">Пока нет данных</string>
     <string name="fork_frequent_exclude">Не показывать в Частых</string>

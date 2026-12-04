@@ -167,8 +167,8 @@
     <string name="tab_bar_none">Hidden</string>
     <string name="drawer_tab_bar_hidden_note">Hidden — the drawer shows all apps</string>
     <string name="drawer_tab_bar_no_tabs">%1$s · add tabs in Drawer groups</string>
-    <string name="drawer_frequent_row">Top row</string>
-    <string name="drawer_frequent_row_summary">A row of apps above the app list</string>
+    <string name="drawer_frequent_row">Row of apps on top</string>
+    <string name="drawer_frequent_row_summary">Recently opened, above the list. Not the “Frequent” tile</string>
     <string name="drawer_sort_buttons">Sort buttons</string>
     <string name="drawer_sort_buttons_summary">Change the order from the top of the app list</string>
     <string name="drawer_sort_apps_desc">App order: %1$s</string>
