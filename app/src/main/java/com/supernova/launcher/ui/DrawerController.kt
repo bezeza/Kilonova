@@ -22,6 +22,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.tabs.TabLayout
 import com.supernova.launcher.R
+import com.supernova.launcher.fork.tabs.TabHeader
 import com.supernova.launcher.fork.tabs.DrawerTabLabels
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
@@ -439,6 +440,10 @@ class DrawerController(
         allHeaderSnapshot = bitmap
     }
 
+    // Fork: a tab never shown yet has no measured header.
+    private fun expectedTabHeaderPx(prefs: LauncherPrefs): Int =
+        if (tabHeaderPx > 0) tabHeaderPx else context.dp(TabHeader.expectedDp(prefs.drawerSortButtons))
+
     private fun recordHeaderHeight(px: Int) {
         if (selectedTab == null) allHeaderPx = px else tabHeaderPx = px
     }
@@ -464,7 +469,7 @@ class DrawerController(
         val header = when {
             snapshot != null -> 0
             tab == null -> allHeaderPx
-            else -> tabHeaderPx
+            else -> expectedTabHeaderPx(prefs) // Fork
         }
         peek.setPadding(list.paddingLeft, list.paddingTop + header, list.paddingRight, list.paddingBottom)
         peek.fadeTop = list.fadeTop
@@ -2749,7 +2754,9 @@ class DrawerController(
 
     private fun setFrequentRowVisible(prefs: LauncherPrefs, visible: Boolean, list: Boolean) {
         binding.drawerFrequentRow.visibility = if (visible) View.VISIBLE else View.GONE
-        sortBars.show(prefs, topRow = visible, list = list)
+        // Fork: the gap under a tab bar that sits above the list.
+        val underTabs = prefs.drawerTabBar == DrawerTabBar.TOP && !binding.drawerTabs.isGone
+        sortBars.show(prefs, topRow = visible, list = list, underTabs = underTabs)
         headerVisible = visible || sortBars.listBar.visibility == View.VISIBLE
         placeListHeader()
     }

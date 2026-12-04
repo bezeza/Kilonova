@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.fork.tabs.TabHeader
 import com.supernova.launcher.ui.settings.EnumLabels
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -43,14 +44,19 @@ class DrawerSortBars(
 
     // topRow: the top row is showing; list: the list's button may show
     // (no query is filtering it).
-    fun show(prefs: LauncherPrefs, topRow: Boolean, list: Boolean) {
+    fun show(prefs: LauncherPrefs, topRow: Boolean, list: Boolean, underTabs: Boolean = false) {
         val buttons = prefs.drawerSortButtons
         listButton.contentDescription = context.getString(
             R.string.drawer_sort_apps_desc, context.getString(EnumLabels.of(prefs.drawerSort))
         )
         divider.visibility = if (topRow) View.VISIBLE else View.GONE
         listButton.visibility = if (list && buttons) View.VISIBLE else View.GONE
-        listBar.visibility = if (topRow || (list && buttons)) View.VISIBLE else View.GONE
+        // Fork: under a tab bar the bare strip stays as a gap between the tabs and the icons.
+        val bare = underTabs && !(topRow || buttons)
+        val gap = bare && list
+        listBar.minimumHeight = if (gap) context.dp(TabHeader.GAP_DP) else 0
+        val strip = topRow || (list && buttons)
+        listBar.visibility = if (gap || strip) View.VISIBLE else View.GONE
     }
 
     // The drawer's text colour, a step down as the unselected tabs are.
