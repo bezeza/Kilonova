@@ -1,0 +1,2 @@
+Kilonova v0.3.0-fork.5.4.1.1
+• Fixed: a crash when choosing the language if the phone refused the change
