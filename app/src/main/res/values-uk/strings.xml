@@ -176,8 +176,8 @@
     <string name="tab_bar_none">Приховано</string>
     <string name="drawer_tab_bar_hidden_note">Приховано — шухляда показує всі застосунки</string>
     <string name="drawer_tab_bar_no_tabs">%1$s · додайте вкладки в «Групах шухляди»</string>
-    <string name="drawer_frequent_row">Верхній рядок</string>
-    <string name="drawer_frequent_row_summary">Рядок застосунків над загальним списком</string>
+    <string name="drawer_frequent_row">Ряд застосунків зверху</string>
+    <string name="drawer_frequent_row_summary">Недавно відкриті над списком. Це не плитка «Часті»</string>
     <string name="drawer_sort_buttons">Кнопки сортування</string>
     <string name="drawer_sort_buttons_summary">Змінюйте порядок угорі списку застосунків</string>
     <string name="drawer_sort_apps_desc">Порядок застосунків: %1$s</string>
