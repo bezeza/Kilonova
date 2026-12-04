@@ -1330,7 +1330,8 @@ class SettingsPreviewView @JvmOverloads constructor(
                 items.addView(drawerListRow(icon, app.label), matchWidth())
             }
         } else if (prefs.drawerStyle == com.supernova.launcher.ui.DrawerStyle.CATEGORIES) { // Fork
-            items.addView(CategoriesPreview.row(context, apps.map { it.second }, resolved.text), matchWidth())
+            val icons = apps.map { it.second } // Fork
+            items.addView(CategoriesPreview.row(context, icons, resolved.text, !prefs.tilesNoPlate), matchWidth())
         } else {
             val row = newRow()
             apps.take(columns).forEach { (app, icon) ->

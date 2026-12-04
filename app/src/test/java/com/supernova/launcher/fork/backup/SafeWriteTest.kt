@@ -22,6 +22,14 @@ class SafeWriteTest {
     }
 
     @Test
+    fun leftoverPartsAreSwept() {
+        File(folder.root, "layout-1.json").writeText("a")
+        File(folder.root, "layout-2.json.part").writeText("half")
+        SafeWrite.sweep(folder.root)
+        assertEquals(listOf("layout-1.json"), folder.root.list()?.toList())
+    }
+
+    @Test
     fun aFailedWriteLeavesNothingUnderTheName() {
         val target = File(File(folder.root, "missing"), "layout-2.json")
         assertTrue(runCatching { SafeWrite.text(target, "x") }.isFailure)

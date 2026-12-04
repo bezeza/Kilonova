@@ -24,6 +24,10 @@ data class DrawerTabOptions(val allName: String = "", val textSize: Int = 0) {
         fun encode(options: DrawerTabOptions): String =
             if (options == DrawerTabOptions()) "" else json.encodeToString(serializer(), options)
 
-        fun cleanName(name: String): String = name.replace('\n', ' ').trim().take(NAME_MAX).trim()
+        // Cut to length without leaving half of an emoji at the end.
+        fun cleanName(name: String): String {
+            val cut = name.replace('\n', ' ').trim().take(NAME_MAX)
+            return (if (cut.lastOrNull()?.isHighSurrogate() == true) cut.dropLast(1) else cut).trim()
+        }
     }
 }

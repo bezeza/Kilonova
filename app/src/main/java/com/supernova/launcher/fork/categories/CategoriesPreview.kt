@@ -18,7 +18,7 @@ object CategoriesPreview {
     private const val LABEL_SP = 12f
     private const val TILES = 2
 
-    fun row(context: Context, icons: List<Drawable>, textColor: Int): View {
+    fun row(context: Context, icons: List<Drawable>, textColor: Int, plate: Boolean = true): View {
         val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
         val margin = (MARGIN_DP * context.resources.displayMetrics.density).toInt()
         val perTile = CategoryLayout.LARGE_SLOTS + CategoryLayout.MINI_SLOTS
@@ -28,7 +28,7 @@ object CategoriesPreview {
                 setPadding(margin, margin, margin, margin)
             }
             val card = CategoryTileCard(context)
-            card.setColors(CategoryTint.cardColor(textColor, 1f), textColor)
+            card.setColors(if (plate) CategoryTint.cardColor(textColor, 1f) else 0, textColor)
             // The icons repeat when the sample has fewer than a tile holds.
             val picked = List(perTile) { icons.getOrNull((index * perTile + it) % icons.size.coerceAtLeast(1)) }
             card.showPreview(

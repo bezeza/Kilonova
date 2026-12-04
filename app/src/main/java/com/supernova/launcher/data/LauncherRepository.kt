@@ -888,6 +888,7 @@ class LauncherRepository(private val context: Context) {
     suspend fun writeAutoBackup(prefs: LauncherPrefs): Boolean = runLogged("write automatic backup") {
         val payload = exportBackup(prefs)
         autoBackupDir.mkdirs()
+        com.supernova.launcher.fork.backup.SafeWrite.sweep(autoBackupDir) // Fork
         val written = File(autoBackupDir, "layout-${System.currentTimeMillis()}.json")
         com.supernova.launcher.fork.backup.SafeWrite.text(written, payload) // Fork: whole or not at all
         // The newest by name are kept, but never at the cost of the one
