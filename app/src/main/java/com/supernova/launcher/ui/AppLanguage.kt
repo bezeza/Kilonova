@@ -1,11 +1,12 @@
 package com.supernova.launcher.ui
 
 import android.content.Context
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.os.LocaleListCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
+import com.supernova.launcher.fork.welcome.SafeLocales
 
 /**
  * The interface language, chosen inside the launcher. It is a per-app locale
@@ -28,7 +29,7 @@ object AppLanguage {
     // Once at start: a removed language that is still the app's locale is swapped.
     fun migrateRemoved() {
         val replacement = replacementFor(currentTag()) ?: return
-        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(replacement))
+        SafeLocales.apply(replacement) // Fork: a refusal must not crash the start
     }
 
     private fun currentTag(): String =
@@ -50,7 +51,9 @@ object AppLanguage {
             .setSingleChoiceItems(labels, checked) { dialog, which ->
                 dialog.dismiss()
                 val picked = if (which == 0) "" else choices[which - 1].first
-                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(picked))
+                if (!SafeLocales.apply(picked)) { // Fork
+                    Toast.makeText(activity, R.string.fork_language_refused, Toast.LENGTH_LONG).show()
+                }
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
