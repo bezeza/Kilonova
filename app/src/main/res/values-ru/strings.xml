@@ -14,6 +14,7 @@
     <string name="add_to_home">Добавить на главный экран</string>
     <string name="app_info">О приложении</string>
     <string name="uninstall">Удалить</string>
+    <string name="uninstall_system_app">Системные приложения нельзя удалить</string>
     <string name="remove">Убрать</string>
     <string name="save">Сохранить</string>
     <string name="cancel">Отмена</string>
@@ -65,31 +66,48 @@
     <string name="import_backup_subtitle">Копия Kilonova или Supernova либо файл копии другого лаунчера</string>
     <string name="backup_exported">Резервная копия экспортирована</string>
     <plurals name="backup_imported_count">
-        <item quantity="one">Восстановлен %1$d элемент</item>
-        <item quantity="few">Восстановлено %1$d элемента</item>
-        <item quantity="many">Восстановлено %1$d элементов</item>
-        <item quantity="other">Восстановлено %1$d элемента</item>
+        <item quantity="one">Восстановлен %1$d элемент.</item>
+        <item quantity="few">Восстановлено %1$d элемента.</item>
+        <item quantity="many">Восстановлено %1$d элементов.</item>
+        <item quantity="other">Восстановлено %1$d элемента.</item>
+    </plurals>
+    <plurals name="backup_preview_count">
+        <item quantity="one">Будет восстановлен %1$d элемент.</item>
+        <item quantity="few">Будет восстановлено %1$d элемента.</item>
+        <item quantity="many">Будет восстановлено %1$d элементов.</item>
+        <item quantity="other">Будет восстановлено %1$d элемента.</item>
     </plurals>
     <plurals name="backup_dropped_apps">
-        <item quantity="one">, пропущено %1$d отсутствующее приложение</item>
-        <item quantity="few">, пропущено %1$d отсутствующих приложения</item>
-        <item quantity="many">, пропущено %1$d отсутствующих приложений</item>
-        <item quantity="other">, пропущено %1$d отсутствующего приложения</item>
+        <item quantity="one">Пропущено %1$d отсутствующее приложение.</item>
+        <item quantity="few">Пропущено %1$d отсутствующих приложения.</item>
+        <item quantity="many">Пропущено %1$d отсутствующих приложений.</item>
+        <item quantity="other">Пропущено %1$d отсутствующего приложения.</item>
     </plurals>
     <plurals name="backup_widgets_rebind">
-        <item quantity="one">, %1$d виджет, возможно, придётся настроить заново</item>
-        <item quantity="few">, %1$d виджета, возможно, придётся настроить заново</item>
-        <item quantity="many">, %1$d виджетов, возможно, придётся настроить заново</item>
-        <item quantity="other">, %1$d виджета, возможно, придётся настроить заново</item>
+        <item quantity="one">Возможно, потребуется заново настроить %1$d виджет.</item>
+        <item quantity="few">Возможно, потребуется заново настроить %1$d виджета.</item>
+        <item quantity="many">Возможно, потребуется заново настроить %1$d виджетов.</item>
+        <item quantity="other">Возможно, потребуется заново настроить %1$d виджета.</item>
     </plurals>
     <plurals name="backup_left_out">
-        <item quantity="one">, пропущен %1$d элемент, для которого в Kilonova нет места</item>
-        <item quantity="few">, пропущено %1$d элемента, для которых в Kilonova нет места</item>
-        <item quantity="many">, пропущено %1$d элементов, для которых в Kilonova нет места</item>
-        <item quantity="other">, пропущено %1$d элемента, для которых в Kilonova нет места</item>
+        <item quantity="one">Не перенесён %1$d элемент, для которого в Kilonova нет места.</item>
+        <item quantity="few">Не перенесено %1$d элемента, для которых в Kilonova нет места.</item>
+        <item quantity="many">Не перенесено %1$d элементов, для которых в Kilonova нет места.</item>
+        <item quantity="other">Не перенесено %1$d элемента, для которых в Kilonova нет места.</item>
     </plurals>
     <string name="backup_export_failed">Не удалось экспортировать: %1$s</string>
     <string name="backup_import_failed">Не удалось импортировать: %1$s</string>
+    <string name="import_not_a_backup">это не резервная копия лаунчера</string>
+    <string name="import_nothing_to_bring">в резервной копии нечего переносить</string>
+    <string name="import_cant_open">файл не открывается; возможно, откроется его копия в папке «Загрузки»</string>
+    <string name="import_no_layout">в файле нет макета главного экрана</string>
+    <string name="import_too_many_files">в резервной копии слишком много файлов</string>
+    <string name="import_too_big">файл слишком большой для резервной копии</string>
+    <string name="failure_unknown">причина неизвестна</string>
+    <string name="import_tab_contacts">Контакты</string>
+    <string name="import_tab_internet">Интернет</string>
+    <string name="import_tab_media">Мультимедиа</string>
+    <string name="import_tab_utilities">Утилиты</string>
     <string name="shortcut_failed">Не удалось запустить ярлык</string>
     <string name="shortcut_gone">Этого ярлыка больше нет. Добавьте его снова из %1$s.</string>
     <string name="unable_to_launch">Не удалось запустить %1$s</string>
@@ -133,8 +151,8 @@
     <string name="reset_custom_icons_shortcuts">Ярлыки и контакты</string>
     <string name="reset_hidden_labels">Сбросить скрытые подписи</string>
     <string name="reset_hidden_labels_none">Ничего не скрыто</string>
-    <string name="reset_hidden_labels_none_toast">Ни у одного приложения или ярлыка нет скрытой подписи</string>
-    <string name="reset_hidden_labels_message">У каждого приложения и ярлыка, чью подпись вы скрыли, она снова появится. Названия, значки и действия жестов останутся.</string>
+    <string name="reset_hidden_labels_empty">Ни у приложений, ни у папок, ни у ярлыков нет скрытых подписей</string>
+    <string name="reset_hidden_labels_confirm">У всех приложений, папок и ярлыков снова появятся подписи, которые вы скрыли. Названия, иконки и действия свайпов останутся.</string>
     <plurals name="custom_icon_apps">
         <item quantity="one">%d приложение</item>
         <item quantity="few">%d приложения</item>
@@ -321,7 +339,6 @@
     <string name="badge_test_title">Тестовое уведомление</string>
     <string name="badge_test_text">Теперь на настройках Kilonova есть значок. Нажмите, чтобы убрать его.</string>
     <string name="badge_test_blocked">Kilonova не разрешено отправлять уведомления</string>
-    <string name="badge_test_badges_off">Отправлено. Включите «Значки уведомлений», чтобы увидеть значок.</string>
     <string name="shortcut_unusable">Не удалось использовать этот ярлык</string>
     <string name="pos_top_right">Вверху справа</string>
     <string name="pos_top_left">Вверху слева</string>
@@ -410,6 +427,7 @@
     <string name="action_assistant">Ассистент</string>
     <string name="action_launch_app">Запустить приложение</string>
     <string name="action_launch_shortcut">Запустить ярлык</string>
+    <string name="action_first_item_in_folder">Первый элемент папки</string>
     <string name="assistant_unavailable">Нет приложения-ассистента</string>
     <string name="shape_system">Системная</string>
     <string name="shape_circle">Круг</string>
@@ -557,7 +575,6 @@
     <string name="section_about_subtitle">Версия, что нового и сообщение об ошибке</string>
     <string name="about_version">Версия</string>
     <string name="about_license">Лицензия открытого кода</string>
-    <string name="about_license_name">AGPL-3.0</string>
     <string name="about_whats_new">Что нового</string>
     <string name="about_whats_new_summary">Изменения в этой версии</string>
     <string name="about_whats_new_title">Что нового в %1$s</string>
@@ -656,7 +673,6 @@
     <string name="indicator_none">Нет</string>
     <string name="indicator_dots">Точки</string>
     <string name="indicator_line">Линия</string>
-    <string name="indicator_circle">Круги</string>
     <string name="home_orientation">Ориентация экрана</string>
     <string name="home_orientation_keywords">ландшафт портрет поворот вращение автоповорот горизонтально вертикально</string>
     <string name="orientation_default">По умолчанию (портрет)</string>
@@ -730,7 +746,6 @@
     <string name="dock_remember_position">Запоминать позицию</string>
     <string name="settings_group_screens">Экраны</string>
     <string name="settings_group_customize">Настройка</string>
-    <string name="settings_group_app">Kilonova</string>
     <string name="style_group_theme">Тема</string>
     <string name="style_group_surfaces">Поверхности</string>
     <string name="style_tab">Стиль</string>
@@ -807,6 +822,7 @@
     <string name="settings_section_search">Поиск</string>
     <string name="search_hint">Поиск</string>
     <string name="search_web_provider">Поисковая система</string>
+    <string name="search_web_custom">Своя</string>
     <string name="search_web_custom_url">Адрес поиска</string>
     <string name="search_web_custom_title">Своя поисковая система</string>
     <string name="search_web_custom_message" formatted="false">Адрес поиска, где на месте запроса стоит %s. Например: https://example.org/search?q=%s</string>
@@ -847,19 +863,15 @@
     <string name="search_demo_folder">Папка</string>
     <string name="copied_to_clipboard">Скопировано в буфер обмена</string>
     <string name="contacts_permission_needed">Дайте разрешение на контакты, чтобы искать их</string>
-    <string name="chip_play_store">Play Маркет</string>
     <string name="search_bar_chip_store">Магазин приложений</string>
     <string name="chip_maps">Карты</string>
-    <string name="chip_youtube">YouTube</string>
     <string name="chip_wikipedia">Википедия</string>
-    <string name="chip_spotify">Spotify</string>
-    <string name="chip_google">Google</string>
     <string name="search_with">Искать в</string>
     <string name="search_recent_header">Недавние запросы</string>
     <string name="search_recent_clear">Очистить</string>
     <string name="search_recent_desc">Искать ещё раз: %1$s</string>
     <string name="search_no_matches">На этом телефоне ничего не найдено</string>
-    <string name="needs_drawer_search_bar">Нужна строка поиска меню приложений, в «Поиске»</string>
+    <string name="needs_drawer_search_bar">Нужна «Строка поиска в меню приложений» (раздел «Меню приложений»)</string>
     <string name="needs_swipe_up_drawer">Нужно, чтобы свайп вверх открывал меню приложений, в «Жестах»</string>
     <string name="needs_dock">Нужна док-панель, в «Док-панели»</string>
     <string name="needs_badges">Нужны значки уведомлений, в «Значках и подписях»</string>

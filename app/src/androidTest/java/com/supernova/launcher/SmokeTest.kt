@@ -15,7 +15,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
@@ -33,7 +32,7 @@ import org.junit.runner.RunWith
 //
 //   ./gradlew :app:installDebug :app:installDebugAndroidTest
 //   adb shell am instrument -w \
-//       com.supernova.launcher.debug.test/androidx.test.runner.AndroidJUnitRunner
+//       com.supernova.launcher.debug.test/com.supernova.launcher.LauncherTestRunner
 @RunWith(AndroidJUnit4::class)
 class SmokeTest {
 
@@ -44,14 +43,19 @@ class SmokeTest {
 
     @Before
     fun showHome() {
-        finishFirstRun(context)
-        if (!launchHome(context, device, WAIT_MS)) fail("the home screen didn't draw: ${describeScreen(device)}")
+        // By class: this build needn't be the default home app.
+        context.startActivity(
+            Intent(context, LauncherActivity::class.java)
+                .setAction(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_HOME)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+        assertTrue("the home screen didn't draw", shows("workspacePager"))
         device.waitForIdle()
         // Started while already in front, the launcher takes this as the
         // home button pressed again, which may be set to open the drawer.
         if (device.hasObject(By.res(appId, "drawerSheet"))) {
-            device.pressBack()
-            if (!gone("drawerSheet")) fail("the drawer didn't close: ${describeScreen(device)}")
+            closeDrawerUsingBack(runBlocking { context.appGraph.preferences.snapshot().drawerAutoKeyboard })
         }
     }
 
@@ -68,17 +72,12 @@ class SmokeTest {
 
         val width = device.displayWidth
         val height = device.displayHeight
-        // Past the half-way point: the drawer settles open by how far it was
-        // pulled when the injected swipe carries no speed of its own.
-        device.swipe(width / 2, height * 17 / 20, width / 2, height * 3 / 20, SWIPE_STEPS)
-        if (!shows("drawerSheet")) fail("the drawer didn't open: ${describeScreen(device)}")
+        // Cross the drawer's halfway point even when the emulator injects a slow swipe.
+        device.swipe(width / 2, height * 4 / 5, width / 2, height / 8, SWIPE_STEPS)
+        assertTrue("the drawer didn't open", shows("drawerSheet"))
 
         device.waitForIdle()
-        device.pressBack()
-        // A fresh install opens the drawer with the keyboard up, and the
-        // first Back only puts that away.
-        if (!gone("drawerSheet")) device.pressBack()
-        if (!gone("drawerSheet")) fail("the drawer didn't close: ${describeScreen(device)}")
+        closeDrawerUsingBack(prefs.drawerAutoKeyboard)
     }
 
     @Test
@@ -86,7 +85,7 @@ class SmokeTest {
         context.startActivity(
             Intent(context, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
-        if (!shows("settingsCoordinator")) fail("Settings didn't open: ${describeScreen(device)}")
+        assertTrue("Settings didn't open", shows("settingsCoordinator"))
         device.pressBack()
     }
 
@@ -96,7 +95,7 @@ class SmokeTest {
         val prefs = graph.preferences.snapshot()
         val model = graph.repository.modelFlow.first()
 
-        val raw = graph.repository.exportBackup(prefs)
+        val raw = graph.repository.exportBackup()
         val payload = Json { ignoreUnknownKeys = true }.decodeFromString(BackupPayload.serializer(), raw)
 
         assertEquals(prefs, payload.prefs)
@@ -109,8 +108,16 @@ class SmokeTest {
     private fun gone(viewId: String): Boolean =
         device.wait(Until.gone(By.res(appId, viewId)), WAIT_MS)
 
+    private fun closeDrawerUsingBack(autoKeyboard: Boolean) {
+        device.pressBack()
+        // Android gives the first Back to the open keyboard.
+        if (gone("drawerSheet")) return
+        if (autoKeyboard) device.pressBack()
+        assertTrue("the drawer didn't close", gone("drawerSheet"))
+    }
+
     private companion object {
-        const val WAIT_MS = 45_000L
+        const val WAIT_MS = 5_000L
         const val SWIPE_STEPS = 20
     }
 }

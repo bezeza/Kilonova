@@ -61,6 +61,7 @@ import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.Steppers
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.followLauncherAnimations
+import com.supernova.launcher.ui.reason
 import com.supernova.launcher.ui.settings.ColorSheet
 import com.supernova.launcher.ui.settings.EnumLabels
 import com.supernova.launcher.ui.settings.ForkSettings
@@ -249,7 +250,7 @@ class SettingsActivity : AppCompatActivity() {
             }.onFailure {
                 Toast.makeText(
                     this@SettingsActivity,
-                    getString(R.string.labs_export_icons_failed, it.message ?: "unknown"),
+                    getString(R.string.labs_export_icons_failed, it.reason(this@SettingsActivity)),
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -1018,11 +1019,11 @@ class SettingsActivity : AppCompatActivity() {
             rootItems()
         } else {
             // The pinned pane owns the preview (F2); the list keeps the rest.
-            if (bindPreviewPane(section)) {
-                section.items.filterNot { it is SettingItem.Preview }
-            } else {
-                section.items
-            }
+            // That holds while the preview is hidden too: the Dock page opened
+            // with the dock off would otherwise show it twice once the dock
+            // is turned on, in the pane and as a row (#445).
+            bindPreviewPane(section)
+            section.items.filterNot { it is SettingItem.Preview }
         }
         if (section == null) bindPreviewPane(null)
         adapter.submit(items, viewModel.state.value.prefs, page = section?.title ?: 0, tiled = section == null)
@@ -1356,15 +1357,26 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     // A row of the open page into view, flashed as a search landing is: where
-    // a greyed row that waits on it sends a tap (#323).
+    // a greyed row that waits on it sends a tap (#323). A row already in full
+    // view only flashes: the list stays where it is (#406).
     private fun showRow(@androidx.annotation.StringRes title: Int) {
-        val position = adapter.positionOf(title)
+        val position = adapter.reveal(title)
         if (position < 0) return
-        adapter.setHighlight(title)
-        (binding.settingsRecycler.layoutManager as? LinearLayoutManager)
-            ?.scrollToPositionWithOffset(position, dp(72))
+        if (!fullyInView(position)) {
+            (binding.settingsRecycler.layoutManager as? LinearLayoutManager)
+                ?.scrollToPositionWithOffset(position, dp(72))
+        }
         // A payload rebinds the row in place, so the flash isn't crossfaded.
         adapter.notifyItemChanged(position, SHOW_ROW)
+    }
+
+    // Whether all of a row shows, clear of the group label stuck over the
+    // top. A row just unfolded isn't laid out yet, so it doesn't.
+    private fun fullyInView(position: Int): Boolean {
+        val list = binding.settingsRecycler
+        if (list.hasPendingAdapterUpdates()) return false
+        val row = list.findViewHolderForAdapterPosition(position)?.itemView
+        return row != null && row.top >= stickyLabels.coveredTo && row.bottom <= list.height
     }
 
     private fun navigateTo(sectionTitleRes: Int, itemTitleRes: Int, flash: Boolean = true) {
@@ -1485,6 +1497,9 @@ class SettingsActivity : AppCompatActivity() {
                     payload = "${pick.app.packageName}|${pick.shortcutId}@${pick.app.userSerial}",
                     label = pick.label
                 )
+                // Only a folder's own swipe rows offer this: there is no
+                // folder for a gesture to open an item of.
+                is com.supernova.launcher.ui.ActionPick.FolderItem -> return@show
                 is com.supernova.launcher.ui.ActionPick.Legacy -> {
                     pendingShortcutPick = save
                     runLogged("open shortcut creator") {
@@ -1882,35 +1897,12 @@ class SettingsActivity : AppCompatActivity() {
         }
         val format = java.text.DateFormat.getDateTimeInstance()
         val labels = backups.map { file ->
-            val stamp = file.name.removePrefix("layout-").removeSuffix(".json").toLongOrNull()
+            val stamp = file.name.removePrefix("layout-").removeSuffix(".json").substringBefore('-').toLongOrNull()
             if (stamp != null) format.format(java.util.Date(stamp)) else file.name
         }.toTypedArray()
 
         showChoice(R.string.auto_backups, labels, -1) { which ->
-            MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.restore_backup_q)
-                .setMessage(labels[which])
-                .setPositiveButton(R.string.restore) { _, _ ->
-                    lifecycleScope.launch {
-                        runLogged("restore automatic backup") { viewModel.restoreAutoBackup(backups[which]) }
-                            .onSuccess {
-                                Toast.makeText(
-                                    this@SettingsActivity,
-                                    it.summary(resources),
-                                    Toast.LENGTH_LONG
-                                ).show()
-                            }
-                            .onFailure {
-                                Toast.makeText(
-                                    this@SettingsActivity,
-                                    getString(R.string.backup_import_failed, it.message ?: "unknown"),
-                                    Toast.LENGTH_LONG
-                                ).show()
-                            }
-                    }
-                }
-                .setNegativeButton(R.string.cancel, null)
-                .show()
+            backup.pickAutomaticBackup(backups[which], labels[which])
         }
     }
 
@@ -1934,7 +1926,7 @@ class SettingsActivity : AppCompatActivity() {
             }.onFailure {
                 Toast.makeText(
                     this@SettingsActivity,
-                    getString(R.string.backup_export_failed, it.message ?: "unknown"),
+                    getString(R.string.backup_export_failed, it.reason(this@SettingsActivity)),
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -1989,7 +1981,8 @@ class SettingsActivity : AppCompatActivity() {
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             startActivity(Intent.createChooser(send, getString(R.string.crash_log_share)))
         }.onFailure {
-            Toast.makeText(this, getString(R.string.crash_log_share_failed, it.message ?: "unknown"), Toast.LENGTH_LONG)
+            val text = getString(R.string.crash_log_share_failed, it.reason(this@SettingsActivity))
+            Toast.makeText(this, text, Toast.LENGTH_LONG)
                 .show()
         }
     }
@@ -2071,12 +2064,12 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun confirmResetHiddenLabels() {
         if (viewModel.hiddenLabels().total == 0) {
-            Toast.makeText(this, R.string.reset_hidden_labels_none_toast, Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.reset_hidden_labels_empty, Toast.LENGTH_SHORT).show()
             return
         }
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.reset_hidden_labels)
-            .setMessage(R.string.reset_hidden_labels_message)
+            .setMessage(R.string.reset_hidden_labels_confirm)
             .setPositiveButton(R.string.reset) { _, _ -> viewModel.resetHiddenLabels() }
             .setNegativeButton(R.string.cancel, null)
             .show()
@@ -2108,7 +2101,7 @@ class SettingsActivity : AppCompatActivity() {
                         .onFailure {
                             Toast.makeText(
                                 this@SettingsActivity,
-                                getString(R.string.reset_failed, it.message ?: "unknown"),
+                                getString(R.string.reset_failed, it.reason(this@SettingsActivity)),
                                 Toast.LENGTH_LONG
                             ).show()
                         }
@@ -2179,12 +2172,7 @@ class SettingsActivity : AppCompatActivity() {
                 Diagnostics.note("badge test", SupernovaNotificationListener.report(app))
             }, BADGE_REPORT_DELAY_MS)
         }
-        when {
-            !posted -> Toast.makeText(this, R.string.badge_test_blocked, Toast.LENGTH_LONG).show()
-            // Posted, but nothing will show it.
-            !viewModel.state.value.prefs.badges ->
-                Toast.makeText(this, R.string.badge_test_badges_off, Toast.LENGTH_LONG).show()
-        }
+        if (!posted) Toast.makeText(this, R.string.badge_test_blocked, Toast.LENGTH_LONG).show()
     }
 
     // "badge everything", so the dialog opens fully checked and re-checking
@@ -2318,7 +2306,7 @@ class SettingsActivity : AppCompatActivity() {
             surface = surface,
             labels = labels,
             selected = selected,
-            animate = Animations.enabled(viewModel.state.value.prefs),
+            speed = Animations.factor(viewModel.state.value.prefs),
             alignToAnchorEnd = true,
             swatches = extras.swatches,
             onPick = onPick

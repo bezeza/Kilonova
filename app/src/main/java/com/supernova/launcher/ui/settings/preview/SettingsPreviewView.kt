@@ -27,6 +27,7 @@ import com.supernova.launcher.ui.IconFitRoom
 import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.MenuPlace
 import com.supernova.launcher.ui.SearchBarButtons
 import com.supernova.launcher.ui.SearchBarChip
 import com.supernova.launcher.ui.SearchBarConfig
@@ -458,7 +459,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // The long-press menu as the popup settings build it; inert.
     private fun popupPreview(prefs: LauncherPrefs, apps: List<Pair<LaunchableApp, Drawable>>): View {
         val menu = com.supernova.launcher.ui.SupernovaPopupMenu(
-            context, Styles.resolve(context, prefs).of(SurfaceId.POPUP), animate = false,
+            context, Styles.resolve(context, prefs).of(SurfaceId.POPUP), speed = 0f,
             cardBackground = prefs.popupCardBg, style = prefs.popupStyle, groupShortcuts = prefs.popupGroupShortcuts
         )
         menu.actionIcons = prefs.popupActionIcons
@@ -469,8 +470,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             ) {}
         }
         menu.addShortcut(context.getString(R.string.search_demo_shortcut), apps.lastOrNull()?.second?.copied()) {}
-        menu.addRow(context.getString(R.string.app_info), R.drawable.ic_menu_info) {}
-        menu.addRow(context.getString(R.string.uninstall), R.drawable.ic_menu_uninstall) {}
+        menu.addRow(context.getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {}
+        menu.addRow(context.getString(R.string.uninstall), R.drawable.ic_menu_uninstall, MenuPlace.REMOVE) {}
         menu.addRow(context.getString(R.string.edit), R.drawable.ic_menu_edit) {}
         return menu.previewView().apply {
             isClickable = false
@@ -794,7 +795,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 ItemType.SHORTCUT -> icons.intentItemIcon(item) ?: app?.let { catalog.iconFor(it) }
                 else -> app?.let { catalog.iconFor(it, viewModel.overrideFor(item)) }
             }
-            item.rank to ((item.label.ifEmpty { app?.label.orEmpty() }) to icon)
+            item.rank to ((item.shownLabel.ifEmpty { app?.label.orEmpty() }) to icon)
         }
     }
 
@@ -1626,6 +1627,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         column.addView(
             text,
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { topMargin = resources.getDimensionPixelSize(R.dimen.icon_label_gap) }
         )
         return column
     }
