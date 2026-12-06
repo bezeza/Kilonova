@@ -31,8 +31,8 @@ android {
         minSdk = 28
         targetSdk = 36
         // Fork: upstream's code times 100 plus the fork's own number; the name says both.
-        versionCode = 3012
-        versionName = "v0.3.1-fork.1"
+        versionCode = 3212
+        versionName = "v0.3.2-fork.1"
         // For app/src/androidTest (SmokeTest): read its warning before
         // running it on a phone in use.
         testInstrumentationRunner = "com.supernova.launcher.LauncherTestRunner"
@@ -80,6 +80,15 @@ android {
     // the build.
     androidResources {
         generateLocaleConfig = false
+    }
+
+    // Settings > Language (AppLanguage) can switch to any language the app
+    // ships, so a Play bundle must keep them all in every install rather
+    // than only the phone's.
+    bundle {
+        language {
+            enableSplit = false
+        }
     }
 
     // No Google-encrypted dependency report in the APK signing block: F-Droid's

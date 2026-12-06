@@ -183,6 +183,10 @@
     <string name="drawer_grid">Сітка шухляди</string>
     <string name="drawer_grid_value">%1$s × %2$s</string>
     <string name="drawer_grid_rows_note">Рядки ділять висоту шухляди; «Авто» тримає рядки ближче один до одного</string>
+    <string name="drawer_grid_value_land">%1$s, альбомна %2$s</string>
+    <string name="drawer_grid_land_note">В альбомній орієнтації за «Авто» береться портретна сітка, розтягнута під ширину</string>
+    <string name="grid_portrait">Портретна</string>
+    <string name="grid_landscape">Альбомна</string>
     <string name="drawer_auto_keyboard">Показувати клавіатуру під час відкриття</string>
     <string name="drawer_swipe_indicator">Індикатор свайпу</string>
     <string name="drawer_swipe_indicator_summary">Маленька стрілка над док-панеллю</string>
@@ -1083,6 +1087,8 @@
     <string name="restart_supernova">Перезапустити Kilonova</string>
     <string name="restart_link">Перезапустити</string>
     <string name="restart_supernova_subtitle">Закрити й знову відкрити лаунчер</string>
+    <string name="app_language">Мова</string>
+    <string name="app_language_system">Як у системі</string>
     <string name="restart_launcher_q">Перезапустити Kilonova?</string>
     <string name="restart_launcher_message">Налаштування й головний екран закриються та відкриються знову. Нічого не втратиться.</string>
     <string name="restart">Перезапустити</string>

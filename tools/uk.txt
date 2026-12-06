@@ -1058,3 +1058,9 @@ reset_hidden_labels_empty|Ні в застосунків, ні в тек, ні �
 reset_hidden_labels_confirm|Усі застосунки, теки й ярлики, чиї підписи ви приховали, знову їх покажуть. Назви, іконки й дії свайпу залишаться.
 action_first_item_in_folder|Перший елемент теки
 search_web_custom|Власна
+drawer_grid_value_land|%1$s, альбомна %2$s
+drawer_grid_land_note|В альбомній орієнтації за «Авто» береться портретна сітка, розтягнута під ширину
+grid_portrait|Портретна
+grid_landscape|Альбомна
+app_language|Мова
+app_language_system|Як у системі

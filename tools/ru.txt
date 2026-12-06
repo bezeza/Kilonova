@@ -1058,3 +1058,9 @@ reset_hidden_labels_empty|Ни у приложений, ни у папок, ни
 reset_hidden_labels_confirm|У всех приложений, папок и ярлыков снова появятся подписи, которые вы скрыли. Названия, иконки и действия свайпов останутся.
 action_first_item_in_folder|Первый элемент папки
 search_web_custom|Своя
+drawer_grid_value_land|%1$s, альбомная %2$s
+drawer_grid_land_note|В альбомной ориентации при «Авто» берётся портретная сетка, растянутая по ширине
+grid_portrait|Портретная
+grid_landscape|Альбомная
+app_language|Язык
+app_language_system|Как в системе
