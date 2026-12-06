@@ -31,6 +31,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.children
 import androidx.core.view.isGone
 import androidx.core.view.updateLayoutParams
@@ -65,7 +66,10 @@ import com.supernova.launcher.ui.LiveDragController
 import com.supernova.launcher.ui.WidgetController
 import com.supernova.launcher.ui.clampAnchor
 import com.supernova.launcher.ui.currentWorkspaceCanvas
+import com.supernova.launcher.ui.dismiss
+import com.supernova.launcher.ui.folderDescription
 import com.supernova.launcher.ui.screenRect
+import com.supernova.launcher.ui.shownFolderName
 import com.supernova.launcher.ui.toLaunchableApp
 import com.supernova.launcher.ui.WorkspaceCanvas
 import com.supernova.launcher.data.AppOverride
@@ -80,7 +84,9 @@ import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LARGE_ICON_SPAN
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.isLargeIcon
+import com.supernova.launcher.data.launchFollowing
 import com.supernova.launcher.data.LauncherRepository
+import com.supernova.launcher.data.SystemApps
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.databinding.DialogMoveToDrawerBinding
@@ -100,6 +106,7 @@ import com.supernova.launcher.ui.PopupExtraRow
 import com.supernova.launcher.ui.PopupRows
 import com.supernova.launcher.ui.HomeOrientation
 import com.supernova.launcher.ui.WallpaperScrollMode
+import com.supernova.launcher.ui.MenuPlace
 import com.supernova.launcher.ui.SupernovaPopupMenu
 import com.supernova.launcher.ui.snapToHalfCell
 import com.supernova.launcher.ui.BadgeDiff
@@ -131,6 +138,7 @@ import com.supernova.launcher.ui.SearchBarPlacement
 import com.supernova.launcher.ui.SearchController
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.WorkspacePagerAdapter
+import com.supernova.launcher.ui.reason
 import com.supernova.launcher.ui.theme.AccentColor
 import com.supernova.launcher.ui.theme.ThemeEngine
 import com.supernova.launcher.widget.WidgetResizeFrame
@@ -156,7 +164,8 @@ class LauncherActivity :
     override lateinit var workspaceAdapter: WorkspacePagerAdapter
     private lateinit var drawer: DrawerController
     private lateinit var drag: LiveDragController
-    private lateinit var widgets: WidgetController
+    internal lateinit var widgets: WidgetController
+        private set
     private lateinit var search: SearchController
     private lateinit var feed: FeedController
     // Swipe-up drawer pull (a finger-tracking open): armed on a down
@@ -184,6 +193,14 @@ class LauncherActivity :
     }
     // A home swipe turns the page or swipes up or down, never both (#82).
     private val pageSwipeGuard by lazy { com.supernova.launcher.ui.PageSwipeGuard(binding.workspacePager) }
+    // A tap on a page indicator dot goes to its page (#453).
+    private val indicatorTaps by lazy {
+        com.supernova.launcher.ui.IndicatorTaps(
+            binding.pageIndicator,
+            replay = { dispatchTouchEvent(it) },
+            goTo = ::showPageFromIndicator
+        )
+    }
 
     private val gestureDetector by lazy {
         HomeGestureDetector(
@@ -530,7 +547,7 @@ class LauncherActivity :
             }.onFailure {
                 Toast.makeText(
                     this@LauncherActivity,
-                    getString(R.string.export_png_failed, it.message ?: "unknown"),
+                    getString(R.string.export_png_failed, it.reason(this@LauncherActivity)),
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -614,7 +631,8 @@ class LauncherActivity :
     // Desktop previews overlay (DESKTOP_PREVIEWS action). Lazy: costs nothing
     // until the action first runs; views exist only while shown.
     private val desktopPreviews by lazy {
-        DesktopPreviewsOverlay(this, binding.root, object : DesktopPreviewsOverlay.Host {
+        val animationMs = { baseMs: Long -> Animations.duration(viewModel.state.value.prefs, baseMs) }
+        DesktopPreviewsOverlay(this, binding.root, animationMs, object : DesktopPreviewsOverlay.Host {
             override fun pageCount(): Int = workspaceAdapter.realPageCount
             override fun currentPage(): Int = viewModel.state.value.currentPage
             override fun defaultPage(): Int = viewModel.state.value.model.defaultPage
@@ -668,13 +686,15 @@ class LauncherActivity :
         liveLaunchers += java.lang.ref.WeakReference(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
         viewModel.onDisplayDensity(resources.displayMetrics.densityDpi)
+        viewModel.onLanguage(resources.configuration.locales.toLanguageTags())
         appliedAccent = viewModel.state.value.prefs.accentColor
         ThemeEngine.applyAccent(this, appliedAccent)
         binding = ActivityLauncherBinding.inflate(layoutInflater)
         setContentView(binding.root)
         rememberConfiguration(resources.configuration)
         setUpEdgeToEdge()
-        // A theme flip recreates this activity with no pref changing.
+        // A theme flip, or new system colors, recreates this activity with no
+        // pref changing; by now its colors are the new ones.
         viewModel.refreshThemedIcons()
 
         widgets = WidgetController(this, binding, viewModel, host = this)
@@ -750,6 +770,7 @@ class LauncherActivity :
             newConfig.screenHeightDp != lastConfigHeightDp
         rememberConfiguration(newConfig)
         if (!moved) return
+        folderPopup.onScreenChanged()
         relayoutForConfiguration()
     }
 
@@ -771,10 +792,10 @@ class LauncherActivity :
         homeMenuDialog = null
         drag.activeItemPopup?.dismiss()
         drag.activeItemPopup = null
-        activeFolderPopup?.dismiss()
+        activeFolderPopup?.dismiss(animate = false)
         activeFolderPopup = null
         widgets.dismissResizeFrame()
-        if (desktopPreviews.isShowing) desktopPreviews.dismiss()
+        if (desktopPreviews.isShowing) desktopPreviews.dismiss(instant = true)
         // Edit mode's page zoom, sheet height and chip row were all worked
         // out for the old window; left open, the page sat off-centre under
         // a sheet covering half a landscape screen.
@@ -969,6 +990,9 @@ class LauncherActivity :
         WallpaperManager.OnColorsChangedListener { _, which ->
             if (which and WallpaperManager.FLAG_SYSTEM != 0) {
                 com.supernova.launcher.ui.theme.Styles.onWallpaperChanged()
+                // A Wallpaper palette's themed icons: nothing recreates the
+                // activity for that one.
+                viewModel.refreshThemedIcons()
                 // Based-on-wallpaper status icons; the guard skips it when
                 // their colour stays.
                 applySystemChrome(viewModel.state.value.prefs)
@@ -1153,6 +1177,7 @@ class LauncherActivity :
         if (heldBySwipe(ev)) return true
         // Fork: on the categories page the tiles' list owns the touches.
         if (categoriesPageInView()) return super.dispatchTouchEvent(ev)
+        if (indicatorTaps.onTouch(ev)) return true
         // A widget scrolling its own content owns the vertical stream. The
         // detector observes without consuming, so otherwise a drag inside a
         // list widget also read as the home swipe-up/down binding and fired
@@ -1483,7 +1508,14 @@ class LauncherActivity :
 
             override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {
                 val realPage = workspaceAdapter.realPage(position)
-                updateWallpaperOffset(realPage + positionOffset)
+                updateWallpaperOffset(
+                    WallpaperScrollMode.scrollPosition(
+                        realPage,
+                        positionOffset,
+                        workspaceAdapter.realPageCount,
+                        workspaceAdapter.wrapsAfter(position),
+                    )
+                )
                 binding.pageIndicator.onPageScrolled(realPage, positionOffset)
                 workspaceAdapter.claimWidgetsInView()
             }
@@ -1570,6 +1602,7 @@ class LauncherActivity :
         )
         // Covers every close path (back, close button, drag-dismiss); opening
         // is also triggered directly from openDrawer for immediacy.
+        drawer.onFolderTouched = folderPopup::onFolderTouched
         drawer.onOpenStateChanged = { open ->
             animateWallpaperZoom(if (open) 1f else 0f)
         }
@@ -1606,7 +1639,11 @@ class LauncherActivity :
             folderHits = {
                 val items = viewModel.state.value.model.items
                     .filter { it.itemType == ItemType.FOLDER && it.categoryId == null } // Fork
-                    .map { com.supernova.launcher.search.FolderSearchProvider.Hit(it.id, null, it.label) }
+                    .map {
+                        com.supernova.launcher.search.FolderSearchProvider.Hit(
+                            it.id, null, shownFolderName(it.label)
+                        )
+                    }
                 val groups = viewModel.drawerFolderGroups()
                     .map { com.supernova.launcher.search.FolderSearchProvider.Hit(null, it.id, it.name) }
                 items + groups
@@ -1652,7 +1689,7 @@ class LauncherActivity :
                 longPressNewShortcut(
                     view,
                     DragPayload.DrawerShortcut(
-                        shortcut.packageName, shortcut.shortcutId, shortcut.userSerial, shortcut.label, shortcut.icon
+                        shortcut.packageName, shortcut.shortcutId, shortcut.userSerial, shortcut.label
                     )
                 )
             },
@@ -1989,17 +2026,16 @@ class LauncherActivity :
                     // and the drawer's groups made; a change to any of them
                     // (Hide, Edit or Rename from one of its own menus, an
                     // install) runs a showing query again.
-                    if (last != null && (last.apps !== state.apps ||
+                    if (last != null) {
+                        val searchOptionsChanged = last.prefs.searchShortcuts != state.prefs.searchShortcuts ||
                             last.prefs.hiddenApps != state.prefs.hiddenApps ||
-                            last.prefs.drawerGroups != state.prefs.drawerGroups ||
-                            last.model.appOverrides != state.model.appOverrides)
-                    ) {
-                        search.refresh()
-                    } else if (last != null && last.pausedWorkProfiles != state.pausedWorkProfiles) {
-                        // Work apps pausing or turning back on greys or
-                        // restores their icons in the results.
-                        search.refresh()
+                            last.prefs.drawerGroups != state.prefs.drawerGroups
+                        val searchAppsChanged = last.apps !== state.apps || last.pausedApps != state.pausedApps ||
+                            last.model.appOverrides != state.model.appOverrides
+                        if (searchOptionsChanged || searchAppsChanged) search.refresh()
                     }
+                    // And in an open folder, which draws its icons only once.
+                    if (last != null && last.pausedApps != state.pausedApps) activeFolderAdapter?.refreshIcons()
                     workspaceAdapter.refresh()
                     workspaceAdapter.recenterIfNeeded(binding.workspacePager)
                     drag.carryOverToNewPage()
@@ -2265,10 +2301,10 @@ class LauncherActivity :
     // it, and the first render can happen before the row has been measured.
     private fun dockSignature(state: LauncherUiState): List<Any?> {
         val items = viewModel.dockItems().joinToString(";") { item ->
-            "${item.id}:${item.rank}:${item.label}:${item.packageName}/${item.className}" +
+            "${item.id}:${item.rank}:${item.label}:${item.hideLabel}:${item.packageName}/${item.className}" +
                 // The swipes decide the icon's touch handling and its mark.
                 ":${item.swipeAction}:${item.swipeActionDown}:${item.swipeToOpen}" +
-                PausedIcon.mark(state, item.userSerial) +
+                PausedIcon.mark(state, item) +
                 FolderIconDrawable.customIconKey(item) +
                 // A folder's icon is drawn from its members, which are not
                 // dock items themselves, or from its own custom icon.
@@ -2473,7 +2509,7 @@ class LauncherActivity :
         val key = listOf(
             prefs.dockEnabled, prefs.dockBgStyle, prefs.dockBgOpacity, prefs.dockBgRadius,
             prefs.dockOverlay, prefs.showScrims,
-            prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed,
+            prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.themedIcons,
             prefs.searchBarConfig, prefs.searchBarWidgetId,
             prefs.dockPaddingH, prefs.dockPaddingV,
             prefs.dockBgBehindNav, prefs.dockBgPadding,
@@ -2778,8 +2814,15 @@ class LauncherActivity :
     // keepDrawer spares the drawer alone (the drawerAutoClose pref), keepPage
     // the page (a press that only closed the private space's unlock prompt),
     // and animate = false makes the whole reset instant, for a screen nobody
-    // is looking at.
-    private fun resetToHome(animate: Boolean, keepDrawer: Boolean, keepPage: Boolean = false): Boolean {
+    // is looking at. animateFolder is the folder card's own say: an open one
+    // takes the launcher's focus, so a home press over it doesn't count as
+    // made on the home screen, though that is on show.
+    private fun resetToHome(
+        animate: Boolean,
+        keepDrawer: Boolean,
+        keepPage: Boolean = false,
+        animateFolder: Boolean = animate
+    ): Boolean {
         var closed = false
         homeMenuDialog?.let {
             it.dismiss()
@@ -2792,16 +2835,16 @@ class LauncherActivity :
         }
         drag.activeItemPopup = null
         activeFolderPopup?.let {
-            it.dismiss()
+            it.dismiss(animateFolder)
             closed = true
         }
         activeFolderPopup = null
         if (::editMode.isInitialized && editMode.isOpen) {
-            editMode.exit()
+            editMode.exit(animate)
             closed = true
         }
         if (desktopPreviews.isShowing) {
-            desktopPreviews.dismiss()
+            desktopPreviews.dismiss(instant = !animate)
             closed = true
         }
         if (widgets.dismissResizeFrame()) closed = true
@@ -2878,7 +2921,7 @@ class LauncherActivity :
         // A folder card the same swipe closed on its first touch (#110), read
         // after the reset, whose own closes don't count twice.
         val closed = com.supernova.launcher.ui.OpenDialogs.dismissAll(this) or
-            resetToHome(animate = scroll, keepDrawer = keepDrawerOpen, keepPage = keepPage) or
+            resetToHome(scroll, keepDrawerOpen, keepPage, animateFolder = !cameFromBackground) or
             cardSwipeClose.takeFor(SystemClock.uptimeMillis()) or promptClosed
         // A press on the home screen itself also slides the dock back to its
         // main page. One made in another app leaves it, unless onStop already
@@ -2938,7 +2981,7 @@ class LauncherActivity :
     private fun launchApp(app: LaunchableApp, anchor: View? = null) {
         launchWithAnimation(anchor) { bounds, options ->
             runLogged("launch app") {
-                viewModel.appCatalog().launch(app, bounds, options)
+                viewModel.appCatalog().launchFollowing(app, bounds, options)
             }.onSuccess {
                 viewModel.noteLaunch(app)
                 maybeAutoCloseDock()
@@ -3048,8 +3091,8 @@ class LauncherActivity :
                 if (!launch(bounds, launchOptions(style, anchor))) launchPrelude.clear()
             }
         } else {
-            // The press ripple would stay behind as a gray tile where the
-            // lifted icon was.
+            // A search result's press ripple would stay behind as a gray
+            // tile where the lifted icon was.
             item?.let {
                 it.isPressed = false
                 it.jumpDrawablesToCurrentState()
@@ -3238,7 +3281,7 @@ class LauncherActivity :
     // a row of icons (popupActionIcons); the smaller menus keep their labels.
     private fun newItemPopup(forItem: Boolean = false): SupernovaPopupMenu {
         val menu = SupernovaPopupMenu(
-            this, popupSurface(), Animations.enabled(viewModel.state.value.prefs),
+            this, popupSurface(), Animations.factor(viewModel.state.value.prefs),
             cardBackground = viewModel.state.value.prefs.popupCardBg,
             style = viewModel.state.value.prefs.popupStyle,
             groupShortcuts = viewModel.state.value.prefs.popupGroupShortcuts
@@ -3270,7 +3313,7 @@ class LauncherActivity :
         // Opens the app's market:// page, which any installed store can
         // take, so the row names no store.
         if (PopupExtraRow.PLAY_STORE in extras) {
-            menu.addRow(getString(R.string.popup_row_store), R.drawable.ic_play_store) {
+            menu.addRow(getString(R.string.popup_row_store), R.drawable.ic_menu_store) {
                 openPlayStore(app.packageName)
             }
         }
@@ -3291,11 +3334,17 @@ class LauncherActivity :
         }
     }
 
-    private fun shortcutIcon(shortcut: ShortcutInfo): android.graphics.drawable.Drawable? =
-        runCatching {
-            getSystemService(LauncherApps::class.java)
-                ?.getShortcutBadgedIconDrawable(shortcut, resources.displayMetrics.densityDpi)
-        }.getOrNull()
+    // A shortcut's icon in a menu: one published without any shows its
+    // app's, the picture a drag of it lifts. `appEdit`: a placed icon's own.
+    private fun menuShortcutIcon(
+        shortcut: ShortcutInfo,
+        appEdit: com.supernova.launcher.data.AppOverride? = null
+    ): android.graphics.drawable.Drawable? {
+        val serial = getSystemService(android.os.UserManager::class.java)
+            ?.getSerialNumberForUser(shortcut.userHandle) ?: 0L
+        return viewModel.appCatalog().shortcutIcon(shortcut, appEdit)
+            ?: installedApp(shortcut.`package`, serial)?.let { viewModel.appCatalog().iconFor(it, appEdit) }
+    }
 
     // What a new item's menu closes as it sends the item home, and what its
     // drag leaves for the home screen: the drawer, the search window, and the
@@ -3326,7 +3375,8 @@ class LauncherActivity :
         val info = shortcutInfo(shortcut.packageName, shortcut.shortcutId, shortcut.userSerial)
         val className = info?.activity?.className
             ?: installedApp(shortcut.packageName, shortcut.userSerial)?.className.orEmpty()
-        val icon = info?.let(::shortcutOwnIcon) ?: shortcut.icon
+        // As the app published it: its shape goes on as it is drawn.
+        val icon = info?.let(::shortcutOwnIcon)
         pinShortcut(shortcut.packageName, shortcut.shortcutId, shortcut.userSerial)
         return ShortcutItem(
             LaunchableApp(shortcut.packageName, className, shortcut.label, shortcut.userSerial),
@@ -3372,12 +3422,6 @@ class LauncherActivity :
                 ?.getShortcutIconDrawable(shortcut, resources.displayMetrics.densityDpi)
         }.getOrNull()
 
-    // source: the drawer folder's window the app was long-pressed in, if any.
-    // It closes with the drawer when the app goes home, before Edit (as a
-    // focusable window it would keep the sheet's field from the keyboard),
-    // after Hide, which takes the app out of it, and after a shortcut the
-    // menu opens on a locked desktop if the Close folder when launching
-    // setting is on, as after the card's own launches.
     private fun pickFolderFor(app: LaunchableApp) {
         // Fork: ticks, not one choice: an app can sit in several categories (fork/categories).
         com.supernova.launcher.fork.categories.CategoryPicker.show(
@@ -3457,6 +3501,12 @@ class LauncherActivity :
         }
     }
 
+    // source: the drawer folder's window the app was long-pressed in, if any.
+    // It closes with the drawer when the app goes home, before Edit (as a
+    // focusable window it would keep the sheet's field from the keyboard),
+    // after Hide, which takes the app out of it, and after a shortcut the
+    // menu opens if the Close folder when launching setting is on, as after
+    // the card's own launches.
     private fun showDrawerItemMenu(
         anchor: View,
         app: LaunchableApp,
@@ -3487,9 +3537,22 @@ class LauncherActivity :
                 }
             }
         }
-        addMoveToFolderRow(menu, app, source)
-        menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info) {
+        addMoveToFolderRow(menu, app, source) // Fork
+        menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
             viewModel.appCatalog().openAppInfo(app.packageName, app.className, app.userSerial)
+        }
+        if (PopupExtraRow.UNINSTALL in extras) {
+            val catalog = viewModel.appCatalog()
+            val system = SystemApps.isSystem(this, app.packageName, catalog.userForSerial(app.userSerial)) == true
+            menu.addRow(
+                getString(R.string.uninstall), R.drawable.ic_menu_uninstall, MenuPlace.REMOVE, dimmed = system
+            ) {
+                if (system) {
+                    Toast.makeText(this, R.string.uninstall_system_app, Toast.LENGTH_SHORT).show()
+                } else {
+                    startActivity(catalog.uninstallIntent(app.packageName, app.userSerial))
+                }
+            }
         }
         menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
             source?.dismiss()
@@ -3524,37 +3587,19 @@ class LauncherActivity :
             }
         }
 
-        // Drawer semantics: tapping a shortcut pins it to the workspace. A
-        // locked desktop takes nothing new, so there the row opens the
-        // shortcut instead, as a home icon's menu does, and the card or
-        // search window it came from closes as after
-        // any launch from them.
+        // A tapped shortcut opens, as from a home icon's menu (#452: it used
+        // to be put on the home screen); held, it drags out onto the home
+        // screen unless that takes nothing new. The card or search window it
+        // came from closes as after any launch from them.
         viewModel.appCatalog().appShortcuts(app.packageName, app.userSerial).take(4).forEach { shortcut ->
             menu.addShortcut(
                 shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
-                shortcutIcon(shortcut),
+                menuShortcutIcon(shortcut),
                 onLongPress = shortcutDrag(menu, app.packageName, shortcut, app.userSerial).takeUnless { homeClosed }
             ) {
-                if (homeClosed) {
-                    launchShortcut(app.packageName, shortcut.id, app.userSerial, anchor)
-                    if (viewModel.state.value.prefs.folderCloseOnLaunch) source?.dismiss()
-                    if (::search.isInitialized && search.isOpen) search.hide()
-                    return@addShortcut
-                }
-                placeTapped(viewModel.state.value.currentPage) { spot ->
-                    viewModel.addShortcutToWorkspace(
-                        app = app,
-                        shortcutId = shortcut.id,
-                        label = shortcut.shortLabel?.toString() ?: app.label,
-                        page = spot.page,
-                        cellX = spot.cellX,
-                        cellY = spot.cellY,
-                        iconBase64 = shortcutOwnIcon(shortcut)?.let { com.supernova.launcher.data.GalleryIconCodec.encode(it) }
-                    )
-                    pinShortcut(app.packageName, shortcut.id, app.userSerial)
-                    source?.dismiss()
-                    closeItemSources()
-                }
+                launchShortcut(app.packageName, shortcut.id, app.userSerial, anchor)
+                if (viewModel.state.value.prefs.folderCloseOnLaunch) source?.dismiss()
+                if (::search.isInitialized && search.isOpen) search.hide()
             }
         }
         menu.show(anchor, menuTouchX)
@@ -3578,7 +3623,7 @@ class LauncherActivity :
             }
         }
         installedApp(shortcut.packageName, shortcut.userSerial)?.let { app ->
-            menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info) {
+            menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
                 viewModel.appCatalog().openAppInfo(app.packageName, app.className, app.userSerial)
             }
         }
@@ -3592,14 +3637,7 @@ class LauncherActivity :
     // settings that list.
     private fun showDrawerFolderMenu(anchor: View, group: DrawerGroup, apps: List<LaunchableApp>): SupernovaPopupMenu {
         val menu = newItemPopup()
-        if (!desktopLocked && apps.isNotEmpty()) {
-            menu.addRow(getString(R.string.add_to_home), R.drawable.ic_menu_add) {
-                placeTapped(viewModel.state.value.currentPage) { spot ->
-                    viewModel.addFolderToWorkspace(group, apps, spot.page, spot.cellX, spot.cellY)
-                    closeItemSources()
-                }
-            }
-        }
+        addGroupToHomeRow(menu, group, apps)
         // A drawer folder lists its apps in the drawer's order, so it has no
         // order of its own to Sort.
         menu.addRow(getString(R.string.select_apps), R.drawable.ic_menu_select_apps) { showDrawerGroupChecklist(group) }
@@ -3650,6 +3688,20 @@ class LauncherActivity :
         return menu
     }
 
+    // Add to Home for a drawer folder or a group tab (#412): a home folder
+    // with the group's name, icon, apps and folders. A tab also lists its
+    // work apps, which drawerFolderHasContent leaves out while the Work tab
+    // is on, so the apps given count too.
+    private fun addGroupToHomeRow(menu: SupernovaPopupMenu, group: DrawerGroup, apps: List<LaunchableApp>) {
+        if (desktopLocked || (apps.isEmpty() && !viewModel.drawerFolderHasContent(group))) return
+        menu.addRow(getString(R.string.add_to_home), R.drawable.ic_menu_add) {
+            placeTapped(viewModel.state.value.currentPage) { spot ->
+                viewModel.addFolderToWorkspace(group, apps, spot.page, spot.cellX, spot.cellY)
+                closeItemSources()
+            }
+        }
+    }
+
     // A shortcut held in an item's menu drags out of it onto the home screen
     // or the dock, as one from search does. The menu's window carries the rest
     // of that gesture, so it hands its touches to the drag engine while the
@@ -3673,7 +3725,7 @@ class LauncherActivity :
         return { row ->
             val label = (shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id).toString()
             val payload = DragPayload.DrawerShortcut(
-                packageName, shortcut.id, userSerial, label, shortcutIcon(shortcut)
+                packageName, shortcut.id, userSerial, label
             )
             drag.arm(row, payload, window = window, menu = null)
             drag.activeItemPopup = menu
@@ -3706,7 +3758,8 @@ class LauncherActivity :
         drawer.hideKeyboardIfShowing()
         // Search finds a folder whose apps are all hidden too; lifted, it
         // closed the drawer only to be refused where it was dropped.
-        drag.arm(view, DragPayload.DrawerFolder(group, apps), draggable = apps.isNotEmpty()) {
+        val draggable = viewModel.drawerFolderHasContent(group)
+        drag.arm(view, DragPayload.DrawerFolder(group, apps), draggable = draggable) {
             showDrawerFolderMenu(view, group, apps)
         }
     }
@@ -3725,10 +3778,10 @@ class LauncherActivity :
                 menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item) { removeItemWithUndo(item) }
             }
             ItemType.FOLDER -> {
-                // Remove, Select apps, Sort, Edit. The icon is changed in
+                // Select apps, Sort, Edit, Remove. The icon is changed in
                 // Edit, as an app's is.
                 if (!locked) {
-                    menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item) {
+                    menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
                         removeItemWithUndo(item)
                     }
                     menu.addRow(getString(R.string.select_apps), R.drawable.ic_menu_select_apps) {
@@ -3774,14 +3827,14 @@ class LauncherActivity :
                             viewModel.restackItem(item.id, toFront = false)
                         }
                     }
-                    menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item) {
+                    menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
                         removeItemWithUndo(item)
                     }
                 }
                 // The widget menu has the provider's App info, locked or not,
                 // as an app's menu does.
                 item.widgetProvider?.let(ComponentName::unflattenFromString)?.let { provider ->
-                    menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info) {
+                    menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
                         // The provider names the package and, through the
                         // user, the profile its details open in.
                         viewModel.appCatalog().openAppInfo(provider.packageName, provider.className, item.userSerial)
@@ -3799,11 +3852,11 @@ class LauncherActivity :
             }
             ItemType.APP,
             ItemType.SHORTCUT -> {
-                // Four rows: Remove, Widgets, App info, Edit. Everything
+                // Four rows: Widgets, Edit, App info, Remove. Everything
                 // configurable (swipe gestures, label, icon) lives in Edit; the
                 // per-context "extra" rows are opt-in through settings.
                 if (!locked) {
-                    menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item) {
+                    menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
                         removeItemWithUndo(item)
                     }
                 }
@@ -3818,7 +3871,7 @@ class LauncherActivity :
                 // A launcher action or a picked activity has no package, and
                 // the row did nothing for it.
                 item.packageName?.let { pkg ->
-                    menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info) {
+                    menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
                         viewModel.appCatalog().openAppInfo(pkg, item.className, item.userSerial)
                     }
                 }
@@ -3840,7 +3893,7 @@ class LauncherActivity :
                     viewModel.appCatalog().appShortcuts(pkg, item.userSerial).take(4).forEach { shortcut ->
                         menu.addShortcut(
                             shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
-                            shortcutIcon(shortcut),
+                            menuShortcutIcon(shortcut, item.appEdit),
                             onLongPress = shortcutDrag(menu, pkg, shortcut, item.userSerial).takeUnless { locked }
                         ) { launchShortcut(pkg, shortcut.id, item.userSerial) }
                     }
@@ -4024,10 +4077,10 @@ class LauncherActivity :
     }
 
     // Move to drawer, in a home or dock folder's menus: offered on an
-    // unlocked desktop, for a folder holding an app. `first` runs before the
-    // dialog opens (the open folder closes).
+    // unlocked desktop, for a folder holding an app, in a folder inside it
+    // too. `first` runs before the dialog opens (the open folder closes).
     private fun addMoveToDrawerRow(menu: SupernovaPopupMenu, folder: LauncherItem, first: () -> Unit = {}) {
-        val movable = FolderToDrawer.movable(viewModel.folderMembers(folder.id))
+        val movable = FolderToDrawer.movable(viewModel.folderLeaves(folder.id))
         if (desktopLocked || movable.isEmpty()) return
         menu.addRow(getString(R.string.move_to_drawer), R.drawable.ic_menu_export) {
             first()
@@ -4036,13 +4089,16 @@ class LauncherActivity :
     }
 
     // Move to drawer: a home or dock folder becomes a drawer folder, on the
-    // main list or in a tab, or a tab of its own. Its apps go with it; what a
-    // drawer group can't hold (shortcuts, contacts) stays on the home screen.
+    // main list or in a tab, or a tab of its own. Its apps and the folders
+    // inside it go with it; what a drawer group can't hold (shortcuts,
+    // contacts) stays on the home screen.
     private fun promptMoveFolderToDrawer(folder: LauncherItem) {
-        val members = viewModel.folderMembers(folder.id)
-        val apps = FolderToDrawer.movable(members).size
-        val stays = members.size - apps
-        val name = FolderToDrawer.groupName(folder.label)
+        val members = viewModel.folderLeaves(folder.id)
+        val movable = FolderToDrawer.movable(members)
+        // An app in two of its folders counts once.
+        val apps = movable.distinctBy(FolderToDrawer::memberKey).size
+        val stays = members.size - movable.size
+        val name = FolderToDrawer.groupName(folder.label, getString(R.string.folder))
         val view = DialogMoveToDrawerBinding.inflate(layoutInflater)
         val iconSize = resources.getDimensionPixelSize(R.dimen.move_folder_icon)
         val icon = itemIcons.folderPreviewDrawable(folder)?.apply { setBounds(0, 0, iconSize, iconSize) }
@@ -4069,7 +4125,7 @@ class LauncherActivity :
             } else {
                 tabTargets[view.moveTabs.checkedChipId] ?: DrawerTarget.MainList
             }
-            viewModel.moveFolderToDrawer(folder, target)?.let(::showFolderMovedBar)
+            viewModel.moveFolderToDrawer(folder.id, target, ::showFolderMovedBar)
         }
     }
 
@@ -4137,7 +4193,7 @@ class LauncherActivity :
         val snackbar = Snackbar.make(binding.root, text, UNDO_DURATION_MS)
             .setAction(R.string.undo) { viewModel.undoFolderMove(move) }
         if (binding.dockBar.isVisible) snackbar.anchorView = binding.dockBar
-        val page = move.items.first().desktopPage()
+        val page = move.items.firstNotNullOfOrNull { it.desktopPage() }
         snackbar.addCallback(object : Snackbar.Callback() {
             override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
                 if (undoSnackbar !== transientBottomBar) return
@@ -4201,6 +4257,13 @@ class LauncherActivity :
 
     // No scroll event tells the indicator and the wallpaper when the pager
     // jumps to a page showing what it already showed.
+    private fun showPageFromIndicator(page: Int) {
+        val pager = binding.workspacePager
+        if (workspaceAdapter.realPage(pager.currentItem) == page) return
+        pager.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+        pager.setCurrentItem(workspaceAdapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs))
+    }
+
     private fun showPageAfterRemoval(page: Int) {
         binding.workspacePager.setCurrentItem(workspaceAdapter.centerPosition(page), false)
         viewModel.setCurrentPage(page)
@@ -4253,7 +4316,12 @@ class LauncherActivity :
     // screen. Targets are stored as LaunchTarget strings, action uris
     // (ActionShortcut) or intent URIs (CreatedShortcuts).
     private fun showSwipeActionPicker(item: LauncherItem, down: Boolean, onPicked: (String?) -> Unit = {}) {
-        val actions = com.supernova.launcher.gesture.ActionShortcut.choices + GestureAction.JUMP_TO_PAGE
+        val actions = buildList {
+            // A folder's own swipes can open one of its apps by position,
+            // listed first, right under Nothing, as the reference does.
+            if (item.itemType == ItemType.FOLDER) add(GestureAction.LAUNCH_FOLDER_ITEM)
+            addAll(com.supernova.launcher.gesture.ActionShortcut.homeChoices)
+        }
         com.supernova.launcher.ui.ActionPickerSheet.show(
             this,
             viewModel,
@@ -4268,6 +4336,13 @@ class LauncherActivity :
                 com.supernova.launcher.ui.ActionPick.None -> save(null, null)
                 is com.supernova.launcher.ui.ActionPick.Action ->
                     save(com.supernova.launcher.gesture.ActionShortcut.encode(pick.action), pick.label)
+                is com.supernova.launcher.ui.ActionPick.FolderItem ->
+                    save(
+                        com.supernova.launcher.gesture.ActionShortcut.encode(
+                            GestureAction.LAUNCH_FOLDER_ITEM, pick.index.toString()
+                        ),
+                        pick.label
+                    )
                 is com.supernova.launcher.ui.ActionPick.Page -> {
                     val page = pick.index.toString()
                     val target = com.supernova.launcher.gesture.ActionShortcut.encode(GestureAction.JUMP_TO_PAGE, page)
@@ -4306,7 +4381,7 @@ class LauncherActivity :
         val menu = newItemPopup(forItem = true)
         addNotificationRows(menu, member.packageName, member.userSerial)
         if (!locked) {
-            menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item) {
+            menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
                 val before = viewModel.state.value.model
                 // The folder's last app takes the folder with it, and one of
                 // two leaves the other in its place (#345).
@@ -4333,7 +4408,7 @@ class LauncherActivity :
                     widgets.showPickerFor(pkg)
                 }
             }
-            menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info) {
+            menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
                 viewModel.appCatalog().openAppInfo(pkg, member.className, member.userSerial)
             }
         }
@@ -4358,7 +4433,7 @@ class LauncherActivity :
                 // from a home icon's menu; the card closes as the drag starts.
                 menu.addShortcut(
                     shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
-                    shortcutIcon(shortcut),
+                    menuShortcutIcon(shortcut, member.appEdit),
                     onLongPress = shortcutDrag(menu, pkg, shortcut, member.userSerial).takeUnless { locked }
                 ) {
                     closeFolder()
@@ -4401,12 +4476,19 @@ class LauncherActivity :
     // A tap in a home folder's card. A folder inside opens in the card's
     // place (#369); Back then closes it, as a drawer folder's does.
     private fun openFolderMember(anchor: View, member: LauncherItem, closeCard: () -> Unit) {
-        if (member.itemType == ItemType.FOLDER) {
+        // A swipe-to-open folder inside works as on home: a tap opens its
+        // first app, and only a folder with nothing to launch opens (#438).
+        val target = if (member.itemType == ItemType.FOLDER && member.swipeToOpen) {
+            viewModel.folderFirstMember(member.id) ?: member
+        } else {
+            member
+        }
+        if (target.itemType == ItemType.FOLDER) {
             closeCard()
-            showFolderPopup(anchor, member)
+            showFolderPopup(anchor, target)
         } else {
             if (viewModel.state.value.prefs.folderCloseOnLaunch) closeCard()
-            launchItem(member)
+            launchItem(target)
         }
     }
 
@@ -4430,6 +4512,23 @@ class LauncherActivity :
             }
         }
     }
+
+    // A swipe-to-open folder inside a folder: its tap launches the first
+    // app, so a screen reader gets the open as an action of its own, as on
+    // home. Tiles are recycled, so another member's tile drops it (no label
+    // and no command).
+    private fun bindOpenFolderAction(tile: View, member: LauncherItem, open: (LauncherItem) -> Unit) {
+        val opensOnSwipe = member.itemType == ItemType.FOLDER && member.swipeToOpen
+        ViewCompat.replaceAccessibilityAction(
+            tile,
+            AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.a11y_open_folder, null),
+            if (opensOnSwipe) getString(R.string.open_folder) else null,
+            if (opensOnSwipe) { _, _ -> open(member); true } else null
+        )
+    }
+
+    private fun onFolderTouched(folder: LauncherItem, down: Boolean) =
+        folderPopup.onFolderTouched(if (down) viewModel.folderMembers(folder.id).size else 0, down)
 
     private fun showFolderPopup(anchor: View, folder: LauncherItem) {
         if (folder.isCategoryTile) return openCategoryTile(anchor, folder) // Fork
@@ -4480,14 +4579,19 @@ class LauncherActivity :
             }
         )
         drawFolderTiles(adapter)
-        // An app's swipes work in the open folder too, as on the home screen.
-        // A folder inside opens on a tap, so it has none here.
+        adapter.onFolderTouched = ::onFolderTouched
+        // Swipes work in the open folder too, as on the home screen: an
+        // app's, and a folder inside's from its Edit sheet. A swipe-to-open
+        // folder's swipe up opens it in place of this card.
+        val openInPlace: (LauncherItem) -> Unit = {
+            popup?.dismiss()
+            showFolderPopup(anchor, it)
+        }
         adapter.attachSwipe = { tile, member ->
-            if (member.itemType != ItemType.FOLDER) {
-                attachIconSwipe(tile, member) {
-                    if (viewModel.state.value.prefs.folderCloseOnLaunch) popup?.dismiss()
-                }
+            attachIconSwipe(tile, member, openFolder = openInPlace) {
+                if (viewModel.state.value.prefs.folderCloseOnLaunch) popup?.dismiss()
             }
+            bindOpenFolderAction(tile, member, openInPlace)
         }
         folderAdapter = adapter
 
@@ -4528,7 +4632,7 @@ class LauncherActivity :
                     // the IME target even under the dialog, so the checklist's
                     // rename field could never summon the keyboard while it
                     // was up.
-                    popup?.dismiss()
+                    popup?.dismiss(animate = false)
                     showFolderChecklist(folder)
                 }
                 menu.addRow(getString(R.string.sort), R.drawable.ic_menu_sort) {
@@ -4536,7 +4640,7 @@ class LauncherActivity :
                     // Undo bar shows in the folder's own window.
                     sortFolderWithUndo(folder.id, popup?.contentView, ::applied)
                 }
-                addMoveToDrawerRow(menu, folder) { popup?.dismiss() }
+                addMoveToDrawerRow(menu, folder) { popup?.dismiss(animate = false) }
                 drag.activeItemPopup = menu
                 menu.show(button)
                 menu.makeModal()
@@ -4606,7 +4710,7 @@ class LauncherActivity :
         val checklist = com.supernova.launcher.ui.AppChecklist(
             this, apps, checked.copyOf(), viewModel.appCatalog()::iconFor, LaunchableApp::label
         )
-        checklist.show(folder.label.ifBlank { getString(R.string.folder) }) { ticks ->
+        checklist.show(shownFolderName(folder.label)) { ticks ->
             val added = ArrayList<LaunchableApp>()
             val removed = HashSet<String>()
             apps.forEachIndexed { index, app ->
@@ -4656,7 +4760,9 @@ class LauncherActivity :
             is com.supernova.launcher.data.GroupPick.Folder -> {
                 val id = "drawer-folder/folder/${pick.group.id}"
                 held[id] = pick.group
-                LauncherItem(id = id, itemType = ItemType.FOLDER, label = pick.group.name)
+                LauncherItem(
+                    id = id, itemType = ItemType.FOLDER, label = pick.group.name, hideLabel = pick.group.hideLabel
+                )
             }
         }
     }
@@ -4694,11 +4800,12 @@ class LauncherActivity :
             // through its interceptor (below), not dispatchTouchEvent.
             onLongPress = { memberView, item ->
                 // A folder inside: the drawer folder's menu, and a drag of
-                // its apps to the home screen.
+                // it to the home screen.
                 held[item.id]?.let { child ->
                     val apps = viewModel.drawerFolderApps(child)
                     val payload = DragPayload.DrawerFolder(child, apps)
-                    drag.arm(memberView, payload, window = popup, draggable = apps.isNotEmpty()) {
+                    val draggable = viewModel.drawerFolderHasContent(child)
+                    drag.arm(memberView, payload, window = popup, draggable = draggable) {
                         showDrawerFolderMenu(memberView, child, apps).also { memberMenu = it }
                     }
                 }
@@ -4709,6 +4816,9 @@ class LauncherActivity :
                 }
             }
         )
+        adapter.onFolderTouched = { item, down ->
+            folderPopup.onFolderTouched(held[item.id]?.members?.size ?: 0, down)
+        }
         adapter.decorateIcon = { icon, member ->
             itemIcons.withBadge(icon, member)
         }
@@ -4743,7 +4853,7 @@ class LauncherActivity :
             onMenu = {
                 // The group editor rewrites the members pref; the drawer
                 // rebuilds from the emission, so close the stale popup.
-                popup?.dismiss()
+                popup?.dismiss(animate = false)
                 // Titled with the name it has now: a rename in the title may
                 // not be stored yet.
                 showDrawerGroupChecklist(group, groupName)
@@ -4778,11 +4888,12 @@ class LauncherActivity :
         if (fullScreen && !(::feed.isInitialized && feed.isOpen)) drawer.holdHomeForSearch(true)
     }
 
-    // A drawer tab held, or tapped while it shows. A group tab: Edit tab (its
-    // page in Settings > Drawer groups), Select apps, and Group settings (the
-    // Drawer groups list). The All tab: its hidden apps, shown in its list for
-    // a moment (Show hidden apps) or picked (Hide apps), and Group settings.
-    // Handed back so a drag of the tab can close it.
+    // A drawer tab held, or tapped while it shows. A group tab: Add to Home (a
+    // copy as a home folder), Select apps, Edit (its page in Settings > Drawer
+    // groups), and Group settings (the Drawer groups list). The All tab: its
+    // hidden apps, shown in its list for a moment (Show hidden apps) or
+    // picked (Hide apps), and Group settings. Handed back so a drag of the
+    // tab can close it.
     private fun showDrawerTabMenu(anchor: View, group: DrawerGroup?): SupernovaPopupMenu {
         drawer.hideKeyboardIfShowing()
         val menu = newItemPopup()
@@ -4797,6 +4908,7 @@ class LauncherActivity :
             DrawerTabRows.addRename(menu, this, viewModel) // Fork: the All tab's own name
         } else {
             // Same rows, same order as a drawer folder's menu (#241).
+            addGroupToHomeRow(menu, group, viewModel.appsInGroup(group))
             menu.addRow(getString(R.string.select_apps), R.drawable.ic_menu_select_apps) {
                 showDrawerGroupChecklist(group)
             }
@@ -4946,9 +5058,11 @@ class LauncherActivity :
                 viewModel.moveItemToDock(payload.itemId, rank)
             }
             is DragPayload.DrawerApp, is DragPayload.DrawerShortcut, is DragPayload.DrawerFolder -> {
-                // A drawer folder with none of its apps showing has nothing
-                // to put there.
-                if (payload is DragPayload.DrawerFolder && payload.apps.isEmpty()) return false
+                // A drawer folder with none of its apps showing, nor any
+                // inside its folders, has nothing to put there.
+                if (payload is DragPayload.DrawerFolder && !viewModel.drawerFolderHasContent(payload.group)) {
+                    return false
+                }
                 val page = workspaceAdapter.realPage(binding.workspacePager.currentItem)
                 // A new item onto an occupied slot sends that icon to the
                 // home screen, which needs a free cell somewhere.
@@ -5069,6 +5183,7 @@ class LauncherActivity :
         }
 
         val iconBinding = ItemIconBinding.inflate(LayoutInflater.from(this))
+        com.supernova.launcher.ui.PressScale.attachIcon(iconBinding.icon)
         // Icons not rendered yet draw in once they are, off the main thread.
         iconBinding.icon.setImageDrawable(itemIcon(item) { redrawItemIcon(iconBinding, item) })
 
@@ -5104,7 +5219,7 @@ class LauncherActivity :
             iconBinding.icon.updateLayoutParams { width = box; height = box }
         }
         val displayLabel = override?.customLabel ?: item.label
-        iconBinding.label.text = displayLabel
+        iconBinding.label.text = override?.customLabel ?: item.shownLabel
         LabelStyler.apply(
             iconBinding.label, prefs, onWallpaper = true,
             context = if (inDock) com.supernova.launcher.ui.LabelContext.DOCK
@@ -5114,7 +5229,7 @@ class LauncherActivity :
         if (!inDock) iconBinding.root.setTag(R.id.tag_icon_fit, desktopIconFit(iconBinding, prefs))
         // Announce what the icon actually is; the label may be hidden.
         iconBinding.root.contentDescription = when (item.itemType) {
-            ItemType.FOLDER -> getString(R.string.folder_desc, displayLabel)
+            ItemType.FOLDER -> folderDescription(displayLabel)
             else -> displayLabel
         }
         iconBinding.icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -5142,6 +5257,10 @@ class LauncherActivity :
             if (liftPageFromItem(v, item)) return@setOnLongClickListener true
             drag.arm(v, DragPayload.ExistingItem(item.id)) { showWorkspaceItemMenu(v, item) }
             true
+        }
+        // A swipe-to-open folder's tap opens its first app instead.
+        if (item.itemType == ItemType.FOLDER && !swipeToOpen) {
+            iconBinding.root.onTouched = { down -> onFolderTouched(item, down) }
         }
         attachIconSwipe(iconBinding.root, item)
         itemMoves.attach(iconBinding.root, item.id)
@@ -5200,9 +5319,10 @@ class LauncherActivity :
         val linePx = iconBinding.label.lineHeight
         val lines = iconBinding.label.maxLines
         val pad = iconBinding.root.paddingTop
+        val gap = resources.getDimensionPixelSize(R.dimen.icon_label_gap)
         return WorkspaceCanvas.IconFit(desktopIconBoxPx(prefs), pad) { size, room ->
             iconBinding.icon.updateLayoutParams { width = size; height = size }
-            fitDesktopLabel(iconBinding.label, textPx, linePx, lines, room)
+            fitDesktopLabel(iconBinding.label, textPx, linePx, lines, (room - gap).coerceAtLeast(0))
         }
     }
 
@@ -5259,7 +5379,14 @@ class LauncherActivity :
     // through the normal listeners. `inFolder` is set for an app in an open
     // folder (#224) and runs just before the action (the folder's close on
     // launch).
-    private fun attachIconSwipe(view: View, item: LauncherItem, inFolder: (() -> Unit)? = null) {
+    // `openFolder` opens a swipe-to-open folder inside an open folder, which
+    // replaces that folder's card instead of opening from the tile.
+    private fun attachIconSwipe(
+        view: View,
+        item: LauncherItem,
+        openFolder: ((LauncherItem) -> Unit)? = null,
+        inFolder: (() -> Unit)? = null
+    ) {
         // A swipe-to-open folder's swipe up is its own: it opens the folder,
         // whatever swipe-up action it still holds.
         val opensOnSwipe = item.itemType == ItemType.FOLDER && item.swipeToOpen
@@ -5294,7 +5421,12 @@ class LauncherActivity :
                     val up = iconSwipeAt(event.rawX - startX, startY - event.rawY, claimsUp, claimsDown)
                     if (up != null) {
                         swiped = true
-                        runIconSwipe(v, event, item, up, inFolder)
+                        if (up && opensOnSwipe && openFolder != null) {
+                            cancelIconPress(v, event)
+                            nudgeIcon(v, up = true, atRest = true) { openFolder(item) }
+                        } else {
+                            runIconSwipe(v, event, item, up, inFolder)
+                        }
                     }
                 }
             }
@@ -5328,6 +5460,17 @@ class LauncherActivity :
         if (claimsUp) drawerPullArmed = false
     }
 
+    // The rest of the stream never reaches the icon's own handler, so its
+    // press state and pending long-press are cancelled by hand; a folder
+    // opening in place would keep the press.
+    private fun cancelIconPress(v: View, event: MotionEvent) {
+        val cancel = MotionEvent.obtain(event)
+        cancel.action = MotionEvent.ACTION_CANCEL
+        v.onTouchEvent(cancel)
+        cancel.recycle()
+        v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+    }
+
     private fun runIconSwipe(
         v: View,
         event: MotionEvent,
@@ -5336,31 +5479,49 @@ class LauncherActivity :
         inFolder: (() -> Unit)?
     ) {
         val opensOnSwipe = item.itemType == ItemType.FOLDER && item.swipeToOpen
-        // The rest of the stream never reaches the icon's own handler, so its
-        // press state and pending long-press are cancelled by hand; a folder
-        // opening in place would keep the ripple.
-        val cancel = MotionEvent.obtain(event)
-        cancel.action = MotionEvent.ACTION_CANCEL
-        v.onTouchEvent(cancel)
-        cancel.recycle()
-        v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-        inFolder?.invoke()
-        when {
-            up && opensOnSwipe -> showFolderPopup(v, item)
-            up -> launchSwipeAction(item, item.swipeAction, item.swipeLabel)
-            else -> launchSwipeAction(item, item.swipeActionDown, item.swipeLabelDown)
+        cancelIconPress(v, event)
+        // A folder's own position action is resolved against the swiped icon,
+        // its item opening out of it unless the icon sat in a folder card that
+        // has just closed.
+        val folderItem = com.supernova.launcher.gesture.ActionShortcut
+            .decode(if (up) item.swipeAction else item.swipeActionDown)
+            ?.takeIf { it.action == GestureAction.LAUNCH_FOLDER_ITEM && item.itemType == ItemType.FOLDER }
+        nudgeIcon(v, up, atRest = up && opensOnSwipe) {
+            inFolder?.invoke()
+            when {
+                up && opensOnSwipe -> showFolderPopup(v, item)
+                folderItem != null ->
+                    launchFolderItem(item, folderItem.payload?.toIntOrNull() ?: 0, v.takeIf { inFolder == null })
+                up -> launchSwipeAction(item, item.swipeAction, item.swipeLabel)
+                else -> launchSwipeAction(item, item.swipeActionDown, item.swipeLabelDown)
+            }
+        }
+    }
+
+    // The swiped icon moves the way the finger went and the action runs as
+    // it gets there (#455), as the reference launcher plays it.
+    private fun nudgeIcon(v: View, up: Boolean, atRest: Boolean = false, action: () -> Unit) {
+        com.supernova.launcher.ui.IconSwipeNudge.play(v, up, viewModel.state.value.prefs, atRest) {
+            // The launcher may have moved on while the icon nudged.
+            if (!isFinishing && !isDestroyed) action()
         }
     }
 
     // A swipe-to-open folder's tap: the first app its window shows, launched
     // from the folder's icon. A folder with nothing to launch opens instead.
     private fun launchFolderFirstItem(folder: LauncherItem, anchor: View) {
-        val first = viewModel.folderFirstMember(folder.id)
-        if (first == null) {
-            showFolderPopup(anchor, folder)
+        launchFolderItem(folder, 0, anchor)
+    }
+
+    // A folder's own swipe: the app at [index] in the order the folder shows.
+    // A position it no longer has opens the folder, as the tap above does.
+    private fun launchFolderItem(folder: LauncherItem, index: Int, anchor: View?) {
+        val member = viewModel.folderMembers(folder.id).getOrNull(index)
+        if (member == null) {
+            showFolderPopup(anchor ?: binding.root, folder)
             return
         }
-        launchItem(first, anchor)
+        launchItem(member, anchor)
     }
 
     private fun launchSwipeAction(item: LauncherItem, action: String?, label: String?) {

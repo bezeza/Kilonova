@@ -14,6 +14,7 @@
     <string name="add_to_home">Додати на головний екран</string>
     <string name="app_info">Про застосунок</string>
     <string name="uninstall">Видалити</string>
+    <string name="uninstall_system_app">Системні застосунки не можна видалити</string>
     <string name="remove">Прибрати</string>
     <string name="save">Зберегти</string>
     <string name="cancel">Скасувати</string>
@@ -65,31 +66,48 @@
     <string name="import_backup_subtitle">Копія Kilonova чи Supernova або файл копії з іншого лаунчера</string>
     <string name="backup_exported">Резервну копію експортовано</string>
     <plurals name="backup_imported_count">
-        <item quantity="one">Відновлено %1$d елемент</item>
-        <item quantity="few">Відновлено %1$d елементи</item>
-        <item quantity="many">Відновлено %1$d елементів</item>
-        <item quantity="other">Відновлено %1$d елемента</item>
+        <item quantity="one">Відновлено %1$d елемент.</item>
+        <item quantity="few">Відновлено %1$d елементи.</item>
+        <item quantity="many">Відновлено %1$d елементів.</item>
+        <item quantity="other">Відновлено %1$d елемента.</item>
+    </plurals>
+    <plurals name="backup_preview_count">
+        <item quantity="one">Буде відновлено %1$d елемент.</item>
+        <item quantity="few">Буде відновлено %1$d елементи.</item>
+        <item quantity="many">Буде відновлено %1$d елементів.</item>
+        <item quantity="other">Буде відновлено %1$d елемента.</item>
     </plurals>
     <plurals name="backup_dropped_apps">
-        <item quantity="one">, пропущено %1$d відсутній застосунок</item>
-        <item quantity="few">, пропущено %1$d відсутні застосунки</item>
-        <item quantity="many">, пропущено %1$d відсутніх застосунків</item>
-        <item quantity="other">, пропущено %1$d відсутнього застосунку</item>
+        <item quantity="one">Пропущено %1$d відсутній застосунок.</item>
+        <item quantity="few">Пропущено %1$d відсутні застосунки.</item>
+        <item quantity="many">Пропущено %1$d відсутніх застосунків.</item>
+        <item quantity="other">Пропущено %1$d відсутнього застосунку.</item>
     </plurals>
     <plurals name="backup_widgets_rebind">
-        <item quantity="one">, %1$d віджет, можливо, треба налаштувати знову</item>
-        <item quantity="few">, %1$d віджети, можливо, треба налаштувати знову</item>
-        <item quantity="many">, %1$d віджетів, можливо, треба налаштувати знову</item>
-        <item quantity="other">, %1$d віджета, можливо, треба налаштувати знову</item>
+        <item quantity="one">%1$d віджет, можливо, треба налаштувати знову.</item>
+        <item quantity="few">%1$d віджети, можливо, треба налаштувати знову.</item>
+        <item quantity="many">%1$d віджетів, можливо, треба налаштувати знову.</item>
+        <item quantity="other">%1$d віджета, можливо, треба налаштувати знову.</item>
     </plurals>
     <plurals name="backup_left_out">
-        <item quantity="one">, пропущено %1$d елемент, для якого в Kilonova немає місця</item>
-        <item quantity="few">, пропущено %1$d елементи, для яких у Kilonova немає місця</item>
-        <item quantity="many">, пропущено %1$d елементів, для яких у Kilonova немає місця</item>
-        <item quantity="other">, пропущено %1$d елемента, для якого в Kilonova немає місця</item>
+        <item quantity="one">Пропущено %1$d елемент, для якого в Kilonova немає місця.</item>
+        <item quantity="few">Пропущено %1$d елементи, для яких у Kilonova немає місця.</item>
+        <item quantity="many">Пропущено %1$d елементів, для яких у Kilonova немає місця.</item>
+        <item quantity="other">Пропущено %1$d елемента, для яких у Kilonova немає місця.</item>
     </plurals>
     <string name="backup_export_failed">Не вдалося експортувати: %1$s</string>
     <string name="backup_import_failed">Не вдалося імпортувати: %1$s</string>
+    <string name="import_not_a_backup">це не резервна копія лаунчера</string>
+    <string name="import_nothing_to_bring">у копії нічого переносити</string>
+    <string name="import_cant_open">файл не відкривається; можливо, відкриється його копія в «Завантаженнях»</string>
+    <string name="import_no_layout">у файлі немає розкладки головного екрана</string>
+    <string name="import_too_many_files">у копії забагато файлів</string>
+    <string name="import_too_big">файл завеликий для резервної копії</string>
+    <string name="failure_unknown">причина невідома</string>
+    <string name="import_tab_contacts">Контакти</string>
+    <string name="import_tab_internet">Інтернет</string>
+    <string name="import_tab_media">Медіа</string>
+    <string name="import_tab_utilities">Утиліти</string>
     <string name="shortcut_failed">Не вдалося запустити ярлик</string>
     <string name="shortcut_gone">Цього ярлика більше немає. Додайте його знову з %1$s.</string>
     <string name="unable_to_launch">Не вдалося запустити %1$s</string>
@@ -133,8 +151,8 @@
     <string name="reset_custom_icons_shortcuts">Ярлики й контакти</string>
     <string name="reset_hidden_labels">Скинути приховані підписи</string>
     <string name="reset_hidden_labels_none">Нічого не приховано</string>
-    <string name="reset_hidden_labels_none_toast">Жоден застосунок чи ярлик не має прихованого підпису</string>
-    <string name="reset_hidden_labels_message">Кожен застосунок і ярлик, чий підпис ви приховали, знову його покаже. Назви, іконки й дії свайпу залишаться.</string>
+    <string name="reset_hidden_labels_empty">Ні в застосунків, ні в тек, ні в ярликів немає прихованих підписів</string>
+    <string name="reset_hidden_labels_confirm">Усі застосунки, теки й ярлики, чиї підписи ви приховали, знову їх покажуть. Назви, іконки й дії свайпу залишаться.</string>
     <plurals name="custom_icon_apps">
         <item quantity="one">%d застосунок</item>
         <item quantity="few">%d застосунки</item>
@@ -165,6 +183,10 @@
     <string name="drawer_grid">Сітка шухляди</string>
     <string name="drawer_grid_value">%1$s × %2$s</string>
     <string name="drawer_grid_rows_note">Рядки ділять висоту шухляди; «Авто» тримає рядки ближче один до одного</string>
+    <string name="drawer_grid_value_land">%1$s, альбомна %2$s</string>
+    <string name="drawer_grid_land_note">В альбомній орієнтації за «Авто» береться портретна сітка, розтягнута під ширину</string>
+    <string name="grid_portrait">Портретна</string>
+    <string name="grid_landscape">Альбомна</string>
     <string name="drawer_auto_keyboard">Показувати клавіатуру під час відкриття</string>
     <string name="drawer_swipe_indicator">Індикатор свайпу</string>
     <string name="drawer_swipe_indicator_summary">Маленька стрілка над док-панеллю</string>
@@ -321,7 +343,6 @@
     <string name="badge_test_title">Тестове сповіщення</string>
     <string name="badge_test_text">Тепер на налаштуваннях Kilonova є значок. Натисніть, щоб прибрати його.</string>
     <string name="badge_test_blocked">Kilonova не дозволено надсилати сповіщення</string>
-    <string name="badge_test_badges_off">Надіслано. Увімкніть «Значки сповіщень», щоб побачити значок.</string>
     <string name="shortcut_unusable">Цей ярлик не вдалося використати</string>
     <string name="pos_top_right">Угорі праворуч</string>
     <string name="pos_top_left">Угорі ліворуч</string>
@@ -410,6 +431,7 @@
     <string name="action_assistant">Асистент</string>
     <string name="action_launch_app">Запустити застосунок</string>
     <string name="action_launch_shortcut">Запустити ярлик</string>
+    <string name="action_first_item_in_folder">Перший елемент теки</string>
     <string name="assistant_unavailable">Немає застосунку-асистента</string>
     <string name="shape_system">Системна</string>
     <string name="shape_circle">Коло</string>
@@ -557,7 +579,6 @@
     <string name="section_about_subtitle">Версія, що нового і повідомлення про помилку</string>
     <string name="about_version">Версія</string>
     <string name="about_license">Ліцензія відкритого коду</string>
-    <string name="about_license_name">AGPL-3.0</string>
     <string name="about_whats_new">Що нового</string>
     <string name="about_whats_new_summary">Зміни в цій версії</string>
     <string name="about_whats_new_title">Що нового в %1$s</string>
@@ -656,7 +677,6 @@
     <string name="indicator_none">Немає</string>
     <string name="indicator_dots">Крапки</string>
     <string name="indicator_line">Лінія</string>
-    <string name="indicator_circle">Кола</string>
     <string name="home_orientation">Орієнтація екрана</string>
     <string name="home_orientation_keywords">ландшафт портрет поворот обертання автоповорот горизонтально вертикально</string>
     <string name="orientation_default">За замовчуванням (портрет)</string>
@@ -730,7 +750,6 @@
     <string name="dock_remember_position">Запамʼятовувати позицію</string>
     <string name="settings_group_screens">Екрани</string>
     <string name="settings_group_customize">Налаштування</string>
-    <string name="settings_group_app">Kilonova</string>
     <string name="style_group_theme">Тема</string>
     <string name="style_group_surfaces">Поверхні</string>
     <string name="style_tab">Стиль</string>
@@ -807,6 +826,7 @@
     <string name="settings_section_search">Пошук</string>
     <string name="search_hint">Пошук</string>
     <string name="search_web_provider">Пошукова система</string>
+    <string name="search_web_custom">Власна</string>
     <string name="search_web_custom_url">Адреса пошуку</string>
     <string name="search_web_custom_title">Власна пошукова система</string>
     <string name="search_web_custom_message" formatted="false">Адреса пошуку, де замість запиту стоїть %s. Наприклад: https://example.org/search?q=%s</string>
@@ -847,19 +867,15 @@
     <string name="search_demo_folder">Папка</string>
     <string name="copied_to_clipboard">Скопійовано в буфер обміну</string>
     <string name="contacts_permission_needed">Дайте дозвіл на контакти, щоб шукати їх</string>
-    <string name="chip_play_store">Play Маркет</string>
     <string name="search_bar_chip_store">Магазин застосунків</string>
     <string name="chip_maps">Карти</string>
-    <string name="chip_youtube">YouTube</string>
     <string name="chip_wikipedia">Вікіпедія</string>
-    <string name="chip_spotify">Spotify</string>
-    <string name="chip_google">Google</string>
     <string name="search_with">Шукати в</string>
     <string name="search_recent_header">Останні запити</string>
     <string name="search_recent_clear">Очистити</string>
     <string name="search_recent_desc">Шукати ще раз: %1$s</string>
     <string name="search_no_matches">На цьому телефоні нічого не знайдено</string>
-    <string name="needs_drawer_search_bar">Потрібен рядок пошуку шухляди, у «Пошуку»</string>
+    <string name="needs_drawer_search_bar">Потрібен рядок пошуку шухляди, у «Меню застосунків»</string>
     <string name="needs_swipe_up_drawer">Потрібно, щоб свайп угору відкривав шухляду застосунків, у «Жестах»</string>
     <string name="needs_dock">Потрібна док-панель, у «Док-панелі»</string>
     <string name="needs_badges">Потрібні значки сповіщень, в «Іконках і підписах»</string>
@@ -1071,6 +1087,8 @@
     <string name="restart_supernova">Перезапустити Kilonova</string>
     <string name="restart_link">Перезапустити</string>
     <string name="restart_supernova_subtitle">Закрити й знову відкрити лаунчер</string>
+    <string name="app_language">Мова</string>
+    <string name="app_language_system">Як у системі</string>
     <string name="restart_launcher_q">Перезапустити Kilonova?</string>
     <string name="restart_launcher_message">Налаштування й головний екран закриються та відкриються знову. Нічого не втратиться.</string>
     <string name="restart">Перезапустити</string>

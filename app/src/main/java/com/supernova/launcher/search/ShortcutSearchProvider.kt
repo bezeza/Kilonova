@@ -3,6 +3,8 @@ package com.supernova.launcher.search
 import android.content.Context
 import android.content.pm.LauncherApps
 import android.content.pm.ShortcutInfo
+import android.graphics.drawable.Drawable
+import android.os.Process
 import android.os.SystemClock
 import android.os.UserHandle
 import com.supernova.launcher.data.LaunchableApp
@@ -20,16 +22,16 @@ class ShortcutSearchProvider(
     context: Context,
     private val matchedApps: (String) -> List<LaunchableApp>,
     private val userForSerial: (Long) -> UserHandle?,
+    private val iconOf: (ShortcutInfo) -> Drawable?,
     // The apps search may show: a shortcut found by its own name must belong
     // to one of them, never to a hidden app.
     private val searchableApps: () -> List<LaunchableApp> = { emptyList() },
-    // SMS apps other than the phone's SMS app (SmsApps.others): their chats
-    // are left out (#361).
-    private val otherSmsApps: () -> Set<String> = { emptySet() }
+    // SMS and phone apps that aren't the default: their chats and contacts
+    // are left out (#361, #418).
+    private val nonDefaultApps: () -> NonDefaultApps = { NonDefaultApps() }
 ) : SearchProvider {
 
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
-    private val densityDpi = context.resources.displayMetrics.densityDpi
 
     override val id: String = ID
 
@@ -39,14 +41,14 @@ class ShortcutSearchProvider(
     private var index: Pair<Long, List<Pair<Long, ShortcutInfo>>>? = null
 
     @Volatile
-    private var smsApps: Pair<Long, Set<String>>? = null
+    private var nonDefault: Pair<Long, NonDefaultApps>? = null
 
     // What one query may show, read once per query.
     private class Scope(
         val apps: Set<String>,
         val activities: Set<String>,
         val names: Map<String, String>,
-        val otherSmsApps: Set<String>
+        val nonDefault: NonDefaultApps
     )
 
     override fun search(query: String): List<SearchResult> {
@@ -60,7 +62,7 @@ class ShortcutSearchProvider(
             apps = searchable.mapTo(HashSet(), ::appKey),
             activities = searchable.mapTo(HashSet(), ::activityKey),
             names = searchable.reversed().associate { appKey(it) to it.label },
-            otherSmsApps = cachedSmsApps()
+            nonDefault = cachedNonDefaultApps()
         )
         for (app in matchedApps(trimmed).take(MAX_APPS)) {
             if (results.size >= MAX_RESULTS) break
@@ -72,7 +74,7 @@ class ShortcutSearchProvider(
                 .getOrNull().orEmpty()
                 .filter {
                     isShown(app.userSerial, it, scope.apps + appKey(app), scope.activities + activityKey(app)) &&
-                        !hidesChat(it.`package`, it.isDeclaredInManifest, scope.otherSmsApps)
+                        !isHidden(it, scope.nonDefault)
                 }
             for (shortcut in shortcuts) {
                 if (results.size >= MAX_RESULTS) break
@@ -87,7 +89,7 @@ class ShortcutSearchProvider(
             shortcutIndex(scope.apps)
                 .filter { (serial, shortcut) ->
                     isShown(serial, shortcut, scope.apps, scope.activities) &&
-                        !hidesChat(shortcut.`package`, shortcut.isDeclaredInManifest, scope.otherSmsApps)
+                        !isHidden(shortcut, scope.nonDefault)
                 }
                 .mapNotNull { (serial, shortcut) ->
                     val label = labelOf(shortcut)
@@ -127,15 +129,19 @@ class ShortcutSearchProvider(
             shortcutId = shortcut.id,
             label = label,
             userSerial = serial,
-            icon = runCatching { launcherApps?.getShortcutBadgedIconDrawable(shortcut, densityDpi) }.getOrNull(),
+            icon = iconOf(shortcut),
             appName = appName
         )
 
-    private fun cachedSmsApps(): Set<String> {
+    private fun cachedNonDefaultApps(): NonDefaultApps {
         val now = SystemClock.elapsedRealtime()
-        smsApps?.let { (at, set) -> if (now - at < INDEX_TTL_MS) return set }
-        return otherSmsApps.invoke().also { smsApps = now to it }
+        nonDefault?.let { (at, apps) -> if (now - at < INDEX_TTL_MS) return apps }
+        return nonDefaultApps.invoke().also { nonDefault = now to it }
     }
+
+    private fun isHidden(shortcut: ShortcutInfo, apps: NonDefaultApps) = apps.hides(
+        shortcut.`package`, shortcut.isDeclaredInManifest, shortcut.userHandle == Process.myUserHandle()
+    )
 
     private fun isShown(serial: Long, shortcut: ShortcutInfo, apps: Set<String>, activities: Set<String>) =
         isShown(serial, shortcut.`package`, shortcut.activity?.className, apps, activities)
@@ -175,15 +181,6 @@ class ShortcutSearchProvider(
         } else {
             "$serial/$packageName/$activityClass" in activities
         }
-
-        // Whether a shortcut is a chat from an SMS app that isn't the phone's
-        // SMS app (otherSmsApps). Every SMS app installed publishes its own
-        // shortcut for the same chat, and an unused one's is stale: it opens
-        // an old copy of the thread, then drops to its list (#361). The
-        // shortcuts the app declares in its manifest ("New conversation")
-        // stay.
-        fun hidesChat(packageName: String, manifest: Boolean, otherSmsApps: Set<String>): Boolean =
-            !manifest && packageName in otherSmsApps
 
         // A shortcut found by its own name: 0 when the label starts with the
         // query, 1 when one of its words does, null otherwise. Mid-word hits

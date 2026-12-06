@@ -3,6 +3,7 @@ package com.supernova.launcher.fork.welcome
 import com.supernova.launcher.ui.AppLanguage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
@@ -31,11 +32,11 @@ class LanguageChoiceTest {
     }
 
     @Test
-    fun theScreenOffersTheLanguagesTheAppDeclares() {
-        // Unit tests run in the module's folder.
-        val declared = Regex("""<locale android:name="([^"]+)"""")
-            .findAll(File("src/main/res/xml/locales_config.xml").readText())
-            .map { it.groupValues[1] }.toList()
-        assertEquals(declared, AppLanguage.choices.map { it.first })
+    fun theScreenOffersOnlyLanguagesTheAppShips() {
+        // Unit tests run in the module's folder; the locale config is generated from these folders.
+        val res = File("src/main/res")
+        AppLanguage.choices.map { it.first }.filter { it != "en" }.forEach {
+            assertTrue("no strings for $it", File(res, "values-$it/strings.xml").exists())
+        }
     }
 }

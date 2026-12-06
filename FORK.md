@@ -1,12 +1,12 @@
 # Fork notes
 
-**English summary.** [bezeza/Kilonova](https://github.com/bezeza/Kilonova) is a fork of [tanujnotes/Supernova](https://github.com/tanujnotes/Supernova). Fork `main` carries the fork's own merged work and takes upstream by merge commit in a separate sync PR (last: v0.3.0, merge of tag `v0.3.0`, PR sync/upstream-v0.3.0); a fast-forward is no longer possible. Fork features are on `main` (the old `translations-uk-ru-odesa` line is merged). CI, Dependabot, and the Gradle wrapper checksum came in with [PR #2](https://github.com/bezeza/Kilonova/pull/2) (merged 2026-11-21); do not add those files again. New fork behavior belongs in `com.supernova.launcher.fork`, entered by `ForkHooks.attach(this)` at the end of `LauncherActivity.onCreate`; a few more small delegate calls in upstream files are marked `Fork` (about 160 marks; keep them on a sync). Do not change `namespace`, `applicationId`, or the icon-pack intent action and extra strings. The map of `LauncherActivity.kt` is [docs/architecture/LauncherActivity-map.md](docs/architecture/LauncherActivity-map.md). Line numbers there are for `5b63c43` and will drift.
+**English summary.** [bezeza/Kilonova](https://github.com/bezeza/Kilonova) is a fork of [tanujnotes/Supernova](https://github.com/tanujnotes/Supernova). Fork `main` carries the fork's own merged work and takes upstream by merge commit in a separate sync PR (last: v0.3.2, merge of tags `v0.3.1` and `v0.3.2`, branch sync-v0.3.2); a fast-forward is no longer possible. Fork features are on `main` (the old `translations-uk-ru-odesa` line is merged). CI, Dependabot, and the Gradle wrapper checksum came in with [PR #2](https://github.com/bezeza/Kilonova/pull/2) (merged 2026-11-21); do not add those files again. New fork behavior belongs in `com.supernova.launcher.fork`, entered by `ForkHooks.attach(this)` at the end of `LauncherActivity.onCreate`; a few more small delegate calls in upstream files are marked `Fork` (about 160 marks; keep them on a sync). Do not change `namespace`, `applicationId`, or the icon-pack intent action and extra strings. The map of `LauncherActivity.kt` is [docs/architecture/LauncherActivity-map.md](docs/architecture/LauncherActivity-map.md). Line numbers there are for `5b63c43` and will drift.
 
 ## Що це за форк
 
 Репозиторій `bezeza/Kilonova` — форк `tanujnotes/Supernova` (GitHub: `fork: true`, `parent: tanujnotes/Supernova`). Застосунок той самий: Android-лаунчер Supernova, Kotlin, пакет `com.supernova.launcher`.
 
-`main` форка несе власні злиті зміни (переклади, категорії й плитки, CI) поверх upstream; upstream зливається в нього merge-комітом (востаннє v0.3.0). Власний код лежить у пакеті `com.supernova.launcher.fork`, а в файлах upstream лише малі виклики, позначені `Fork`.
+`main` форка несе власні злиті зміни (переклади, категорії й плитки, CI) поверх upstream; upstream зливається в нього merge-комітом (востаннє v0.3.2). Власний код лежить у пакеті `com.supernova.launcher.fork`, а в файлах upstream лише малі виклики, позначені `Fork`.
 
 Карта `LauncherActivity.kt` і правила, чого в ній не чіпати: [docs/architecture/LauncherActivity-map.md](docs/architecture/LauncherActivity-map.md).
 
@@ -498,3 +498,18 @@ README (три мови) і кнопки нагорі тепер ведуть н
 ## Дрібні виправлення після аудиту (2026-12-04)
 
 Залишки `.part` прибираються перед автокопією; назва вкладки не ріже емодзі; попередній перегляд враховує «Плитки без підкладки». Відомо: рядок «Вкладка за замовчуванням» замінюється своїм у `fork/tabs/DrawerTabRows`, тож зміни цього рядка в upstream треба переносити вручну при синхронізації.
+
+## Синхронізація з upstream v0.3.1 і v0.3.2 (2026-12-06)
+
+Гілка `sync-v0.3.2`: merge-коміти тегів `v0.3.1` і `v0.3.2` (v0.3.2 вийшов, поки йшла перша синхронізація), `versionCode` 3212 (код upstream 32, ×100, плюс номер форка 12), `versionName` `v0.3.2-fork.1`. Як розв'язано те, що не очевидне з коду:
+- Іконки `ic_menu_*`: upstream тепер має власні контурні; взято їхні (12 конфліктних файлів).
+- `backup_rules.xml` і `data_extraction_rules.xml`: upstream звузив `include` до одного файла `datastore/supernova_store.preferences_pb`; взято його. Наші `exclude` для `auto_backups/`, `weekly_backups/`, `supernova_crash.log` прибрано: з вузьким `include` вони зайві (ці теки й так не потрапляють у копію), а lint вважає такий `exclude` помилкою `FullBackupContent`. Результат той самий, що був задуманий у fork.5.3.
+- Автокопія: пише upstream (`AtomicFile`, ім'я `layout-<мс>-<id>.json`). Лишилися виклик `SafeWrite.sweep` (залишки `.part`) і `autoBackups()` форка, що показує ще й тижневі копії. Ротація тепер іде окремою `rollingBackups()` (лише власні знімки), щоб тижневі копії не видалялись разом з ними.
+- `SmartCategory` тепер має `key`; для `SHOPPING` і `GOVERNMENT` форка ключі `Shopping` і `Government`.
+- `DrawerController`: свайп вкладок форка (`newTabSwipe`, плитки й екран категорії) дістав нові `holdSheet` і `putSheetBack` upstream.
+- `SupernovaPopupMenu.show`: розміщення форка (`MenuSpot`) лишилося, анімація `MenuMotion` upstream обгортає показ.
+- У меню застосунку в шухляді рядок «Додати до категорії» (рядок форка) лишився на місці, upstream цей рядок прибрав.
+- Переклади: нові й змінені рядки (22) додані в `tools/uk.txt` і `tools/ru.txt`; російські взято з власного перекладу upstream, українські свої; `values-uk` і `values-ru` згенеровані наново.
+- Список мов для налаштувань Android тепер генерує upstream (`generateLocaleConfig`), власний `xml/locales_config.xml` форка й атрибут `localeConfig` у маніфесті прибрано (разом вони ламають збірку, а lint вимагає всі мови). У `AppLanguage` upstream додано `uk`. Екран вибору мови форка лишився з трьома мовами (en, uk, ru).
+- v0.3.2: вирівнювання сусідньої вкладки під час свайпу тепер робить upstream (`bindPeekHeader`, #464); власний `expectedTabHeaderPx` форка прибрано, `fork/tabs/TabHeader.GAP_DP` лишився для `DrawerSortBars`.
+- v0.3.2 додав у налаштування «Мова» (`app_language`) і окремі рядки сітки для альбомної орієнтації; переклади (6 рядків) додані в `tools/uk.txt` і `tools/ru.txt`.
