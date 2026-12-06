@@ -21,6 +21,8 @@ class LauncherTestRunner : AndroidJUnitRunner() {
             val graph = targetContext.appGraph
             runBlocking {
                 graph.preferences.markOnboardingComplete()
+                // Fork: its "what's new" card would cover the home screen on a fresh emulator.
+                com.supernova.launcher.fork.welcome.WelcomeFlags(targetContext).newsSeen = Int.MAX_VALUE
                 graph.repository.seedDefaultLayout(listOf(
                     LauncherItem(
                         id = "fixture-settings",
