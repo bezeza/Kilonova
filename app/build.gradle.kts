@@ -75,11 +75,11 @@ android {
         viewBinding = true
     }
 
-    // The app's language can be picked in Android's settings (13 and later),
-    // from the languages in res. A new values-xx folder is all it takes; the
-    // language of res/values is named in res/resources.properties.
+    // Fork: the list of languages for Android's settings is the fork's own file, res/xml/locales_config.xml
+    // (English, Ukrainian, Russian; the manifest names it), so upstream's generated list is off: the two together fail
+    // the build.
     androidResources {
-        generateLocaleConfig = true
+        generateLocaleConfig = false
     }
 
     // No Google-encrypted dependency report in the APK signing block: F-Droid's
