@@ -41,13 +41,14 @@ object ForkBackupRows {
 
     private fun lastSummary(context: Context): String {
         val state = BackupState(context)
-        val format = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
-        val date = { time: Long ->
-            if (time == 0L) context.getString(R.string.fork_backup_never) else format.format(Date(time))
+        val inFolder = state.folder != null
+        val last = if (inFolder) maxOf(state.lastLocal, state.lastInFolder) else state.lastLocal
+        val date = if (last == 0L) {
+            context.getString(R.string.fork_backup_never)
+        } else {
+            DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(last))
         }
-        val inApp = context.getString(R.string.fork_backup_in_app, date(state.lastLocal))
-        if (state.folder == null) return inApp
-        return inApp + "\n" + context.getString(R.string.fork_backup_in_folder, date(state.lastInFolder))
+        return context.getString(if (inFolder) R.string.fork_backup_last_both else R.string.fork_backup_last_app, date)
     }
 
     private fun folderTapped(context: Context) {
