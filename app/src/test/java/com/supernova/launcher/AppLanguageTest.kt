@@ -32,7 +32,7 @@ class AppLanguageTest {
         assertEquals(1, AppLanguage.indexOf("en-GB"))
         assertEquals(6, AppLanguage.indexOf("pt-BR"))
         assertEquals(6, AppLanguage.indexOf("pt-PT"))
-        assertEquals(8, AppLanguage.indexOf("zh-cn"))
+        assertEquals(9, AppLanguage.indexOf("zh-cn")) // Fork: Ukrainian sits before it
         assertEquals(0, AppLanguage.indexOf("de-AT"))
     }
 

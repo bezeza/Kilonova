@@ -503,13 +503,13 @@ README (три мови) і кнопки нагорі тепер ведуть н
 
 Гілка `sync-v0.3.2`: merge-коміти тегів `v0.3.1` і `v0.3.2` (v0.3.2 вийшов, поки йшла перша синхронізація), `versionCode` 3212 (код upstream 32, ×100, плюс номер форка 12), `versionName` `v0.3.2-fork.1`. Як розв'язано те, що не очевидне з коду:
 - Іконки `ic_menu_*`: upstream тепер має власні контурні; взято їхні (12 конфліктних файлів).
-- `backup_rules.xml` і `data_extraction_rules.xml`: upstream звузив `include` до `datastore/supernova_store.preferences_pb`; взято його, наші `exclude` для `auto_backups/`, `weekly_backups/`, `supernova_crash.log` лишені.
+- `backup_rules.xml` і `data_extraction_rules.xml`: upstream звузив `include` до одного файла `datastore/supernova_store.preferences_pb`; взято його. Наші `exclude` для `auto_backups/`, `weekly_backups/`, `supernova_crash.log` прибрано: з вузьким `include` вони зайві (ці теки й так не потрапляють у копію), а lint вважає такий `exclude` помилкою `FullBackupContent`. Результат той самий, що був задуманий у fork.5.3.
 - Автокопія: пише upstream (`AtomicFile`, ім'я `layout-<мс>-<id>.json`). Лишилися виклик `SafeWrite.sweep` (залишки `.part`) і `autoBackups()` форка, що показує ще й тижневі копії. Ротація тепер іде окремою `rollingBackups()` (лише власні знімки), щоб тижневі копії не видалялись разом з ними.
 - `SmartCategory` тепер має `key`; для `SHOPPING` і `GOVERNMENT` форка ключі `Shopping` і `Government`.
 - `DrawerController`: свайп вкладок форка (`newTabSwipe`, плитки й екран категорії) дістав нові `holdSheet` і `putSheetBack` upstream.
 - `SupernovaPopupMenu.show`: розміщення форка (`MenuSpot`) лишилося, анімація `MenuMotion` upstream обгортає показ.
 - У меню застосунку в шухляді рядок «Додати до категорії» (рядок форка) лишився на місці, upstream цей рядок прибрав.
 - Переклади: нові й змінені рядки (22) додані в `tools/uk.txt` і `tools/ru.txt`; російські взято з власного перекладу upstream, українські свої; `values-uk` і `values-ru` згенеровані наново.
-- `generateLocaleConfig` вимкнено (`app/build.gradle.kts`): upstream генерує список мов, а маніфест форка вже називає власний `xml/locales_config.xml` (en, uk, ru); разом вони ламають збірку.
+- Список мов для налаштувань Android тепер генерує upstream (`generateLocaleConfig`), власний `xml/locales_config.xml` форка й атрибут `localeConfig` у маніфесті прибрано (разом вони ламають збірку, а lint вимагає всі мови). У `AppLanguage` upstream додано `uk`. Екран вибору мови форка лишився з трьома мовами (en, uk, ru).
 - v0.3.2: вирівнювання сусідньої вкладки під час свайпу тепер робить upstream (`bindPeekHeader`, #464); власний `expectedTabHeaderPx` форка прибрано, `fork/tabs/TabHeader.GAP_DP` лишився для `DrawerSortBars`.
 - v0.3.2 додав у налаштування «Мова» (`app_language`) і окремі рядки сітки для альбомної орієнтації; переклади (6 рядків) додані в `tools/uk.txt` і `tools/ru.txt`.
