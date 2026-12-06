@@ -161,6 +161,14 @@ object StylePickerSheet {
 
         fun onPick(spec: ColorSpec, fromCustom: Boolean = false) {
             setActiveSpec(spec)
+            // Fork: the first colour picked for the Home screen is half see-through, not solid. Solid hid the
+            // wallpaper, so a new wallpaper looked as if it had not been set; the slider goes to 100% for that.
+            val homeSurface = surfaceId == SurfaceId.HOME && slot == Slot.SURFACE
+            if (homeSurface && style.alpha == null && !spec.isDefault) {
+                style = style.copy(alpha = HOME_PICK_ALPHA_PERCENT / FULL_OPACITY.toFloat())
+                binding.opacitySeek.progress = HOME_PICK_ALPHA_PERCENT
+                binding.opacityValue.text = context.getString(R.string.opacity_percent, HOME_PICK_ALPHA_PERCENT)
+            }
             if (fromCustom) {
                 // The strip resolves the copy, so it can run ahead of the save.
                 config = config.with(surfaceId, style)
@@ -484,6 +492,7 @@ object StylePickerSheet {
     private const val SWATCH_DP = 40
     private const val CONTRAST_STEP = 5
     private const val FULL_OPACITY = 100
+    private const val HOME_PICK_ALPHA_PERCENT = 50 // Fork
     private const val ALPHA_SHIFT = 24
     private const val ALPHA_MAX = 255
 }
