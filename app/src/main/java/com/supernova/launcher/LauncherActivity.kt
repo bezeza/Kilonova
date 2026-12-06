@@ -471,6 +471,8 @@ class LauncherActivity :
     private var wallpaperZoomValue = 0f
     // Some OEM wallpaper services throw; stop calling after the first failure.
     private var wallpaperZoomBroken = false
+    // Fork: the drawer is open, so its sheet is under the status bar (applySystemChrome).
+    private var drawerBarsOpen = false
 
     // Shortcuts picked from the add sheet, placed on the page in view.
     private val shortcutPlacer = com.supernova.launcher.ui.ShortcutPlacer(this) { viewModel }
@@ -1605,6 +1607,8 @@ class LauncherActivity :
         drawer.onFolderTouched = folderPopup::onFolderTouched
         drawer.onOpenStateChanged = { open ->
             animateWallpaperZoom(if (open) 1f else 0f)
+            drawerBarsOpen = open // Fork
+            applySystemChrome(viewModel.state.value.prefs) // Fork
         }
     }
 
@@ -2101,7 +2105,17 @@ class LauncherActivity :
     // Status bar visibility/icon tint, nav bar transparency and rotation
     // (Part E). Guarded so repeat emissions don't touch the window.
     private fun applySystemChrome(prefs: LauncherPrefs) {
-        val lightBars = com.supernova.launcher.ui.SystemBarIcons.lightStatusBar(this, prefs)
+        val homeLightBars = com.supernova.launcher.ui.SystemBarIcons.lightStatusBar(this, prefs)
+        // Fork: an open drawer is a sheet under the bar, so its colour decides the icons (fork/chrome).
+        val lightBars = if (drawerBarsOpen) {
+            com.supernova.launcher.fork.chrome.DrawerBars.lightIcons(
+                com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
+                    .of(com.supernova.launcher.ui.theme.SurfaceId.DRAWER).surface,
+                homeLightBars
+            )
+        } else {
+            homeLightBars
+        }
         val lightNav = com.supernova.launcher.ui.SystemBarIcons.lightNavBar(this, prefs)
         val key = listOf(
             prefs.hideStatusBar, lightBars, lightNav, prefs.transparentNav,
