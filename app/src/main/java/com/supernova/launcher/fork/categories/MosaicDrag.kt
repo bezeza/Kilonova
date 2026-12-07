@@ -1,5 +1,6 @@
 package com.supernova.launcher.fork.categories
 
+import android.animation.Animator
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -7,6 +8,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import androidx.recyclerview.widget.RecyclerView
 import kotlin.math.hypot
 
@@ -91,6 +93,9 @@ internal class MosaicDrag(
     }
     private var lastRawX = 0f
     private var lastRawY = 0f
+
+    // The tiles still settling from the last drop: one taken again must not be shrunk under the finger.
+    private var landings: List<Animator> = emptyList()
 
     val isDragging: Boolean get() = dragging
 
@@ -284,6 +289,8 @@ internal class MosaicDrag(
         val view = armed ?: return
         host.dragStarted()
         dragging = true
+        landings.forEach { it.end() }
+        landings = emptyList()
         start = host.placed()
         shown = null
         lastCell = null
@@ -301,6 +308,7 @@ internal class MosaicDrag(
         }
         (listOf(view) + followers.map { it.first }).forEach { lift(it) }
         recycler.parent?.requestDisallowInterceptTouchEvent(true)
+        recycler.viewTreeObserver.addOnPreDrawListener(underFinger)
         follow(e.rawX, e.rawY)
     }
 
@@ -314,15 +322,33 @@ internal class MosaicDrag(
         val x = rawX - at[0]
         val y = rawY - at[1]
         fingerY = y
-        view.translationX = x - grabX - view.left
-        view.translationY = y - grabY - view.top
-        followers.forEach { (other, dx, dy) ->
-            other.translationX = x - grabX + dx - other.left
-            other.translationY = y - grabY + dy - other.top
-        }
+        hang(view, x - grabX, y - grabY)
         previewAt(x - grabX, y - grabY)
         recycler.removeCallbacks(scroller)
         if (y < edgeZone || y > recycler.height - edgeZone) recycler.postOnAnimation(scroller)
+    }
+
+    // The tile (and the rest of a block) drawn with its top left corner at ([left], [top]) of the list, wherever
+    // the list has laid it out.
+    private fun hang(view: View, left: Float, top: Float) {
+        view.translationX = left - view.left
+        view.translationY = top - view.top
+        followers.forEach { (other, dx, dy) ->
+            other.translationX = left + dx - other.left
+            other.translationY = top + dy - other.top
+        }
+    }
+
+    // The preview lays the tile out in another cell while the finger rests: before that is drawn, it is put back
+    // under the finger.
+    private val underFinger = ViewTreeObserver.OnPreDrawListener {
+        val view = armed
+        if (dragging && view != null) {
+            val at = IntArray(2)
+            recycler.getLocationOnScreen(at)
+            hang(view, lastRawX - at[0] - grabX, lastRawY - at[1] - grabY)
+        }
+        true
     }
 
     // The tile's top left corner is at ([left], [top]) of the list: the cell it is over, a little inside, decides
@@ -353,10 +379,12 @@ internal class MosaicDrag(
             return
         }
         recycler.removeCallbacks(scroller)
-        (listOfNotNull(armed) + followers.map { it.first }).forEach { view ->
+        recycler.viewTreeObserver.removeOnPreDrawListener(underFinger)
+        landings = (listOfNotNull(armed) + followers.map { it.first }).map { view ->
             hold(view, false)
-            view.animate().translationX(0f).translationY(0f).translationZ(0f).alpha(1f).scaleX(1f).scaleY(1f)
+            view.animate().translationX(0f).translationY(0f)
                 .setDuration(Jelly.landingMs(view.context)).setInterpolator(Jelly.landing()).start()
+            Jelly.settle(view)
         }
         followers = emptyList()
         val cells = shown
