@@ -30,6 +30,8 @@ internal object Jelly {
 
     fun landing() = OvershootInterpolator(LAND_TENSION)
 
+    fun enabled(context: Context): Boolean = landingMs(context) > 0L
+
     private fun press(view: View, pressed: Boolean, depth: Float) {
         val ms = duration(view.context, if (pressed) IN_MS else OUT_MS)
         val scale = if (pressed && ms > 0L) depth else 1f
