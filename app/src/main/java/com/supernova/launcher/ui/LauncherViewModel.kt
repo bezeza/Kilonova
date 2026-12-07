@@ -992,7 +992,8 @@ class LauncherViewModel(
         val prefs = state.value.prefs
         val page = state.value.currentPage
         val tiles = com.supernova.launcher.fork.categories.HomeTiles
-        val tile = tiles.tile(java.util.UUID.randomUUID().toString(), group.id, group.name)
+        val id = java.util.UUID.randomUUID().toString()
+        val tile = tiles.tile(id, group.id, group.name, prefs.categoriesOptions)
         fun added(model: com.supernova.launcher.data.LauncherModel) =
             tiles.added(model, tile, prefs.gridCols, prefs.gridRows, page)
         val shown = com.supernova.launcher.data.WorkspaceGeometry
