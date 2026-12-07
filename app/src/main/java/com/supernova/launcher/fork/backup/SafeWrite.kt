@@ -13,6 +13,15 @@ internal object SafeWrite {
         folder.listFiles()?.filter { it.name.endsWith(".part") }?.forEach { it.delete() }
     }
 
+    // For a file that has to be written under its own name: [remove] it where [write] fails. The failure of the
+    // write is the one passed on, whether or not the file would go.
+    fun orRemove(remove: () -> Unit, write: () -> Unit) {
+        runCatching(write).onFailure { failure ->
+            runCatching(remove).onFailure(failure::addSuppressed)
+            throw failure
+        }
+    }
+
     fun text(target: File, contents: String) {
         val part = File(target.parentFile, "${target.name}.part")
         try {

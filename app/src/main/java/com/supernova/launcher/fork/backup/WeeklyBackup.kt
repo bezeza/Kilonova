@@ -43,13 +43,12 @@ internal object WeeklyBackup {
         }
     }
 
-    // Whole or not at all: written aside, then renamed into place.
+    // Whole or not at all, as the other automatic backups are written.
     private fun writeLocal(context: Context, now: Long, text: String) {
         val dir = File(context.filesDir, LOCAL_DIR).apply { mkdirs() }
         val name = WeeklyPlan.localName(now)
-        val part = File(dir, "$name.part")
-        part.writeText(text)
-        check(part.renameTo(File(dir, name))) { "the copy did not move into place" }
+        SafeWrite.sweep(dir)
+        SafeWrite.text(File(dir, name), text)
         WeeklyPlan.surplusLocal(dir.list().orEmpty().toList(), name).forEach { File(dir, it).delete() }
     }
 }
