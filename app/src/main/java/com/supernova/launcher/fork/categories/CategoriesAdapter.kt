@@ -262,11 +262,7 @@ internal class CategoriesAdapter(
         (holder as? Arrangeable)?.applyEditing(editing)
     }
 
-    override fun onViewDetachedFromWindow(holder: RecyclerView.ViewHolder) {
-        (holder as? Arrangeable)?.applyEditing(false)
-    }
-
-    // A tile that shakes and takes drags while the tiles are arranged.
+    // A tile that takes drags while the tiles are arranged.
     private interface Arrangeable {
         fun applyEditing(on: Boolean)
     }
@@ -350,8 +346,6 @@ internal class CategoriesAdapter(
     }
 
     private inner class TileHolder(private val cell: TileCell) : RecyclerView.ViewHolder(cell.view), Arrangeable {
-        private val wobble = Wobble(itemView)
-
         init {
             itemView.layoutParams = RecyclerView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -365,7 +359,6 @@ internal class CategoriesAdapter(
 
         override fun applyEditing(on: Boolean) {
             cell.setEditing(on)
-            if (on) wobble.start() else wobble.stop()
         }
     }
 

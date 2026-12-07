@@ -357,11 +357,17 @@ internal class MosaicDrag(
             view.animate().translationX(0f).translationY(0f).translationZ(0f).alpha(1f).scaleX(1f).scaleY(1f)
                 .setDuration(Jelly.landingMs(view.context)).setInterpolator(Jelly.landing()).start()
         }
+        if (commit) (listOfNotNull(armed) + followers.map { it.first }).forEach(::spark)
         followers = emptyList()
         val cells = shown
         dragging = false
         if (commit && cells != null) host.commit(cells) else host.preview(null)
         disarm()
+    }
+
+    // A tile's card is the first thing in its cell; the other rows of the list have none.
+    private fun spark(cell: View) {
+        ((cell as? ViewGroup)?.getChildAt(0) as? EditableCard)?.spark()
     }
 
     // A tile lifted off the list under the finger.

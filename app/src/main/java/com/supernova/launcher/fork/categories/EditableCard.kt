@@ -24,7 +24,17 @@ internal abstract class EditableCard(context: Context) : ViewGroup(context) {
         if (changed) Jelly.tile(this, pressed)
     }
 
+    private val look = ArrangeLook(this)
+
     var editing = false
+        set(value) {
+            if (field == value) return
+            field = value
+            look.show(value)
+        }
+
+    // The tile was just dropped.
+    fun spark() = look.spark()
 
     var onEditTap: () -> Unit = {}
 
