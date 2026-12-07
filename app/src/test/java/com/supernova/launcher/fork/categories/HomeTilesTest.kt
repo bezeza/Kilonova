@@ -41,6 +41,17 @@ class HomeTilesTest {
     }
 
     @Test
+    fun aNewTileHasTheLayoutOfTheDrawersTile() {
+        val options = """{"work":{"large":6},"games":{"large":0},"mail":{"large":3}}"""
+        fun large(category: String) = HomeTiles.tile("new", category, "x", options).tileLarge
+
+        assertEquals(CategoryOptions.ONE_AND_FIVE, large("work"))
+        assertEquals(0, large("games"))
+        assertNull(large("mail"))
+        assertNull(large("never set up"))
+    }
+
+    @Test
     fun aFullPageSendsTheTileToANewOne() {
         val full = (0 until 4).flatMap { x -> (0 until 4).map { y -> app("a$x$y", x, y) } }
         val result = add(LauncherModel(items = full))!!

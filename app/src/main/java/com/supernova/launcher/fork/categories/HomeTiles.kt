@@ -116,15 +116,18 @@ internal object HomeTiles {
             .sortedByDescending { (w, h) -> w * h }
     }
 
-    // A tile of the category, not yet in a place.
-    fun tile(itemId: String, categoryId: String, label: String): LauncherItem = LauncherItem(
+    // A tile of the category, not yet in a place, with the layout the drawer's tile of it has ([options] is the
+    // drawer's preference). The default is not written, so that a thin tile still has no large icons.
+    fun tile(itemId: String, categoryId: String, label: String, options: String = ""): LauncherItem = LauncherItem(
         id = itemId,
         itemType = ItemType.FOLDER,
         container = ContainerType.WORKSPACE,
         spanX = SPAN,
         spanY = SPAN,
         label = label,
-        categoryId = categoryId
+        categoryId = categoryId,
+        tileLarge = CategoryOptionsStore.decode(options)[categoryId]?.large
+            ?.takeIf { it != CategoryOptions.LARGE_DEFAULT }
     )
 
     // [current] with [tile] added: on the page asked for, else the first page with room, else a new page after the
