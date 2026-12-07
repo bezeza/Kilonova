@@ -354,8 +354,9 @@ internal class MosaicDrag(
         }
         recycler.removeCallbacks(scroller)
         (listOfNotNull(armed) + followers.map { it.first }).forEach { view ->
+            hold(view, false)
             view.animate().translationX(0f).translationY(0f).translationZ(0f).alpha(1f).scaleX(1f).scaleY(1f)
-                .setDuration(SETTLE_MS).start()
+                .setDuration(Jelly.landingMs(view.context)).setInterpolator(Jelly.landing()).start()
         }
         followers = emptyList()
         val cells = shown
@@ -364,8 +365,14 @@ internal class MosaicDrag(
         disarm()
     }
 
+    // A tile's card is the first thing in its cell; the other rows of the list have none.
+    private fun hold(cell: View, held: Boolean) {
+        ((cell as? ViewGroup)?.getChildAt(0) as? EditableCard)?.hold(held)
+    }
+
     // A tile lifted off the list under the finger.
     private fun lift(view: View) {
+        hold(view, true)
         view.translationZ = LIFT_DP * recycler.resources.displayMetrics.density
         view.alpha = LIFTED_ALPHA
         view.scaleX = LIFTED_SCALE
@@ -396,6 +403,5 @@ internal class MosaicDrag(
         const val LIFT_DP = 12f
         const val LIFTED_ALPHA = 0.92f
         const val LIFTED_SCALE = 1.04f
-        const val SETTLE_MS = 120L
     }
 }

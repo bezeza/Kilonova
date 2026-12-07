@@ -20,9 +20,16 @@ import com.supernova.launcher.data.LaunchableApp
 // the image views and nothing else.
 internal class CategoryTileCard(context: Context) : EditableCard(context) {
 
-    private val corner = View(context)
+    // A press on the corner is a press on the tile.
+    private val corner = object : View(context) {
+        override fun setPressed(pressed: Boolean) {
+            val changed = pressed != isPressed
+            super.setPressed(pressed)
+            if (changed) Jelly.tile(this@CategoryTileCard, pressed)
+        }
+    }
     // More are made for a layout that asks for them (a tall home tile's).
-    private val large = MutableList(CategoryLayout.LARGE_MAX) { ImageView(context) }
+    private val large: MutableList<ImageView> = MutableList(CategoryLayout.LARGE_MAX) { JellyIcon(context) }
     private val mini = List(CategoryLayout.MINI_MAX) { ImageView(context) }
     private val shape = GradientDrawable()
     private var slots: List<TileSlots.Slot> = TileSlots.normal(CategoryLayout.LARGE_SLOTS)
@@ -70,7 +77,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         if (layout === slots) return
         slots = layout
         while (large.size < TileSlots.largeCount(layout)) {
-            val view = ImageView(context).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
+            val view = JellyIcon(context).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
             large.add(view)
             addView(view, indexOfChild(corner))
         }
@@ -90,6 +97,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
 
     fun setColors(card: Int, text: Int) {
         shape.setColor(card)
+        edgeColor(text)
         empty.setTextColor(text)
         name.setTextColor(text)
     }
