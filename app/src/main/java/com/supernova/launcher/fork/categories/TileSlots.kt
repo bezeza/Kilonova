@@ -28,7 +28,7 @@ internal object TileSlots {
     // The layout a tile of these options has.
     fun of(options: CategoryOptions): List<Slot> = when (options.size) {
         CategorySize.SMALL -> small()
-        CategorySize.NORMAL -> normal(minOf(options.large, CategoryLayout.LARGE_SLOTS))
+        CategorySize.NORMAL -> normal(CategoryOptions.normalLayout(options.large))
         CategorySize.WIDE -> double()
         CategorySize.STRIP -> strip(CategoryOptions.stripCount(options.large))
         CategorySize.LARGE -> big()
@@ -36,14 +36,29 @@ internal object TileSlots {
         CategorySize.HALF -> half()
     }
 
-    // [large] 3 / 2 / 1 / 0 large icons, the rest of the card small icons.
+    // [large] 3 / 2 / 1 / 0 large icons, the rest of the card small icons; or one and five.
     fun normal(large: Int): List<Slot> = when (large) {
         0 -> grid(THIRD, GRID_THREE, large = false)
         1 -> listOf(Slot(0f, 0f, HALF, true)) + miniCells(skip = { x, y -> x < LARGE_CELLS && y < LARGE_CELLS })
         2 -> listOf(Slot(0f, 0f, HALF, true), Slot(HALF, 0f, HALF, true)) +
             miniCells(skip = { _, y -> y < LARGE_CELLS })
+        CategoryOptions.ONE_AND_FIVE -> oneAndFive()
         else -> listOf(Slot(0f, 0f, HALF, true), Slot(HALF, 0f, HALF, true), Slot(0f, HALF, HALF, true)) +
             miniCells(skip = { x, y -> !(x >= LARGE_CELLS && y >= LARGE_CELLS) })
+    }
+
+    // A grid of three by three: one icon of two by two cells, four cells beside and under it that launch too, and
+    // the last cell a corner of four small icons.
+    private fun oneAndFive(): List<Slot> = buildList {
+        add(Slot(0f, 0f, GRID_TWO * THIRD, true))
+        for (row in 0 until GRID_TWO) add(Slot(GRID_TWO * THIRD, row * THIRD, THIRD, true))
+        for (column in 0 until GRID_TWO) add(Slot(column * THIRD, GRID_TWO * THIRD, THIRD, true))
+        val small = THIRD / GRID_TWO
+        for (y in 0 until GRID_TWO) {
+            for (x in 0 until GRID_TWO) {
+                add(Slot(GRID_TWO * THIRD + x * small, GRID_TWO * THIRD + y * small, small, false))
+            }
+        }
     }
 
     // A double tile is two tiles' width and one's height, in units of its height: two rows of four cells of a

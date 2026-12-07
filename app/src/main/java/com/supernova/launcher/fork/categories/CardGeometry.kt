@@ -41,7 +41,8 @@ internal class CardGeometry(private val slots: () -> List<TileSlots.Slot>, priva
         val ref = reference(width, height)
         val left = left(width, height) + (corner.minOf { it.x } * ref).toInt()
         val top = top(width, height) + (corner.minOf { it.y } * ref).toInt()
-        val cell = (slots().first { it.large }.size * ref).toInt()
+        // The smallest of the launching cells, so the target does not cover a small one beside a large one.
+        val cell = (slots().filter { it.large }.minOf { it.size } * ref).toInt()
         return TileGeometry.cornerTarget(left, top, width, height, cell)
     }
 

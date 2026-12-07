@@ -39,6 +39,7 @@
     <string name="fork_size_small">Малая (1×1)</string>
     <string name="fork_large_icons">Большие иконки: %1$s</string>
     <string name="fork_large_none">нет, все малые</string>
+    <string name="fork_large_one_five">1 + 5</string>
     <string name="fork_add_apps">Добавить приложения</string>
     <string name="fork_home_page">Страница категорий</string>
     <string name="fork_home_page_summary">Последняя страница рабочего стола показывает плитки категорий</string>
@@ -75,6 +76,7 @@
     <string name="fork_menu_large_1">Больших значков: 1</string>
     <string name="fork_menu_large_2">Больших значков: 2</string>
     <string name="fork_menu_large_3">Больших значков: 3</string>
+    <string name="fork_menu_one_five">1 большой + 5 малых</string>
     <string name="fork_menu_strip_4">Значков в полосе: 4</string>
     <string name="fork_menu_strip_5">Значков в полосе: 5</string>
     <string name="fork_about">О форке</string>

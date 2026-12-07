@@ -197,4 +197,43 @@ class TileSlotsTest {
         (layouts + listOf(TileSlots.double(), TileSlots.tall(), TileSlots.big()))
             .forEach { assertEquals(0f, TileSlots.nameShare(it), eps) }
     }
+
+    @Test
+    fun oneAndFiveHasOneBigIconFourThatLaunchAndACorner() {
+        val slots = TileSlots.of(CategoryOptions(large = CategoryOptions.ONE_AND_FIVE))
+        assertEquals(5, TileSlots.largeCount(slots))
+        assertEquals(4, TileSlots.miniCount(slots))
+        assertEquals(2f / 3f, slots.first().size, eps)
+        assertTrue(slots.drop(1).take(4).all { it.large && it.size == 1f / 3f })
+        assertEquals(1f, TileSlots.contentWidth(slots), eps)
+        assertTrue(inside(slots))
+        assertTrue(noOverlap(slots))
+    }
+
+    @Test
+    fun oneAndFiveIsKeptAndAStripReadsItAsFour() {
+        val options = mapOf("a" to CategoryOptions(large = CategoryOptions.ONE_AND_FIVE))
+        val back = CategoryOptionsStore.decode(CategoryOptionsStore.encode(options))
+        assertEquals(CategoryOptions.ONE_AND_FIVE, back.getValue("a").large)
+        assertEquals(4, CategoryOptions.stripCount(CategoryOptions.ONE_AND_FIVE))
+    }
+
+    @Test
+    fun theCornerOfOneAndFiveReachesByItsSmallCells() {
+        val slots = TileSlots.normal(CategoryOptions.ONE_AND_FIVE)
+        val geometry = CardGeometry({ slots }, { 0 })
+        val side = 1000
+        val ref = geometry.reference(side, side)
+        val corner = geometry.cornerTarget(side, side)!!
+        val start = geometry.left(side, side) + (ref * 2f / 3f).toInt()
+        assertEquals(start - (ref / 3 * TileGeometry.CORNER_REACH).toInt(), corner.left)
+    }
+
+    @Test
+    fun oneAndFiveOnATallerHomeCardStaysThreeByThree() {
+        val options = CategoryOptions(large = CategoryOptions.ONE_AND_FIVE)
+        assertEquals(null, HomeSlots.grid(options, 2, 400, 580))
+        assertEquals(4 to 5, HomeSlots.grid(CategoryOptions(), 2, 400, 580))
+        assertEquals(4 to 5, HomeSlots.grid(options, 2, 400, 580, own = true))
+    }
 }

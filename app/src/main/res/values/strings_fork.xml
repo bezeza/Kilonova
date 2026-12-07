@@ -39,6 +39,7 @@
     <string name="fork_size_small">Small (1×1)</string>
     <string name="fork_large_icons">Large icons: %1$s</string>
     <string name="fork_large_none">none, all small</string>
+    <string name="fork_large_one_five">1 + 5</string>
     <string name="fork_add_apps">Add apps</string>
     <string name="fork_home_page">Categories page</string>
     <string name="fork_home_page_summary">The last page of the home screen shows the category tiles</string>
@@ -76,6 +77,7 @@
     <string name="fork_menu_large_1">Large icons: 1</string>
     <string name="fork_menu_large_2">Large icons: 2</string>
     <string name="fork_menu_large_3">Large icons: 3</string>
+    <string name="fork_menu_one_five">1 large + 5 small</string>
     <string name="fork_menu_strip_4">Icons in the strip: 4</string>
     <string name="fork_menu_strip_5">Icons in the strip: 5</string>
     <string name="fork_about">About the fork</string>
