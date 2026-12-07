@@ -35,6 +35,8 @@ import com.supernova.launcher.search.AppSearchProvider
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import androidx.lifecycle.viewModelScope
 import com.supernova.launcher.fork.ForkHooks
+import com.supernova.launcher.fork.drawer.DrawerHeight
+import com.supernova.launcher.fork.drawer.DrawerHeightFit
 import com.supernova.launcher.fork.categories.CategoriesActions
 import com.supernova.launcher.fork.categories.CategoriesController
 import com.supernova.launcher.fork.categories.CategoriesData
@@ -168,6 +170,12 @@ class DrawerController(
             state = BottomSheetBehavior.STATE_HIDDEN
             peekHeight = 0
         }
+
+    // Fork: "Drawer height"; a tap on the screen left above a short drawer closes it.
+    private val drawerHeight by lazy {
+        binding.drawerScrim.setOnClickListener { if (isVisible) hide() }
+        DrawerHeight(binding.drawerSheet) { applyInsetPadding() }
+    }
 
     // Fires as the sheet starts to open or close, a swipe's close included
     // (and again as a swipe's settles); the activity drives the wallpaper
@@ -884,7 +892,10 @@ class DrawerController(
         val sidePad = context.dp(prefs.drawerPaddingH)
         val (topPad, bottomPad) = placeTabsInPadding(context.dp(prefs.drawerPaddingV))
         val sheet = binding.drawerSheet
-        binding.drawerSheet.setPadding(barInsets.left, barInsets.top + liftedRow, barInsets.right, keyboardInset)
+        // Fork: a short drawer needs no room for the status bar. A lifted search row takes the whole screen.
+        val heightPercent = if (searchRowLifted) DrawerHeightFit.FULL else prefs.drawerHeight
+        val top = drawerHeight.top(heightPercent, keyboardHeight, barInsets.top)
+        binding.drawerSheet.setPadding(barInsets.left, top + liftedRow, barInsets.right, keyboardInset)
         // The results pad past a keyboard that covers them (the field at the
         // top): a list that nearly fit couldn't be dragged, so the drag that
         // drops the keyboard never came and its last rows stayed under it
@@ -1533,7 +1544,7 @@ class DrawerController(
     // The laid-out height, or the parent's before the sheet's first layout
     // (it starts GONE, and a GONE child is never measured).
     private fun sheetHeight(): Float {
-        val height = binding.drawerSheet.height
+        val height = drawerHeight.now() // Fork: was drawerSheet.height
         return (if (height > 0) height else binding.root.height).coerceAtLeast(1).toFloat()
     }
 
@@ -3065,7 +3076,7 @@ class DrawerController(
     private fun applyStyle(prefs: LauncherPrefs) {
         val key = listOf(
             prefs.drawerStyle, prefs.drawerColumns, prefs.drawerRows,
-            prefs.categoriesSearchBottom, // Fork
+            prefs.categoriesSearchBottom, prefs.drawerHeight, // Fork
             prefs.drawerColumnsLand, prefs.drawerRowsLand,
             prefs.drawerBgOpacity,
             prefs.drawerFastScroller, prefs.drawerBgColor,
@@ -3684,7 +3695,8 @@ class DrawerController(
         val content = measured?.get(0) ?: 0
         val compact = measured?.get(1) ?: 0
         // A portrait count standing in for landscape keeps the floor.
-        val floored = isLandscape() && !landRowsSet(prefs)
+        // Fork: so does a short drawer, which would squash the rows set for a full one.
+        val floored = isLandscape() && !landRowsSet(prefs) || prefs.drawerHeight < DrawerHeightFit.FULL
         val rowHeight = if (measured == null) 0 else DrawerTileFit.rowHeight(height, rows, compact, floored)
         if (rowHeight == adapter.tileHeightPx && content == adapter.tileContentPx &&
             compact == adapter.tileCompactPx
@@ -3740,9 +3752,10 @@ class DrawerController(
         // The pager's bottom padding keeps the navigation bar's strip.
         val fits = ((pager.height - pager.paddingTop - pager.paddingBottom) / rowHeight).coerceAtLeast(2)
         if (landRowsSet(prefs)) return minOf(prefs.drawerRowsLand, fits)
+        val short = prefs.drawerHeight < DrawerHeightFit.FULL // Fork: only the rows a short drawer holds
         return prefs.drawerRows.takeIf { it > 0 }
-            ?.let { if (isLandscape()) minOf(it, fits) else it }
-            ?: fits.coerceAtLeast(3)
+            ?.let { if (isLandscape() || short) minOf(it, fits) else it }
+            ?: if (short) fits else fits.coerceAtLeast(3)
     }
 
 
