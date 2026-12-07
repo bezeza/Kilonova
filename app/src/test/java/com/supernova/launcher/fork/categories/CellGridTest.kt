@@ -116,8 +116,18 @@ class CellGridTest {
         assertEquals(CellGrid.drop(sizes, "a", 0, 0), CellSwap.drop(sizes, "a", 0, 0))
         val two = listOf(p("a", 0, 0, 2, 2), p("b", 2, 0, 2, 2), p("c", 0, 2, 2, 2))
         assertEquals(CellGrid.drop(two, "c", 1, 0), CellSwap.drop(two, "c", 1, 0))
-        val corner = listOf(p("a", 0, 0, 2, 2), p("b", 2, 4, 2, 2))
-        assertEquals(CellGrid.drop(corner, "b", 1, 1), CellSwap.drop(corner, "b", 1, 1))
+        val corner = listOf(p("a", 0, 4, 2, 2), p("b", 2, 0, 2, 2))
+        assertEquals(CellGrid.drop(corner, "b", 1, 3), CellSwap.drop(corner, "b", 1, 3))
+    }
+
+    @Test
+    fun aTileLiftedBetweenTwoDoesNotThrowThemFarDown() {
+        val items = listOf(p("a", 0, 0, 2, 2), p("b", 2, 0, 2, 2), p("c", 1, 2, 2, 2))
+        for (row in 0..1) {
+            val out = CellSwap.drop(items, "c", 1, row)
+            assertEquals(listOf(0, 2, 2), listOf("c", "a", "b").map { id -> out.first { it.id == id }.row })
+            noOverlaps(out)
+        }
     }
 
     @Test

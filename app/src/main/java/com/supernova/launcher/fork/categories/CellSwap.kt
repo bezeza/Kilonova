@@ -6,11 +6,12 @@ internal object CellSwap {
 
     fun drop(items: List<Placed>, id: String, col: Int, row: Int, columns: Int = CellGrid.COLUMNS): List<Placed> {
         val tile = items.firstOrNull { it.id == id } ?: return items
-        val at = tile.copy(col = col.coerceIn(0, columns - tile.w), row = row.coerceAtLeast(0))
+        val over = tile.copy(col = col.coerceIn(0, columns - tile.w), row = row.coerceAtLeast(0))
+        val at = over.copy(row = level(items, over))
         val other = items.singleOrNull { it.id != id && CellGrid.overlaps(at, it) }
             ?.takeIf { it.w == tile.w && it.h == tile.h && covered(at, it) * 2 >= tile.w * tile.h }
         return if (other == null) {
-            CellGrid.drop(items, id, col, row, columns)
+            CellGrid.drop(items, id, col, at.row, columns)
         } else {
             items.map {
                 when (it.id) {
@@ -19,6 +20,19 @@ internal object CellSwap {
                     else -> it
                 }
             }.sortedWith(compareBy({ it.row }, { it.col }))
+        }
+    }
+
+    // The row for a tile held at [at] across the lower part of one that starts higher: that one's own row while
+    // half of it or more is covered, else the row under it. In between, it would be thrown below the held tile and
+    // come back on the next step.
+    private fun level(items: List<Placed>, at: Placed): Int {
+        val above = items.filter { it.id != at.id && it.row < at.row && CellGrid.overlaps(at, it) }
+            .minByOrNull { it.row }
+        return when {
+            above == null -> at.row
+            (at.row - above.row) * 2 > above.h -> above.bottom
+            else -> above.row
         }
     }
 
