@@ -45,6 +45,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.supernova.launcher.fork.drawer.DrawerHeightFit
 import com.supernova.launcher.fork.dock.DockSpread
 import com.supernova.launcher.fork.tabs.DrawerTabLabels
 import com.supernova.launcher.fork.tabs.DrawerTabRows
@@ -2107,7 +2108,8 @@ class LauncherActivity :
     private fun applySystemChrome(prefs: LauncherPrefs) {
         val homeLightBars = com.supernova.launcher.ui.SystemBarIcons.lightStatusBar(this, prefs)
         // Fork: an open drawer is a sheet under the bar, so its colour decides the icons (fork/chrome).
-        val lightBars = if (drawerBarsOpen) {
+        // Fork: a short drawer stays below the status bar, and leaves its icons be.
+        val lightBars = if (drawerBarsOpen && prefs.drawerHeight >= DrawerHeightFit.FULL) {
             com.supernova.launcher.fork.chrome.DrawerBars.lightIcons(
                 com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
                     .of(com.supernova.launcher.ui.theme.SurfaceId.DRAWER).surface,
