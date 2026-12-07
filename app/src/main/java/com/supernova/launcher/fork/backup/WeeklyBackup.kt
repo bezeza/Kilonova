@@ -2,6 +2,7 @@ package com.supernova.launcher.fork.backup
 
 import android.content.Context
 import androidx.core.net.toUri
+import com.supernova.launcher.runLogged
 import com.supernova.launcher.ui.LauncherViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -32,9 +33,11 @@ internal object WeeklyBackup {
         if (loaded.model.items.isEmpty()) return@withLock
         val text = viewModel.exportBackup()
         withContext(Dispatchers.IO) {
-            if (local) runCatching { writeLocal(context, now, text) }.onSuccess { state.lastLocal = now }
+            if (local) {
+                runLogged("write weekly backup") { writeLocal(context, now, text) }.onSuccess { state.lastLocal = now }
+            }
             if (folder != null) {
-                val written = runCatching {
+                val written = runLogged("write backup to folder") {
                     BackupFolder(context.contentResolver, folder.toUri()).add(WeeklyPlan.folderName(now), text)
                 }
                 state.folderFailed = written.isFailure
@@ -43,13 +46,12 @@ internal object WeeklyBackup {
         }
     }
 
-    // Whole or not at all: written aside, then renamed into place.
+    // Whole or not at all, as the other automatic backups are written.
     private fun writeLocal(context: Context, now: Long, text: String) {
         val dir = File(context.filesDir, LOCAL_DIR).apply { mkdirs() }
         val name = WeeklyPlan.localName(now)
-        val part = File(dir, "$name.part")
-        part.writeText(text)
-        check(part.renameTo(File(dir, name))) { "the copy did not move into place" }
+        SafeWrite.sweep(dir)
+        SafeWrite.text(File(dir, name), text)
         WeeklyPlan.surplusLocal(dir.list().orEmpty().toList(), name).forEach { File(dir, it).delete() }
     }
 }

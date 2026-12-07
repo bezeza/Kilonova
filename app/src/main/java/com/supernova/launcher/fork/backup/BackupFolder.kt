@@ -23,8 +23,11 @@ internal class BackupFolder(private val resolver: ContentResolver, private val t
     fun add(name: String, text: String) {
         val file = DocumentsContract.createDocument(resolver, root, MIME, name)
             ?: throw IOException("the folder made no file")
-        val stream = resolver.openOutputStream(file, "wt") ?: throw IOException("the file did not open")
-        stream.use { it.write(text.toByteArray()) }
+        // The folder takes no rename that can be counted on, so a copy that failed is taken away again.
+        SafeWrite.orRemove(remove = { DocumentsContract.deleteDocument(resolver, file) }) {
+            val stream = resolver.openOutputStream(file, "wt") ?: throw IOException("the file did not open")
+            stream.use { it.write(text.toByteArray()) }
+        }
         val files = list()
         WeeklyPlan.surplusInFolder(files.keys.toList(), name).forEach { old ->
             // A copy that will not go is no reason to call the new one failed.
