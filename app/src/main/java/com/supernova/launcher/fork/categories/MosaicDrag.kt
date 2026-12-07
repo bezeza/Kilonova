@@ -362,7 +362,8 @@ internal class MosaicDrag(
                     CellSwap.drop(start, id, cell.first, cell.second, lm.spanCount)
                 }
                 shown = cells
-                host.preview(cells)
+                val held = (listOfNotNull(armed) + followers.map { it.first }).toSet()
+                TileGlide.move(recycler, held) { host.preview(cells) }
             }
         }
     }
