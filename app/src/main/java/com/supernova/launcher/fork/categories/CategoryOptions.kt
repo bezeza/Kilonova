@@ -45,7 +45,7 @@ data class CategoryOptions(
     // Off the tiles; the apps stay in search.
     val hidden: Boolean = false,
     val size: CategorySize = CategorySize.NORMAL,
-    // How many large icons a normal tile has: 3, 1 or 0 (all small).
+    // How many large icons a normal tile has: 3, 2, 1 or 0 (all small), or [CategoryOptions.ONE_AND_FIVE].
     val large: Int = LARGE_DEFAULT,
     // The cell the tile was put in, the top left one of its footprint; null while it was never put anywhere, and
     // the tile then stands where the order of the folders puts it.
@@ -59,17 +59,25 @@ data class CategoryOptions(
     companion object {
         const val LARGE_DEFAULT = 3
 
-        // What a normal tile has: 3, 2, 1 or no large icons. A strip has 4 or 5 (STRIP_CHOICES), kept in the same
-        // field: a normal tile reads 4 and 5 as 3, a strip reads anything under 5 as 4.
-        val LARGE_CHOICES = listOf(3, 2, 1, 0)
-        val STRIP_CHOICES = listOf(4, 5)
-        private const val MOST = 5
+        // One large icon with five cells round it, in a grid of three by three. Not a count: the next free number
+        // of the field, so an older build reads it as the default.
+        const val ONE_AND_FIVE = 6
 
-        // Anything but 0 to 5 is the default.
+        // What a normal tile has: 3, 2, 1 or no large icons, or one and five. A strip has 4 or 5 (STRIP_CHOICES), kept
+        // in the same field: a normal tile reads 4 and 5 as 3, a strip reads anything but 5 as 4.
+        val LARGE_CHOICES = listOf(ONE_AND_FIVE, 3, 2, 1, 0)
+        val STRIP_CHOICES = listOf(4, 5)
+        private const val MOST = ONE_AND_FIVE
+
+        // The layout a normal tile has for the stored [value].
+        fun normalLayout(value: Int): Int =
+            if (value == ONE_AND_FIVE) value else minOf(value, CategoryLayout.LARGE_SLOTS)
+
+        // Anything but 0 to 6 is the default.
         fun largeOrDefault(value: Int): Int = if (value in 0..MOST) value else LARGE_DEFAULT
 
         // The large icons a strip has: five if five were chosen, else four.
-        fun stripCount(value: Int): Int = if (value >= MOST) MOST else STRIP_CHOICES.first()
+        fun stripCount(value: Int): Int = if (value == STRIP_CHOICES.last()) value else STRIP_CHOICES.first()
     }
 }
 

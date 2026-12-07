@@ -23,7 +23,9 @@ internal object HomeSlots {
     // about its own shape (or smaller), which then keeps the drawer's layout. A small tile always does; one of its
     // [own] cells has no shape in the drawer and always takes the grid.
     fun grid(options: CategoryOptions, spanX: Int, width: Int, height: Int, own: Boolean = false): Pair<Int, Int>? {
-        if (options.size == CategorySize.SMALL || width <= 0) return null
+        // One and five is that picture or nothing: on a taller card of a drawer size it stays three by three, centred.
+        val fixed = !own && options.size == CategorySize.NORMAL && options.large == CategoryOptions.ONE_AND_FIVE
+        if (options.size == CategorySize.SMALL || width <= 0 || fixed) return null
         val taller = own || height.toFloat() / width > ownShape(options) * TALLER
         val cols = spanX * PER_CELL
         val rows = (cols * height.toFloat() / width + SLACK).toInt()
@@ -56,7 +58,10 @@ internal object HomeSlots {
     // The large icons a size asks for.
     fun largeAsked(options: CategoryOptions): Int = when (options.size) {
         CategorySize.SMALL -> 0
-        CategorySize.NORMAL -> minOf(options.large, CategoryLayout.LARGE_SLOTS)
+        // A tile of its own cells with one and five: one icon of two by two, and every other cell launches.
+        CategorySize.NORMAL ->
+            if (options.large == CategoryOptions.ONE_AND_FIVE) 1
+            else minOf(options.large, CategoryLayout.LARGE_SLOTS)
         CategorySize.HALF -> BIG
         CategorySize.STRIP -> CategoryOptions.stripCount(options.large)
         CategorySize.WIDE, CategorySize.TALL -> SEVEN

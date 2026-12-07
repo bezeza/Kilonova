@@ -97,8 +97,11 @@ internal object CategoryOptionsDialog {
         }
     )
 
-    private fun largeLabel(context: Context, count: Int): String =
-        if (count == 0) context.getString(R.string.fork_large_none) else count.toString()
+    private fun largeLabel(context: Context, count: Int): String = when (count) {
+        0 -> context.getString(R.string.fork_large_none)
+        CategoryOptions.ONE_AND_FIVE -> context.getString(R.string.fork_large_one_five)
+        else -> count.toString()
+    }
 
     private fun sortLabel(context: Context, sort: CategorySort): String = context.getString(
         when (sort) {
