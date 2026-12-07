@@ -33,8 +33,16 @@ internal abstract class EditableCard(context: Context) : ViewGroup(context) {
             look.show(value)
         }
 
+    // The tile is under the finger.
+    fun hold(held: Boolean) {
+        look.held = held
+    }
+
     // The tile was just dropped.
     fun spark() = look.spark()
+
+    // Another tile's drop reaches this one after [after] ms.
+    fun ripple(after: Long) = look.ripple(after)
 
     var onEditTap: () -> Unit = {}
 
