@@ -2,7 +2,7 @@ package com.supernova.launcher.ui
 
 import android.view.View
 import android.widget.SeekBar
-import java.util.WeakHashMap
+import com.supernova.launcher.R
 
 // The minus and plus beside a bar. A tap takes one step; held, it keeps
 // stepping at a steady rate once the press has outlasted the long-press
@@ -19,13 +19,14 @@ object Steppers {
     // only waits for the finger.
     private const val IDLE_MS = 150L
 
-    private val repeats = WeakHashMap<View, Repeat>()
-
     // step() moves the value and says whether it could: false (the end of its
     // range) stops the stepping.
     fun hold(button: View, step: () -> Boolean, settle: () -> Unit = {}) {
         val repeat = Repeat(button, step, settle)
-        repeats.put(button, repeat)?.cancel()
+        // Fork: kept on the button, so it goes when the button goes. In a map
+        // here, the repeat held its own key and every closed screen with it.
+        drop(button)
+        button.setTag(R.id.fork_tag_stepper_repeat, repeat)
         button.setOnClickListener { if (step()) settle() }
         button.setOnLongClickListener {
             // Taking the long press is what keeps the click from firing once
@@ -53,10 +54,16 @@ object Steppers {
     // A stepper that only taps (a settings row waiting on another one): any
     // repeat wired before is dropped.
     fun tap(button: View, onTap: () -> Unit) {
-        repeats.remove(button)?.cancel()
+        drop(button)
         button.setOnClickListener { onTap() }
         button.setOnLongClickListener(null)
         button.isLongClickable = false
+    }
+
+    // Fork: stops and forgets the repeat wired to a button before.
+    private fun drop(button: View) {
+        (button.getTag(R.id.fork_tag_stepper_repeat) as? Repeat)?.cancel()
+        button.setTag(R.id.fork_tag_stepper_repeat, null)
     }
 
     private class Repeat(

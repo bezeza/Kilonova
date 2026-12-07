@@ -2,4 +2,5 @@
 <resources>
     <!-- The window's home tile corner: the arc offered and the drag of it (fork/categories/HomeTileCorner). -->
     <item name="fork_tag_tile_corner" type="id" />
+    <item name="fork_tag_stepper_repeat" type="id" />
 </resources>
