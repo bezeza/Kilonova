@@ -6,10 +6,10 @@
 
 **🇺🇦 [Українською](#-українською) · 🇷🇺 [По-русски](#-по-русски) · 🇬🇧 [In English](#-in-english)**
 
-<img src="docs/screenshots/hero.png" alt="Kilonova: tiles of every size, block drag, big icons" width="100%">
+<img src="docs/screenshots/hero.png" alt="Kilonova: tiles of every size on the home screen and in the app drawer" width="100%">
 
 ### Меню застосунків, яке складаєш сам, як мозаїку
-**Категорії-плитки 7 розмірів · тягни блок з чотирьох · «Часті» · UA / RU / EN**
+**Плитки 7 розмірів · міняй місцями одним рухом · «Часті» · UA / RU / EN**
 
 > 🧩 Не список і не папки. Дошка, де кожна категорія займає стільки місця, скільки заслужила.
 > 🔒 Без реклами, без трекерів, **без дозволу на інтернет**. Відкритий код.
@@ -20,9 +20,9 @@
 
 <sub>F-Droid: власне сховище Kilonova, не головний каталог · own repository, not the main catalogue</sub>
 
-<img src="docs/screenshots/1-mosaic.png" width="23%" alt="Category tiles in different sizes"> <img src="docs/screenshots/5-home-tiles.png" width="23%" alt="Tiles on the home screen"> <img src="docs/screenshots/2-tile-menu.png" width="23%" alt="A tile's menu: seven sizes"> <img src="docs/screenshots/3-open-category.png" width="23%" alt="An open category">
+<img src="docs/screenshots/1-mosaic.png" width="23%" alt="Category tiles in different sizes"> <img src="docs/screenshots/5-home-tiles.png" width="23%" alt="Tiles on the home screen"> <img src="docs/screenshots/2-tile-menu.png" width="23%" alt="A tile's menu: seven sizes and five icon layouts"> <img src="docs/screenshots/3-open-category.png" width="23%" alt="An open category">
 
-*Мозаїка плиток · плитки на робочому столі · сім розмірів · відкрита категорія*
+*Мозаїка плиток · плитки на робочому столі · розміри й вигляди · відкрита категорія*
 
 **No ads. No tracking. Open source.** AGPL-3.0 · Telegram **[@Bezeza](https://t.me/Bezeza)** · 💛 **[Monobank jar](https://send.monobank.ua/jar/8Hqt4ZL4oD)** · **[USDT TRC-20](https://bezeza.github.io/Kilonova/donate.html)**
 
@@ -32,21 +32,34 @@
 
 ## 🇺🇦 Українською
 
-Це форк чудового лаунчера [Supernova](https://github.com/tanujnotes/Supernova) (база: **v0.3.0**). Я зробив з меню застосунків те, чого мені не вистачало: **категорії-плитки, які можна розкласти як мозаїку**, як на твоїй особистій дошці, а не нудний список.
+Це форк чудового лаунчера [Supernova](https://github.com/tanujnotes/Supernova) (база: **v0.3.2**). Я зробив з меню застосунків те, чого мені не вистачало: **категорії-плитки, які можна розкласти як мозаїку**, як на твоїй особистій дошці, а не нудний список.
 
-### ✨ Що тут нового
-- 🧩 **Мозаїка плиток.** Сітка з 4 колонок, кожна плитка у своїй клітинці. **7 розмірів:** 1×1, півплитка 2×1, 2×2, висока 2×4, широка 4×2, смуга 4×1 і величезна 4×4.
-- 🖐 **Тягни як хочеш.** Довге натискання відкриває меню з розмірами, тягни плитку в будь-яке місце, а сусіди зсуваються самі. **Чотири малі плитки квадратом їдуть разом, як одна велика.** «Ущільнити» прибирає дірки.
-- 🔥 **Нещодавно встановлені** у трьох розмірах: 4×1, 2×2, 4×2.
-- ⭐ **Часті.** Найбільша плитка (4×4) з застосунками, які ти відкриваєш найчастіше. Місця іконок стабільні, склад оновлюється раз на добу, а будь-який застосунок можна прибрати з «Частих» довгим тапом (і повернути через «Скинути приховані»). Усе лише на телефоні, без фонових служб. Вмикається в налаштуваннях шухляди.
-- 📌 **Плитки категорій на робочому столі.** Будь-який розмір від 1×1 до всього столу: тягни за кут або вибери «На весь стіл». Нову категорію можна зробити прямо зі столу.
-- 🧭 **«Куди покласти?»** На щойно встановленому застосунку в «Нещодавно встановлених» є значок «+»: додати на стіл або в категорії, або створити нову.
-- ➕ **«Додати в категорію…»** у меню застосунка: галочки замість «перенеси в папку», застосунок може бути в кількох категоріях.
-- 🎨 **«Змінити стиль»** нагорі вкладки «Стиль»: майстер першого запуску без пошуку в бекапі.
-- 📐 **Відкрита категорія більше не «дрібна».** Налаштування «Колонки в категорії»: **Авто** (≤ 9 застосунків це 3 великі колонки, 10–16 це 4), як у меню, 3, 4 або 5. Мало застосунків? Блок просто стає по центру.
-- 🎯 **Великі іконки без загадок.** Режим вибору видно: яскрава смуга «Оберіть велику іконку 1 з 3», рамка й номер на обраних, повторний тап знімає вибір.
-- 🏠 **Сторінка категорій на робочому столі**, 20 значків категорій, пошук, що розуміє «не ту розкладку» (*вайбер* знайде Viber).
-- 🌍 **Українська й російська мови** з коробки.
+### ✨ Що вже зроблено
+
+> 👉 Щоб увімкнути: **Налаштування → Меню застосунків → стиль «Категорії»**.
+
+**🧩 Плитки, які складаєш під себе**
+- **Сім розмірів**, від крихітної 1×1 до величезної 4×4. Головне робиш великим, решту малим.
+- **П'ять виглядів звичайної плитки**: усі значки малі, 1, 2 чи 3 великі, або **1 велика + 5 малих**.
+- **Тягни куди хочеш.** Накрив плитку такого самого розміру, і вони помінялись місцями. Інакше сусіди плавно дають дорогу.
+- **Чотири малі плитки квадратом** їдуть разом, як одна велика.
+- Плитки пружно відгукуються на дотик, а «**Прибрати проміжки**» складає дошку без дірок.
+- Не любиш сірі картки? Увімкни **плитки без підкладки**.
+
+**🏠 Не лише в меню застосунків**
+- **Плитки категорій на робочому столі**: тягни за кут від 1×1 до всього столу, вигляд з меню зберігається.
+- **Сторінка категорій** поряд з головним екраном.
+
+**⚡ Менше шукати**
+- **Часті**: застосунки, які ти відкриваєш найчастіше. Значки не стрибають, склад оновлюється раз на добу, зайве можна прибрати. Вмикається там само, в налаштуваннях меню.
+- **Нещодавно встановлені** зі значком «+»: одразу поклади новинку на стіл чи в категорію.
+- **«Додати в категорію…»**: один застосунок може бути в кількох категоріях.
+- Пошук прощає **не ту розкладку**: *вайбер* знайде Viber.
+
+**🛡 Спокійно**
+- **Копії налаштувань** у застосунку й раз на тиждень у вибрану теку.
+- Усе лишається на телефоні: **дозволу на інтернет немає**.
+- **Українська й російська** з коробки.
 
 ### 🆓 Шукаєш заміну Nova Launcher?
 У Nova ці функції позначені «Prime» (платні), у Kilonova вони безкоштовні:
@@ -82,21 +95,34 @@
 
 ## 🇷🇺 По-русски
 
-Это форк отличного лаунчера [Supernova](https://github.com/tanujnotes/Supernova) (база: **v0.3.0**). Я сделал из меню приложений то, чего мне не хватало: **категории-плитки, которые можно разложить мозаикой**, как на личной доске, а не скучный список.
+Это форк отличного лаунчера [Supernova](https://github.com/tanujnotes/Supernova) (база: **v0.3.2**). Я сделал из меню приложений то, чего мне не хватало: **категории-плитки, которые можно разложить мозаикой**, как на личной доске, а не скучный список.
 
-### ✨ Что нового
-- 🧩 **Мозаика плиток.** Сетка из 4 колонок, у каждой плитки своя клетка. **7 размеров:** 1×1, полуплитка 2×1, 2×2, высокая 2×4, широкая 4×2, полоса 4×1 и огромная 4×4.
-- 🖐 **Тащи как хочешь.** Долгое нажатие открывает меню с размерами, тащи плитку куда угодно, а соседи сдвигаются сами. **Четыре маленькие плитки квадратом едут вместе, как одна большая.** «Уплотнить» убирает дырки.
-- 🔥 **Недавно установленные** в трёх размерах: 4×1, 2×2, 4×2.
-- ⭐ **Частые.** Самая большая плитка (4×4) с приложениями, которые вы открываете чаще всего. Места иконок стабильны, состав обновляется раз в сутки, а любое приложение можно убрать из «Частых» долгим нажатием (и вернуть через «Сбросить скрытые»). Всё только на телефоне, без фоновых служб. Включается в настройках меню приложений.
-- 📌 **Плитки категорий на рабочем столе.** Любой размер от 1×1 до всего стола: тяните за угол или выберите «На весь стол». Новую категорию можно сделать прямо со стола.
-- 🧭 **«Куда положить?»** На только что установленном приложении в «Недавно установленных» есть значок «+»: добавить на стол или в категории, либо создать новую.
-- ➕ **«Добавить в категорию…»** в меню приложения: галочки вместо «перенеси в папку», приложение может быть в нескольких категориях.
-- 🎨 **«Изменить стиль»** вверху вкладки «Стиль»: мастер первого запуска без поиска в бэкапе.
-- 📐 **Открытая категория больше не «мелкая».** Настройка «Колонки в категории»: **Авто** (≤ 9 приложений это 3 крупные колонки, 10–16 это 4), как в меню, 3, 4 или 5. Приложений мало? Блок просто встаёт по центру.
-- 🎯 **Большие иконки без загадок.** Режим выбора виден: яркая полоса «Выберите большую иконку 1 из 3», рамка и номер на выбранных, повторное нажатие снимает выбор.
-- 🏠 **Страница категорий на рабочем столе**, 20 значков категорий, поиск, который понимает «не ту раскладку» (*вайбер* найдёт Viber).
-- 🌍 **Украинский и русский языки** из коробки.
+### ✨ Что уже сделано
+
+> 👉 Чтобы включить: **Настройки → Меню приложений → стиль «Категории»**.
+
+**🧩 Плитки, которые складываешь под себя**
+- **Семь размеров**, от крошечной 1×1 до огромной 4×4. Главное делаешь большим, остальное маленьким.
+- **Пять видов обычной плитки**: все значки маленькие, 1, 2 или 3 больших, либо **1 большая + 5 малых**.
+- **Тащи куда хочешь.** Накрыл плитку такого же размера, и они поменялись местами. Иначе соседи плавно уступают дорогу.
+- **Четыре маленькие плитки квадратом** едут вместе, как одна большая.
+- Плитки упруго отзываются на касание, а «**Убрать промежутки**» собирает доску без дыр.
+- Не нравятся серые карточки? Включи **плитки без подложки**.
+
+**🏠 Не только в меню приложений**
+- **Плитки категорий на рабочем столе**: тяни за угол от 1×1 до всего стола, вид из меню сохраняется.
+- **Страница категорий** рядом с главным экраном.
+
+**⚡ Меньше искать**
+- **Частые**: приложения, которые ты открываешь чаще всего. Значки не прыгают, состав обновляется раз в сутки, лишнее можно убрать. Включается там же, в настройках меню.
+- **Недавно установленные** со значком «+»: сразу положи новинку на стол или в категорию.
+- **«Добавить в категорию…»**: одно приложение может быть в нескольких категориях.
+- Поиск прощает **не ту раскладку**: *вайбер* найдёт Viber.
+
+**🛡 Спокойно**
+- **Копии настроек** в приложении и раз в неделю в выбранную папку.
+- Всё остаётся на телефоне: **разрешения на интернет нет**.
+- **Украинский и русский** из коробки.
 
 ### 🆓 Ищешь замену Nova Launcher?
 В Nova эти функции помечены «Prime» (платные), в Kilonova они бесплатны:
@@ -132,21 +158,34 @@
 
 ## 🇬🇧 In English
 
-A fork of the wonderful [Supernova](https://github.com/tanujnotes/Supernova) launcher (based on **v0.3.0**). I turned the app drawer into what I always missed: **category tiles you can lay out as a mosaic**, like your own board, instead of a boring list.
+A fork of the wonderful [Supernova](https://github.com/tanujnotes/Supernova) launcher (based on **v0.3.2**). I turned the app drawer into what I always missed: **category tiles you can lay out as a mosaic**, like your own board, instead of a boring list.
 
-### ✨ What's new
-- 🧩 **A mosaic of tiles.** A 4-column grid, every tile in its own cell. **7 sizes:** 1×1, half 2×1, 2×2, tall 2×4, wide 4×2, strip 4×1 and a huge 4×4.
-- 🖐 **Drag it your way.** A long press opens a menu with the sizes, drag a tile anywhere and its neighbours make way. **Four small tiles in a square move together as one big one.** "Compact" closes the gaps.
-- 🔥 **Recently installed** in three sizes: 4×1, 2×2, 4×2.
-- ⭐ **Frequent.** The biggest tile (4×4) with the apps you open most. Icon places stay put, the list is worked out once a day, any app can be taken off with a long-press (and brought back with "Reset hidden"). All on the phone, no background services. Turn it on in the drawer settings.
-- 📌 **Category tiles on the home screen.** Any size from 1×1 to the whole screen: drag the corner or pick "Fill the screen". A new category can be made right there.
-- 🧭 **"Where to put it?"** A freshly installed app in "Recently installed" carries a "+" badge: add it to the home screen or to categories, or start a new category.
-- ➕ **"Add to category…"** in an app's menu: ticks instead of "move to folder", an app can sit in several categories.
-- 🎨 **"Change style"** at the top of the Style tab: the first-run wizard without digging through Backup.
-- 📐 **An open category is no longer tiny.** The "Columns in a category" setting: **Auto** (≤ 9 apps get 3 big columns, 10–16 get 4), like the menu, 3, 4 or 5. Only a few apps? The block simply centres itself.
-- 🎯 **Large icons, no guessing.** The picking mode shows itself: a bright "Choose large icon 1 of 3" bar, a frame and a number on the chosen apps, a second tap takes one back.
-- 🏠 **A categories page on the home screen**, 20 category glyphs, search that understands the wrong keyboard layout (*вайбер* finds Viber).
-- 🌍 **Ukrainian and Russian** out of the box.
+### ✨ What's done so far
+
+> 👉 To switch it on: **Settings → App drawer → “Categories” style**.
+
+**🧩 Tiles you shape your own way**
+- **Seven sizes**, from a tiny 1×1 to a huge 4×4. Make what matters big, keep the rest small.
+- **Five looks for a normal tile**: all small icons, 1, 2 or 3 large ones, or **1 large + 5 small**.
+- **Drag it anywhere.** Drop a tile onto one of the same size and they swap. Otherwise the neighbours glide out of the way.
+- **Four small tiles in a square** move together as one big one.
+- Tiles spring back under your finger, and "**Close gaps**" tidies the board.
+- Not a fan of grey cards? Turn on **tiles without a plate**.
+
+**🏠 Not only in the app drawer**
+- **Category tiles on the home screen**: drag the corner from 1×1 to the whole screen; the look you chose comes along.
+- **A categories page** next to the home screen.
+
+**⚡ Less searching**
+- **Frequent**: the apps you open most. Icons stay put, the list updates once a day, anything can be taken off. Switch it on in the same drawer settings.
+- **Recently installed** with a "+" badge: put a new app on the home screen or into a category right away.
+- **"Add to category…"**: one app can live in several categories.
+- Search forgives the **wrong keyboard layout**: *вайбер* finds Viber.
+
+**🛡 Peace of mind**
+- **Settings backups** in the app, plus a weekly copy to a folder you choose.
+- Everything stays on the phone: **no internet permission**.
+- **Ukrainian and Russian** out of the box.
 
 ### 🆓 Looking for a Nova Launcher alternative?
 Nova marks these as “Prime” (paid); in Kilonova they are free:
