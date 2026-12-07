@@ -24,10 +24,19 @@ internal object TileGlide {
         recycler.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
             override fun onPreDraw(): Boolean {
                 recycler.viewTreeObserver.removeOnPreDrawListener(this)
-                seen.forEach { (view, x, y) -> glide(view, x - view.left, y - view.top) }
+                seen.forEach { (view, x, y) ->
+                    // One laid out off the screen is given back to the list as it should be used again: unmoved.
+                    if (view.parent === recycler) glide(view, x - view.left, y - view.top) else settle(view)
+                }
                 return true
             }
         })
+    }
+
+    private fun settle(view: View) {
+        view.animate().cancel()
+        view.translationX = 0f
+        view.translationY = 0f
     }
 
     private fun glide(view: View, dx: Float, dy: Float) {
