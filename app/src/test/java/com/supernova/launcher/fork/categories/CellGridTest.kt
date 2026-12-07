@@ -99,6 +99,28 @@ class CellGridTest {
     }
 
     @Test
+    fun aTileDraggedOntoOneOfItsSizeChangesPlacesWithIt() {
+        val items = listOf(p("a", 0, 0, 2, 2), p("b", 2, 0, 2, 2), p("c", 0, 2, 2, 2))
+        for ((col, row) in listOf(0 to 0, 0 to 1)) {
+            val out = CellSwap.drop(items, "c", col, row)
+            assertEquals(p("c", 0, 0, 2, 2), out.first { it.id == "c" })
+            assertEquals(p("a", 0, 2, 2, 2), out.first { it.id == "a" })
+            assertEquals(p("b", 2, 0, 2, 2), out.first { it.id == "b" })
+            noOverlaps(out)
+        }
+    }
+
+    @Test
+    fun noSwapWithAnotherSizeOrTwoTilesOrACorner() {
+        val sizes = listOf(p("w", 0, 0, 4, 2), p("a", 0, 2, 2, 2))
+        assertEquals(CellGrid.drop(sizes, "a", 0, 0), CellSwap.drop(sizes, "a", 0, 0))
+        val two = listOf(p("a", 0, 0, 2, 2), p("b", 2, 0, 2, 2), p("c", 0, 2, 2, 2))
+        assertEquals(CellGrid.drop(two, "c", 1, 0), CellSwap.drop(two, "c", 1, 0))
+        val corner = listOf(p("a", 0, 0, 2, 2), p("b", 2, 4, 2, 2))
+        assertEquals(CellGrid.drop(corner, "b", 1, 1), CellSwap.drop(corner, "b", 1, 1))
+    }
+
+    @Test
     fun aDroppedTileIsKeptInsideTheGrid() {
         val items = listOf(p("a", 0, 0, 2, 2))
         assertEquals(2, CellGrid.drop(items, "a", 3, 0).first().col)

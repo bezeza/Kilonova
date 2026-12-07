@@ -339,7 +339,7 @@ internal class MosaicDrag(
                 val cells = if (group.size > 1 && from != null) {
                     CellGrid.dropGroup(start, group, cell.first - from.first, cell.second - from.second, lm.spanCount)
                 } else {
-                    CellGrid.drop(start, id, cell.first, cell.second, lm.spanCount)
+                    CellSwap.drop(start, id, cell.first, cell.second, lm.spanCount)
                 }
                 shown = cells
                 host.preview(cells)
