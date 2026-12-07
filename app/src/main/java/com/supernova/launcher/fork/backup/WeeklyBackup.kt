@@ -2,6 +2,7 @@ package com.supernova.launcher.fork.backup
 
 import android.content.Context
 import androidx.core.net.toUri
+import com.supernova.launcher.runLogged
 import com.supernova.launcher.ui.LauncherViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -32,9 +33,11 @@ internal object WeeklyBackup {
         if (loaded.model.items.isEmpty()) return@withLock
         val text = viewModel.exportBackup()
         withContext(Dispatchers.IO) {
-            if (local) runCatching { writeLocal(context, now, text) }.onSuccess { state.lastLocal = now }
+            if (local) {
+                runLogged("write weekly backup") { writeLocal(context, now, text) }.onSuccess { state.lastLocal = now }
+            }
             if (folder != null) {
-                val written = runCatching {
+                val written = runLogged("write backup to folder") {
                     BackupFolder(context.contentResolver, folder.toUri()).add(WeeklyPlan.folderName(now), text)
                 }
                 state.folderFailed = written.isFailure

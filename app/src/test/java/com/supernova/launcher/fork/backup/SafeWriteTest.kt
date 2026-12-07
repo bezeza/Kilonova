@@ -51,11 +51,21 @@ class SafeWriteTest {
     }
 
     @Test
-    fun aRemovalThatFailsKeepsTheReasonOfTheWrite() {
-        val result = runCatching {
-            SafeWrite.orRemove(remove = { throw IOException("will not go") }) { throw IOException("full") }
-        }
-        assertEquals("full", result.exceptionOrNull()?.message)
+    fun aRemovalThatThrowsKeepsTheReasonOfTheWrite() {
+        val failure = runCatching {
+            SafeWrite.orRemove(remove = { throw IOException("gone away") }) { throw IOException("full") }
+        }.exceptionOrNull()
+        assertEquals("full", failure?.message)
+        assertEquals(listOf("gone away"), failure?.suppressed?.map { it.message })
+    }
+
+    @Test
+    fun aRemovalThatIsRefusedIsNotedOnTheFailure() {
+        val failure = runCatching {
+            SafeWrite.orRemove(remove = { false }) { throw IOException("full") }
+        }.exceptionOrNull()
+        assertEquals("full", failure?.message)
+        assertEquals(1, failure?.suppressed?.size)
     }
 
     @Test
