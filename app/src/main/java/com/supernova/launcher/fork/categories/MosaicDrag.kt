@@ -355,7 +355,7 @@ internal class MosaicDrag(
         recycler.removeCallbacks(scroller)
         (listOfNotNull(armed) + followers.map { it.first }).forEach { view ->
             view.animate().translationX(0f).translationY(0f).translationZ(0f).alpha(1f).scaleX(1f).scaleY(1f)
-                .setDuration(SETTLE_MS).start()
+                .setDuration(Jelly.landingMs(view.context)).setInterpolator(Jelly.landing()).start()
         }
         followers = emptyList()
         val cells = shown
@@ -396,6 +396,5 @@ internal class MosaicDrag(
         const val LIFT_DP = 12f
         const val LIFTED_ALPHA = 0.92f
         const val LIFTED_SCALE = 1.04f
-        const val SETTLE_MS = 120L
     }
 }

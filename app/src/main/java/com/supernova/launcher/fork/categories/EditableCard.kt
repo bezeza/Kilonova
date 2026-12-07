@@ -17,6 +17,13 @@ internal abstract class EditableCard(context: Context) : ViewGroup(context) {
     private var tracking = false
     private var moved = false
 
+    // The card gives under the finger ([Jelly]).
+    override fun setPressed(pressed: Boolean) {
+        val changed = pressed != isPressed
+        super.setPressed(pressed)
+        if (changed) Jelly.tile(this, pressed)
+    }
+
     var editing = false
 
     var onEditTap: () -> Unit = {}
