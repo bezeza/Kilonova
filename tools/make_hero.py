@@ -18,7 +18,7 @@ d.text((100, 70), "Your phone. Your mosaic.", font=title, fill="white")
 d.text((104, 190), "Category tiles in any size · drag a block of four · no ads, no network permission", font=sub, fill=(205, 200, 235))
 
 shots = [("1-mosaic", "Mosaic of tiles"), ("5-home-tiles", "Tiles on the home screen"),
-         ("6-home-tile-menu", "7 sizes, drag the corner"), ("3-open-category", "Big icons in a category"),
+         ("6-home-tile-menu", "7 sizes, 5 icon layouts"), ("3-open-category", "Big icons in a category"),
          ("4-pick-large-icons", "Pick the big icons")]
 pw = 400
 ph = int(pw * 1200 / 540)
