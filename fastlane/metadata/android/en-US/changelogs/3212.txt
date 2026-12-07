@@ -1,0 +1,7 @@
+Kilonova v0.3.2-fork.1
+• Based on Supernova v0.3.2
+• New tile layout: 1 large + 5 small
+• Drag a tile onto one of the same size to swap them
+• Springy, smooth tile movement
+• Add to Home keeps the tile's layout
+• Fixed: dragging glitches, home colour hiding the wallpaper, invisible status bar icons
