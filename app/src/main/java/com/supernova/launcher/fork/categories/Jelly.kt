@@ -1,5 +1,8 @@
 package com.supernova.launcher.fork.categories
 
+import android.animation.Animator
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
 import android.content.Context
 import android.view.View
 import android.view.animation.OvershootInterpolator
@@ -29,6 +32,20 @@ internal object Jelly {
     fun landingMs(context: Context): Long = duration(context, LAND_MS)
 
     fun landing() = OvershootInterpolator(LAND_TENSION)
+
+    // A dropped tile comes down to its own size. Not by view.animate(): the list's item animator (arrange mode)
+    // cancels that one, and the tile stayed big.
+    fun settle(view: View): Animator = ObjectAnimator.ofPropertyValuesHolder(
+        view,
+        PropertyValuesHolder.ofFloat(View.SCALE_X, 1f),
+        PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f),
+        PropertyValuesHolder.ofFloat(View.ALPHA, 1f),
+        PropertyValuesHolder.ofFloat(View.TRANSLATION_Z, 0f)
+    ).apply {
+        duration = landingMs(view.context)
+        interpolator = landing()
+        start()
+    }
 
     fun enabled(context: Context): Boolean = landingMs(context) > 0L
 

@@ -1,5 +1,6 @@
 package com.supernova.launcher.fork.categories
 
+import android.animation.Animator
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -92,6 +93,9 @@ internal class MosaicDrag(
     }
     private var lastRawX = 0f
     private var lastRawY = 0f
+
+    // The tiles still settling from the last drop: one taken again must not be shrunk under the finger.
+    private var landings: List<Animator> = emptyList()
 
     val isDragging: Boolean get() = dragging
 
@@ -285,6 +289,8 @@ internal class MosaicDrag(
         val view = armed ?: return
         host.dragStarted()
         dragging = true
+        landings.forEach { it.end() }
+        landings = emptyList()
         start = host.placed()
         shown = null
         lastCell = null
@@ -374,10 +380,11 @@ internal class MosaicDrag(
         }
         recycler.removeCallbacks(scroller)
         recycler.viewTreeObserver.removeOnPreDrawListener(underFinger)
-        (listOfNotNull(armed) + followers.map { it.first }).forEach { view ->
+        landings = (listOfNotNull(armed) + followers.map { it.first }).map { view ->
             hold(view, false)
-            view.animate().translationX(0f).translationY(0f).translationZ(0f).alpha(1f).scaleX(1f).scaleY(1f)
+            view.animate().translationX(0f).translationY(0f)
                 .setDuration(Jelly.landingMs(view.context)).setInterpolator(Jelly.landing()).start()
+            Jelly.settle(view)
         }
         followers = emptyList()
         val cells = shown
