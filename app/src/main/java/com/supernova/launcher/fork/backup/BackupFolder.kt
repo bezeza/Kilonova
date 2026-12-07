@@ -4,6 +4,7 @@ import android.content.ContentResolver
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
+import com.supernova.launcher.runLogged
 import java.io.IOException
 
 // The folder the user picked, through the system's document access. Throws where the folder is gone or refuses.
@@ -28,10 +29,15 @@ internal class BackupFolder(private val resolver: ContentResolver, private val t
             val stream = resolver.openOutputStream(file, "wt") ?: throw IOException("the file did not open")
             stream.use { it.write(text.toByteArray()) }
         }
-        val files = list()
-        WeeklyPlan.surplusInFolder(files.keys.toList(), name).forEach { old ->
-            // A copy that will not go is no reason to call the new one failed.
-            runCatching { DocumentsContract.deleteDocument(resolver, files.getValue(old)) }
+        // The new copy is there: neither a folder that will not list nor an old copy that will not go is a reason
+        // to call it failed, which would have it written again.
+        runLogged("list weekly backups") { list() }.onSuccess { files ->
+            WeeklyPlan.surplusInFolder(files.keys.toList(), name).forEach { old ->
+                runLogged("remove an old weekly backup") {
+                    val gone = DocumentsContract.deleteDocument(resolver, files.getValue(old))
+                    check(gone) { "the old copy would not go" }
+                }
+            }
         }
     }
 

@@ -1,5 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
+        <!-- Fork: BackupFolderTest's stand-in folder. -->
+        <uses-library android:name="android.test.mock" />
         <receiver
             android:name="com.supernova.launcher.fixture.ConfigurableWidget"
             android:exported="false">

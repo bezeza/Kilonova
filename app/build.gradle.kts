@@ -21,6 +21,7 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
+    useLibrary("android.test.mock") // Fork: BackupFolderTest's stand-in folder
     namespace = "com.supernova.launcher"
     compileSdk = 37
 
