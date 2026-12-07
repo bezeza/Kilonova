@@ -19,7 +19,16 @@ internal class TileArranger(
         rows.setEditing(true)
         onEditing(true)
         // The tiles make way for one another, but a changed tile keeps its own view: a drag is on it.
-        recycler.itemAnimator = DefaultItemAnimator().apply { supportsChangeAnimations = false }
+        // Not with the launcher's animations off, and at the pace of the rest of the mosaic.
+        val ms = Jelly.landingMs(recycler.context)
+        recycler.itemAnimator = if (ms > 0L) {
+            DefaultItemAnimator().apply {
+                supportsChangeAnimations = false
+                moveDuration = ms
+            }
+        } else {
+            null
+        }
     }
 
     // True when the tiles were being arranged: the Back that ended it is spent.
