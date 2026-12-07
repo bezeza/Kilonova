@@ -69,12 +69,11 @@ jobs:
   # The instrumented tests (app/src/androidTest) on a fresh emulator: the home
   # screen draws, the drawer and Settings open, the layout edits and backups
   # round-trip. A fresh emulator has no user data, so this is safe, unlike a
-  # phone in use. It does not block a merge yet (continue-on-error): it shows
-  # red when something broke, and becomes required once it has proven stable.
+  # phone in use. A failure here fails the run. A flaky test is to be fixed,
+  # not let through.
   ui-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
 
