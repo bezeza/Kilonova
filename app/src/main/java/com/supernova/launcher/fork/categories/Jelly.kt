@@ -11,7 +11,8 @@ import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.Motion
 
 // A tile, or an icon on it, gives under the finger and springs back; a dropped tile settles with the same little
-// spring. All of it is off with the launcher's animations, and as fast as they are set.
+// spring. All of it is off with the launcher's animations, and as fast as they are set. The mosaic's other motion
+// takes its durations here too ([arrive], [landingMs]), so that holds for it as well.
 internal object Jelly {
 
     private const val TILE_PRESSED = 0.95f
@@ -19,6 +20,8 @@ internal object Jelly {
     private const val IN_MS = 90L
     private const val OUT_MS = 260L
     private const val LAND_MS = 260L
+    private const val ARRIVE_MS = 180L
+    private const val ARRIVE_SCALE = 0.96f
 
     // How far past the end the spring goes: about a quarter of the way back for a press, a twentieth for a landing
     // (a dropped tile travels much further than a pressed one).
@@ -45,6 +48,21 @@ internal object Jelly {
         duration = landingMs(view.context)
         interpolator = landing()
         start()
+    }
+
+    // A screen, or the tiles under it, comes in: from a little smaller and from nothing. Only what comes is moved,
+    // what it replaces is gone at once, so the two are never seen through each other. With animations off it is
+    // simply there.
+    fun arrive(view: View) {
+        view.animate().cancel()
+        val ms = duration(view.context, ARRIVE_MS)
+        val from = ms > 0L
+        view.alpha = if (from) 0f else 1f
+        view.scaleX = if (from) ARRIVE_SCALE else 1f
+        view.scaleY = if (from) ARRIVE_SCALE else 1f
+        if (from) {
+            view.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(ms).setInterpolator(Motion.OUT).start()
+        }
     }
 
     fun enabled(context: Context): Boolean = landingMs(context) > 0L

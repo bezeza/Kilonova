@@ -24,9 +24,9 @@ class ScreenLook(
 
 // One category on a screen of its own, over the tiles, like a folder in App
 // Library or a category in HyperOS. The content is a [CategoryPage]; this puts
-// it over the tiles' list in the drawer's container and brings it in and out:
-// it fades and scales in, and goes away the same way. Back, the arrow and a
-// swipe to the right all return to the tiles.
+// it over the tiles' list in the drawer's container: it comes in by
+// [Jelly.arrive] and goes at once. Back, the arrow and a swipe to the right all
+// return to the tiles.
 internal class CategoryScreen(
     container: FrameLayout,
     cells: AppDrawerAdapter,
@@ -54,34 +54,20 @@ internal class CategoryScreen(
 
     val isShown: Boolean get() = root.isVisible
 
-    fun show(group: DrawerGroup, apps: List<LaunchableApp>, look: ScreenLook, animate: Boolean) {
+    fun show(group: DrawerGroup, apps: List<LaunchableApp>, look: ScreenLook) {
         page.bind(group, apps, look)
-        root.animate().cancel()
         root.visibility = View.VISIBLE
-        if (animate) {
-            root.alpha = 0f
-            root.scaleX = OPEN_SCALE
-            root.scaleY = OPEN_SCALE
-            root.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(ANIMATION_MS).start()
-        } else {
-            root.alpha = 1f
-            root.scaleX = 1f
-            root.scaleY = 1f
-        }
+        Jelly.arrive(root)
     }
 
     // New apps for the open category: the grid diffs against what it had.
     fun update(apps: List<LaunchableApp>) = page.update(apps)
 
-    fun hide(animate: Boolean) {
+    // Gone at once: it has no backdrop of its own, so fading it over the returning tiles showed both together.
+    fun hide() {
         page.release()
         root.animate().cancel()
-        if (!animate || !isShown) {
-            root.visibility = View.GONE
-            return
-        }
-        root.animate().alpha(0f).scaleX(OPEN_SCALE).scaleY(OPEN_SCALE).setDuration(ANIMATION_MS)
-            .withEndAction { root.visibility = View.GONE }.start()
+        root.visibility = View.GONE
     }
 
     fun rebind() = page.rebind()
@@ -93,9 +79,4 @@ internal class CategoryScreen(
 
     // Back while choosing stops the choosing and leaves the screen open.
     fun cancelPicking(): Boolean = page.cancelPicking()
-
-    private companion object {
-        const val ANIMATION_MS = 180L
-        const val OPEN_SCALE = 0.96f
-    }
 }

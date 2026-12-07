@@ -9,9 +9,10 @@ import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
+import com.supernova.launcher.fork.categories.Jelly
 
 // The small moving picture of a tour page: tiles with the phone's own app icons that grow, move or slide in. It is
-// drawn, not made of the launcher's views, and takes no touches. With the system's animations off it stands still.
+// drawn, not made of the launcher's views, and takes no touches. With the launcher's animations off it stands still.
 @SuppressLint("ViewConstructor") // Built in code, with what it draws.
 @Suppress("MagicNumber") // The bare numbers are places and sizes in cells of the picture.
 internal class TourDemo(
@@ -47,7 +48,8 @@ internal class TourDemo(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        animator.start()
+        // Still, it shows the end of its move: the Feed's cards would be off the picture at the start.
+        if (Jelly.enabled(context)) animator.start() else phase = 1f
     }
 
     override fun onDetachedFromWindow() {

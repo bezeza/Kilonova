@@ -428,7 +428,7 @@ class CategoriesController(
         state.open(group.id)
         openGroup = group
         showTiles()
-        screen.show(group, apps, look, animate = true)
+        screen.show(group, apps, look)
         onScreenChanged?.invoke()
     }
 
@@ -460,7 +460,8 @@ class CategoriesController(
         standalone = false
         showTiles()
         if (wasOpen) onScreenChanged?.invoke()
-        screen.hide(animate && wasOpen)
+        screen.hide()
+        if (animate && wasOpen && state.tilesShown(wanted)) Jelly.arrive(recycler)
         return wasOpen
     }
 
