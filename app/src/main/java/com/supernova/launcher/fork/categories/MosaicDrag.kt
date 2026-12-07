@@ -353,9 +353,8 @@ internal class MosaicDrag(
             return
         }
         recycler.removeCallbacks(scroller)
-        // Where the tiles were let go, before they travel to their cells.
-        land(listOfNotNull(armed) + followers.map { it.first }, commit)
         (listOfNotNull(armed) + followers.map { it.first }).forEach { view ->
+            hold(view, false)
             view.animate().translationX(0f).translationY(0f).translationZ(0f).alpha(1f).scaleX(1f).scaleY(1f)
                 .setDuration(Jelly.landingMs(view.context)).setInterpolator(Jelly.landing()).start()
         }
@@ -366,20 +365,14 @@ internal class MosaicDrag(
         disarm()
     }
 
-    private fun land(dropped: List<View>, commit: Boolean) {
-        dropped.forEach { Shockwave.cardOf(it)?.hold(false) }
-        val first = dropped.firstOrNull()
-        if (!commit || first == null) return
-        dropped.forEach { Shockwave.cardOf(it)?.spark() }
-        val x = first.left + first.translationX + first.width / 2f
-        val y = first.top + first.translationY + first.height / 2f
-        // The others have moved aside by then.
-        recycler.postDelayed({ Shockwave.burst(recycler, x, y, dropped) }, WAVE_AFTER_MS)
+    // A tile's card is the first thing in its cell; the other rows of the list have none.
+    private fun hold(cell: View, held: Boolean) {
+        ((cell as? ViewGroup)?.getChildAt(0) as? EditableCard)?.hold(held)
     }
 
     // A tile lifted off the list under the finger.
     private fun lift(view: View) {
-        Shockwave.cardOf(view)?.hold(true)
+        hold(view, true)
         view.translationZ = LIFT_DP * recycler.resources.displayMetrics.density
         view.alpha = LIFTED_ALPHA
         view.scaleX = LIFTED_SCALE
@@ -410,6 +403,5 @@ internal class MosaicDrag(
         const val LIFT_DP = 12f
         const val LIFTED_ALPHA = 0.92f
         const val LIFTED_SCALE = 1.04f
-        const val WAVE_AFTER_MS = 90L
     }
 }

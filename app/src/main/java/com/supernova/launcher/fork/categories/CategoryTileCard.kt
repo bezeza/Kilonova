@@ -97,6 +97,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
 
     fun setColors(card: Int, text: Int) {
         shape.setColor(card)
+        edgeColor(text)
         empty.setTextColor(text)
         name.setTextColor(text)
     }

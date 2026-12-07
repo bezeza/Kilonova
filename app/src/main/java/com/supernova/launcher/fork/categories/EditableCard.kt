@@ -38,11 +38,10 @@ internal abstract class EditableCard(context: Context) : ViewGroup(context) {
         look.held = held
     }
 
-    // The tile was just dropped.
-    fun spark() = look.spark()
-
-    // Another tile's drop reaches this one after [after] ms.
-    fun ripple(after: Long) = look.ripple(after)
+    // The colour of the edge the card gets while arranging.
+    protected fun edgeColor(color: Int) {
+        look.color = color
+    }
 
     var onEditTap: () -> Unit = {}
 
