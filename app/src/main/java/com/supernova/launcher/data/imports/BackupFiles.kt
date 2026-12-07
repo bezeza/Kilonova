@@ -51,11 +51,14 @@ internal object BackupFiles {
         val dir = File(context.cacheDir, "backup-import-${System.nanoTime()}")
         try {
             check(dir.mkdirs()) { "can't make room to read the file" }
-            val parts = Parts(dir)
+            val budget = com.supernova.launcher.fork.backup.UnpackBudget() // Fork: a limit for all entries together
+            val parts = Parts(dir, budget)
             ZipInputStream(stream).use { zip ->
                 generateSequence { zip.nextEntry }.forEachIndexed { index, entry ->
                     if (index >= ENTRY_LIMIT) throw UnreadableBackupException(R.string.import_too_many_files)
-                    if (!entry.isDirectory) parts.take(entry.name.substringAfterLast('/').lowercase(), zip)
+                    val name = entry.name.substringAfterLast('/').lowercase()
+                    if (!entry.isDirectory) parts.take(name, budget.counted(zip)) // Fork: counted
+                    budget.drain(zip) // Fork: what was not taken counts too
                 }
             }
             val tables = LinkedHashMap<String, List<Row>>()
@@ -68,7 +71,7 @@ internal object BackupFiles {
     }
 
     // What is kept of an archive as its entries go by.
-    private class Parts(private val dir: File) {
+    private class Parts(private val dir: File, private val budget: com.supernova.launcher.fork.backup.UnpackBudget) {
         val databases = ArrayList<File>()
         val prefs = LinkedHashMap<String, String>()
         var info: ByteArray? = null
@@ -83,7 +86,9 @@ internal object BackupFiles {
                     file.outputStream().use { copy(stream, it, DATABASE_LIMIT) }
                     databases += file
                 }
-                name.endsWith(".xml") -> prefs += PrefsXml.parse(bytes(stream, SMALL_LIMIT).toString(Charsets.UTF_8))
+                // Fork: the preference files count together.
+                name.endsWith(".xml") ->
+                    prefs += PrefsXml.parse(budget.xml(bytes(stream, SMALL_LIMIT)).toString(Charsets.UTF_8))
                 name == "info.pb" -> info = bytes(stream, SMALL_LIMIT)
                 name.endsWith(".preferences_pb") -> settings = bytes(stream, SMALL_LIMIT)
             }
