@@ -311,6 +311,7 @@ data class LauncherPrefs(
     val drawerTabOptions: String = "", // Fork
     val dockSpread: Boolean = false, // Fork
     val tilesNoPlate: Boolean = false, // Fork
+    val drawerHeight: Int = 100, // Fork: percent of the screen
     val categoriesSearchBottom: Boolean = false,
     // Smart folders the user deleted, or a fresh install left out as too big,
     // by name: regenerating on an install leaves them out. Turning Smart

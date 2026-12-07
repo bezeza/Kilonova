@@ -147,6 +147,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
 
     // The settings preview: drawables straight in, nothing tappable.
     fun showPreview(largeIcons: List<Drawable>, miniIcons: List<Drawable>) {
+        empty.visibility = GONE
         large.forEachIndexed { index, view -> view.setImageDrawable(largeIcons.getOrNull(index)) }
         mini.forEachIndexed { index, view -> view.setImageDrawable(miniIcons.getOrNull(index)) }
     }

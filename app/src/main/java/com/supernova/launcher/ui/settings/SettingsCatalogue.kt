@@ -4,6 +4,7 @@ import androidx.core.graphics.toColorInt
 import android.content.Context
 import com.supernova.launcher.R
 import com.supernova.launcher.fork.dock.DockSpreadRows
+import com.supernova.launcher.fork.drawer.DrawerHeightRows
 import com.supernova.launcher.fork.tabs.DrawerTabRows
 import com.supernova.launcher.SupernovaApp
 import com.supernova.launcher.data.IconGlass
@@ -2010,6 +2011,7 @@ object SettingsCatalogue {
             }
         )
     ).map { DockSpreadRows.addTo(DrawerTabRows.addTo(it, context, viewModel), viewModel) } // Fork
+        .map { DrawerHeightRows.addTo(it, context, viewModel) } // Fork
     }
 
     // The Style bottom tab. Theme and accent moved here from Look & feel; the
