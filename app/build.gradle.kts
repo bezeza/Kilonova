@@ -81,6 +81,13 @@ android {
     // language of res/values is named in res/resources.properties.
     androidResources {
         generateLocaleConfig = true
+        // Fork: the libraries bring texts in some 85 languages, about 0.5 MB.
+        // Keep the app's own ones (and the debug pseudo-locales); a new
+        // translation has to be listed here too (ForkLocaleFiltersTest).
+        localeFilters += listOf(
+            "en", "de", "es", "fr", "it", "pl", "pt-rBR", "ru", "uk", "zh-rCN",
+            "en-rXA", "ar-rXB"
+        )
     }
 
     // Settings > Language (AppLanguage) can switch to any language the app
