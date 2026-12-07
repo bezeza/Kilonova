@@ -159,4 +159,8 @@
     <string name="fork_tiles_no_plate">Плитки без подложки</string>
     <string name="fork_tiles_no_plate_summary">Значки лежат прямо на фоне: в меню и на рабочем столе</string>
     <string name="fork_language_refused">Телефон не дал сменить язык. Выберите его в системных настройках приложения.</string>
+    <string name="fork_drawer_height">Высота меню</string>
+    <string name="fork_drawer_height_full">На весь экран</string>
+    <string name="fork_drawer_height_three_quarters">Три четверти экрана</string>
+    <string name="fork_drawer_height_half">Пол-экрана</string>
 </resources>

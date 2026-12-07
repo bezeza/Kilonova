@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.supernova.launcher.fork.drawer.DrawerHeightFit
 import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.ui.AnimationSpeed
 import com.supernova.launcher.ui.BadgePosition
@@ -234,6 +235,7 @@ object Pref {
     val drawerTabOptions = text("drawer_tab_options") // Fork
     val dockSpread = bool("dock_spread") // Fork
     val tilesNoPlate = bool("tiles_no_plate") // Fork
+    val drawerHeight = int("drawer_height", DrawerHeightFit.HALF..DrawerHeightFit.FULL) // Fork
     val categoriesSearchBottom = bool("categories_search_bottom")
     val smartFoldersDismissed = textSet("smart_folders_dismissed")
     val drawerIconScale = float("drawer_icon_scale", ICON_SCALE_MIN..ICON_SCALE_MAX)

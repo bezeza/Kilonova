@@ -162,4 +162,8 @@
     <string name="fork_tiles_no_plate">Tiles without a plate</string>
     <string name="fork_tiles_no_plate_summary">Icons lie right on the background, in the drawer and on the home screen</string>
     <string name="fork_language_refused">The phone refused to change the language. Set it in the system settings of this app.</string>
+    <string name="fork_drawer_height">Drawer height</string>
+    <string name="fork_drawer_height_full">Full screen</string>
+    <string name="fork_drawer_height_three_quarters">Three quarters of the screen</string>
+    <string name="fork_drawer_height_half">Half of the screen</string>
 </resources>
