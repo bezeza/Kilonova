@@ -5,8 +5,7 @@ import androidx.core.content.edit
 
 // The short hints shown once, when a feature is first in front of the person.
 internal enum class Hint(val key: String) {
-    TILE_MENU("tile_menu"),
-    COLUMNS("columns")
+    TILE_MENU("tile_menu")
 }
 
 // Which hints have been seen. It is this device's own: not a launcher setting, not in the launcher's backup, and
@@ -23,9 +22,6 @@ internal class HintFlags(private val read: (String) -> Boolean, private val writ
     // The tiles' hint is for tiles that are there to be held: on screen, some of them, and not being arranged.
     fun tileMenuDue(tilesShown: Boolean, hasTiles: Boolean, arranging: Boolean): Boolean =
         tilesShown && hasTiles && !arranging && !seen(Hint.TILE_MENU)
-
-    // The columns' hint is for an open category; while large icons are being chosen the screen is the choosing's.
-    fun columnsDue(picking: Boolean): Boolean = !picking && !seen(Hint.COLUMNS)
 
     companion object {
         private const val FILE = "fork_hints"

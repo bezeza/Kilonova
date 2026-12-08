@@ -20,17 +20,10 @@ class HintFlagsTest {
     }
 
     @Test
-    fun theColumnsHintWaitsOutTheChoosing() {
-        assertFalse(flags.columnsDue(picking = true))
-        assertTrue(flags.columnsDue(picking = false))
-    }
-
-    @Test
-    fun aSeenHintIsNotToldAgainAndTheOtherStillIs() {
+    fun aSeenHintIsNotToldAgain() {
         flags.markSeen(Hint.TILE_MENU)
         flags.markSeen(Hint.TILE_MENU)
         assertEquals(listOf("tile_menu"), written)
         assertFalse(flags.tileMenuDue(tilesShown = true, hasTiles = true, arranging = false))
-        assertTrue(flags.columnsDue(picking = false))
     }
 }

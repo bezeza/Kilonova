@@ -11,12 +11,15 @@ import com.supernova.launcher.ui.AppDrawerAdapter
 
 // How the drawer's own grid is laid out, which the category's screen copies so
 // its apps sit as they do in the drawer: the column count and the grid's padding.
+@Suppress("LongParameterList") // Plain numbers of one grid, read together.
 class ScreenLook(
     val columns: Int,
     val left: Int,
     val top: Int,
     val right: Int,
     val bottom: Int,
+    // The columns setting this look was made for.
+    val setting: CategoryColumns? = null,
     // The look for another number of apps, asked when the category gains or loses some while it is open (the
     // columns follow the count); null where the look does not depend on it.
     val relook: ((Int) -> ScreenLook)? = null
@@ -34,10 +37,12 @@ internal class CategoryScreen(
     // The apps chosen as large icons, in the order chosen.
     onPicked: (List<LaunchableApp>) -> Unit,
     // The header's "+": add apps to the category.
-    onAdd: () -> Unit
+    onAdd: () -> Unit,
+    // The header's "⋮".
+    onMore: (View, List<LaunchableApp>) -> Unit
 ) {
 
-    private val page = CategoryPage(container.context, cells, onBack, onPicked, onAdd)
+    private val page = CategoryPage(container.context, cells, onBack, onPicked, onAdd, onMore)
     private val root = page.view.apply { visibility = View.GONE }
 
     // The apps' grid; the controller hangs the drawer's tab swipe on it.
@@ -76,6 +81,8 @@ internal class CategoryScreen(
 
     // True while choosing, whatever the tap was: it is the choosing's, not a launch.
     fun handleTap(app: LaunchableApp): Boolean = page.handleTap(app)
+
+    fun startPicking() = page.startPicking()
 
     // Back while choosing stops the choosing and leaves the screen open.
     fun cancelPicking(): Boolean = page.cancelPicking()

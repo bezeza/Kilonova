@@ -316,9 +316,12 @@ class CategoriesController(
     }
 
     private val state = CategoryScreenState()
-    private val screen = CategoryScreen(container, screenAdapter, { back() }, { picked ->
-        openGroup?.let { actions.edits.onPlaceLarge(it, picked) }
-    }) { openGroup?.let { actions.edits.onAddApps(it) } }
+    private val screen: CategoryScreen = CategoryScreen(
+        container, screenAdapter, { back() },
+        { picked -> openGroup?.let { actions.edits.onPlaceLarge(it, picked) } },
+        { openGroup?.let { actions.edits.onAddApps(it) } },
+        ::showScreenMenu
+    )
     // A folder of the drawer opened on a screen in another style: the tiles are not there to close it.
     private var standalone = false
     // Told when a screen opens or closes, so the drawer can hide or show its own list.
@@ -505,6 +508,16 @@ class CategoriesController(
         rows.submitList(list)
         hint.setLook(data.look.accent)
         updateHint()
+    }
+
+    // The "⋮" of the open screen. A folder opened from another style has no tile to set, nor have the Frequent
+    // category and "Other apps", which are no folders.
+    private fun showScreenMenu(view: View, apps: List<LaunchableApp>) {
+        val group = openGroup ?: return
+        val folder = !FrequentTile.isFrequent(group.id) && group.id != OTHER_APPS_ID
+        val pick = { screen.startPicking() }.takeIf { folder && apps.size > 1 }
+        val settings = { showOptions(view, group, apps) }.takeIf { folder && !standalone }
+        CategoryMenu.show(view.context, group.name, actions.edits.columns, CategoryMenuActions(pick, settings))
     }
 
     private fun showOptions(view: View, group: DrawerGroup, apps: List<LaunchableApp>) {

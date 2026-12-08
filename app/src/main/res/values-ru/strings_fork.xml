@@ -89,7 +89,6 @@
     <string name="fork_whats_new_summary">Отличия от оригинала</string>
     <string name="fork_changes">• Плитки категорий на рабочем столе: любой размер от 1×1 до всего стола, тяните за угол\n• Плитка «1 большая + 5 малых»\n• Перетащите плитку на такую же по размеру, чтобы поменять их местами\n• Новая категория прямо со стола, есть готовые\n• Долгое нажатие на приложение → Добавить в категорию…\n• Частые: плитка приложений, которые вы открываете чаще всего\n• На основе Supernova v0.3.2</string>
     <string name="fork_hint_tile_menu">Удерживайте плитку: размеры и меню</string>
-    <string name="fork_hint_columns">Количество колонок: Настройки → Меню приложений → Колонки в категории</string>
     <string name="fork_hint_ok">Понятно</string>
     <string name="fork_language_title">Выберите язык</string>
     <string name="fork_language_next">Далее</string>
@@ -163,4 +162,8 @@
     <string name="fork_drawer_height_full">На весь экран</string>
     <string name="fork_drawer_height_three_quarters">Три четверти экрана</string>
     <string name="fork_drawer_height_half">Пол-экрана</string>
+    <string name="fork_category_menu">Меню категории</string>
+    <string name="fork_category_settings">Настройки категории</string>
+    <string name="fork_columns_all">Колонки (во всех категориях)</string>
+    <string name="fork_columns_all_now">Колонки (во всех категориях): %1$s</string>
 </resources>
