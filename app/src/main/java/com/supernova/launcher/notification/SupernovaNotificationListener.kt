@@ -12,6 +12,7 @@ import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
+import com.supernova.launcher.fork.badges.ScreenOffPause
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -77,17 +78,25 @@ class SupernovaNotificationListener : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         connected = true
+        screen.start() // Fork
         handler.removeCallbacks(refreshRunnable)
         handler.post(refreshRunnable)
     }
 
     override fun onListenerDisconnected() {
         connected = false
+        screen.stop() // Fork
         handler.removeCallbacks(refreshRunnable)
         state.value = BadgeState()
         seen = emptyList()
         previews = emptyMap()
         super.onListenerDisconnected()
+    }
+
+    // Fork: a service can be destroyed without a disconnect first.
+    override fun onDestroy() {
+        screen.stop()
+        super.onDestroy()
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) = scheduleRefresh()
@@ -107,6 +116,7 @@ class SupernovaNotificationListener : NotificationListenerService() {
     // timer) took its time from the launcher's frames and touches.
     private val handler = android.os.Handler(refreshThread.looper)
     private val refreshRunnable = Runnable { refresh() }
+    private val screen = ScreenOffPause(this, ::scheduleRefresh) // Fork
 
     private fun scheduleRefresh() {
         handler.removeCallbacks(refreshRunnable)
@@ -114,6 +124,7 @@ class SupernovaNotificationListener : NotificationListenerService() {
     }
 
     private fun refresh() {
+        if (screen.isOff()) return // Fork: nobody sees badges; read when it turns on
         val active = runCatching { activeNotifications }.getOrNull() ?: return
         val ranking = runCatching { currentRanking }.getOrNull()
         val scratch = NotificationListenerService.Ranking()
