@@ -1,0 +1,7 @@
+Kilonova v0.3.2-fork.1.3
+• Notification badges on home screen category tiles
+• Folders are tighter with smaller icons or without labels
+• A switch to hide the private space
+• Circle icons show logos at the system's size
+• Less background work with the screen off (notification counters)
+• Fixed: the page stretched when a swipe-left gesture was set
