@@ -498,8 +498,12 @@ class DrawerController(
     // The header a tab's list shows when it is at most the sort strip: any
     // group tab, and the All tab without its top row. Null for no strip.
     private fun peekStrip(prefs: LauncherPrefs): View? {
-        if (!prefs.drawerSortButtons || !binding.drawerSearch.text.isNullOrBlank()) return null
-        peekSortBars.show(prefs, topRow = false, list = true)
+        // Fork: without the buttons a tab under the top bar still has the gap strip; drawn
+        // without it, the neighbour's icons stood higher than where they landed.
+        val underTabs = underTopTabs(prefs)
+        val strip = prefs.drawerSortButtons || underTabs
+        if (!strip || !binding.drawerSearch.text.isNullOrBlank()) return null
+        peekSortBars.show(prefs, topRow = false, list = true, underTabs = underTabs)
         peekSortBars.applyColors(Styles.resolve(context, prefs).of(SurfaceId.DRAWER).text)
         return peekSortBars.listBar
     }
@@ -2874,11 +2878,13 @@ class DrawerController(
         return iconSizePx to 1f
     }
 
+    // Fork: the tab bar sits above the list, which then keeps a gap under it.
+    private fun underTopTabs(prefs: LauncherPrefs): Boolean =
+        prefs.drawerTabBar == DrawerTabBar.TOP && !binding.drawerTabs.isGone
+
     private fun setFrequentRowVisible(prefs: LauncherPrefs, visible: Boolean, list: Boolean) {
         binding.drawerFrequentRow.visibility = if (visible) View.VISIBLE else View.GONE
-        // Fork: the gap under a tab bar that sits above the list.
-        val underTabs = prefs.drawerTabBar == DrawerTabBar.TOP && !binding.drawerTabs.isGone
-        sortBars.show(prefs, topRow = visible, list = list, underTabs = underTabs)
+        sortBars.show(prefs, topRow = visible, list = list, underTabs = underTopTabs(prefs)) // Fork
         headerVisible = visible || sortBars.listBar.visibility == View.VISIBLE
         placeListHeader()
     }
