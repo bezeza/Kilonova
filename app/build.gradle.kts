@@ -32,8 +32,8 @@ android {
         minSdk = 28
         targetSdk = 36
         // Fork: upstream's code times 100 plus the fork's own number; the name says both.
-        versionCode = 3213
-        versionName = "v0.3.2-fork.1.1"
+        versionCode = 3214
+        versionName = "v0.3.2-fork.1.2"
         // For app/src/androidTest (SmokeTest): read its warning before
         // running it on a phone in use.
         testInstrumentationRunner = "com.supernova.launcher.LauncherTestRunner"
