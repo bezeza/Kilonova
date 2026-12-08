@@ -5322,7 +5322,9 @@ class LauncherActivity :
             onFrequent = ::openHomeFrequent,
             onHold = hold
         )
-        tile = com.supernova.launcher.fork.categories.HomeTileView(this, viewModel, item, actions)
+        tile = com.supernova.launcher.fork.categories.HomeTileView(this, viewModel, item, actions) { icon, app ->
+            itemIcons.withBadge(icon, app.packageName, app.className, app.userSerial)
+        }
         tile.setTag(R.id.tag_item_id, item.id)
         itemMoves.attach(tile, item.id)
         return tile
