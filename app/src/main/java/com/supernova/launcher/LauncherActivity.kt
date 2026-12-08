@@ -3596,12 +3596,6 @@ class LauncherActivity :
             }
         }
         addExtraRows(menu, extras, app)
-        // Fork: Uninstall is the last row, away from Edit and Hide, so a quick tap does not remove an app.
-        if (PopupExtraRow.UNINSTALL in extras) {
-            menu.addRow(getString(R.string.uninstall), R.drawable.ic_menu_uninstall) {
-                startActivity(viewModel.appCatalog().uninstallIntent(app.packageName, app.userSerial))
-            }
-        }
 
         // A tapped shortcut opens, as from a home icon's menu (#452: it used
         // to be put on the home screen); held, it drags out onto the home
