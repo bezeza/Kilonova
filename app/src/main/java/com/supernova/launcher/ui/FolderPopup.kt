@@ -489,7 +489,7 @@ class FolderPopup(private val context: Context) {
         // automatic cell does; a smaller icon keeps the base cell for its
         // label.
         private fun cellWidthPx(context: Context, iconScale: Float): Int =
-            (context.dp(CELL_WIDTH_DP) * iconScale.coerceAtLeast(1f)).toInt()
+            (context.dp(CELL_WIDTH_DP) * iconScale.coerceAtLeast(MIN_CELL_SCALE)).toInt() // Fork
 
         // The member grid's width: a cell per column, as wide as the icon
         // size needs, held inside the screen. The settings preview draws
@@ -533,6 +533,10 @@ class FolderPopup(private val context: Context) {
         // Member tile width at the base icon size: the 48dp icon plus room
         // for a one-line 12sp label.
         private const val CELL_WIDTH_DP = 76
+
+        // Fork: smaller icons narrow the cell with them, down to this share, so
+        // the gaps between them do not grow; the label keeps the rest.
+        private const val MIN_CELL_SCALE = 0.9f
 
         // Columns a landscape folder gains over its portrait count, trading
         // the height it does not have for the width it does.
