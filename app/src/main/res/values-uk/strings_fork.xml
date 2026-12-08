@@ -166,4 +166,5 @@
     <string name="fork_category_settings">Налаштування категорії</string>
     <string name="fork_columns_all">Колонки (в усіх категоріях)</string>
     <string name="fork_columns_all_now">Колонки (в усіх категоріях): %1$s</string>
+    <string name="fork_drawer_private_space">Показувати приватний простір</string>
 </resources>

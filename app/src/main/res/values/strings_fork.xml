@@ -169,4 +169,5 @@
     <string name="fork_category_settings">Category settings</string>
     <string name="fork_columns_all">Columns (all categories)</string>
     <string name="fork_columns_all_now">Columns (all categories): %1$s</string>
+    <string name="fork_drawer_private_space">Show private space</string>
 </resources>
