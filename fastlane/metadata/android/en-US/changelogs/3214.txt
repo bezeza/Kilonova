@@ -1,0 +1,3 @@
+Kilonova v0.3.2-fork.1.2
+• Home button can now open Recent apps (needs the accessibility service)
+• Fixed: icons jumped when swiping between drawer tabs
