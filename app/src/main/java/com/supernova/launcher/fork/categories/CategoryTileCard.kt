@@ -12,6 +12,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LaunchableApp
+import kotlin.properties.Delegates
 
 // The round, translucent card of one category, square: its large icons (a tap
 // launches the app) and small ones, laid out by [TileSlots]. Normally three
@@ -111,6 +112,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         openLongPress: (View) -> Unit
     ) {
         empty.visibility = if (tile.large.isEmpty() && tile.mini.isEmpty()) VISIBLE else GONE
+        alone = tile.large.size + tile.mini.size + tile.hidden == 1
         setOnClickListener(open)
         setOnLongClickListener { openLongPress(it); true }
         corner.setOnClickListener(open)
@@ -148,9 +150,13 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
     // The settings preview: drawables straight in, nothing tappable.
     fun showPreview(largeIcons: List<Drawable>, miniIcons: List<Drawable>) {
         empty.visibility = GONE
+        alone = false
         large.forEachIndexed { index, view -> view.setImageDrawable(largeIcons.getOrNull(index)) }
         mini.forEachIndexed { index, view -> view.setImageDrawable(miniIcons.getOrNull(index)) }
     }
+
+    // The card holds one app only, which then stands large in the middle.
+    private var alone by Delegates.observable(false) { _, old, new -> if (old != new) requestLayout() }
 
     // The margin round a tile in the list: a double tile is as high as the normal one beside it.
     var gapPx = 0
@@ -162,8 +168,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         val height = if (fillHeight) MeasureSpec.getSize(heightMeasureSpec) else geometry.height(width)
         setMeasuredDimension(width, height)
         val ref = geometry.reference(width, height)
-        val largeSlots = slots.filter { it.large }
-        val miniSlots = slots.filter { !it.large }
+        val (largeSlots, miniSlots) = LoneSlot.places(slots, alone)
         fun measureIcon(view: View, slot: TileSlots.Slot?) {
             val size = if (slot == null) 0 else (slot.size * ref * ICON_FILL).toInt()
             val spec = MeasureSpec.makeMeasureSpec(size, MeasureSpec.EXACTLY)
@@ -171,7 +176,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         }
         large.forEachIndexed { index, view -> measureIcon(view, largeSlots.getOrNull(index)) }
         mini.forEachIndexed { index, view -> measureIcon(view, miniSlots.getOrNull(index)) }
-        val target = geometry.cornerTarget(width, height)
+        val target = geometry.cornerTarget(width, height).takeUnless { alone }
         corner.measure(
             MeasureSpec.makeMeasureSpec(target?.width ?: 0, MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(target?.height ?: 0, MeasureSpec.EXACTLY)
@@ -194,11 +199,10 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         val ref = geometry.reference(width, height)
         val x0 = geometry.left(width, height)
         val y0 = geometry.top(width, height)
-        val largeSlots = slots.filter { it.large }
-        val miniSlots = slots.filter { !it.large }
+        val (largeSlots, miniSlots) = LoneSlot.places(slots, alone)
         large.forEachIndexed { index, view -> place(view, largeSlots.getOrNull(index), x0, y0, ref) }
         mini.forEachIndexed { index, view -> place(view, miniSlots.getOrNull(index), x0, y0, ref) }
-        val target = geometry.cornerTarget(width, height)
+        val target = geometry.cornerTarget(width, height).takeUnless { alone }
         corner.layout(target?.left ?: 0, target?.top ?: 0, target?.right ?: 0, target?.bottom ?: 0)
         centre(empty, pad, y0, width - 2 * pad, ref)
         name.layout(pad, y0, pad + name.measuredWidth, y0 + name.measuredHeight)
