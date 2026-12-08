@@ -60,7 +60,7 @@
     <string name="fork_size_large">Full width (4×4): four normal tiles</string>
     <string name="fork_size_tall">Tall (2×4): two tiles one over the other</string>
     <string name="fork_menu_open">Open</string>
-    <string name="fork_menu_options">Tile settings</string>
+    <string name="fork_menu_options">Category settings</string>
     <string name="fork_menu_arrange">Reorder tiles</string>
     <string name="fork_menu_compact">Close gaps</string>
     <string name="fork_menu_size_small">Small</string>

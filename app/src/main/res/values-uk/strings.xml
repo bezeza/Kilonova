@@ -544,7 +544,7 @@
     <string name="group_deleted">%1$s видалено</string>
     <string name="group_name_required">Введіть назву</string>
     <string name="new_tab">Нова вкладка</string>
-    <string name="group_settings">Налаштування групи</string>
+    <string name="group_settings">Усі категорії та вкладки</string>
     <string name="show_hidden_apps">Показати приховані застосунки</string>
     <string name="hide_hidden_apps">Знову приховати приховані застосунки</string>
     <string name="app_hidden">%1$s приховано з шухляди</string>

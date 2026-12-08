@@ -431,7 +431,7 @@ delete_folder_group|Видалити папку
 group_deleted|%1$s видалено
 group_name_required|Введіть назву
 new_tab|Нова вкладка
-group_settings|Налаштування групи
+group_settings|Усі категорії та вкладки
 show_hidden_apps|Показати приховані застосунки
 hide_hidden_apps|Знову приховати приховані застосунки
 app_hidden|%1$s приховано з шухляди

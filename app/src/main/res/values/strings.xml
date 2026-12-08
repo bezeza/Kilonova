@@ -563,7 +563,8 @@
     <string name="group_deleted">%1$s deleted</string>
     <string name="group_name_required">Enter a name</string>
     <string name="new_tab">New tab</string>
-    <string name="group_settings">Group settings</string>
+    <!-- Fork: the row opens the list of every group, which this fork calls categories and tabs. -->
+    <string name="group_settings">All categories and tabs</string>
     <string name="show_hidden_apps">Show hidden apps</string>
     <string name="hide_hidden_apps">Hide hidden apps again</string>
     <string name="app_hidden">%1$s hidden from the drawer</string>

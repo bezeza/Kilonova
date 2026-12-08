@@ -544,7 +544,7 @@
     <string name="group_deleted">%1$s удалено</string>
     <string name="group_name_required">Введите название</string>
     <string name="new_tab">Новая вкладка</string>
-    <string name="group_settings">Настройки группы</string>
+    <string name="group_settings">Все категории и вкладки</string>
     <string name="show_hidden_apps">Показать скрытые приложения</string>
     <string name="hide_hidden_apps">Снова скрыть скрытые приложения</string>
     <string name="app_hidden">%1$s скрыто из меню</string>

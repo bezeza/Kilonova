@@ -60,7 +60,7 @@
     <string name="fork_size_large">На всю ширину (4×4): четыре обычные плитки</string>
     <string name="fork_size_tall">Высокая (2×4): две плитки одна над другой</string>
     <string name="fork_menu_open">Открыть</string>
-    <string name="fork_menu_options">Настройки плитки</string>
+    <string name="fork_menu_options">Настройки категории</string>
     <string name="fork_menu_arrange">Расставить плитки</string>
     <string name="fork_menu_compact">Убрать промежутки</string>
     <string name="fork_menu_size_small">Малая</string>
@@ -150,7 +150,7 @@
     <string name="fork_pick_category">Какую категорию добавить?</string>
     <string name="fork_where_title">Куда положить %1$s?</string>
     <string name="fork_where_badge">Выбрать место для %1$s</string>
-    <string name="fork_tile_fill">На весь стол</string>
+    <string name="fork_tile_fill">На весь экран</string>
     <string name="fork_all_tab_name">Название вкладки «Все»</string>
     <string name="fork_tab_text_size">Размер текста вкладок</string>
     <string name="fork_dock_spread">Значки дока равномерно по ширине</string>
