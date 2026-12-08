@@ -1,0 +1,7 @@
+Kilonova v0.3.2-fork.1.1
+• Drawer height: full screen, three quarters or half
+• A ⋮ menu on the category screen
+• A category with one app shows it large
+• Android's gear for the home app opens the settings
+• Smaller download
+• Fixed: two Uninstall rows, TV-box preview, closing animation, weekly backup, memory leak; clearer menu names
