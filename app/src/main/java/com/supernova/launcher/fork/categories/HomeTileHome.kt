@@ -38,6 +38,7 @@ internal object HomeTileHome {
     private const val SHADOW_RADIUS = 6f
     private const val SHADOW_COLOR = 0x80000000.toInt()
     private const val CHIPS = 3
+    private const val SPARE = 0.97f // room left for rounding of the scaled text
 
     // The sizes and layouts at the top of a tile's menu, as the drawer's tile menu has them.
     fun addSizes(menu: SupernovaPopupMenu, tile: View, viewModel: LauncherViewModel, item: LauncherItem) {
@@ -116,6 +117,14 @@ internal object HomeTileHome {
             params.width = width
             params.marginStart = if (index == 0) 0 else gap
             child.layoutParams = params
+        }
+        // One smaller size for all three when the longest word would break in two.
+        val buttons = (0 until chips.childCount).mapNotNull { chips.getChildAt(it) as? ViewGroup }
+        val labels = buttons.mapNotNull { it.getChildAt(1) as? TextView }
+        val widest = labels.maxOfOrNull { it.paint.measureText(it.text.toString()) } ?: return
+        val inside = width - buttons.maxOf { it.paddingLeft + it.paddingRight }
+        if (widest > inside) {
+            labels.forEach { it.setTextSize(TypedValue.COMPLEX_UNIT_PX, it.textSize * inside * SPARE / widest) }
         }
     }
 
