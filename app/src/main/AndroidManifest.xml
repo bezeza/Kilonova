@@ -132,6 +132,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Fork: the gear Android shows beside the home app, and "settings" on
+                 the app's info page, open the launcher's settings. -->
+            <intent-filter>
+                <action android:name="android.intent.action.APPLICATION_PREFERENCES" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
         </activity-alias>
 
         <!-- First-run wizard. Mirrors SettingsActivity's declaration, plus:
