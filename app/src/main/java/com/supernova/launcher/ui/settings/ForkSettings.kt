@@ -105,10 +105,7 @@ object ForkSettings {
         actions: SettingsCatalogue.Actions
     ): SettingItem {
         val options = CategoryColumns.entries
-        val labels = listOf(
-            R.string.fork_columns_auto, R.string.fork_columns_menu, R.string.fork_columns_3,
-            R.string.fork_columns_4, R.string.fork_columns_5
-        ).map { context.getString(it) }
+        val labels = options.map { context.getString(it.label) }
         return SettingItem.Row(
             R.string.fork_columns,
             subtitle = { labels[options.indexOf(it.categoriesColumns)] },

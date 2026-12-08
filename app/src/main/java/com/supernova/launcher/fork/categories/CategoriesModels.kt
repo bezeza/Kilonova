@@ -86,7 +86,9 @@ class CategoryEdits(
     // "Add to home screen" in a category's tile menu: its tile on the home screen.
     val onToHome: (DrawerGroup) -> Unit = {},
     // The "+" on a newest install that is nowhere yet: ask where it goes.
-    val onPlaceApp: (View, LaunchableApp) -> Unit = { _, _ -> }
+    val onPlaceApp: (View, LaunchableApp) -> Unit = { _, _ -> },
+    // The columns of an open category, for its "⋮".
+    val columns: ColumnsSetting = ColumnsSetting({ CategoryColumns.AUTO }, {})
 )
 
 internal fun appKey(app: LaunchableApp): String = "${app.userSerial}/${app.packageName}/${app.className}"

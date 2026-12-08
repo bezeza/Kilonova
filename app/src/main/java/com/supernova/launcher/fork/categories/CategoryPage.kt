@@ -17,8 +17,8 @@ import com.supernova.launcher.ui.AppDrawerAdapter
 // name and a back button on top, the category's apps in the drawer's own grid
 // below. It draws with the drawer's own adapter, so icons, labels, badges, taps
 // and long presses are the drawer's. Back, the arrow and a swipe to the right
-// all go to [onBack]. The button on top chooses the category's large icons:
-// tapped apps, in turn. The view is [view]; whoever hosts it (the full screen
+// all go to [onBack]. The menu on top starts choosing the category's large
+// icons: tapped apps, in turn. The view is [view]; whoever hosts it (the full screen
 // over the tiles, [CategoryScreen], or a page of a pager) adds it where it
 // wants it and decides how it comes and goes.
 internal class CategoryPage(
@@ -28,7 +28,9 @@ internal class CategoryPage(
     // The apps chosen as large icons, in the order chosen.
     private val onPicked: (List<LaunchableApp>) -> Unit,
     // The header's "+": add apps to the category.
-    private val onAdd: () -> Unit
+    private val onAdd: () -> Unit,
+    // The header's "⋮", with the apps shown.
+    private val onMore: (View, List<LaunchableApp>) -> Unit
 ) {
 
     private val density = context.resources.displayMetrics.density
@@ -47,7 +49,7 @@ internal class CategoryPage(
 
     private val header = CategoryHeader(context).also {
         it.onBack = { onBack() }
-        it.onPick = { startPicking() }
+        it.onMore = { anchor -> onMore(anchor, shownApps) }
         it.onAdd = { onAdd() }
     }
 
@@ -119,20 +121,22 @@ internal class CategoryPage(
         stopPicking()
         shownApps = apps
         header.virtual = com.supernova.launcher.fork.frequent.FrequentTile.isFrequent(group.id)
-        header.show(group.name, choosable = apps.size > 1)
+        header.show(group.name)
         applyLook(look)
         cells.submit(apps, emptyList(), true, AppDrawerAdapter.Order.UNSORTED, replace = true)
         grid.scrollToPosition(0)
-        notes.showHint(picking = false)
+        notes.hide()
     }
 
     // New apps for the open category: the grid diffs against what it had.
     fun update(apps: List<LaunchableApp>) {
         shownApps = apps
-        header.setChoosable(apps.size > 1)
-        // The columns follow the count of apps: one added through "+" may take the category to four.
-        look?.relook?.invoke(apps.size)?.let(applyLook)
+        // The columns follow the count of apps (one added through "+" may take the category to four) and the
+        // setting, which the menu changes while the screen is open; other columns mean other icon sizes.
+        val before = look
+        before?.relook?.invoke(apps.size)?.let(applyLook)
         cells.submit(apps, emptyList(), true, AppDrawerAdapter.Order.UNSORTED, replace = false)
+        if (look?.columns != before?.columns || look?.setting != before?.setting) rebind()
     }
 
     // The page is let go: a choosing of large icons in it ends.
@@ -181,25 +185,24 @@ internal class CategoryPage(
     fun cancelPicking(): Boolean {
         if (picker == null) return false
         stopPicking()
-        notes.showHint(picking = false)
         return true
     }
 
     private fun stopPicking() {
         picker = null
         bar.visibility = View.GONE
-        header.setPicking(false, choosable = shownApps.size > 1)
+        header.setPicking(false)
         grid.invalidate()
     }
 
-    private fun startPicking() {
+    fun startPicking() {
         val slots = minOf(CategoryLayout.LARGE_SLOTS, shownApps.size)
         if (slots < 1) return
         val current = LargePicker<LaunchableApp>(slots)
         picker = current
-        notes.showHint(picking = true)
+        notes.hide()
         bar.visibility = View.VISIBLE
-        header.setPicking(true, choosable = true)
+        header.setPicking(true)
         showProgress(current)
     }
 

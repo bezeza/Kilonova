@@ -49,6 +49,7 @@ import com.supernova.launcher.fork.categories.CategoryColumns
 import com.supernova.launcher.fork.frequent.FrequentTile
 import com.supernova.launcher.fork.frequent.FrequentTop
 import com.supernova.launcher.fork.categories.CategoryColumnsLayout
+import com.supernova.launcher.fork.categories.OTHER_APPS_ID
 import com.supernova.launcher.fork.categories.CategoryReorder
 import com.supernova.launcher.fork.categories.CategorySort
 import com.supernova.launcher.fork.categories.HiddenCategory
@@ -124,7 +125,8 @@ class DrawerController(
             CategoryEdits(
                 ::placeCategoryLarge, ::changeCategoryOptions, ::addAppsToCategory, ::changeCategoryOrder,
                 ::changeCategoryTiles, ::resetFrequentExcluded, ::newCategory,
-                ::holdRecentApp, ::resetRecentExcluded, ::addCategoryToHome, ::placeRecentApp
+                ::holdRecentApp, ::resetRecentExcluded, ::addCategoryToHome, ::placeRecentApp,
+                columns = categoryColumns() // Fork
             )
         ),
         categoryAdapter
@@ -2531,7 +2533,8 @@ class DrawerController(
                 CategoryEdits(
                     ::placeCategoryLarge, ::changeCategoryOptions, ::addAppsToCategory, ::changeCategoryOrder,
                     ::changeCategoryTiles, ::resetFrequentExcluded, ::newCategory,
-                    ::holdRecentApp, ::resetRecentExcluded, ::addCategoryToHome, ::placeRecentApp
+                    ::holdRecentApp, ::resetRecentExcluded, ::addCategoryToHome, ::placeRecentApp,
+                    columns = categoryColumns() // Fork
                 )
             ),
             cells
@@ -2709,6 +2712,12 @@ class DrawerController(
         controller.openScreen(group, apps, look, standalone)
     }
 
+    // Fork: the columns setting, for the "⋮" of a category's screen.
+    private fun categoryColumns() = com.supernova.launcher.fork.categories.ColumnsSetting(
+        { viewModel.state.value.prefs.categoriesColumns },
+        { viewModel.set(com.supernova.launcher.data.Pref.categoriesColumns, it) }
+    )
+
     // Fork: how an open category's apps stand. "Like the menu" copies the drawer's grid as it always did; the others
     // take the columns the setting gives (CategoryColumnsLayout), so the icons fill them, and a category with fewer
     // apps than columns keeps the column's width and has its block centred.
@@ -2727,7 +2736,8 @@ class DrawerController(
             cells.tileCompactPx = adapter.tileCompactPx
             display?.let { cells.setDisplay(it.first, it.second, it.third) }
             return ScreenLook(
-                menuColumns, recycler.paddingLeft, recycler.paddingTop, recycler.paddingRight, recycler.paddingBottom
+                menuColumns, recycler.paddingLeft, recycler.paddingTop, recycler.paddingRight, recycler.paddingBottom,
+                prefs.categoriesColumns
             ) { count -> categoryLook(viewModel.state.value.prefs, count, cells, recycler) }
         }
         val width = (recycler.width.takeIf { it > 0 } ?: context.resources.displayMetrics.widthPixels) -
@@ -2744,7 +2754,7 @@ class DrawerController(
         cells.setDisplay(layout.iconScale, display.second, display.third)
         return ScreenLook(
             layout.shown, recycler.paddingLeft + layout.sidePx, recycler.paddingTop,
-            recycler.paddingRight + layout.sidePx, recycler.paddingBottom
+            recycler.paddingRight + layout.sidePx, recycler.paddingBottom, prefs.categoriesColumns
         ) { count -> categoryLook(viewModel.state.value.prefs, count, cells, recycler) }
     }
 
@@ -3762,8 +3772,6 @@ class DrawerController(
     private val context: Context get() = binding.root.context
 
     private companion object {
-        // Fork: the id of the tile of the apps no folder took, on the home screen's categories page.
-        const val OTHER_APPS_ID = "fork:other-apps"
         // showKeyboard's retries: up to ten, 50ms apart (half a second in
         // all), and how long after the ask a window that gets focus (back)
         // asks again.

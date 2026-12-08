@@ -89,7 +89,6 @@
     <string name="fork_whats_new_summary">Зміни проти оригіналу</string>
     <string name="fork_changes">• Плитки категорій на робочому столі: будь-який розмір від 1×1 до всього столу, тягніть за кут\n• Плитка «1 велика + 5 малих»\n• Перетягніть плитку на таку саму за розміром, щоб поміняти їх місцями\n• Нова категорія прямо зі столу, є готові\n• Довгий тап по застосунку → Додати в категорію…\n• Часті: плитка застосунків, які ви відкриваєте найчастіше\n• На основі Supernova v0.3.2</string>
     <string name="fork_hint_tile_menu">Утримуйте плитку: розміри й меню</string>
-    <string name="fork_hint_columns">Кількість колонок: Налаштування → Шухляда застосунків → Колонки в категорії</string>
     <string name="fork_hint_ok">Зрозуміло</string>
     <string name="fork_language_title">Оберіть мову</string>
     <string name="fork_language_next">Далі</string>
@@ -163,4 +162,8 @@
     <string name="fork_drawer_height_full">На весь екран</string>
     <string name="fork_drawer_height_three_quarters">Три чверті екрана</string>
     <string name="fork_drawer_height_half">Пів екрана</string>
+    <string name="fork_category_menu">Меню категорії</string>
+    <string name="fork_category_settings">Налаштування категорії</string>
+    <string name="fork_columns_all">Колонки (в усіх категоріях)</string>
+    <string name="fork_columns_all_now">Колонки (в усіх категоріях): %1$s</string>
 </resources>

@@ -1,5 +1,7 @@
 package com.supernova.launcher.fork.categories
 
+import androidx.annotation.StringRes
+import com.supernova.launcher.R
 import com.supernova.launcher.data.SettingEnumSerializer
 import kotlin.math.max
 import kotlin.math.min
@@ -7,12 +9,12 @@ import kotlin.math.min
 // How many columns an open category's apps stand in: by how many apps it has (AUTO), as many as the drawer's own grid
 // (MENU, which is how the screen was before this setting), or a number of its own. Its name is what is stored.
 @kotlinx.serialization.Serializable(with = CategoryColumns.Names::class)
-enum class CategoryColumns {
-    AUTO,
-    MENU,
-    THREE,
-    FOUR,
-    FIVE;
+enum class CategoryColumns(@StringRes val label: Int) {
+    AUTO(R.string.fork_columns_auto),
+    MENU(R.string.fork_columns_menu),
+    THREE(R.string.fork_columns_3),
+    FOUR(R.string.fork_columns_4),
+    FIVE(R.string.fork_columns_5);
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<CategoryColumns>("CategoryColumns", entries, AUTO)

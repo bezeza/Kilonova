@@ -13,13 +13,13 @@ import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import com.supernova.launcher.R
 
-// The top of a category's screen: a back arrow, the category's name (with its
-// icon when that is switched on) and a button that starts choosing the large
-// icons. While choosing, the two buttons are away and a bar under the header says what to do ([PickBar]).
+// The top of a category's screen: a back arrow, the category's name (with its icon when that is switched on),
+// "+" and the menu's "⋮". While choosing large icons, the two buttons are away and a bar under the header says
+// what to do ([PickBar]).
 internal class CategoryHeader(context: Context) : LinearLayout(context) {
 
     var onBack: () -> Unit = {}
-    var onPick: () -> Unit = {}
+    var onMore: (View) -> Unit = {}
     var onAdd: () -> Unit = {}
 
     private val density = context.resources.displayMetrics.density
@@ -28,8 +28,8 @@ internal class CategoryHeader(context: Context) : LinearLayout(context) {
     private var showIcon = false
 
     private val backButton = button(R.drawable.ic_back, context.getString(R.string.back)) { onBack() }
-    private val pickButton =
-        button(R.drawable.ic_fork_pick_large, context.getString(R.string.fork_pick_large)) { onPick() }
+    // Its click is set below: the menu wants the button itself.
+    private val moreButton = button(R.drawable.ic_more_vert, context.getString(R.string.fork_category_menu)) {}
 
     private val addButton = button(R.drawable.ic_fork_add, context.getString(R.string.fork_add_apps)) { onAdd() }
 
@@ -42,6 +42,7 @@ internal class CategoryHeader(context: Context) : LinearLayout(context) {
     }
 
     init {
+        moreButton.setOnClickListener { onMore(it) }
         orientation = HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         val side = dp(SIDE_DP)
@@ -52,27 +53,21 @@ internal class CategoryHeader(context: Context) : LinearLayout(context) {
             marginStart = dp(TITLE_GAP_DP)
         })
         addView(addButton, LayoutParams(size, size))
-        addView(pickButton, LayoutParams(size, size))
+        addView(moreButton, LayoutParams(size, size))
     }
 
-    // [choosable]: there is something to choose between.
-    fun show(name: String, choosable: Boolean) {
+    fun show(name: String) {
         this.name = name
-        pickButton.visibility = if (choosable && !virtual) VISIBLE else GONE
         addButton.visibility = if (virtual) GONE else VISIBLE
         render()
     }
 
-    // A category that is no folder (the Frequent one): no "+", no choosing of large icons.
+    // A category that is no folder (the Frequent one): no "+", and a menu with the columns only.
     var virtual = false
 
-    fun setChoosable(choosable: Boolean) {
-        if (pickButton.visibility != INVISIBLE) pickButton.visibility = if (choosable && !virtual) VISIBLE else GONE
-    }
-
     // While choosing the name stays and the two buttons are away: what to do is said by the bar under the header.
-    fun setPicking(picking: Boolean, choosable: Boolean) {
-        pickButton.visibility = if (picking) INVISIBLE else if (choosable && !virtual) VISIBLE else GONE
+    fun setPicking(picking: Boolean) {
+        moreButton.visibility = if (picking) INVISIBLE else VISIBLE
         addButton.visibility = if (picking) INVISIBLE else if (virtual) GONE else VISIBLE
     }
 
@@ -82,7 +77,7 @@ internal class CategoryHeader(context: Context) : LinearLayout(context) {
         this.showIcon = showIcon
         title.setTextColor(color)
         backButton.imageTintList = ColorStateList.valueOf(color)
-        pickButton.imageTintList = ColorStateList.valueOf(color)
+        moreButton.imageTintList = ColorStateList.valueOf(color)
         addButton.imageTintList = ColorStateList.valueOf(color)
         render()
     }
