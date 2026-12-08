@@ -2,6 +2,7 @@ package com.supernova.launcher.fork.categories
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.drawable.Drawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -17,6 +18,7 @@ import com.supernova.launcher.fork.frequent.FrequentEngine
 import com.supernova.launcher.fork.frequent.FrequentState
 import com.supernova.launcher.fork.frequent.FrequentStore
 import com.supernova.launcher.fork.frequent.FrequentTile
+import com.supernova.launcher.notification.SupernovaNotificationListener
 import com.supernova.launcher.ui.AppUsage
 import com.supernova.launcher.ui.DrawerOrder
 import com.supernova.launcher.ui.DrawerSort
@@ -78,7 +80,9 @@ internal class HomeTileView(
     context: Context,
     private val viewModel: LauncherViewModel,
     item: LauncherItem,
-    private val actions: HomeTileActions
+    private val actions: HomeTileActions,
+    // An app's icon with its notification badge, as the dock and the drawer's tiles draw it.
+    private val decorate: (Drawable?, LaunchableApp) -> Drawable?
 ) : ViewGroup(context) {
 
     private val card = CategoryTileCard(context)
@@ -93,6 +97,10 @@ internal class HomeTileView(
 
     private val frequent = FrequentTile.isFrequent(item.categoryId)
     private var following: Job? = null
+    private var badges: Job? = null
+
+    // Gives the card its icons again, as show() last did.
+    private var bindCard: () -> Unit = {}
     private val span = item.spanX
 
     // Cells of its own, none of the drawer's sizes.
@@ -148,8 +156,9 @@ internal class HomeTileView(
         shown = Shown(apps, open)
         gridShown?.let { slots = tall(it, apps.size) }
         card.setSlots(slots)
-        val icons = CategoryIcons(viewModel.appCatalog()) { icon, _ -> icon }
-        card.bind(CategoryLayout.tile(apps, slots), icons, taps, open, hold)
+        val icons = CategoryIcons(viewModel.appCatalog(), decorate)
+        bindCard = { card.bind(CategoryLayout.tile(apps, slots), icons, taps, open, hold) }
+        bindCard()
         listOf<View>(this, name).forEach { view ->
             view.setOnClickListener(open)
             view.setOnLongClickListener { actions.onHold(); true }
@@ -157,9 +166,13 @@ internal class HomeTileView(
         contentDescription = context.getString(R.string.folder_desc, title)
     }
 
-    // The Frequent tile shows what the drawer's does, and follows it while it is on the screen.
+    // Notification badges are followed while the tile is on the screen; the first value covers what moved while it
+    // was off. The Frequent tile also shows what the drawer's does, and follows that.
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        badges = viewModel.viewModelScope.launch {
+            SupernovaNotificationListener.badgeState.collect { bindCard() }
+        }
         if (!frequent) return
         following = viewModel.viewModelScope.launch {
             FrequentStore.changes(context).collect(::showFrequent)
@@ -169,6 +182,8 @@ internal class HomeTileView(
     override fun onDetachedFromWindow() {
         following?.cancel()
         following = null
+        badges?.cancel()
+        badges = null
         super.onDetachedFromWindow()
     }
 
