@@ -17,7 +17,7 @@ import com.supernova.launcher.databinding.ItemIconBinding
 
 class FolderMemberAdapter(
     private val appCatalog: AppCatalog,
-    private val showLabels: Boolean,
+    val showLabels: Boolean,
     private val labelPrefs: LauncherPrefs? = null,
     // folderIconScale (or iconScale when folderMatchDesktop), resolved by the
     // caller like the drawer's scale. FolderPopup widens its cells with it.
