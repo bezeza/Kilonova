@@ -287,12 +287,16 @@ class AppCatalog(
         val themed = themedIcons || override?.iconVariant == "THEMED"
         return "$sourceDir|${java.io.File(sourceDir).lastModified()}|${override?.hashCode()}|" +
             "${iconRenderer.resolutionScale}|" + (if (themed) "$themedIconBg/$themedIconFg" else "") +
-            iconPacks.systemColorsFor(override?.iconPackPackage)
+            iconPacks.systemColorsFor(override?.iconPackPackage) +
+            // Fork: an app's own Circle too
+            override?.iconShape?.let { com.supernova.launcher.fork.icons.CircleBleed.cacheMark(IconShape.fromName(it)) }
+                .orEmpty()
     }
 
     // Every setting the icons share; a change starts a new disk folder.
     private fun diskSignature(): String =
-        "$DISK_FORMAT|${context.resources.displayMetrics.densityDpi}|$iconShape|${customShapeSpec?.encode()}|" +
+        "$DISK_FORMAT${com.supernova.launcher.fork.icons.CircleBleed.cacheMark(iconShape)}|" + // Fork
+            "${context.resources.displayMetrics.densityDpi}|$iconShape|${customShapeSpec?.encode()}|" +
             "${iconRenderer.reshapeLegacy}|${iconRenderer.normalizeSize}|${iconRenderer.shadow}|" +
             "${iconRenderer.glass}|$themedIcons|" +
             "$themedIconsAutogen|${iconPacks.loadedPack()}|$packStamp|${iconPacks.themeKey()}"
