@@ -84,12 +84,14 @@ enum class GestureAction {
 object HomeButtonAction {
 
     // The launcher actions its picker offers: the ones that make sense for a
-    // home re-press (nothing that needs the accessibility service). Nothing,
-    // the apps and their shortcuts are the picker's own.
+    // home re-press. Nothing, the apps and their shortcuts are the picker's own.
+    // Fork: Recent apps too, asked for by users; like the same gesture action it
+    // needs the accessibility service, and says so when it is off.
     val choices = listOf(
         GestureAction.OPEN_SEARCH,
         GestureAction.OPEN_DRAWER,
         GestureAction.EXPAND_NOTIFICATIONS,
+        GestureAction.RECENTS, // Fork
         GestureAction.DEFAULT_PAGE
     )
 
