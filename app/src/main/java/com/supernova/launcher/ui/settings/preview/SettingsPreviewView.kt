@@ -22,6 +22,7 @@ import com.supernova.launcher.ui.BadgeLook
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.DockPages
 import com.supernova.launcher.ui.FolderIconDrawable
+import com.supernova.launcher.ui.FolderPopup
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.IconFitRoom
 import com.supernova.launcher.ui.LabelContext
@@ -364,7 +365,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         // The cells grow with the icon size as the window's do.
         if (folderColumnCount > 0) {
             val cell = com.supernova.launcher.ui.FolderPopup
-                .gridWidthPx(context, folderColumnCount, scale) / folderColumnCount
+                .gridWidthPx(context, folderColumnCount, scale, prefs.folderLabels) / folderColumnCount // Fork
             folderCells.filter { it.layoutParams.width != cell }.forEach { view ->
                 view.layoutParams.width = cell
                 view.requestLayout()
@@ -984,7 +985,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val columns = com.supernova.launcher.ui.FolderPopup.columnsFor(
             context, FOLDER_SAMPLE_APPS, prefs.folderColumns, immersive, scale
         )
-        val cell = com.supernova.launcher.ui.FolderPopup.gridWidthPx(context, columns, scale) / columns
+        val cell = FolderPopup.gridWidthPx(context, columns, scale, prefs.folderLabels) / columns // Fork
         folderColumnCount = columns
         val apps = sampleApps(viewModel, columns)
         repeat(2) { rowIndex ->

@@ -153,7 +153,7 @@ class FolderPopup(private val context: Context) {
         // Cells are wide enough for a typical label at 12sp, and the grid
         // width is fixed so GridLayoutManager centres each tile in its span
         // instead of packing wrap_content tiles against the left edge.
-        val gridWidth = gridWidthPx(context, columns, adapter.iconScale)
+        val gridWidth = gridWidthPx(context, columns, adapter.iconScale, adapter.showLabels) // Fork
         val rowsNeeded = ceil(members.size / columns.toFloat()).toInt().coerceAtLeast(1)
         // Window folders cap at ~60% of the screen so long folders scroll;
         // immersive gets most of the height. Over the dock, no more than
@@ -489,16 +489,24 @@ class FolderPopup(private val context: Context) {
         // automatic cell does; a smaller icon keeps the base cell for its
         // label.
         private fun cellWidthPx(context: Context, iconScale: Float): Int =
-            (context.dp(CELL_WIDTH_DP) * iconScale.coerceAtLeast(1f)).toInt()
+            (context.dp(CELL_WIDTH_DP) * iconScale.coerceAtLeast(MIN_CELL_SCALE)).toInt() // Fork
+
+        // Fork: with no labels to make room for, a cell is the icon and a gap.
+        private fun bareCellWidthPx(context: Context, iconScale: Float): Int =
+            ((context.dp(ICON_DP) * iconScale).toInt() + context.dp(BARE_GAP_DP)).coerceAtLeast(context.dp(ICON_DP))
 
         // The member grid's width: a cell per column, as wide as the icon
         // size needs, held inside the screen. The settings preview draws
         // its window at this width too.
-        fun gridWidthPx(context: Context, columns: Int, iconScale: Float): Int =
-            min(
-                columns * cellWidthPx(context, iconScale),
-                context.resources.displayMetrics.widthPixels - context.dp(48)
-            )
+        fun gridWidthPx(context: Context, columns: Int, iconScale: Float, labels: Boolean = true): Int {
+            // Fork: a small bare folder still leaves its name some width.
+            val wanted = if (labels) {
+                columns * cellWidthPx(context, iconScale)
+            } else {
+                (columns * bareCellWidthPx(context, iconScale)).coerceAtLeast(context.dp(BARE_MIN_GRID_DP))
+            }
+            return min(wanted, context.resources.displayMetrics.widthPixels - context.dp(48))
+        }
 
         // How many columns a folder of `count` apps opens with. The preview
         // asks too, to show the window's top-left corner.
@@ -533,6 +541,15 @@ class FolderPopup(private val context: Context) {
         // Member tile width at the base icon size: the 48dp icon plus room
         // for a one-line 12sp label.
         private const val CELL_WIDTH_DP = 76
+
+        // Fork: smaller icons narrow the cell with them, down to this share, so
+        // the gaps between them do not grow; the label keeps the rest.
+        private const val MIN_CELL_SCALE = 0.9f
+
+        // Fork: the icon box, and what a folder without labels adds to it.
+        private const val ICON_DP = 48
+        private const val BARE_GAP_DP = 16
+        private const val BARE_MIN_GRID_DP = 160
 
         // Columns a landscape folder gains over its portrait count, trading
         // the height it does not have for the width it does.
