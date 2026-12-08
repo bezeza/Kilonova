@@ -45,6 +45,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.supernova.launcher.fork.chrome.GestureEdge
 import com.supernova.launcher.fork.drawer.DrawerHeightFit
 import com.supernova.launcher.fork.dock.DockSpread
 import com.supernova.launcher.fork.tabs.DrawerTabLabels
@@ -1875,7 +1876,13 @@ class LauncherActivity :
                 view: androidx.recyclerview.widget.RecyclerView,
                 direction: Int
             ): android.widget.EdgeEffect {
-                if (direction != DIRECTION_LEFT) return super.createEdgeEffect(view, direction)
+                if (direction != DIRECTION_LEFT) {
+                    return if (direction == DIRECTION_RIGHT) {
+                        GestureEdge(view.context, viewModel) // Fork
+                    } else {
+                        super.createEdgeEffect(view, direction)
+                    }
+                }
                 return object : android.widget.EdgeEffect(view.context) {
                     override fun onPull(deltaDistance: Float) = Unit
 
