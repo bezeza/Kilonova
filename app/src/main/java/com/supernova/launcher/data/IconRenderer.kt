@@ -19,6 +19,7 @@ import androidx.core.graphics.scale
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withSave
 import androidx.core.graphics.withTranslation
+import com.supernova.launcher.fork.icons.CircleBleed
 import kotlin.math.roundToInt
 
 // How raw legacy (non-adaptive, unthemed) icons are made to match the rest
@@ -205,7 +206,8 @@ class IconRenderer(context: Context) {
         val canvas = Canvas(bitmap)
         val shouldNormalize = reshapeLegacy == ReshapeLegacy.ON && isRawLegacy
         // The pane's outline, when there is one: the shadow keeps clear of it.
-        val glassMask = drawSource(canvas, source, decoration, shapePath, glass)
+        val bleed = CircleBleed.of(shape, ADAPTIVE_BLEED) // Fork
+        val glassMask = drawSource(canvas, source, decoration, shapePath, glass, bleed)
         if (decoration != null && shapePath == null) return platedAsPackArt(bitmap, source, decoration, shape)
 
         var flat = if (shouldNormalize && glassMask == null) normalized(bitmap) else bitmap
@@ -459,12 +461,14 @@ class IconRenderer(context: Context) {
     // With a pack's plates the icon is drawn as the reference draws it
     // (#430): at the pack's scale, in a layer of its own that the mask cuts,
     // so the mask never cuts the back under it.
+    @Suppress("LongParameterList") // Fork: the bleed
     private fun drawSource(
         canvas: Canvas,
         source: Drawable,
         decoration: IconPackDecoration?,
         shapePath: Path?,
-        glass: IconGlass
+        glass: IconGlass,
+        shapedBleed: Float = ADAPTIVE_BLEED // Fork
     ): Path? {
         decoration?.back?.let { back ->
             back.setBounds(0, 0, iconSizePx, iconSizePx)
@@ -477,11 +481,11 @@ class IconRenderer(context: Context) {
             val mask = glassShape(source, shapePath)
             // The platform draws its layers at its own bleed; a chosen shape
             // overfills as drawShapedBase does.
-            val bleed = if (shapePath != null) ADAPTIVE_BLEED else PLATFORM_BLEED
+            val bleed = if (shapePath != null) shapedBleed else PLATFORM_BLEED // Fork
             glassPainter.drawIcon(canvas, source, mask, glass, bleed)
             mask
         } else {
-            drawIcon(canvas, source, decoration, shapePath)
+            drawIcon(canvas, source, decoration, shapePath, shapedBleed) // Fork
             null
         }
         decoration?.mask?.let { cutMask(canvas, it, decoration.maskKeeps) }
@@ -497,14 +501,21 @@ class IconRenderer(context: Context) {
     // The source itself, shaped or plain; on a pack's plates at the pack's
     // scale. There an adaptive icon keeps the chosen shape, made small, and
     // a legacy one is drawn small as it is.
-    private fun drawIcon(canvas: Canvas, source: Drawable, decoration: IconPackDecoration?, shapePath: Path?) {
+    @Suppress("LongParameterList") // Fork: the bleed
+    private fun drawIcon(
+        canvas: Canvas,
+        source: Drawable,
+        decoration: IconPackDecoration?,
+        shapePath: Path?,
+        shapedBleed: Float // Fork
+    ) {
         val plated = decoration != null
         val scale = decoration?.scale?.takeIf { it > 0f }?.coerceIn(MIN_PACK_SCALE, 1f) ?: 1f
         if (shapePath != null && (!plated || source is AdaptiveIconDrawable)) {
             canvas.withSave {
                 if (plated) scale(scale, scale, iconSizePx / 2f, iconSizePx / 2f)
                 clipPath(shapePath)
-                drawShapedBase(this, source)
+                drawShapedBase(this, source, shapedBleed) // Fork
             }
         } else {
             drawBase(canvas, source, scale, plated)
@@ -648,11 +659,11 @@ class IconRenderer(context: Context) {
         source.draw(canvas)
     }
 
-    private fun drawShapedBase(canvas: Canvas, source: Drawable) {
+    private fun drawShapedBase(canvas: Canvas, source: Drawable, shapedBleed: Float) {
         if (source is AdaptiveIconDrawable) {
             // Draw the adaptive layers directly so our shape replaces the
             // platform mask instead of compounding with it.
-            val bleed = (iconSizePx * ADAPTIVE_BLEED).roundToInt()
+            val bleed = (iconSizePx * shapedBleed).roundToInt() // Fork
             val bounds = android.graphics.Rect(-bleed, -bleed, iconSizePx + bleed, iconSizePx + bleed)
             source.background?.let { it.bounds = bounds; it.draw(canvas) }
             source.foreground?.let { it.bounds = bounds; it.draw(canvas) }
