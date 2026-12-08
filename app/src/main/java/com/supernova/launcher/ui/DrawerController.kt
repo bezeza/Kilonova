@@ -2174,7 +2174,8 @@ class DrawerController(
 
     // Shown unless the system hides the locked space's entry point.
     private fun privateTabActive(): Boolean {
-        val space = viewModel.privateSpace() ?: return false
+        val shown = viewModel.state.value.prefs.drawerPrivateSpace // Fork
+        val space = viewModel.privateSpace()?.takeIf { shown } ?: return false // Fork
         return !(space.locked && space.hiddenWhenLocked)
     }
 

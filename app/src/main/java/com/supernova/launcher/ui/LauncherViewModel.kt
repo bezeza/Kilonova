@@ -1277,7 +1277,8 @@ class LauncherViewModel(
     // The apps search matches: the drawer's and the unlocked private
     // space's, plus the hidden ones when the user wants them found.
     fun searchableApps(): List<LaunchableApp> =
-        (if (state.value.prefs.searchHiddenApps) appsForPicking() else visibleApps()) + privateApps()
+        (if (state.value.prefs.searchHiddenApps) appsForPicking() else visibleApps()) +
+            if (state.value.prefs.drawerPrivateSpace) privateApps() else emptyList() // Fork
 
     // Every app, hidden ones too, under the names the user gave them: what a
     // gesture or icon swipe can open.

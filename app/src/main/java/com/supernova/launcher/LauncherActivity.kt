@@ -1616,7 +1616,8 @@ class LauncherActivity :
     // Search's private space row (PrivateSpaceSearchProvider): offered
     // while the phone has a private space, with the action's own tile.
     private fun privateSpaceSearchLabel(): String? =
-        viewModel.privateSpace()?.let { getString(R.string.action_private_space) }
+        viewModel.privateSpace()?.takeIf { viewModel.state.value.prefs.drawerPrivateSpace } // Fork
+            ?.let { getString(R.string.action_private_space) }
 
     private fun privateSpaceSearchIcon(): android.graphics.drawable.Drawable? =
         androidx.appcompat.content.res.AppCompatResources.getDrawable(this, R.drawable.ic_action_private_space)
