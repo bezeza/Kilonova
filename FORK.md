@@ -678,3 +678,8 @@ Upstream виправив те саме, що ми правили самі, то
 - `appListCache` у `LauncherViewModel`: оригінал переніс його вище за `init` у v0.3.3 ("Startup scan no longer crashes on a not-yet-created app list cache"), тож наше дублювання прибрано. Запис від 2026-12-02 про цю гонку лишається історією.
 
 CI (`.github/workflows/ci.yml`): upstream v0.3.3 не пускає `connectedDebugAndroidTest` без `-Pandroid.testInstrumentationRunnerArguments.supernovaDisposable=true` (після тестів застосунок видаляється, а це стирає домашній екран лаунчера). На одноразовому емуляторі CI цей прапорець передається; на телефоні ставити обидва APK і запускати `am instrument`.
+
+## Реліз v0.3.3-fork.1
+
+`versionCode` 3316 (код upstream 33, ×100, плюс номер форка 16). Помітний випуск: нова база upstream v0.3.3 (PR #176) і вибір відступів у папках (PR #174, #175). Нотатки `fastlane/metadata/android/{en-US,uk,ru-RU}/changelogs/3316.txt`. Картка «Що нового» не показується вдруге (`WelcomePlan.NEWS` не піднімали). У README база тепер v0.3.3. Перевірено на емуляторах Android 14 і 16; тап по віджету на Android 17 не перевірено (образи Android 17 на цьому ПК не запустились).
+

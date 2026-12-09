@@ -1,0 +1,4 @@
+Kilonova v0.3.3-fork.1
+• Based on Supernova v0.3.3: widget taps on Android 17, less battery use, two-finger swipes, status bar icons that follow the wallpaper
+• Spacing in folders without labels: tight, normal or roomy
+• New installs open the home screen
