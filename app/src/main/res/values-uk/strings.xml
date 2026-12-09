@@ -315,6 +315,7 @@
     <string name="label_size">Розмір підпису</string>
     <string name="label_size_value">%1$d sp</string>
     <string name="label_color">Колір підпису</string>
+    <string name="style_home_label_color">Колір підпису на головному екрані</string>
     <string name="label_shadow">Тінь підпису</string>
     <string name="icon_shadow">Тінь іконки</string>
     <string name="icon_glass">Скляний фон</string>
@@ -859,6 +860,8 @@
     <string name="search_bar_chip_assistant">Асистент</string>
     <string name="search_bar_chip_date">Дата</string>
     <string name="drawer_search_global">Пошук у шухляді відкриває загальний пошук</string>
+    <string name="drawer_keyboard_turns_off_global">Це також вимкне «Пошук у шухляді відкриває загальний пошук», щоб можна було друкувати в рядку пошуку шухляди. Якщо знову ввімкнути цей параметр, клавіатура перестане відкриватися разом із шухлядою.</string>
+    <string name="turn_on">Увімкнути</string>
     <string name="search_web_for">Шукати «%2$s» у %1$s</string>
     <string name="search_demo_calc">12 × 8 = 96</string>
     <string name="search_demo_shortcut">Ярлик застосунку</string>
