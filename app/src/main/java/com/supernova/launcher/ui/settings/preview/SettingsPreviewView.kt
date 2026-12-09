@@ -372,6 +372,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 view.requestLayout()
             }
         }
+        com.supernova.launcher.fork.folders.FolderSpacingPreview.apply(folderCard, folderCells, prefs) // Fork
         sizeIcons(scale)
         styleLabels(prefs, visible = prefs.folderLabels, context = LabelContext.FOLDER)
         folderNameRow?.visibility = if (prefs.folderShowName) VISIBLE else GONE
@@ -973,8 +974,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val card = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setBackground(background)
-            val pad = dp(FOLDER_CARD_PAD_DP)
-            setPadding(pad, pad, pad, pad)
+            com.supernova.launcher.fork.folders.FolderSpacingPreview.padCard(this, prefs) // Fork
         }
         folderCard = card
 
