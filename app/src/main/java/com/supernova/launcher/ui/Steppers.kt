@@ -19,14 +19,20 @@ object Steppers {
     // only waits for the finger.
     private const val IDLE_MS = 150L
 
+    // A button's repeat rides on the button itself, as a tag, so it goes
+    // when the button does. A static map held it before, and since the repeat
+    // holds its button, the weak key never cleared: every stepper wired kept
+    // its closed Settings screen alive (#481).
+    private var View.repeat: Repeat?
+        get() = getTag(R.id.tag_stepper_repeat) as? Repeat
+        set(value) = setTag(R.id.tag_stepper_repeat, value)
+
     // step() moves the value and says whether it could: false (the end of its
     // range) stops the stepping.
     fun hold(button: View, step: () -> Boolean, settle: () -> Unit = {}) {
         val repeat = Repeat(button, step, settle)
-        // Fork: kept on the button, so it goes when the button goes. In a map
-        // here, the repeat held its own key and every closed screen with it.
-        drop(button)
-        button.setTag(R.id.fork_tag_stepper_repeat, repeat)
+        button.repeat?.cancel()
+        button.repeat = repeat
         button.setOnClickListener { if (step()) settle() }
         button.setOnLongClickListener {
             // Taking the long press is what keeps the click from firing once
@@ -54,16 +60,11 @@ object Steppers {
     // A stepper that only taps (a settings row waiting on another one): any
     // repeat wired before is dropped.
     fun tap(button: View, onTap: () -> Unit) {
-        drop(button)
+        button.repeat?.cancel()
+        button.repeat = null
         button.setOnClickListener { onTap() }
         button.setOnLongClickListener(null)
         button.isLongClickable = false
-    }
-
-    // Fork: stops and forgets the repeat wired to a button before.
-    private fun drop(button: View) {
-        (button.getTag(R.id.fork_tag_stepper_repeat) as? Repeat)?.cancel()
-        button.setTag(R.id.fork_tag_stepper_repeat, null)
     }
 
     private class Repeat(
