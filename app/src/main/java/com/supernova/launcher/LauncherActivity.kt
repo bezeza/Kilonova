@@ -4612,6 +4612,7 @@ class LauncherActivity :
             bindOpenFolderAction(tile, member, openInPlace)
         }
         folderAdapter = adapter
+        adapter.spacing = folderPrefs.folderSpacing // Fork
 
         animateWallpaperZoom(1f)
         val prefs = viewModel.state.value.prefs
@@ -4834,6 +4835,7 @@ class LauncherActivity :
                 }
             }
         )
+        adapter.spacing = prefs.folderSpacing // Fork
         adapter.onFolderTouched = { item, down ->
             folderPopup.onFolderTouched(held[item.id]?.members?.size ?: 0, down)
         }

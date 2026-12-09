@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.fork.folders.FolderSpacing
 import android.annotation.SuppressLint
 import android.graphics.drawable.Drawable
 import android.view.Gravity
@@ -27,6 +28,10 @@ class FolderMemberAdapter(
 ) : RecyclerView.Adapter<FolderMemberAdapter.MemberViewHolder>() {
 
     private val items = mutableListOf<LauncherItem>()
+
+    // Fork: the air around icons of a folder without labels; set before the
+    // first tile is made.
+    var spacing: FolderSpacing = FolderSpacing.NORMAL
 
     // The host's notification badge, as on the home screen and in the
     // drawer; set before the first bind.
@@ -94,6 +99,11 @@ class FolderMemberAdapter(
         // than a two-line neighbour's (#346). Icons share the row's top and
         // labels hang below them, as in the dock.
         binding.root.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        // Fork: tiles are pooled, so the padding is set every time, back to the stock 4dp too.
+        binding.root.run {
+            val rowPad = context.dp(if (showLabels) STOCK_TILE_PADDING_DP else spacing.rowPaddingDp)
+            setPadding(paddingLeft, rowPad, paddingRight, rowPad)
+        }
         return MemberViewHolder(binding)
     }
 
@@ -173,5 +183,10 @@ class FolderMemberAdapter(
             if (!swipes || attachSwipe == null || labelPrefs?.iconSwipeIndicator == false) return null
             return SwipeIndicatorDrawable(binding.root.resources.displayMetrics.density, binding.label.currentTextColor)
         }
+    }
+
+    private companion object {
+        // item_icon's own padding.
+        const val STOCK_TILE_PADDING_DP = 4 // Fork
     }
 }
