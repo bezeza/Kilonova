@@ -676,3 +676,5 @@ Upstream виправив те саме, що ми правили самі, то
 
 Маніфест: `SettingsLauncherAlias` тепер без `LAUNCHER`-фільтра (#518), але лишається `exported` з нашим фільтром `APPLICATION_PREFERENCES`, щоб шестірня в системі працювала. Папки з відкриттям свайпом (#474) беруть перший значок, наші ключі `folder.id` для власного вигляду папки збережено. Переклади: `style_home_label_color`, `drawer_keyboard_turns_off_global`, `turn_on` (`tools/uk.txt`, `tools/ru.txt`).
 - `appListCache` у `LauncherViewModel`: оригінал переніс його вище за `init` у v0.3.3 ("Startup scan no longer crashes on a not-yet-created app list cache"), тож наше дублювання прибрано. Запис від 2026-12-02 про цю гонку лишається історією.
+
+CI (`.github/workflows/ci.yml`): upstream v0.3.3 не пускає `connectedDebugAndroidTest` без `-Pandroid.testInstrumentationRunnerArguments.supernovaDisposable=true` (після тестів застосунок видаляється, а це стирає домашній екран лаунчера). На одноразовому емуляторі CI цей прапорець передається; на телефоні ставити обидва APK і запускати `am instrument`.
