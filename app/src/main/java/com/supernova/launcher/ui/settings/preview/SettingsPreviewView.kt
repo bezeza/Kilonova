@@ -364,8 +364,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         val scale = if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
         // The cells grow with the icon size as the window's do.
         if (folderColumnCount > 0) {
-            val cell = com.supernova.launcher.ui.FolderPopup
-                .gridWidthPx(context, folderColumnCount, scale, prefs.folderLabels) / folderColumnCount // Fork
+            val cell = com.supernova.launcher.ui.FolderPopup.gridWidthPx(
+                context, folderColumnCount, scale, prefs.folderLabels, prefs.folderSpacing // Fork
+            ) / folderColumnCount
             folderCells.filter { it.layoutParams.width != cell }.forEach { view ->
                 view.layoutParams.width = cell
                 view.requestLayout()
@@ -979,13 +980,13 @@ class SettingsPreviewView @JvmOverloads constructor(
 
         // The grid the window opens with for a folder of this many apps, at
         // its real cell width, so icons sit as far apart as they will
-        // (FolderPopup). Two rows of it: the window's top.
+        // (FolderPopup). Two rows of it: the window's top. Fork: the spacing too.
         val immersive = prefs.folderMode == com.supernova.launcher.ui.FolderMode.IMMERSIVE
         val scale = if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
         val columns = com.supernova.launcher.ui.FolderPopup.columnsFor(
             context, FOLDER_SAMPLE_APPS, prefs.folderColumns, immersive, scale
         )
-        val cell = FolderPopup.gridWidthPx(context, columns, scale, prefs.folderLabels) / columns // Fork
+        val cell = FolderPopup.gridWidthPx(context, columns, scale, prefs.folderLabels, prefs.folderSpacing) / columns
         folderColumnCount = columns
         val apps = sampleApps(viewModel, columns)
         repeat(2) { rowIndex ->

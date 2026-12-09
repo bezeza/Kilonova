@@ -170,4 +170,8 @@
     <string name="fork_columns_all">Columns (all categories)</string>
     <string name="fork_columns_all_now">Columns (all categories): %1$s</string>
     <string name="fork_drawer_private_space">Show private space</string>
+    <string name="fork_folder_spacing">Folder spacing</string>
+    <string name="fork_folder_spacing_tight">Tight</string>
+    <string name="fork_folder_spacing_normal">Normal</string>
+    <string name="fork_folder_spacing_roomy">Roomy</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.fork.folders.FolderSpacing
 import android.animation.Animator
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
@@ -136,6 +137,11 @@ class FolderPopup(private val context: Context) {
         binding.folderEditButton.imageTintList = android.content.res.ColorStateList.valueOf(text)
         binding.folderAction.setTextColor(text)
         binding.folderTitle.visibility = if (titleShown) View.VISIBLE else View.GONE
+        // Fork: cards are pooled, so the padding is set every time. A card with
+        // neither name nor labels takes the spacing's own.
+        binding.folderCard.context.dp(
+            if (!titleShown && !adapter.showLabels) adapter.spacing.cardPaddingDp else STOCK_CARD_PADDING_DP
+        ).let { binding.folderCard.setPadding(it, it, it, it) }
         if (!titleEditable) {
             binding.folderTitle.apply {
                 isFocusable = false
@@ -153,7 +159,7 @@ class FolderPopup(private val context: Context) {
         // Cells are wide enough for a typical label at 12sp, and the grid
         // width is fixed so GridLayoutManager centres each tile in its span
         // instead of packing wrap_content tiles against the left edge.
-        val gridWidth = gridWidthPx(context, columns, adapter.iconScale, adapter.showLabels) // Fork
+        val gridWidth = gridWidthPx(context, columns, adapter.iconScale, adapter.showLabels, adapter.spacing) // Fork
         val rowsNeeded = ceil(members.size / columns.toFloat()).toInt().coerceAtLeast(1)
         // Window folders cap at ~60% of the screen so long folders scroll;
         // immersive gets most of the height. Over the dock, no more than
@@ -492,18 +498,24 @@ class FolderPopup(private val context: Context) {
             (context.dp(CELL_WIDTH_DP) * iconScale.coerceAtLeast(MIN_CELL_SCALE)).toInt() // Fork
 
         // Fork: with no labels to make room for, a cell is the icon and a gap.
-        private fun bareCellWidthPx(context: Context, iconScale: Float): Int =
-            ((context.dp(ICON_DP) * iconScale).toInt() + context.dp(BARE_GAP_DP)).coerceAtLeast(context.dp(ICON_DP))
+        private fun bareCellWidthPx(context: Context, iconScale: Float, spacing: FolderSpacing): Int =
+            ((context.dp(ICON_DP) * iconScale).toInt() + context.dp(spacing.gapDp)).coerceAtLeast(context.dp(ICON_DP))
 
         // The member grid's width: a cell per column, as wide as the icon
         // size needs, held inside the screen. The settings preview draws
         // its window at this width too.
-        fun gridWidthPx(context: Context, columns: Int, iconScale: Float, labels: Boolean = true): Int {
+        fun gridWidthPx(
+            context: Context,
+            columns: Int,
+            iconScale: Float,
+            labels: Boolean = true,
+            spacing: FolderSpacing = FolderSpacing.NORMAL // Fork
+        ): Int {
             // Fork: a small bare folder still leaves its name some width.
             val wanted = if (labels) {
                 columns * cellWidthPx(context, iconScale)
             } else {
-                (columns * bareCellWidthPx(context, iconScale)).coerceAtLeast(context.dp(BARE_MIN_GRID_DP))
+                (columns * bareCellWidthPx(context, iconScale, spacing)).coerceAtLeast(context.dp(BARE_MIN_GRID_DP))
             }
             return min(wanted, context.resources.displayMetrics.widthPixels - context.dp(48))
         }
@@ -546,9 +558,11 @@ class FolderPopup(private val context: Context) {
         // the gaps between them do not grow; the label keeps the rest.
         private const val MIN_CELL_SCALE = 0.9f
 
+        // popup_folder.xml's space_ms.
+        private const val STOCK_CARD_PADDING_DP = 12 // Fork
+
         // Fork: the icon box, and what a folder without labels adds to it.
         private const val ICON_DP = 48
-        private const val BARE_GAP_DP = 16
         private const val BARE_MIN_GRID_DP = 160
 
         // Columns a landscape folder gains over its portrait count, trading

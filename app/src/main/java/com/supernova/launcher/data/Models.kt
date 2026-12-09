@@ -1,5 +1,6 @@
 package com.supernova.launcher.data
 
+import com.supernova.launcher.fork.folders.FolderSpacing
 import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.ui.AnimationSpeed
 import com.supernova.launcher.ui.BadgePosition
@@ -427,6 +428,7 @@ data class LauncherPrefs(
     // VERTICAL scrolls the folder grid; HORIZONTAL, the default, pages it
     // (FolderScroll).
     val folderScroll: FolderScroll = FolderScroll.HORIZONTAL,
+    val folderSpacing: FolderSpacing = FolderSpacing.NORMAL, // Fork
     // IconShape name clipping the folder preview plate; "" = the default
     // rounded plate.
     val folderIconShape: String = "",

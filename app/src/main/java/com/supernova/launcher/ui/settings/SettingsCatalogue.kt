@@ -1497,7 +1497,12 @@ object SettingsCatalogue {
                 rows.choice(
                     R.string.folder_scroll, FolderScroll.entries,
                     { it.folderScroll }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.folderScroll, it) }
+                ) { viewModel.set(Pref.folderScroll, it) },
+                // Fork: air around the icons of a folder without labels.
+                rows.choice(
+                    R.string.fork_folder_spacing, com.supernova.launcher.fork.folders.FolderSpacing.entries,
+                    { it.folderSpacing }, { it.label }, visibleIf = { !it.folderLabels }
+                ) { viewModel.set(Pref.folderSpacing, it) }
             )
         ),
         SettingsSection(

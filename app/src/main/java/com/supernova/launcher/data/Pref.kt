@@ -290,6 +290,7 @@ object Pref {
     val folderMode = choice("folder_mode", FolderMode.entries)
     val folderShadow = bool("folder_shadow")
     val folderScroll = choice("folder_scroll", FolderScroll.entries)
+    val folderSpacing = choice("folder_spacing", com.supernova.launcher.fork.folders.FolderSpacing.entries) // Fork
     val folderIconShape = text("folder_icon_shape")
     val folderIconOutline = bool("folder_icon_outline")
     val folderMatchWindowColor = bool("folder_match_window_color")
