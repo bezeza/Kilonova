@@ -44,7 +44,11 @@ class SourceRulesTest {
         // Android allows 200dp of exclusion per edge per window: a second
         // owner takes it from the home edge swipes.
         val owners = filesMatching(Regex("""[sS]ystemGestureExclusionRects"""))
-        assertEquals("add exclusion strips in ui/HomeEdgeSwipes.kt", listOf("ui/HomeEdgeSwipes.kt"), owners)
+        // Fork: the tile corner's arc and the mosaic's drag keep Back off their own touch zones.
+        val allowed = listOf(
+            "fork/categories/HomeTileCorner.kt", "fork/categories/MosaicDrag.kt", "ui/HomeEdgeSwipes.kt"
+        )
+        assertEquals("add exclusion strips in ui/HomeEdgeSwipes.kt", allowed, owners)
     }
 
     @Test
