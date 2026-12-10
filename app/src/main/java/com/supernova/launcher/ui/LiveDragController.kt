@@ -1605,8 +1605,8 @@ class LiveDragController(
         val prefs = viewModel.state.value.prefs
         if (!Animations.enabled(prefs)) return
         stopIconWiggle()
-        val duration = Animations.duration(prefs, WIGGLE_MS)
-        if (duration == 0L) return
+        // Fork: not scaled by the animation speed. On Fast it swung about 7 times a second, too fast to read.
+        val duration = WIGGLE_MS
         forEachWorkspaceIcon { index, view ->
             val animator = android.animation.ObjectAnimator.ofFloat(
                 view, "rotation", -WIGGLE_DEGREES, WIGGLE_DEGREES
