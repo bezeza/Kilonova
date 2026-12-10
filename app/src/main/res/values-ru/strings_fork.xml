@@ -162,7 +162,7 @@
     <string name="fork_drawer_height_full">На весь экран</string>
     <string name="fork_drawer_height_three_quarters">Три четверти экрана</string>
     <string name="fork_drawer_height_half">Пол-экрана</string>
-    <string name="fork_category_menu">Меню категории</string>
+    <string name="fork_category_menu">Ещё</string>
     <string name="fork_category_settings">Настройки категории</string>
     <string name="fork_columns_all">Колонки (во всех категориях)</string>
     <string name="fork_columns_all_now">Колонки (во всех категориях): %1$s</string>

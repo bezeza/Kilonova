@@ -165,7 +165,7 @@
     <string name="fork_drawer_height_full">Full screen</string>
     <string name="fork_drawer_height_three_quarters">Three quarters of the screen</string>
     <string name="fork_drawer_height_half">Half of the screen</string>
-    <string name="fork_category_menu">Category menu</string>
+    <string name="fork_category_menu">More options</string>
     <string name="fork_category_settings">Category settings</string>
     <string name="fork_columns_all">Columns (all categories)</string>
     <string name="fork_columns_all_now">Columns (all categories): %1$s</string>
