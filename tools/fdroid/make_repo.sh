@@ -28,11 +28,13 @@ cat >> "$WORK/config.yml" <<CFG
 repo_url: $URL
 repo_name: "Kilonova"
 repo_description: "Releases of Kilonova, a fork of Supernova (github.com/bezeza/Kilonova)."
+repo_icon: icon.png
 CFG
 
 mkdir -p "$WORK/metadata" "$WORK/repo/icons"
 cp "$ROOT"/tools/fdroid/metadata/*.yml "$WORK/metadata/"
-cp "$ROOT/fastlane/metadata/android/en-US/images/icon.png" "$WORK/repo/icons/icon.png"
+# fdroid reads repo_icon relative to $WORK and copies it into repo/icons itself.
+cp "$ROOT/fastlane/metadata/android/en-US/images/icon.png" "$WORK/icon.png"
 for apk in "$@"; do cp "$apk" "$WORK/repo/"; done
 
 ( cd "$WORK" && "$FDROID" update -c && "$FDROID" update )
