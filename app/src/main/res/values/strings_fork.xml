@@ -25,7 +25,7 @@
     <string name="fork_tap_large_icon_summary">On: launches the app, as in iOS. Off: any tap on the tile opens the category</string>
     <string name="fork_sort_inside">Sort inside: %1$s</string>
     <string name="fork_hide_category">Hide category</string>
-    <string name="fork_folder_menu">Category menu</string>
+    <string name="fork_folder_menu">Apps and order</string>
     <string name="fork_sort_drawer">As in the drawer</string>
     <string name="fork_sort_manual">Manual</string>
     <string name="fork_sort_alpha">A–Z</string>
@@ -63,6 +63,7 @@
     <string name="fork_menu_options">Category settings</string>
     <string name="fork_menu_arrange">Reorder tiles</string>
     <string name="fork_menu_more">More…</string>
+    <string name="fork_menu_back">Back</string>
     <string name="fork_menu_compact">Close gaps</string>
     <string name="fork_menu_size_small">Small</string>
     <string name="fork_menu_size_normal">Normal</string>
