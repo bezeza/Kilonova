@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.RequiresApi
 import androidx.core.view.children
+import androidx.core.view.isVisible
 
 // While a tile's menu is up, everything but the tile goes soft and faint, so the eye has the tile and its menu.
 // Android 12 and newer; before it nothing changes. The corner's arc lies in the list's overlay, so it stays sharp.
@@ -23,7 +24,7 @@ internal class TileFocus {
         var view = tile
         while (view.id != android.R.id.content) {
             val parent = view.parent as? ViewGroup ?: break
-            parent.children.filter { it !== view && it.visibility == View.VISIBLE }.forEach(::soften)
+            parent.children.filter { it !== view && it.isVisible }.forEach(::soften)
             view = parent
         }
     }
