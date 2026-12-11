@@ -38,10 +38,24 @@ class LaunchPrelude(private val root: ViewGroup) {
     private var hiddenIcon: View? = null
     private var hiddenIconAlpha = 1f
     private val clearLater = Runnable { clear() }
+    // Fork: the Spring launch (fork/motion).
+    private val springs = com.supernova.launcher.fork.motion.SpringLaunch(root)
 
     // A prelude is playing and hasn't finished with the screen: a second
     // launch waits it out rather than stacking another over it.
-    val isBusy: Boolean get() = animator != null || circle != null
+    val isBusy: Boolean get() = animator != null || circle != null || springs.isBusy
+
+    // Fork: Spring, the window that grows out of [icon] (fork/motion/SpringLaunch).
+    fun spring(
+        icon: View,
+        iconRect: RectF,
+        snapshot: Bitmap,
+        look: com.supernova.launcher.fork.motion.SpringLaunch.Look,
+        onOpened: () -> Unit
+    ) {
+        clear()
+        springs.open(icon, iconRect, snapshot, look, onOpened)
+    }
 
     // Circle: a circle of [color] grows from [centerX, centerY] over the
     // whole root, then [onFilled] starts the app, which fades in over it.
@@ -148,12 +162,14 @@ class LaunchPrelude(private val root: ViewGroup) {
     // app has been asked for calls the launch off.
     fun cancelPending() {
         if (!launched) animator?.cancel()
+        springs.cancelPending() // Fork
     }
 
     // Everything off the screen and the tapped icon back: once the app covers
     // the launcher, or when a launch failed.
     fun clear() {
         root.removeCallbacks(clearLater)
+        springs.clear() // Fork
         animator?.let {
             animator = null
             it.removeAllListeners()

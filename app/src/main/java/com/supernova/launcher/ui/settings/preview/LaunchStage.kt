@@ -13,6 +13,7 @@ import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import com.supernova.launcher.R
+import com.supernova.launcher.fork.motion.springFrom
 import com.supernova.launcher.ui.LaunchAnimation
 import kotlin.math.hypot
 import kotlin.math.max
@@ -78,6 +79,7 @@ internal class LaunchStage(
         when (style) {
             LaunchAnimation.ADAPTIVE_ICON -> adaptive(o, icon)
             LaunchAnimation.CIRCLE -> circle(o, icon)
+            LaunchAnimation.SPRING -> window.springFrom(icon, o) // Fork
             LaunchAnimation.ZOOM -> scaleUp(fraction(o, ZOOM_MS, decelerate), icon)
             // Reveal, and System, whose launch is the same clip reveal. The
             // anim-resource styles end with the window in place, as here.

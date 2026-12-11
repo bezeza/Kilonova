@@ -16,6 +16,7 @@ import androidx.core.content.withStyledAttributes
 import androidx.core.graphics.ColorUtils
 import com.google.android.material.theme.MaterialComponentsViewInflater
 import com.supernova.launcher.appGraph
+import com.supernova.launcher.fork.motion.ForkMotion
 
 // A press pushes a button or an icon in a little: on top of a button's
 // ripple, and all there is on an app's or a folder's icon (focus_icon). It
@@ -29,7 +30,8 @@ object PressScale {
     const val PRESSED = 0.97f
 
     // An icon goes in further: its press is all the feedback it gives.
-    const val ICON_PRESSED = 0.92f
+    // Fork: as deep, as long and on the curve ForkMotion says.
+    const val ICON_PRESSED = ForkMotion.ICON_PRESSED
     private const val IN_MS = 100L
     private const val OUT_MS = 150L
     private const val RIPPLE_ALPHA = 0x33
@@ -84,6 +86,11 @@ object PressScale {
 
     private class Press(private val view: View, private val depth: Float) {
 
+        // Fork: an icon's press has its own times and curve.
+        private val isIcon = depth == ICON_PRESSED
+        private val inMs = if (isIcon) ForkMotion.ICON_IN_MS else IN_MS
+        private val outMs = if (isIcon) ForkMotion.ICON_OUT_MS else OUT_MS
+
         // Pushed in by a step here, so a step out has something to undo.
         private var pushed = false
 
@@ -93,14 +100,14 @@ object PressScale {
         // started or not: a step with nothing to do mustn't touch the view.
         inner class Step(private val inward: Boolean) : ValueAnimator() {
             init {
-                interpolator = Motion.OUT
+                interpolator = if (isIcon) ForkMotion.CURVE else Motion.OUT
                 addUpdateListener { scale(it.animatedValue as Float) }
             }
 
             override fun start() {
                 if (!inward && !pushed) return
                 val prefs = view.context.appGraph.preferences.latest
-                val ms = if (prefs == null) 0L else Animations.duration(prefs, if (inward) IN_MS else OUT_MS)
+                val ms = if (prefs == null) 0L else Animations.duration(prefs, if (inward) inMs else outMs)
                 pushed = inward && ms > 0L
                 if (ms > 0L) {
                     setFloatValues(view.scaleX, if (inward) depth else 1f)

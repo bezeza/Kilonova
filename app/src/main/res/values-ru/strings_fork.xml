@@ -173,4 +173,5 @@
     <string name="fork_folder_spacing_tight">Плотно</string>
     <string name="fork_folder_spacing_normal">Обычно</string>
     <string name="fork_folder_spacing_roomy">Просторно</string>
+    <string name="fork_anim_spring">Пружина</string>
 </resources>

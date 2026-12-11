@@ -176,4 +176,5 @@
     <string name="fork_folder_spacing_tight">Tight</string>
     <string name="fork_folder_spacing_normal">Normal</string>
     <string name="fork_folder_spacing_roomy">Roomy</string>
+    <string name="fork_anim_spring">Spring</string>
 </resources>

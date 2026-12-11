@@ -3170,7 +3170,9 @@ class LauncherActivity :
             return
         }
         val style = prefs.launchAnimation
-        val snapshot = if (style == LaunchAnimation.CIRCLE || style == LaunchAnimation.ADAPTIVE_ICON) {
+        val snapshot = if (style == LaunchAnimation.CIRCLE || style == LaunchAnimation.ADAPTIVE_ICON ||
+            style == LaunchAnimation.SPRING // Fork
+        ) {
             runLogged("draw launch icon") { anchor.drawToBitmap() }.getOrNull()
         } else {
             null
@@ -3185,6 +3187,16 @@ class LauncherActivity :
             val color = viewModel.appCatalog().dominantColorOf(snapshot) ?: android.graphics.Color.WHITE
             launchPrelude.circle(rect.centerX(), rect.centerY(), color, Animations.duration(prefs, CIRCLE_FILL_MS)) {
                 if (!launch(bounds, launchOptions(style, anchor))) launchPrelude.clear()
+            }
+        } else if (style == LaunchAnimation.SPRING) {
+            // Fork: the window on springs.
+            val color = viewModel.appCatalog().dominantColorOf(snapshot) ?: android.graphics.Color.WHITE
+            val look = com.supernova.launcher.fork.motion.SpringLaunch.Look(color, Animations.factor(prefs))
+            launchPrelude.spring(anchor, rect, snapshot, look) {
+                // A scale-up from the whole screen: only its fade is left. A custom fade isn't played for a new task.
+                val page = binding.root
+                val fade = android.app.ActivityOptions.makeScaleUpAnimation(page, 0, 0, page.width, page.height)
+                if (!launch(bounds, fade.toBundle())) launchPrelude.clear()
             }
         } else {
             // A search result's press ripple would stay behind as a gray
@@ -3212,7 +3224,7 @@ class LauncherActivity :
             .makeClipRevealAnimation(anchor, 0, 0, anchor.width, anchor.height)
         LaunchAnimation.ADAPTIVE_ICON, LaunchAnimation.ZOOM -> android.app.ActivityOptions
             .makeScaleUpAnimation(anchor, 0, 0, anchor.width, anchor.height)
-        LaunchAnimation.CIRCLE -> android.app.ActivityOptions
+        LaunchAnimation.CIRCLE, LaunchAnimation.SPRING -> android.app.ActivityOptions // Fork: SPRING
             .makeCustomAnimation(this, R.anim.launch_fade_enter, R.anim.launch_fade_exit)
         LaunchAnimation.SLIDE_UP -> android.app.ActivityOptions
             .makeCustomAnimation(this, R.anim.launch_slide_up_enter, R.anim.launch_slide_up_exit)

@@ -99,6 +99,7 @@ object EnumLabels {
         LaunchAnimation.ZOOM -> R.string.anim_zoom
         LaunchAnimation.BLINK -> R.string.anim_blink
         LaunchAnimation.SLIDE_LEFT -> R.string.anim_slide_left
+        LaunchAnimation.SPRING -> R.string.fork_anim_spring // Fork
     }
 
     // LIGHT means the light-bar appearance flag (dark icons) and vice versa;
