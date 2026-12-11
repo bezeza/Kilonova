@@ -35,6 +35,10 @@ class LauncherSystemTest {
     @Before
     fun onDisposableEmulator() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("supernovaDisposable") == "true")
+        // Fork: run first, these found the first-run wizard, or the stock
+        // launcher's "isn't responding" dialog, where the home screen should be.
+        finishFirstRun(context)
+        hideErrorDialogs(device)
     }
 
     @Test
@@ -49,10 +53,17 @@ class LauncherSystemTest {
             context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             assertTrue(device.wait(Until.hasObject(By.pkg("com.android.settings")), WAIT_MS))
             device.pressHome()
-            assertTrue(device.wait(Until.hasObject(workspace), WAIT_MS))
+            assertTrue(describeScreen(device), device.wait(Until.hasObject(workspace), WAIT_MS) || pressHomeAgain())
         } finally {
             if (previous != null && previous != launcher) shell("cmd package set-home-activity $previous")
         }
+    }
+
+    // Fork: once more past a dialog that covered the home screen.
+    private fun pressHomeAgain(): Boolean {
+        dismissNotResponding(device)
+        device.pressHome()
+        return device.wait(Until.hasObject(workspace), WAIT_MS)
     }
 
     @Test
@@ -67,14 +78,13 @@ class LauncherSystemTest {
         val finish = By.text("Finish widget configuration")
         shell("appwidget grantbind --package ${context.packageName} --user 0")
         try {
-            context.startActivity(Intent(context, LauncherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            assertTrue(device.wait(Until.hasObject(workspace), WAIT_MS))
+            assertTrue(describeScreen(device), launchHome(context, device, WAIT_MS)) // Fork
             val original = resumedLauncher()
             instrumentation.runOnMainSync { original.widgets.bind(info, WidgetController.Target.SearchBar) }
             val done = checkNotNull(device.wait(Until.findObject(finish), WAIT_MS)) { "widget setup did not open" }
             instrumentation.runOnMainSync { original.recreate() }
             done.click()
-            assertTrue(device.wait(Until.hasObject(workspace), WAIT_MS))
+            assertTrue(describeScreen(device), device.wait(Until.hasObject(workspace), WAIT_MS))
             val replacement = resumedLauncher()
             assertNotSame(original, replacement)
             withTimeout(WAIT_MS) {
