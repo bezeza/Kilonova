@@ -39,6 +39,37 @@ class MenuSpotTest {
     }
 
     @Test
+    fun aMenuThatFitsSomewhereKeepsItsHeight() {
+        assertEquals(400, MenuSpot.heightFor(MenuSpot.Box(700, 900, 1000, 1300), arc, room, 160))
+    }
+
+    @Test
+    fun aHighMenuByAnArcInTheMiddleIsCutToTheRoomierSideAndClearsTheArc() {
+        // 1100 high: above the arc there is 1000 - 20 - 10 = 970, below it 2000 - 10 - 20 - 1100 = 870.
+        // It is 900 wide, so it does not fit to the arc's left either.
+        val want = MenuSpot.Box(50, 500, 950, 1600)
+        val height = MenuSpot.heightFor(want, arc, room, 160)
+        assertEquals(970, height)
+        assertEquals(50 to 10, MenuSpot.place(want.copy(bottom = want.top + height), arc, room))
+    }
+
+    @Test
+    fun theStatusBarIsNotRoomAboveTheArc() {
+        val under = MenuSpot.Room(width = 1000, height = 2000, margin = 10, gap = 20, top = 100)
+        val want = MenuSpot.Box(50, 500, 950, 1600)
+        val height = MenuSpot.heightFor(want, arc, under, 160)
+        assertEquals(880, height)
+        assertEquals(50 to 100, MenuSpot.place(want.copy(bottom = want.top + height), arc, under))
+    }
+
+    @Test
+    fun withTooLittleRoomOnEitherSideItIsNotCut() {
+        val small = MenuSpot.Room(width = 400, height = 450, margin = 10, gap = 20)
+        val zone = MenuSpot.Box(100, 100, 300, 400)
+        assertEquals(400, MenuSpot.heightFor(MenuSpot.Box(50, 20, 350, 420), zone, small, 160))
+    }
+
+    @Test
     fun withNoRoomAnywhereItStaysWhereItWas() {
         val small = MenuSpot.Room(width = 400, height = 450, margin = 10, gap = 20)
         val zone = MenuSpot.Box(100, 100, 300, 400)

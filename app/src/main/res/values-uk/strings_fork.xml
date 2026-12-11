@@ -62,6 +62,7 @@
     <string name="fork_menu_open">Відкрити</string>
     <string name="fork_menu_options">Налаштування категорії</string>
     <string name="fork_menu_arrange">Розставити плитки</string>
+    <string name="fork_menu_more">Ще…</string>
     <string name="fork_menu_compact">Прибрати проміжки</string>
     <string name="fork_menu_size_small">Мала</string>
     <string name="fork_menu_size_normal">Звичайна</string>

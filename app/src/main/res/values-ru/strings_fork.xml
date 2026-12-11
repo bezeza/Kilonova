@@ -62,6 +62,7 @@
     <string name="fork_menu_open">Открыть</string>
     <string name="fork_menu_options">Настройки категории</string>
     <string name="fork_menu_arrange">Расставить плитки</string>
+    <string name="fork_menu_more">Ещё…</string>
     <string name="fork_menu_compact">Убрать промежутки</string>
     <string name="fork_menu_size_small">Малая</string>
     <string name="fork_menu_size_normal">Обычная</string>
