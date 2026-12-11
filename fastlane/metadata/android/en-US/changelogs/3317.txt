@@ -1,0 +1,5 @@
+Kilonova v0.3.3-fork.1.1
+• The tile menu is smaller and no longer covers the resize corner
+• A folder inside a tab opens with full-screen folders on
+• Smart Folders no longer duplicate the apps in your tabs
+• Backup files are now named Kilonova
