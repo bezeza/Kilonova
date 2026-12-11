@@ -1,4 +1,4 @@
 Kilonova v0.3.3-fork.1.3
-• New app animation, "Spring": a window in the app's color grows out of the icon (Settings → Home screen → App animation)
-• An icon under the finger now shrinks more, also in the category screen
-• The category tile menu is down to four rows; on Android 12+ everything around the tile is blurred meanwhile
+• New "Spring" animation: an app opens by growing smoothly out of its icon. Turn it on in Settings → Home screen → App animation
+• Icons shrink more noticeably when you press them
+• Hold a category tile: its menu is shorter now. While it is open, the rest of the screen goes blurry, so you can see which tile you are changing (Android 12+)

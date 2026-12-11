@@ -1,0 +1,3 @@
+Kilonova v0.3.5-fork.1
+• Based on Supernova v0.3.5: background blur and glass, a layout lock in edit mode, a dock that follows your finger, swipe away notifications in an app's menu
+• Hold a category tile: the rest of the screen is blurred only where the phone allows blur, otherwise it fades

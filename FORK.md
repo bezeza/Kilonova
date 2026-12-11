@@ -716,3 +716,7 @@ CI (`.github/workflows/ci.yml`): upstream v0.3.3 не пускає `connectedDeb
 
 Рядки: питання про анімації в онбордингу й `remove_empty_pages_summary` upstream прибрав разом з кодом, прибрано і в uk/ru. Нові рядки перекладено (`tools/uk.txt`, `tools/ru.txt`); де російський переклад у нас уже був, лишився наш. Detekt: запис для `dispatchTouchEvent` у baseline (як `setupSearch` минулого разу: метод upstream на межі, наш рядок про сторінку категорій переводить його за неї).
 
+
+## Реліз v0.3.5-fork.1
+
+`versionCode` 3520 (код upstream 35, ×100, плюс номер форка 20). Помітний випуск: нова база upstream v0.3.5 (PR #197) і зрозуміліші нотатки v0.3.3-fork.1.3 (PR #196). Нотатки `fastlane/metadata/android/{en-US,uk,ru-RU}/changelogs/3520.txt`, у «Що нового у форку» база v0.3.5. Картка «Що нового» не показується вдруге (`WelcomePlan.NEWS` не піднімали).
