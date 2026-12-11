@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Global actions only (lock, recents, quick settings): no events, no
-     window content, no gestures. -->
+<!-- Global actions (lock, recents, quick settings) and the island's window
+     (fork/island): no events, no window content, no gestures. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:accessibilityFeedbackType="feedbackGeneric"

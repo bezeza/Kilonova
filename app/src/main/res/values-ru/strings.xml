@@ -130,7 +130,7 @@
     <string name="not_now">Не сейчас</string>
     <string name="continue_label">Продолжить</string>
     <string name="accessibility_needed_title">Включите службу специальных возможностей</string>
-    <string name="accessibility_needed_message">Kilonova использует API специальных возможностей Android только для блокировки экрана, открытия недавних приложений и быстрых настроек, когда вы пользуетесь жестом, привязанным к одному из этих действий.\n\nОна не читает, что на экране или что вы вводите, и не собирает данных. У Kilonova нет доступа к интернету, так что ничего не покидает этот телефон.\n\nЕсли вы согласны, включите Kilonova на следующем экране. Выключить её там можно в любой момент.</string>
+    <string name="accessibility_needed_message">Kilonova использует API специальных возможностей Android только для блокировки экрана, открытия недавних приложений и быстрых настроек, когда вы пользуетесь жестом, привязанным к одному из этих действий, и для показа динамического острова, если вы его включите.\n\nОна не читает, что на экране или что вы вводите, и не собирает данных. У Kilonova нет доступа к интернету, так что ничего не покидает этот телефон.\n\nЕсли вы согласны, включите Kilonova на следующем экране. Выключить её там можно в любой момент.</string>
     <string name="accessibility_agree">Согласен</string>
     <string name="accessibility_decline">Отклонить</string>
     <string name="gestures_need_accessibility">Нужна служба специальных возможностей</string>
@@ -172,7 +172,7 @@
         <item quantity="other">%d ярлыка</item>
     </plurals>
     <string name="gestures">Жесты</string>
-    <string name="accessibility_description">Позволяет Kilonova блокировать экран жестом. Необязательно; содержимое экрана не считывается.</string>
+    <string name="accessibility_description">Позволяет Kilonova блокировать экран жестом и показывать динамический остров. Необязательно; содержимое экрана не считывается.</string>
     <string name="hidden_apps">Скрытые приложения</string>
     <string name="drawer_groups">Группы меню приложений</string>
     <string name="drawer_style">Стиль меню приложений</string>
@@ -806,7 +806,7 @@
     <string name="permission_post_notifications">Отправка уведомлений</string>
     <string name="permission_post_notifications_use">тестовый значок уведомления</string>
     <string name="permission_accessibility">Специальные возможности</string>
-    <string name="permission_accessibility_use">жесты, блокирующие экран или открывающие недавние приложения и быстрые настройки</string>
+    <string name="permission_accessibility_use">жесты, блокирующие экран или открывающие недавние приложения и быстрые настройки, и динамический остров</string>
     <string name="permission_device_admin">Администратор устройства</string>
     <string name="permission_device_admin_use">блокировка экрана методом администратора устройства</string>
     <string name="permission_status_line">%1$s · %2$s</string>

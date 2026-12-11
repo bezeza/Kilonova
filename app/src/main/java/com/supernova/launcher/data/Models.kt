@@ -313,6 +313,10 @@ data class LauncherPrefs(
     val dockSpread: Boolean = false, // Fork
     val tilesNoPlate: Boolean = false, // Fork
     val drawerHeight: Int = 100, // Fork: percent of the screen
+    // Fork: the dynamic island (fork/island), and the IslandKinds it leaves out.
+    val island: Boolean = false,
+    val islandOff: Set<String> = emptySet(),
+    val islandBelow: Boolean = false,
     val drawerPrivateSpace: Boolean = true, // Fork
     val categoriesSearchBottom: Boolean = false,
     // Smart folders the user deleted, or a fresh install left out as too big,

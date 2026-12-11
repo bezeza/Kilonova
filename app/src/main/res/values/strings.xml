@@ -132,7 +132,7 @@
     <string name="not_now">Not now</string>
     <string name="continue_label">Continue</string>
     <string name="accessibility_needed_title">Use the Accessibility API?</string>
-    <string name="accessibility_needed_message">Kilonova uses Android\'s Accessibility API only to lock the screen, open Recent apps and open Quick settings when you use a gesture set to one of them.\n\nIt does not read what is on the screen or what you type, and it collects no data. Kilonova has no internet access, so nothing leaves this phone.\n\nIf you agree, turn on Kilonova on the next screen. You can turn it off there at any time.</string>
+    <string name="accessibility_needed_message">Kilonova uses Android\'s Accessibility API only to lock the screen, open Recent apps and open Quick settings when you use a gesture set to one of them, and to show the dynamic island if you turn it on.\n\nIt does not read what is on the screen or what you type, and it collects no data. Kilonova has no internet access, so nothing leaves this phone.\n\nIf you agree, turn on Kilonova on the next screen. You can turn it off there at any time.</string>
     <string name="accessibility_agree">Agree</string>
     <string name="accessibility_decline">Decline</string>
     <string name="gestures_need_accessibility">Needs the accessibility service</string>
@@ -170,7 +170,7 @@
         <item quantity="other">%d shortcuts</item>
     </plurals>
     <string name="gestures">Gestures</string>
-    <string name="accessibility_description">Lets Kilonova lock the screen, open Recent apps and open Quick settings from your gestures. It does not read the screen or collect any data. Optional.</string>
+    <string name="accessibility_description">Lets Kilonova lock the screen, open Recent apps and open Quick settings from your gestures, and show the dynamic island. It does not read the screen or collect any data. Optional.</string>
     <string name="hidden_apps">Hidden apps</string>
     <string name="drawer_groups">Drawer groups</string>
     <string name="drawer_style">Drawer style</string>
@@ -854,7 +854,7 @@
     <string name="permission_post_notifications">Post notifications</string>
     <string name="permission_post_notifications_use">the test notification badge</string>
     <string name="permission_accessibility">Accessibility</string>
-    <string name="permission_accessibility_use">gestures that lock the screen or open recents and quick settings</string>
+    <string name="permission_accessibility_use">gestures that lock the screen or open recents and quick settings, and the dynamic island</string>
     <string name="permission_device_admin">Device admin</string>
     <string name="permission_device_admin_use">locking the screen with the device admin method</string>
     <string name="permission_status_line">%1$s · %2$s</string>

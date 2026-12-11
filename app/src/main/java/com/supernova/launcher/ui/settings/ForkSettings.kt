@@ -8,6 +8,7 @@ import com.supernova.launcher.fork.about.ForkAbout
 import com.supernova.launcher.fork.backup.ForkBackupRows
 import com.supernova.launcher.fork.categories.CategoryColumns
 import com.supernova.launcher.fork.frequent.FrequentSettings
+import com.supernova.launcher.fork.island.IslandSettings
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.LauncherViewModel
 
@@ -24,7 +25,11 @@ object ForkSettings {
     ): List<SettingsSection> =
         SettingsCatalogue.sections(context, viewModel, actions).map { section ->
             if (section.title == R.string.settings_section_home) {
-                SettingsSection(section.title, afterInfiniteScroll(section.items, listOf(homePageRow(viewModel))))
+                SettingsSection(
+                    section.title,
+                    afterInfiniteScroll(section.items, listOf(homePageRow(viewModel))) +
+                        IslandSettings.rows(context, viewModel, actions)
+                )
             } else if (section.title == R.string.settings_section_drawer) {
                 val extra = autoSortRows(context, viewModel, actions)
                 val extraRows = categoriesRows(viewModel) + columnsRow(context, viewModel, actions) +

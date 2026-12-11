@@ -1,21 +1,36 @@
 package com.supernova.launcher
 
 import android.accessibilityservice.AccessibilityService
+import android.content.res.Configuration
 import android.view.accessibility.AccessibilityEvent
+import com.supernova.launcher.fork.island.IslandHost
 
 // Optional service: the only way for a third-party launcher to lock the
 // screen on API 28+ without Device Admin. Nothing else depends on it, and
 // gestures bound to lock fall back to prompting the user to enable it.
 class SupernovaAccessibilityService : AccessibilityService() {
 
+    private var island: IslandHost? = null // Fork
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        // Fork: a reconnect without a destroy must not leave two.
+        island?.stop()
+        island = IslandHost(this).also { it.start() }
     }
 
     override fun onDestroy() {
         if (instance === this) instance = null
+        island?.stop() // Fork
+        island = null
         super.onDestroy()
+    }
+
+    // Fork
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        island?.onRotated()
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit

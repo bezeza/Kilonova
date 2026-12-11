@@ -13,6 +13,7 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
 import com.supernova.launcher.fork.badges.ScreenOffPause
+import com.supernova.launcher.fork.island.IslandNotices
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -79,6 +80,7 @@ class SupernovaNotificationListener : NotificationListenerService() {
         super.onListenerConnected()
         connected = true
         screen.start() // Fork
+        IslandNotices.onConnected(::scheduleRefresh) // Fork
         handler.removeCallbacks(refreshRunnable)
         handler.post(refreshRunnable)
     }
@@ -86,6 +88,7 @@ class SupernovaNotificationListener : NotificationListenerService() {
     override fun onListenerDisconnected() {
         connected = false
         screen.stop() // Fork
+        IslandNotices.onDisconnected() // Fork
         handler.removeCallbacks(refreshRunnable)
         state.value = BadgeState()
         seen = emptyList()
@@ -127,6 +130,7 @@ class SupernovaNotificationListener : NotificationListenerService() {
         if (screen.isOff()) return // Fork: nobody sees badges; read when it turns on
         val active = runCatching { activeNotifications }.getOrNull() ?: return
         val ranking = runCatching { currentRanking }.getOrNull()
+        IslandNotices.read(this, active, ranking) // Fork
         val scratch = NotificationListenerService.Ranking()
         val candidates = active.map { candidateOf(it, ranking, scratch) }
         val counted = BadgeCounting.badged(candidates).toHashSet()

@@ -237,6 +237,9 @@ object Pref {
     val tilesNoPlate = bool("tiles_no_plate") // Fork
     val drawerHeight = int("drawer_height", DrawerHeightFit.HALF..DrawerHeightFit.FULL) // Fork
     val drawerPrivateSpace = bool("drawer_private_space") // Fork
+    val island = bool("island") // Fork
+    val islandOff = textSet("island_off") // Fork
+    val islandBelow = bool("island_below") // Fork
     val categoriesSearchBottom = bool("categories_search_bottom")
     val smartFoldersDismissed = textSet("smart_folders_dismissed")
     val drawerIconScale = float("drawer_icon_scale", ICON_SCALE_MIN..ICON_SCALE_MAX)
