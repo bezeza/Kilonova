@@ -1917,10 +1917,8 @@ class LauncherViewModel(
                 // the folders on the personal list.
                 .filter { !state.value.prefs.drawerWorkTab || !it.work }
             // Apps the user already placed in a folder group stay theirs.
-            val claimed = drawerGroups()
-                .filter { it.type == DrawerGroupType.FOLDER && !it.smart }
-                .flatMap { it.members }
-                .toSet()
+            // Fork: so do those in a tab of theirs (SmartClaims).
+            val claimed = com.supernova.launcher.fork.categories.SmartClaims.claimed(drawerGroups(), ::leavesMainList)
             val byCategory = linkedMapOf<com.supernova.launcher.data.SmartCategory, MutableSet<String>>()
             apps.forEach { app ->
                 val key = hiddenKey(app)
