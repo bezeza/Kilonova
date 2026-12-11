@@ -22,7 +22,10 @@ data class NotificationPreview(
     val title: String,
     val text: String,
     val contentIntent: PendingIntent?,
-    val postTime: Long
+    val postTime: Long,
+    // For a swipe in the popup to clear it (#424); null when the app
+    // marked it ongoing or not clearable, as the shade won't clear it.
+    val clearKey: String? = null
 )
 
 // What a Dynamic badge shows for an app: its newest badged notification's
@@ -78,6 +81,7 @@ class SupernovaNotificationListener : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         connected = true
+        live = java.lang.ref.WeakReference(this)
         screen.start() // Fork
         handler.removeCallbacks(refreshRunnable)
         handler.post(refreshRunnable)
@@ -85,6 +89,7 @@ class SupernovaNotificationListener : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         connected = false
+        live = null
         screen.stop() // Fork
         handler.removeCallbacks(refreshRunnable)
         state.value = BadgeState()
@@ -223,7 +228,8 @@ class SupernovaNotificationListener : NotificationListenerService() {
             title = title,
             text = text,
             contentIntent = sbn.notification.contentIntent,
-            postTime = sbn.postTime
+            postTime = sbn.postTime,
+            clearKey = sbn.key.takeIf { sbn.isClearable }
         )
     }
 
@@ -243,6 +249,16 @@ class SupernovaNotificationListener : NotificationListenerService() {
 
         @Volatile
         private var rebindAsked = false
+
+        // The connected service, for clearing a notification from the popup.
+        @Volatile
+        private var live: java.lang.ref.WeakReference<SupernovaNotificationListener>? = null
+
+        // Clears one notification, as a swipe in the shade does (#424).
+        fun clear(key: String): Boolean {
+            val service = live?.get() ?: return false
+            return com.supernova.launcher.runLogged("clear notification") { service.cancelNotification(key) }.isSuccess
+        }
 
         // Access granted but no connection: some systems drop the binding
         // after an update or a kill and never bring it back on their own.

@@ -541,7 +541,6 @@ page_indicator_auto_hide_summary|Показывать только при сме
 page_indicator_color|Цвет индикатора
 infinite_scroll|Бесконечная прокрутка
 remove_empty_pages|Удалять пустые страницы
-remove_empty_pages_summary|Страница, на которой ничего не осталось, исчезает, когда вы её покидаете
 indicator_none|Нет
 indicator_dots|Точки
 indicator_line|Линия
@@ -867,10 +866,6 @@ tomorrow|Завтра
 onboarding_welcome_to|Добро пожаловать в
 onboarding_tagline|Бесконечно настраиваемый главный экран
 onboarding_design_home|Оформить мой главный экран
-onboarding_animations_title|Анимации лаунчера
-onboarding_animations_message|Анимации вашего телефона выключены. У анимаций Kilonova свой переключатель. Оставить их включёнными? Это можно изменить позже в настройках.
-onboarding_animations_keep|Оставить
-onboarding_animations_off|Выключить
 onboarding_previous|Назад
 onboarding_skip|Пропустить
 onboarding_look_title|Выберите отправную точку
@@ -1040,7 +1035,6 @@ card_menu_resize|Изменить размер
 card_menu_fullscreen|На весь экран
 card_menu_fullscreen_off|Выйти из полноэкранного режима
 restart_link|Перезапустить
-
 uninstall_system_app|Системные приложения нельзя удалить
 backup_preview_count|Будет восстановлен %1$d элемент.|Будет восстановлено %1$d элемента.|Будет восстановлено %1$d элементов.|Будет восстановлено %1$d элемента.
 import_not_a_backup|это не резервная копия лаунчера
@@ -1067,3 +1061,24 @@ app_language_system|Как в системе
 style_home_label_color|Цвет подписи на главном экране
 drawer_keyboard_turns_off_global|Это также отключит «Поиск в меню открывает общий поиск», чтобы можно было печатать в строке поиска меню. Если снова включить эту настройку, клавиатура перестанет открываться вместе с меню.
 turn_on|Включить
+drawer_bg_blur|Размытие фона
+glass_frost|Матовость
+glass_tint|Цвет тонировки
+folder_glass_blur|Размытие фона
+folder_glass_blur_note|Размывает обои и значки за окном
+dock_bg_blur|Размытие фона
+desktop_unlock|Разблокировать
+desktop_unlocked_toast|Раскладка разблокирована
+desktop_unlocked_until_launch|Раскладка разблокирована, пока вы не откроете приложение или не выключите экран
+desktop_unlock_hint|Удерживайте замок, чтобы разрешить изменения на главном экране
+desktop_auto_relock|Блокировать снова самостоятельно
+desktop_auto_relock_on|Раскладка снова блокируется, когда вы открываете приложение или экран выключается
+desktop_auto_relock_off|Раскладка остаётся разблокированной (заблокировать снова: Настройки > Главный экран > Дополнительно > Заблокировать раскладку)
+remove_empty_pages_one_summary|Одна пустая страница может остаться, остальные исчезают, когда вы с них уходите
+search_recent_searches|Недавние поиски
+search_recent_searches_summary|Сохраняются, только пока выключен приватный режим клавиатуры
+search_recent_apps|Недавние приложения
+needs_phone_animations|Анимации отключены в настройках телефона
+feed_bg_blur|Размытие фона
+feed_shade_color|Цвет затемнения
+onboarding_finish_glass|Стекло

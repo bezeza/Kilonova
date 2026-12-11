@@ -83,17 +83,22 @@ enum class GestureAction {
 // pre-phase-4 configurations keep behaving identically.
 object HomeButtonAction {
 
-    // The launcher actions its picker offers: the ones that make sense for a
-    // home re-press. Nothing, the apps and their shortcuts are the picker's own.
-    // Fork: Recent apps too, asked for by users; like the same gesture action it
-    // needs the accessibility service, and says so when it is off.
-    val choices = listOf(
-        GestureAction.OPEN_SEARCH,
-        GestureAction.OPEN_DRAWER,
-        GestureAction.EXPAND_NOTIFICATIONS,
-        GestureAction.RECENTS, // Fork
-        GestureAction.DEFAULT_PAGE
-    )
+    // The launcher actions its picker offers: the gestures' own, the first
+    // four leading as before, less those that need the accessibility service
+    // (#504). Nothing, the apps and their shortcuts are the picker's own.
+    // Fork: Recent apps stays, asked for by users; like the same gesture action
+    // it needs the accessibility service, and says so when it is off.
+    val choices: List<GestureAction> = run {
+        val first = listOf(
+            GestureAction.OPEN_SEARCH,
+            GestureAction.OPEN_DRAWER,
+            GestureAction.EXPAND_NOTIFICATIONS,
+            GestureAction.RECENTS, // Fork
+            GestureAction.DEFAULT_PAGE
+        )
+        val needsAccessibility = setOf(GestureAction.LOCK_SCREEN, GestureAction.RECENTS, GestureAction.QUICK_SETTINGS)
+        first + GestureDefaults.pickerActions.filterNot { it in first || it in needsAccessibility }
+    }
 
     fun effective(homeButtonAction: String, homeSearch: Boolean): GestureBinding =
         if (homeButtonAction.isEmpty()) {
