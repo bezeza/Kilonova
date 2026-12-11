@@ -160,19 +160,6 @@
     <string name="fork_tiles_no_plate">Tiles without a plate</string>
     <string name="fork_tiles_no_plate_summary">Icons lie right on the background, in the drawer and on the home screen</string>
     <string name="fork_language_refused">The phone refused to change the language. Set it in the system settings of this app.</string>
-    <string name="fork_drawer_height">Drawer height</string>
-    <string name="fork_drawer_height_full">Full screen</string>
-    <string name="fork_drawer_height_three_quarters">Three quarters of the screen</string>
-    <string name="fork_drawer_height_half">Half of the screen</string>
-    <string name="fork_category_menu">More options</string>
-    <string name="fork_category_settings">Category settings</string>
-    <string name="fork_columns_all">Columns (all categories)</string>
-    <string name="fork_columns_all_now">Columns (all categories): %1$s</string>
-    <string name="fork_drawer_private_space">Show private space</string>
-    <string name="fork_folder_spacing">Folder spacing</string>
-    <string name="fork_folder_spacing_tight">Tight</string>
-    <string name="fork_folder_spacing_normal">Normal</string>
-    <string name="fork_folder_spacing_roomy">Roomy</string>
     <string name="fork_island">Dynamic island</string>
     <string name="fork_island_summary">A black capsule at the camera with calls, music, messages and downloads. Tap it to open</string>
     <string name="fork_island_needs_accessibility">Tap to turn on the accessibility service: it is what puts the island over other apps</string>
@@ -199,4 +186,17 @@
     <string name="fork_island_play">Play</string>
     <string name="fork_island_previous">Previous</string>
     <string name="fork_island_next">Next</string>
+    <string name="fork_drawer_height">Drawer height</string>
+    <string name="fork_drawer_height_full">Full screen</string>
+    <string name="fork_drawer_height_three_quarters">Three quarters of the screen</string>
+    <string name="fork_drawer_height_half">Half of the screen</string>
+    <string name="fork_category_menu">More options</string>
+    <string name="fork_category_settings">Category settings</string>
+    <string name="fork_columns_all">Columns (all categories)</string>
+    <string name="fork_columns_all_now">Columns (all categories): %1$s</string>
+    <string name="fork_drawer_private_space">Show private space</string>
+    <string name="fork_folder_spacing">Folder spacing</string>
+    <string name="fork_folder_spacing_tight">Tight</string>
+    <string name="fork_folder_spacing_normal">Normal</string>
+    <string name="fork_folder_spacing_roomy">Roomy</string>
 </resources>

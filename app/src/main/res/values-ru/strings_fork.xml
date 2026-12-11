@@ -157,19 +157,6 @@
     <string name="fork_tiles_no_plate">Плитки без подложки</string>
     <string name="fork_tiles_no_plate_summary">Значки лежат прямо на фоне: в меню и на рабочем столе</string>
     <string name="fork_language_refused">Телефон не дал сменить язык. Выберите его в системных настройках приложения.</string>
-    <string name="fork_drawer_height">Высота меню</string>
-    <string name="fork_drawer_height_full">На весь экран</string>
-    <string name="fork_drawer_height_three_quarters">Три четверти экрана</string>
-    <string name="fork_drawer_height_half">Пол-экрана</string>
-    <string name="fork_category_menu">Ещё</string>
-    <string name="fork_category_settings">Настройки категории</string>
-    <string name="fork_columns_all">Колонки (во всех категориях)</string>
-    <string name="fork_columns_all_now">Колонки (во всех категориях): %1$s</string>
-    <string name="fork_drawer_private_space">Показывать частное пространство</string>
-    <string name="fork_folder_spacing">Отступы в папке</string>
-    <string name="fork_folder_spacing_tight">Плотно</string>
-    <string name="fork_folder_spacing_normal">Обычно</string>
-    <string name="fork_folder_spacing_roomy">Просторно</string>
     <string name="fork_island">Динамический остров</string>
     <string name="fork_island_summary">Чёрная капсула у камеры: звонки, музыка, сообщения, загрузки. Нажатие раскрывает её</string>
     <string name="fork_island_needs_accessibility">Нажмите, чтобы включить специальные возможности: через них остров показывается поверх приложений</string>
@@ -196,4 +183,17 @@
     <string name="fork_island_play">Воспроизвести</string>
     <string name="fork_island_previous">Предыдущий</string>
     <string name="fork_island_next">Следующий</string>
+    <string name="fork_drawer_height">Высота меню</string>
+    <string name="fork_drawer_height_full">На весь экран</string>
+    <string name="fork_drawer_height_three_quarters">Три четверти экрана</string>
+    <string name="fork_drawer_height_half">Пол-экрана</string>
+    <string name="fork_category_menu">Ещё</string>
+    <string name="fork_category_settings">Настройки категории</string>
+    <string name="fork_columns_all">Колонки (во всех категориях)</string>
+    <string name="fork_columns_all_now">Колонки (во всех категориях): %1$s</string>
+    <string name="fork_drawer_private_space">Показывать частное пространство</string>
+    <string name="fork_folder_spacing">Отступы в папке</string>
+    <string name="fork_folder_spacing_tight">Плотно</string>
+    <string name="fork_folder_spacing_normal">Обычно</string>
+    <string name="fork_folder_spacing_roomy">Просторно</string>
 </resources>

@@ -157,19 +157,6 @@
     <string name="fork_tiles_no_plate">Плитки без підкладки</string>
     <string name="fork_tiles_no_plate_summary">Іконки лежать прямо на тлі: у меню та на робочому столі</string>
     <string name="fork_language_refused">Телефон не дав змінити мову. Виберіть її в системних налаштуваннях застосунку.</string>
-    <string name="fork_drawer_height">Висота шухляди</string>
-    <string name="fork_drawer_height_full">На весь екран</string>
-    <string name="fork_drawer_height_three_quarters">Три чверті екрана</string>
-    <string name="fork_drawer_height_half">Пів екрана</string>
-    <string name="fork_category_menu">Більше параметрів</string>
-    <string name="fork_category_settings">Налаштування категорії</string>
-    <string name="fork_columns_all">Колонки (в усіх категоріях)</string>
-    <string name="fork_columns_all_now">Колонки (в усіх категоріях): %1$s</string>
-    <string name="fork_drawer_private_space">Показувати приватний простір</string>
-    <string name="fork_folder_spacing">Відступи в папці</string>
-    <string name="fork_folder_spacing_tight">Щільно</string>
-    <string name="fork_folder_spacing_normal">Звичайно</string>
-    <string name="fork_folder_spacing_roomy">Просторо</string>
     <string name="fork_island">Динамічний острів</string>
     <string name="fork_island_summary">Чорна капсула біля камери: дзвінки, музика, повідомлення, завантаження. Дотик розгортає її</string>
     <string name="fork_island_needs_accessibility">Торкніться, щоб увімкнути спеціальні можливості: через них острів показується поверх застосунків</string>
@@ -196,4 +183,17 @@
     <string name="fork_island_play">Відтворити</string>
     <string name="fork_island_previous">Попередній</string>
     <string name="fork_island_next">Наступний</string>
+    <string name="fork_drawer_height">Висота шухляди</string>
+    <string name="fork_drawer_height_full">На весь екран</string>
+    <string name="fork_drawer_height_three_quarters">Три чверті екрана</string>
+    <string name="fork_drawer_height_half">Пів екрана</string>
+    <string name="fork_category_menu">Більше параметрів</string>
+    <string name="fork_category_settings">Налаштування категорії</string>
+    <string name="fork_columns_all">Колонки (в усіх категоріях)</string>
+    <string name="fork_columns_all_now">Колонки (в усіх категоріях): %1$s</string>
+    <string name="fork_drawer_private_space">Показувати приватний простір</string>
+    <string name="fork_folder_spacing">Відступи в папці</string>
+    <string name="fork_folder_spacing_tight">Щільно</string>
+    <string name="fork_folder_spacing_normal">Звичайно</string>
+    <string name="fork_folder_spacing_roomy">Просторо</string>
 </resources>
