@@ -13,6 +13,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
+import com.supernova.launcher.ui.PressScale
 import com.supernova.launcher.data.LaunchableApp
 
 // The rows of the Categories drawer. A row's key says which row it is, its
@@ -367,7 +368,7 @@ internal class CategoriesAdapter(
         private val title = label(context, TILE_LABEL_SP, centred = false, lines = TITLE_LINES)
         private val note = label(context, TILE_LABEL_SP, centred = false, lines = TITLE_LINES)
         private val lines = List(2) { LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL } }
-        private val slots = List(CategoryLayout.RECENT_MAX) { ImageView(context) }
+        private val slots = List(CategoryLayout.RECENT_MAX) { ImageView(context).also(PressScale::attachIcon) }
         private val iconSize = dp(context, RECENT_ICON_DP)
 
         // Each icon in a box of its own, with the "+" of an app that is nowhere yet over its corner.
@@ -497,6 +498,9 @@ internal class CategoriesAdapter(
             val pad = dp(context, LOOSE_PADDING_DP)
             column.setPadding(pad, pad, pad, pad)
             val size = dp(context, LOOSE_ICON_DP)
+            // Its launch grows out of the icon alone, not the label with it.
+            icon.id = R.id.appIcon
+            PressScale.attachIcon(icon)
             column.addView(icon, LinearLayout.LayoutParams(size, size))
             column.addView(name, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
