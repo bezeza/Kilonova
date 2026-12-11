@@ -7,12 +7,16 @@ import android.graphics.Shader
 import android.os.Build
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import androidx.annotation.RequiresApi
 import androidx.core.view.children
 import androidx.core.view.isVisible
 
 // While a tile's menu is up, everything but the tile goes soft and faint, so the eye has the tile and its menu.
 // Android 12 and newer; before it nothing changes. The corner's arc lies in the list's overlay, so it stays sharp.
+// Where the phone has turned blur off (battery saver, a developer option, a phone that can't), the rest only goes
+// faint, as upstream's Background blur (WindowBlur) leaves the wallpaper sharp there. Both can be on at once: the
+// window's blur is the compositor's, behind the window, and this is the views' own, inside it.
 internal class TileFocus {
 
     private val softened = mutableListOf<View>()
@@ -38,8 +42,15 @@ internal class TileFocus {
     private fun soften(view: View) {
         val radius = BLUR_DP * view.resources.displayMetrics.density
         val faint = ColorMatrixColorFilter(ColorMatrix().apply { setScale(1f, 1f, 1f, FAINT_ALPHA) })
-        val blur = RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP)
-        view.setRenderEffect(RenderEffect.createColorFilterEffect(faint, blur))
+        val canBlur = view.context.getSystemService(WindowManager::class.java)?.isCrossWindowBlurEnabled == true
+        view.setRenderEffect(
+            if (canBlur) {
+                val blur = RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP)
+                RenderEffect.createColorFilterEffect(faint, blur)
+            } else {
+                RenderEffect.createColorFilterEffect(faint)
+            }
+        )
         softened.add(view)
     }
 
