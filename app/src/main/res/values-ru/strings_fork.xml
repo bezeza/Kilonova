@@ -25,7 +25,7 @@
     <string name="fork_tap_large_icon_summary">Включено: запускает приложение, как в iOS. Выключено: любое касание плитки открывает категорию</string>
     <string name="fork_sort_inside">Сортировка внутри: %1$s</string>
     <string name="fork_hide_category">Скрыть категорию</string>
-    <string name="fork_folder_menu">Приложения и порядок</string>
+    <string name="fork_folder_menu">Название и приложения</string>
     <string name="fork_sort_drawer">Как в меню</string>
     <string name="fork_sort_manual">Вручную</string>
     <string name="fork_sort_alpha">По алфавиту</string>
@@ -59,11 +59,8 @@
     <string name="fork_edit_hint">Тащите плитку. Малые — по одной</string>
     <string name="fork_size_large">На всю ширину (4×4): четыре обычные плитки</string>
     <string name="fork_size_tall">Высокая (2×4): две плитки одна над другой</string>
-    <string name="fork_menu_open">Открыть</string>
     <string name="fork_menu_options">Настройки категории</string>
     <string name="fork_menu_arrange">Расставить плитки</string>
-    <string name="fork_menu_more">Ещё…</string>
-    <string name="fork_menu_back">Назад</string>
     <string name="fork_menu_compact">Убрать промежутки</string>
     <string name="fork_menu_size_small">Малая</string>
     <string name="fork_menu_size_normal">Обычная</string>
