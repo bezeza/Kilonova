@@ -12,7 +12,8 @@ internal object WeeklyPlan {
     private const val WEEK_MS = 7L * 24 * 60 * 60 * 1000
 
     // Only files named exactly like this are ever taken for the launcher's own copies in a folder the user picked.
-    private val FOLDER_NAME = Regex("""supernova-weekly-\d{4}-\d{2}-\d{2}-\d{6}\.json""")
+    // "supernova-" is what they were called before the app's name changed.
+    private val FOLDER_NAME = Regex("""(kilonova|supernova)-weekly-\d{4}-\d{2}-\d{2}-\d{6}\.json""")
 
     // The copies inside the app are named as its other automatic backups are, so they are listed and restored
     // with them; they live in a folder of their own, so neither kind pushes the other out.
@@ -24,7 +25,7 @@ internal object WeeklyPlan {
     fun localName(now: Long): String = "layout-$now.json"
 
     fun folderName(now: Long): String =
-        "supernova-weekly-" + SimpleDateFormat("yyyy-MM-dd-HHmmss", Locale.US).format(Date(now)) + ".json"
+        "kilonova-weekly-" + SimpleDateFormat("yyyy-MM-dd-HHmmss", Locale.US).format(Date(now)) + ".json"
 
     // The names among [names] to delete after [written]: the launcher's own beyond the newest [KEEP], never the one
     // just written and never anything it did not name.
@@ -33,5 +34,8 @@ internal object WeeklyPlan {
     fun surplusLocal(names: List<String>, written: String): List<String> = surplus(names, written, LOCAL_NAME)
 
     private fun surplus(names: List<String>, written: String, own: Regex): List<String> =
-        names.filter { it != written && own.matches(it) }.sortedDescending().drop(KEEP - 1)
+        // By the date in the name: an old prefix would otherwise sort every old copy as the newer one.
+        names.filter { it != written && own.matches(it) }
+            .sortedByDescending { it.substringAfter("-weekly-") }
+            .drop(KEEP - 1)
 }

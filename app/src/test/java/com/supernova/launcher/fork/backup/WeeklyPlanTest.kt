@@ -48,6 +48,13 @@ class WeeklyPlanTest {
     }
 
     @Test
+    fun copiesUnderTheOldNameGoFirstWhenTheyAreOlder() {
+        fun renamed(day: Int) = folder(day).replace("supernova-", "kilonova-")
+        val names = listOf(folder(1), folder(2), folder(3), renamed(4), renamed(5), renamed(6))
+        assertEquals(listOf(folder(2), folder(1)), WeeklyPlan.surplusInFolder(names, renamed(6)))
+    }
+
+    @Test
     fun theNamesMadeAreTheNamesRecognised() {
         val made = WeeklyPlan.folderName(now)
         val older = (1..4).map { WeeklyPlan.folderName(now - it * 7 * day) }
