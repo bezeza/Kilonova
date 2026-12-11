@@ -1,0 +1,4 @@
+Kilonova v0.3.3-fork.1.2
+• Fixed: with a large system font, a long press on a category tile crashed the app
+• The tile menu names the chosen size, and "More…" now has "Back"
+• "Category menu" is now "Apps and order"
