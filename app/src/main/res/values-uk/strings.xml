@@ -218,6 +218,7 @@
     <string name="category_finance">Фінанси</string>
     <string name="drawer_icon_scale">Масштаб іконок</string>
     <string name="drawer_bg_opacity">Непрозорість фону</string>
+    <string name="drawer_bg_blur">Розмиття фону</string>
     <string name="drawer_fast_scroller">Швидка прокрутка</string>
     <string name="drawer_labels">Підписи іконок</string>
     <string name="drawer_sort">Порядок сортування</string>
@@ -322,6 +323,10 @@
     <string name="icon_glass_frosted">Матове</string>
     <string name="icon_glass_clear">Прозоре</string>
     <string name="icon_glass_smoked">Димчасте</string>
+    <string name="glass_frost">Матовість</string>
+    <string name="glass_tint">Колір тонування</string>
+    <string name="folder_glass_blur">Розмиття фону</string>
+    <string name="folder_glass_blur_note">Розмиває шпалери й іконки за вікном</string>
     <string name="icon_swipe_indicator">Позначати іконки з діями свайпу</string>
     <string name="badge_style">Стиль значків</string>
     <string name="badge_style_dots">Крапки</string>
@@ -644,6 +649,7 @@
     <string name="dock_pages">Сторінки док-панелі</string>
     <string name="dock_bg_style">Фон док-панелі</string>
     <string name="dock_bg_opacity">Непрозорість фону</string>
+    <string name="dock_bg_blur">Розмиття фону</string>
     <string name="dock_bg_radius">Радіус фону</string>
     <string name="dock_labels">Підписи іконок</string>
     <string name="dock_icon_scale">Масштаб іконок</string>
@@ -668,13 +674,20 @@
     <string name="widget_overlap">Дозволити розміщення над віджетами</string>
     <string name="widget_padding">Відступ віджета</string>
     <string name="desktop_locked_toast">Розкладку заблоковано</string>
+    <string name="desktop_unlock">Розблокувати</string>
+    <string name="desktop_unlocked_toast">Розкладку розблоковано</string>
+    <string name="desktop_unlocked_until_launch">Розкладку розблоковано, доки ви не відкриєте застосунок або не вимкнете екран</string>
+    <string name="desktop_unlock_hint">Утримуйте замок, щоб дозволити зміни на головному екрані</string>
+    <string name="desktop_auto_relock">Блокувати знову самостійно</string>
+    <string name="desktop_auto_relock_on">Розкладка знову блокується, коли ви відкриваєте застосунок або екран вимикається</string>
+    <string name="desktop_auto_relock_off">Розкладка лишається розблокованою (заблокувати знову: Налаштування &gt; Головний екран &gt; Додатково &gt; Заблокувати розкладку)</string>
     <string name="page_indicator">Індикатор сторінок</string>
     <string name="page_indicator_auto_hide">Автоприховування індикатора сторінок</string>
     <string name="page_indicator_auto_hide_summary">Показувати лише під час перемикання сторінок</string>
     <string name="page_indicator_color">Колір індикатора</string>
     <string name="infinite_scroll">Нескінченне прокручування</string>
     <string name="remove_empty_pages">Видаляти порожні сторінки</string>
-    <string name="remove_empty_pages_summary">Сторінка, на якій нічого не лишилося, зникає, коли ви її залишаєте</string>
+    <string name="remove_empty_pages_one_summary">Одна порожня сторінка може лишитися, решта зникають, коли ви з них ідете</string>
     <string name="indicator_none">Немає</string>
     <string name="indicator_dots">Крапки</string>
     <string name="indicator_line">Лінія</string>
@@ -855,6 +868,9 @@
     <string name="search_bar_hint_text">Показувати текст «Пошук»</string>
     <string name="drawer_bar_hint_text">Показувати текст «Пошук»</string>
     <string name="search_window_hint_text">Показувати текст «Пошук»</string>
+    <string name="search_recent_searches">Недавні пошуки</string>
+    <string name="search_recent_searches_summary">Зберігаються, лише поки вимкнено приватний режим клавіатури</string>
+    <string name="search_recent_apps">Недавні застосунки</string>
     <string name="search_bar_chips">Кнопки</string>
     <string name="search_bar_chip_voice">Голосовий пошук</string>
     <string name="search_bar_chip_assistant">Асистент</string>
@@ -884,6 +900,7 @@
     <string name="needs_badges">Потрібні значки сповіщень, в «Іконках і підписах»</string>
     <string name="needs_two_line_labels">Увімкнено однорядкові підписи, у розділі «Головний екран»</string>
     <string name="needs_animations">Анімації вимкнено, у «Головному екрані»</string>
+    <string name="needs_phone_animations">Анімації вимкнено в налаштуваннях телефона</string>
     <string name="infinite_scroll_summary">Свайп за останню сторінку веде до першої; вимикає жести свайпу вліво/вправо</string>
     <string name="settings_search_no_matches">Налаштувань за запитом «%1$s» не знайдено</string>
     <string name="settings_search_needs_on">Потрібно ввімкнути «%1$s»</string>
@@ -966,6 +983,8 @@
     <string name="feed_card_colors">Кольори карток</string>
     <string name="feed_edge_swipe">Відкривати свайпом від лівого краю</string>
     <string name="feed_show_search">Рядок пошуку</string>
+    <string name="feed_bg_blur">Розмиття фону</string>
+    <string name="feed_shade_color">Колір затемнення</string>
     <string name="feed_show_media">Показувати, коли грає медіа</string>
     <string name="cards_media_title">Керування медіа</string>
     <string name="feed_show_calendar">Показувати найближчі події</string>
@@ -1039,10 +1058,6 @@
     <string name="onboarding_import_action"><u>Імпортуйте налаштування</u></string>
     <string name="onboarding_privacy_line">Kilonova не збирає даних. Нічого не залишає ваш телефон.</string>
     <string name="onboarding_privacy_link"><u>Політика конфіденційності</u></string>
-    <string name="onboarding_animations_title">Анімації лаунчера</string>
-    <string name="onboarding_animations_message">Анімації вашого телефона вимкнені. Анімації Kilonova мають власний перемикач. Залишити їх увімкненими? Це можна змінити пізніше в налаштуваннях.</string>
-    <string name="onboarding_animations_keep">Залишити</string>
-    <string name="onboarding_animations_off">Вимкнути</string>
     <string name="onboarding_previous">Назад</string>
     <string name="onboarding_skip">Пропустити</string>
     <string name="onboarding_look_title">Виберіть відправну точку</string>
@@ -1059,6 +1074,7 @@
     <string name="onboarding_finish_summary">Скло дозволяє шпалерам просвічувати.</string>
     <string name="onboarding_finish_original">Оригінал</string>
     <string name="onboarding_finish_tinted">Тоноване</string>
+    <string name="onboarding_finish_glass">Скло</string>
     <string name="onboarding_density_title">Скільки вміщується на сторінці?</string>
     <string name="onboarding_density_summary">Менше, але більших іконок, чи більше, але менших.</string>
     <string name="onboarding_density_roomy">Просторо</string>

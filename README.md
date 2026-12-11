@@ -32,7 +32,7 @@
 
 ## 🇺🇦 Українською
 
-Це форк чудового лаунчера [Supernova](https://github.com/tanujnotes/Supernova) (база: **v0.3.3**). Я зробив з меню застосунків те, чого мені не вистачало: **категорії-плитки, які можна розкласти як мозаїку**, як на твоїй особистій дошці, а не нудний список.
+Це форк чудового лаунчера [Supernova](https://github.com/tanujnotes/Supernova) (база: **v0.3.5**). Я зробив з меню застосунків те, чого мені не вистачало: **категорії-плитки, які можна розкласти як мозаїку**, як на твоїй особистій дошці, а не нудний список.
 
 ### ✨ Що вже зроблено
 
@@ -95,7 +95,7 @@
 
 ## 🇷🇺 По-русски
 
-Это форк отличного лаунчера [Supernova](https://github.com/tanujnotes/Supernova) (база: **v0.3.3**). Я сделал из меню приложений то, чего мне не хватало: **категории-плитки, которые можно разложить мозаикой**, как на личной доске, а не скучный список.
+Это форк отличного лаунчера [Supernova](https://github.com/tanujnotes/Supernova) (база: **v0.3.5**). Я сделал из меню приложений то, чего мне не хватало: **категории-плитки, которые можно разложить мозаикой**, как на личной доске, а не скучный список.
 
 ### ✨ Что уже сделано
 
@@ -158,7 +158,7 @@
 
 ## 🇬🇧 In English
 
-A fork of the wonderful [Supernova](https://github.com/tanujnotes/Supernova) launcher (based on **v0.3.3**). I turned the app drawer into what I always missed: **category tiles you can lay out as a mosaic**, like your own board, instead of a boring list.
+A fork of the wonderful [Supernova](https://github.com/tanujnotes/Supernova) launcher (based on **v0.3.5**). I turned the app drawer into what I always missed: **category tiles you can lay out as a mosaic**, like your own board, instead of a boring list.
 
 ### ✨ What's done so far
 

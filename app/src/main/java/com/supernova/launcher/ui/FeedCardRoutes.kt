@@ -148,13 +148,13 @@ class FeedCardRoutes(
         // leads the menu, where nothing can be hit by mistake.
         add(R.string.card_menu_add, R.drawable.ic_menu_add) { add() }
         add(R.string.card_menu_edit, R.drawable.ic_menu_edit) { edit(card) }
-        // Fork: the widget's own setup screen, as the home screen offers it.
-        val widgetId = card.appWidgetId.takeIf { widget }
-        if (widgetId != null && widgets().isReconfigurableId(widgetId)) {
-            add(R.string.widget_settings, R.drawable.ic_menu_settings) { widgets().openWidgetSettings(widgetId) }
-        }
         if (widget && onResize != null && !card.fillPage) {
             add(R.string.card_menu_resize, R.drawable.ic_menu_resize) { onResize(card, anchor) }
+        }
+        // The widget's own settings screen, as its menu on the home screen
+        // offers (#417).
+        if (widget && widgets().isReconfigurable(card.appWidgetId)) {
+            add(R.string.widget_settings, R.drawable.ic_menu_edit) { widgets().openWidgetSettings(card.appWidgetId) }
         }
         if (widget) {
             val label = if (card.fillPage) R.string.card_menu_fullscreen_off else R.string.card_menu_fullscreen
