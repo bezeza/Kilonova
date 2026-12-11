@@ -7,10 +7,33 @@ internal object MenuSpot {
     data class Box(val left: Int, val top: Int, val right: Int, val bottom: Int) {
         fun meets(other: Box): Boolean =
             left < other.right && other.left < right && top < other.bottom && other.top < bottom
+
+        // The smallest box that holds this one and [other].
+        fun with(other: Box): Box = Box(
+            minOf(left, other.left), minOf(top, other.top), maxOf(right, other.right), maxOf(bottom, other.bottom)
+        )
     }
 
-    // The screen the menu must stay inside, and how far it keeps from what it avoids.
-    class Room(val width: Int, val height: Int, val margin: Int, val gap: Int)
+    // The screen the menu must stay inside, and how far it keeps from what it avoids. [top] is where the room begins:
+    // the system keeps a window below the status bar, so a menu asked higher lands lower than asked, over the corner.
+    class Room(val width: Int, val height: Int, val margin: Int, val gap: Int, val top: Int = margin)
+
+    // How high a menu may be so that [place] can keep it off [avoid]: its own height where that already works, else
+    // what the roomier side of [avoid] has, for the menu to scroll in. Under [least] it is no menu, so then its own.
+    fun heightFor(want: Box, avoid: Box?, room: Room, least: Int): Int {
+        val height = want.bottom - want.top
+        val covered = avoid?.takeIf { !clears(want, it, room) } ?: return height
+        val above = covered.top - room.gap - room.top
+        val below = room.height - room.margin - room.gap - covered.bottom
+        val side = maxOf(above, below)
+        return if (side >= least) minOf(side, height) else height
+    }
+
+    // True when [place] has a spot for the menu that leaves [avoid] uncovered.
+    fun clears(want: Box, avoid: Box, room: Room): Boolean {
+        val (x, y) = place(want, avoid, room)
+        return !Box(x, y, x + want.right - want.left, y + want.bottom - want.top).meets(avoid)
+    }
 
     // The corner of the menu that was meant to fill the box [want]: there if it keeps clear of [avoid], else above or
     // below it, else to its left; else where it was meant to go.
@@ -25,7 +48,7 @@ internal object MenuSpot {
         val below = avoid.bottom + room.gap
         val left = avoid.left - room.gap - menuW
         return when {
-            above >= room.margin -> x to above
+            above >= room.top -> x to above
             below + menuH <= room.height - room.margin -> x to below
             left >= room.margin -> left to y
             else -> spot
