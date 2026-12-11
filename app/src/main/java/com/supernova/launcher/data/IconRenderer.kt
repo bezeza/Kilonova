@@ -19,6 +19,7 @@ import androidx.core.graphics.scale
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withSave
 import androidx.core.graphics.withTranslation
+import com.supernova.launcher.fork.icons.CornerBadge
 import kotlin.math.roundToInt
 
 // How raw legacy (non-adaptive, unthemed) icons are made to match the rest
@@ -239,7 +240,10 @@ class IconRenderer(context: Context) {
         val box = PictureFrame.frame(pixels, side) ?: return null
         val size = iconSizePx
         val shapePath = shape.pathFor(size.toFloat(), customShape)
-        return if (shapePath == null && reshapeLegacy == ReshapeLegacy.OFF && glass == null) {
+        return if (glass == null && CornerBadge.on(pixels, side, box)) {
+            // Fork: a round picture with a mark in one corner is drawn whole.
+            drawnAsIs(picture.toDrawable(resources), 1f)
+        } else if (shapePath == null && reshapeLegacy == ReshapeLegacy.OFF && glass == null) {
             render(picture.toDrawable(resources), glass = null)
         } else {
             val mask = shapePath
