@@ -148,9 +148,13 @@ class CategoriesController(
     // The menu of a tile, made again for the colours of the moment.
     private var look = TileLook(textColor = 0)
     private var menuOwner: TileMenu? = null
+    private val focus = TileFocus()
     private val menu: TileMenu
         get() = menuOwner ?: TileMenu(recycler.context, look).also {
-            it.onDismiss = { if (!drag.isResizing) drag.hideHandle() }
+            it.onDismiss = {
+                focus.off()
+                if (!drag.isResizing) drag.hideHandle()
+            }
             menuOwner = it
         }
 
@@ -231,39 +235,29 @@ class CategoriesController(
         closeMenu()
         menuOwner = null
         val frequent = FrequentTile.isFrequent(id)
+        // What is about this tile, and the way into arranging them all. A tap opens the category; a new one and
+        // "Close gaps" are in the menu of an empty place.
         val rowsOfMenu = buildList {
-            add(MenuRow(context.getString(R.string.fork_menu_open), R.drawable.ic_menu_open) {
-                actions.onCategory(view, tile.entry.group, tile.entry.apps)
-            })
-            if (frequent) {
-                // No folder behind this tile: no settings of a category, no folder menu, but a way back for the
-                // apps the user took off it.
+            // Not "Other apps": no folder behind it.
+            if (frequent || !tile.entry.group.id.startsWith("fork:")) {
                 add(MenuRow(context.getString(R.string.fork_menu_to_home), R.drawable.ic_fork_add) {
                     actions.edits.onToHome(tile.entry.group)
                 })
+            }
+            if (frequent) {
+                // No folder behind this tile: no settings of a category, no folder menu, but a way back for the
+                // apps the user took off it.
                 add(MenuRow(context.getString(R.string.fork_frequent_reset), R.drawable.ic_menu_show) {
                     confirmReset(view.context, R.string.fork_frequent_reset_message, actions.edits.onFrequentReset)
                 })
             } else {
-                // The common thing first (take it home), then the tile's own settings, then the category's menu.
-                if (!tile.entry.group.id.startsWith("fork:")) { // not "Other apps": no folder behind it
-                    add(MenuRow(context.getString(R.string.fork_menu_to_home), R.drawable.ic_fork_add) {
-                        actions.edits.onToHome(tile.entry.group)
-                    })
-                }
-                add(MenuRow(context.getString(R.string.fork_menu_options), R.drawable.ic_menu_edit) {
-                    showOptions(view, tile.entry.group, tile.entry.apps)
-                })
                 add(MenuRow(context.getString(R.string.fork_folder_menu), R.drawable.ic_menu_move_to_folder) {
                     actions.onCategoryLongPress(view, tile.entry.group, tile.entry.apps)
                 })
+                add(MenuRow(context.getString(R.string.fork_menu_options), R.drawable.ic_menu_edit) {
+                    showOptions(view, tile.entry.group, tile.entry.apps)
+                })
             }
-            add(MenuRow(context.getString(R.string.fork_new_category), R.drawable.ic_menu_add) {
-                actions.edits.onNewCategory(null)
-            })
-            add(MenuRow(context.getString(R.string.fork_menu_compact), R.drawable.ic_fork_close_gaps) {
-                commitCells(CellGrid.compact(rows.placed()), null)
-            })
             if (!rows.editing) {
                 add(MenuRow(context.getString(R.string.fork_menu_arrange), R.drawable.ic_menu_widgets) {
                     arranger.start()
@@ -281,6 +275,7 @@ class CategoriesController(
         menu.show(view, x, y, tile.options.size, sizes, layouts, rowsOfMenu, drag.handleOnScreen()) { size ->
             resizeTile(id, size)
         }
+        focus.on(item)
     }
 
     // The apps taken off the Frequent tile or the newest-installs row come back, once the user has said yes.

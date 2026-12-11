@@ -1,0 +1,49 @@
+package com.supernova.launcher.fork.categories
+
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.RenderEffect
+import android.graphics.Shader
+import android.os.Build
+import android.view.View
+import android.view.ViewGroup
+import androidx.annotation.RequiresApi
+import androidx.core.view.children
+
+// While a tile's menu is up, everything but the tile goes soft and faint, so the eye has the tile and its menu.
+// Android 12 and newer; before it nothing changes. The corner's arc lies in the list's overlay, so it stays sharp.
+internal class TileFocus {
+
+    private val softened = mutableListOf<View>()
+
+    // Softens what stands beside [tile], beside the list it is in, and so on up to the window's content.
+    fun on(tile: View) {
+        off()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        var view = tile
+        while (view.id != android.R.id.content) {
+            val parent = view.parent as? ViewGroup ?: break
+            parent.children.filter { it !== view && it.visibility == View.VISIBLE }.forEach(::soften)
+            view = parent
+        }
+    }
+
+    fun off() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) softened.forEach { it.setRenderEffect(null) }
+        softened.clear()
+    }
+
+    @RequiresApi(Build.VERSION_CODES.S)
+    private fun soften(view: View) {
+        val radius = BLUR_DP * view.resources.displayMetrics.density
+        val faint = ColorMatrixColorFilter(ColorMatrix().apply { setScale(1f, 1f, 1f, FAINT_ALPHA) })
+        val blur = RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP)
+        view.setRenderEffect(RenderEffect.createColorFilterEffect(faint, blur))
+        softened.add(view)
+    }
+
+    private companion object {
+        const val BLUR_DP = 8f
+        const val FAINT_ALPHA = 0.5f
+    }
+}

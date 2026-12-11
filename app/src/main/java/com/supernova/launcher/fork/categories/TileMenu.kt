@@ -96,8 +96,7 @@ internal class TileMenu(private val context: Context, private val look: TileLook
             dismiss()
             onSize(size)
         }, ::dismiss, layoutNamed = false)
-        // The menu of the empty space has no sizes and is its rows: nothing of it is put away.
-        addRows(content, rows, fold = sizes.isNotEmpty())
+        rows.forEach { content.addView(rowView(it)) }
         val window = PopupWindow(content, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         // Not focusable: the touches outside it reach the list, where the corner arc of the tile is.
         window.isFocusable = false
@@ -125,12 +124,9 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         val height = minOf(
             MenuSpot.heightFor(want, avoid, room, dp(LEAST_HEIGHT_DP)), screen.heightPixels - room.top - margin
         )
-        val whole = height == content.measuredHeight
-        if (!whole) scrollable(window, content, height)
+        if (height < content.measuredHeight) scrollable(window, content, height)
         val spot = MenuSpot.place(want.copy(bottom = y + height), avoid, room)
         window.showAtLocation(anchor, Gravity.NO_GRAVITY, spot.first, spot.second)
-        val bottom = spot.second + height
-        if (whole && avoid != null && bottom <= avoid.top) keepBottom(window, content, spot.first, bottom, room.top)
     }
 
     // The menu's own size, no wider than [widest]: at a large system font a row's name is longer than the screen is
@@ -143,15 +139,6 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         content.measure(View.MeasureSpec.makeMeasureSpec(widest, View.MeasureSpec.EXACTLY), free)
     }
 
-    // "More…" and "Back" change the height. A menu standing above the tile keeps its lower edge where it is, or it
-    // would grow down over the corner.
-    private fun keepBottom(window: PopupWindow, content: View, x: Int, bottom: Int, highest: Int) {
-        content.addOnLayoutChangeListener { _, _, top, _, end, _, oldTop, _, oldEnd ->
-            val height = end - top
-            if (height != oldEnd - oldTop) window.update(x, maxOf(highest, bottom - height), -1, -1)
-        }
-    }
-
     // What the menu should not cover: the whole tile, so that it stands beside it, where there is room for that;
     // else only the corner's arc.
     private fun offTile(anchor: View, arc: Rect, want: MenuSpot.Box, room: MenuSpot.Room): MenuSpot.Box {
@@ -160,25 +147,6 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         anchor.getLocationOnScreen(at)
         val whole = MenuSpot.Box(at[0], at[1], at[0] + anchor.width, at[1] + anchor.height).with(corner)
         return if (MenuSpot.clears(want, whole, room)) whole else corner
-    }
-
-    // [rows], or with [fold] the first few and "More…", which puts the others in their place, with "Back" under them.
-    private fun addRows(content: LinearLayout, rows: List<MenuRow>, fold: Boolean) {
-        if (!fold || rows.size <= SHOWN_ROWS + 1) {
-            rows.forEach { content.addView(rowView(it)) }
-            return
-        }
-        val box = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        fun page(first: Boolean) {
-            box.removeAllViews()
-            val shown = if (first) rows.take(SHOWN_ROWS) else rows.drop(SHOWN_ROWS)
-            shown.forEach { box.addView(rowView(it)) }
-            val label = if (first) R.string.fork_menu_more else R.string.fork_menu_back
-            val icon = if (first) R.drawable.ic_more_vert else R.drawable.ic_back
-            box.addView(rowView(MenuRow(context.getString(label), icon) { page(!first) }, closes = false))
-        }
-        page(true)
-        content.addView(box)
     }
 
     // A menu too high to leave the tile's corner free is cut to [height] and scrolls; the card stays where it is.
@@ -346,7 +314,7 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         }
     }
 
-    private fun rowView(row: MenuRow, closes: Boolean = true): View {
+    private fun rowView(row: MenuRow): View {
         val view = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -356,7 +324,7 @@ internal class TileMenu(private val context: Context, private val look: TileLook
                 foreground = getDrawable(0)
             }
             setOnClickListener {
-                if (closes) dismiss()
+                dismiss()
                 row.onClick()
             }
         }
@@ -395,7 +363,6 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         const val ROW_TEXT_SP = 16f
         const val DIVIDER_ALPHA = 0x33
         const val DIVIDER_GAP_DP = 4f
-        const val SHOWN_ROWS = 3
     }
 }
 
