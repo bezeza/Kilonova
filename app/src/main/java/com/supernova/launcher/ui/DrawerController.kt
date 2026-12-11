@@ -231,6 +231,7 @@ class DrawerController(
     // as the drawer opening.
     private var suppressExpandCallback = false
     private var selectedTab: Any? = null
+    private var screenTab: Any? = null // Fork: the tab a folder's screen was opened on
     // The tab showing, by position, so a newly picked one knows which side
     // it slides in from; -1 before the bar has one.
     private var shownTabIndex = -1
@@ -2637,9 +2638,11 @@ class DrawerController(
         showCategoryScreen(group, apps, standalone = false)
 
     // Fork: a search or another tab takes a folder's screen off the drawer; true while one is still over the list.
+    // The tab the folder was tapped on is not "another": any tab used to count, so a folder in a tab never opened.
     private fun screenOverList(): Boolean {
-        val searchedOrTabbed = selectedTab != null || searchingExternally || !binding.drawerSearch.text.isNullOrEmpty()
-        if (!categoriesStyle && searchedOrTabbed) categories.closeScreen(animate = false)
+        val searched = searchingExternally || !binding.drawerSearch.text.isNullOrEmpty()
+        val leftItsTab = !sameTab(screenTab, selectedTab)
+        if (!categoriesStyle && (searched || leftItsTab)) categories.closeScreen(animate = false)
         return categories.isScreenOpen
     }
 
@@ -2719,6 +2722,7 @@ class DrawerController(
         val recycler = binding.drawerRecycler
         cells.displayMode = adapter.displayMode
         val look = categoryLook(prefs, apps.size, cells, recycler)
+        if (controller === categories) screenTab = selectedTab // Fork
         controller.openScreen(group, apps, look, standalone)
     }
 
