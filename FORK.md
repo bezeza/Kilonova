@@ -694,3 +694,7 @@ CI (`.github/workflows/ci.yml`): upstream v0.3.3 не пускає `connectedDeb
 ## Реліз v0.3.3-fork.1.2
 
 `versionCode` 3318. Терміновий випуск через падіння: з великим шрифтом меню плитки було ширше за екран (PR #188, там же дрібні поліпшення меню). Нотатки `fastlane/metadata/android/{en-US,uk,ru-RU}/changelogs/3318.txt`. Картка «Що нового» не показується вдруге (`WelcomePlan.NEWS` не піднімали).
+
+## Реліз v0.3.3-fork.1.3
+
+`versionCode` 3319. PR #191 (меню плитки з чотирьох рядків, розмиття довкола неї) і #192 (анімація «Пружина», сильніше натискання іконки). Нотатки `fastlane/metadata/android/{en-US,uk,ru-RU}/changelogs/3319.txt`. Картка «Що нового» не показується вдруге (`WelcomePlan.NEWS` не піднімали).
