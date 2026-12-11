@@ -204,7 +204,7 @@ class CategoriesController(
                 actions.edits.onNewCategory(spot)
             },
             MenuRow(context.getString(R.string.fork_menu_arrange), R.drawable.ic_menu_widgets) { arranger.start() },
-            MenuRow(context.getString(R.string.fork_menu_compact), R.drawable.ic_menu_sort) {
+            MenuRow(context.getString(R.string.fork_menu_compact), R.drawable.ic_fork_close_gaps) {
                 commitCells(CellGrid.compact(rows.placed()), null)
             },
             MenuRow(context.getString(R.string.settings_title), R.drawable.ic_menu_settings) {
@@ -261,7 +261,7 @@ class CategoriesController(
             add(MenuRow(context.getString(R.string.fork_new_category), R.drawable.ic_menu_add) {
                 actions.edits.onNewCategory(null)
             })
-            add(MenuRow(context.getString(R.string.fork_menu_compact), R.drawable.ic_menu_sort) {
+            add(MenuRow(context.getString(R.string.fork_menu_compact), R.drawable.ic_fork_close_gaps) {
                 commitCells(CellGrid.compact(rows.placed()), null)
             })
             if (!rows.editing) {

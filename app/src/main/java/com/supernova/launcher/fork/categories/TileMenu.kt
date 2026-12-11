@@ -95,7 +95,7 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         addChoices(content, current, sizes, layouts, rows.isNotEmpty(), { size ->
             dismiss()
             onSize(size)
-        }, ::dismiss, named = false)
+        }, ::dismiss, layoutNamed = false)
         // The menu of the empty space has no sizes and is its rows: nothing of it is put away.
         addRows(content, rows, fold = sizes.isNotEmpty())
         val window = PopupWindow(content, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -105,14 +105,10 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         window.setOnDismissListener { onDismiss() }
         window.elevation = dp(ELEVATION_DP).toFloat()
         popup = window
-        content.measure(
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        )
         val screen = context.resources.displayMetrics
         val margin = dp(SCREEN_MARGIN_DP)
-        val rightLimit = screen.widthPixels - content.measuredWidth - margin
-        val x = (touchX - content.measuredWidth / 2).toInt().coerceIn(margin, rightLimit)
+        measure(window, content, screen.widthPixels - 2 * margin)
+        val x = MenuSpot.leftFor(touchX.toInt(), content.measuredWidth, screen.widthPixels, margin)
         val below = touchY.toInt() + dp(FINGER_GAP_DP)
         val y = if (below + content.measuredHeight > screen.heightPixels - margin) {
             (touchY - dp(FINGER_GAP_DP) - content.measuredHeight).toInt().coerceAtLeast(margin)
@@ -125,10 +121,35 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         )
         val want = MenuSpot.Box(x, y, x + content.measuredWidth, y + content.measuredHeight)
         val avoid = keepClear?.let { offTile(anchor, it, want, room) }
-        val height = MenuSpot.heightFor(want, avoid, room, dp(LEAST_HEIGHT_DP))
-        if (height < content.measuredHeight) scrollable(window, content, height)
+        // Never higher than the screen has, whatever the font.
+        val height = minOf(
+            MenuSpot.heightFor(want, avoid, room, dp(LEAST_HEIGHT_DP)), screen.heightPixels - room.top - margin
+        )
+        val whole = height == content.measuredHeight
+        if (!whole) scrollable(window, content, height)
         val spot = MenuSpot.place(want.copy(bottom = y + height), avoid, room)
         window.showAtLocation(anchor, Gravity.NO_GRAVITY, spot.first, spot.second)
+        val bottom = spot.second + height
+        if (whole && avoid != null && bottom <= avoid.top) keepBottom(window, content, spot.first, bottom, room.top)
+    }
+
+    // The menu's own size, no wider than [widest]: at a large system font a row's name is longer than the screen is
+    // wide, so there the card is held to that and the name takes a second line.
+    private fun measure(window: PopupWindow, content: View, widest: Int) {
+        val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        content.measure(free, free)
+        if (content.measuredWidth <= widest) return
+        window.width = widest
+        content.measure(View.MeasureSpec.makeMeasureSpec(widest, View.MeasureSpec.EXACTLY), free)
+    }
+
+    // "More…" and "Back" change the height. A menu standing above the tile keeps its lower edge where it is, or it
+    // would grow down over the corner.
+    private fun keepBottom(window: PopupWindow, content: View, x: Int, bottom: Int, highest: Int) {
+        content.addOnLayoutChangeListener { _, _, top, _, end, _, oldTop, _, oldEnd ->
+            val height = end - top
+            if (height != oldEnd - oldTop) window.update(x, maxOf(highest, bottom - height), -1, -1)
+        }
     }
 
     // What the menu should not cover: the whole tile, so that it stands beside it, where there is room for that;
@@ -141,19 +162,22 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         return if (MenuSpot.clears(want, whole, room)) whole else corner
     }
 
-    // [rows], or with [fold] the first few and "More…", which puts the others in their place.
+    // [rows], or with [fold] the first few and "More…", which puts the others in their place, with "Back" under them.
     private fun addRows(content: LinearLayout, rows: List<MenuRow>, fold: Boolean) {
         if (!fold || rows.size <= SHOWN_ROWS + 1) {
             rows.forEach { content.addView(rowView(it)) }
             return
         }
         val box = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        rows.take(SHOWN_ROWS).forEach { box.addView(rowView(it)) }
-        val more = MenuRow(context.getString(R.string.fork_menu_more), R.drawable.ic_more_vert) {
+        fun page(first: Boolean) {
             box.removeAllViews()
-            rows.drop(SHOWN_ROWS).forEach { box.addView(rowView(it)) }
+            val shown = if (first) rows.take(SHOWN_ROWS) else rows.drop(SHOWN_ROWS)
+            shown.forEach { box.addView(rowView(it)) }
+            val label = if (first) R.string.fork_menu_more else R.string.fork_menu_back
+            val icon = if (first) R.drawable.ic_more_vert else R.drawable.ic_back
+            box.addView(rowView(MenuRow(context.getString(label), icon) { page(!first) }, closes = false))
         }
-        box.addView(rowView(more, closes = false))
+        page(true)
         content.addView(box)
     }
 
@@ -193,7 +217,8 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         return content
     }
 
-    // The row of sizes with the one marked named under it, then the row of layouts; [more] when rows follow.
+    // The row of sizes with the one marked named under it, then the row of layouts, named too with [layoutNamed];
+    // [more] when rows follow.
     @Suppress("LongParameterList") // What the two rows are made of, each part used once.
     private fun addChoices(
         content: LinearLayout,
@@ -204,11 +229,11 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         onSize: (CategorySize) -> Unit,
         onLayoutPicked: () -> Unit,
         own: String? = null,
-        named: Boolean = true
+        layoutNamed: Boolean = true
     ) {
         if (sizes.isNotEmpty()) {
             // The name of the size the finger is on, for any of the icons, then back to the tile's own.
-            val sizeCaption = sizes.firstOrNull { named && it.size == current }?.let { caption(sizeText(it)) }
+            val sizeCaption = sizes.firstOrNull { it.size == current }?.let { caption(sizeText(it)) }
             content.addView(sizeRow(sizes, current, onSize, sizeCaption))
             sizeCaption?.let { content.addView(it) }
             own?.let { content.addView(caption(it)) }
@@ -216,7 +241,7 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         }
         if (layouts.choices.isNotEmpty()) {
             val layoutCaption =
-                layouts.choices.firstOrNull { named && it.count == layouts.current }?.let { caption(it.label) }
+                layouts.choices.firstOrNull { layoutNamed && it.count == layouts.current }?.let { caption(it.label) }
             content.addView(layoutRow(layouts, onLayoutPicked, layoutCaption))
             layoutCaption?.let { content.addView(it) }
             content.addView(divider())

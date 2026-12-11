@@ -18,6 +18,11 @@ internal object MenuSpot {
     // the system keeps a window below the status bar, so a menu asked higher lands lower than asked, over the corner.
     class Room(val width: Int, val height: Int, val margin: Int, val gap: Int, val top: Int = margin)
 
+    // The left edge of a menu [menu] wide, centred on the finger at [touch] and kept on the screen. One with no room
+    // for both margins starts at the left one.
+    fun leftFor(touch: Int, menu: Int, screen: Int, margin: Int): Int =
+        (touch - menu / 2).coerceIn(margin, maxOf(margin, screen - menu - margin))
+
     // How high a menu may be so that [place] can keep it off [avoid]: its own height where that already works, else
     // what the roomier side of [avoid] has, for the menu to scroll in. Under [least] it is no menu, so then its own.
     fun heightFor(want: Box, avoid: Box?, room: Room, least: Int): Int {

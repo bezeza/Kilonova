@@ -75,4 +75,16 @@ class MenuSpotTest {
         val zone = MenuSpot.Box(100, 100, 300, 400)
         assertEquals(50 to 20, MenuSpot.place(MenuSpot.Box(50, 20, 350, 420), zone, small))
     }
+
+    @Test
+    fun `a menu is centred on the finger and kept on the screen`() {
+        assertEquals(210, MenuSpot.leftFor(touch = 360, menu = 300, screen = 720, margin = 16))
+        assertEquals(16, MenuSpot.leftFor(touch = 20, menu = 300, screen = 720, margin = 16))
+        assertEquals(404, MenuSpot.leftFor(touch = 700, menu = 300, screen = 720, margin = 16))
+    }
+
+    @Test
+    fun `a menu wider than the screen starts at the margin`() {
+        assertEquals(16, MenuSpot.leftFor(touch = 360, menu = 855, screen = 720, margin = 16))
+    }
 }
