@@ -323,8 +323,8 @@ class SupernovaPopupMenu(
     // Fork: the notification card (fork/notifications) in the notification
     // group, where the lines go; the returned call takes it out as the last
     // cleared line goes.
-    fun addNotificationPanel(panel: View): () -> Unit {
-        beginGroup(Group.NOTIFICATION)
+    // At the bottom it waits for the other rows, and goes in as the menu opens.
+    fun addNotificationPanel(panel: View, atBottom: Boolean = false): () -> Unit {
         if (style == PopupMenuStyle.PILLS) {
             panel.background = com.supernova.launcher.ui.theme.SurfaceShapes
                 .background(surfaceColor, null, context.dp(20).toFloat())
@@ -332,10 +332,23 @@ class SupernovaPopupMenu(
         panel.layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         )
-        addGroupRow(panel, content)
         notificationRows.add(panel)
         rowCount++
+        if (atBottom) bottomPanel = panel else placeNotificationPanel(panel)
         return { removeNotificationRow(panel) }
+    }
+
+    private var bottomPanel: View? = null
+
+    private fun placeNotificationPanel(panel: View) {
+        beginGroup(Group.NOTIFICATION)
+        addGroupRow(panel, content)
+    }
+
+    private fun placeBottomPanel() {
+        val panel = bottomPanel ?: return
+        bottomPanel = null
+        placeNotificationPanel(panel)
     }
 
     private val notificationRows = ArrayList<View>()
@@ -351,6 +364,10 @@ class SupernovaPopupMenu(
         if (notificationRows.isEmpty()) {
             if (parent !== content && parent.isEmpty()) content.removeView(parent)
             while (content.childCount > 0 && content.getChildAt(0).tag == SEPARATOR) content.removeViewAt(0)
+            // Fork: and the rule above a card that stood at the bottom.
+            while (content.childCount > 0 && content.getChildAt(content.childCount - 1).tag == SEPARATOR) {
+                content.removeViewAt(content.childCount - 1)
+            }
         }
         if (!hasRows) dismiss() else refit()
     }
@@ -532,7 +549,7 @@ class SupernovaPopupMenu(
         ).apply {
             leftMargin = context.dp(GROUP_INSET_DP)
             rightMargin = context.dp(GROUP_INSET_DP)
-            topMargin = if (content.childCount > 0) context.dp(6) else 0
+            topMargin = if (content.isNotEmpty()) context.dp(6) else 0 // Fork: lint moved with the lines above
             bottomMargin = context.dp(2)
         }
         content.addView(this)
@@ -588,6 +605,7 @@ class SupernovaPopupMenu(
     // The menu as built, never shown: the Icons & labels preview draws it
     // beside its icons.
     fun previewView(): View {
+        placeBottomPanel() // Fork
         balanceActionStrips()
         return popup.contentView
     }
@@ -596,6 +614,7 @@ class SupernovaPopupMenu(
         // Before measuring: a menu long-pressed out of the drawer or the
         // search overlay opens with the keyboard up otherwise.
         anchor.hideKeyboardForWindow()
+        placeBottomPanel() // Fork
         balanceActionStrips()
 
         // Placed absolutely rather than as a drop-down: showAsDropDown only

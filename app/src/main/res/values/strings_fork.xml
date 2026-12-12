@@ -178,4 +178,7 @@
     <string name="fork_popup_notification_card_summary">One at a time: swipe it away and the next one comes up</string>
     <string name="fork_popup_notifications_header">Notifications</string>
     <string name="fork_popup_notifications_count">%1$d</string>
+    <string name="fork_popup_notification_card_position">Notification card position</string>
+    <string name="fork_popup_notification_card_top">Top</string>
+    <string name="fork_popup_notification_card_bottom">Bottom</string>
 </resources>

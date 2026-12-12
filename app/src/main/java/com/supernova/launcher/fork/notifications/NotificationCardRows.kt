@@ -18,14 +18,20 @@ import com.supernova.launcher.ui.settings.SettingsSection
 // after "Notifications in popup". Off, the menu shows the lines it did.
 object NotificationCardRows {
 
-    fun add(context: Context, menu: SupernovaPopupMenu, packageName: String, user: UserHandle, textColor: Int) {
+    fun add(
+        context: Context,
+        menu: SupernovaPopupMenu,
+        packageName: String,
+        user: UserHandle,
+        look: CardLook
+    ) {
         val previews = SupernovaNotificationListener.allPreviewsFor(packageName, user.hashCode())
         if (previews.isEmpty()) return
         val packages = context.packageManager
         val icon = runCatching { packages.getUserBadgedIcon(packages.getApplicationIcon(packageName), user) }
             .getOrNull()
         val card = NotificationCard(
-            context, previews, icon, textColor,
+            context, previews, icon, look.textColor,
             onOpen = { preview ->
                 // The app's own tap intent; a stale one just no-ops.
                 runCatching { preview.contentIntent?.let(PendingStarts::send) }
@@ -34,7 +40,8 @@ object NotificationCardRows {
             },
             onClear = { preview -> preview.clearKey?.let(SupernovaNotificationListener::clear) }
         )
-        val remove = menu.addNotificationPanel(card)
+        val atBottom = look.position == NotificationCardPosition.BOTTOM
+        val remove = menu.addNotificationPanel(card, atBottom)
         card.onEmpty = remove
     }
 
@@ -45,13 +52,14 @@ object NotificationCardRows {
         menu: SupernovaPopupMenu,
         made: NotificationPreview,
         icon: Drawable?,
-        textColor: Int
+        look: CardLook
     ) {
-        val card = NotificationCard(context, listOf(made, made), icon, textColor, onOpen = {}, onClear = {})
-        menu.addNotificationPanel(card)
+        val card = NotificationCard(context, listOf(made, made), icon, look.textColor, onOpen = {}, onClear = {})
+        menu.addNotificationPanel(card, look.position == NotificationCardPosition.BOTTOM)
     }
 
-    fun addTo(section: SettingsSection, viewModel: LauncherViewModel): SettingsSection {
+    // `position` is the choice row under the switch, built where the choice rows are.
+    fun addTo(section: SettingsSection, viewModel: LauncherViewModel, position: SettingItem): SettingsSection {
         val at = section.items.indexOfFirst { it is SettingItem.Toggle && it.title == R.string.popup_notifications }
         if (at < 0) return section
         val items = section.items.toMutableList()
@@ -65,6 +73,7 @@ object NotificationCardRows {
                 visibleIf = { it.popupNotifications }
             )
         )
+        items.add(at + 2, position)
         return SettingsSection(section.title, items)
     }
 }

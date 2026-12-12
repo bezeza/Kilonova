@@ -484,9 +484,11 @@ class SettingsPreviewView @JvmOverloads constructor(
                 apps.firstOrNull()?.first?.label?.toString().orEmpty(),
                 context.getString(R.string.preview_popup_notification), contentIntent = null, postTime = 0L
             )
-            val text = Styles.resolve(context, prefs).of(SurfaceId.POPUP).text
+            val look = com.supernova.launcher.fork.notifications.CardLook(
+                Styles.resolve(context, prefs).of(SurfaceId.POPUP).text, prefs.popupNotificationCardPosition
+            )
             com.supernova.launcher.fork.notifications.NotificationCardRows
-                .preview(context, menu, made, apps.firstOrNull()?.second?.copied(), text)
+                .preview(context, menu, made, apps.firstOrNull()?.second?.copied(), look)
         } else if (prefs.popupNotifications) {
             menu.addNotification(
                 apps.firstOrNull()?.first?.label?.toString().orEmpty(),
