@@ -50,13 +50,31 @@ class LauncherSystemTest {
         val launcher = ComponentName(context, LauncherActivity::class.java).flattenToString()
         try {
             assertTrue(shell("cmd package set-home-activity $launcher").contains("Success"))
-            context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            assertTrue(device.wait(Until.hasObject(By.pkg("com.android.settings")), WAIT_MS))
+            assertShown(openSettings())
             device.pressHome()
-            assertTrue(describeScreen(device), device.wait(Until.hasObject(workspace), WAIT_MS) || pressHomeAgain())
+            assertShown(device.wait(Until.hasObject(workspace), WAIT_MS) || pressHomeAgain())
         } finally {
             if (previous != null && previous != launcher) shell("cmd package set-home-activity $previous")
         }
+    }
+
+    // Fork: a new home app restarts the stock one (and the Google app's window
+    // with it); Settings opened meanwhile came up, yet UiAutomator didn't see
+    // its window in ten seconds (CI, 2026-12-12). Settle first, then once more.
+    private fun openSettings(): Boolean {
+        val settings = By.pkg("com.android.settings")
+        repeat(SETTINGS_TRIES) {
+            device.waitForIdle()
+            context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            if (device.wait(Until.hasObject(settings), WAIT_MS)) return true
+            dismissNotResponding(device)
+        }
+        return false
+    }
+
+    // Fork: what was on screen goes into the failure, read after the wait.
+    private fun assertShown(shown: Boolean) {
+        assertTrue(if (shown) "" else describeScreen(device), shown)
     }
 
     // Fork: once more past a dialog that covered the home screen.
@@ -78,13 +96,13 @@ class LauncherSystemTest {
         val finish = By.text("Finish widget configuration")
         shell("appwidget grantbind --package ${context.packageName} --user 0")
         try {
-            assertTrue(describeScreen(device), launchHome(context, device, WAIT_MS)) // Fork
+            assertShown(launchHome(context, device, WAIT_MS)) // Fork
             val original = resumedLauncher()
             instrumentation.runOnMainSync { original.widgets.bind(info, WidgetController.Target.SearchBar) }
             val done = checkNotNull(device.wait(Until.findObject(finish), WAIT_MS)) { "widget setup did not open" }
             instrumentation.runOnMainSync { original.recreate() }
             done.click()
-            assertTrue(describeScreen(device), device.wait(Until.hasObject(workspace), WAIT_MS))
+            assertShown(device.wait(Until.hasObject(workspace), WAIT_MS))
             val replacement = resumedLauncher()
             assertNotSame(original, replacement)
             withTimeout(WAIT_MS) {
@@ -114,5 +132,6 @@ class LauncherSystemTest {
 
     private companion object {
         const val WAIT_MS = 10_000L
+        const val SETTINGS_TRIES = 2
     }
 }
