@@ -3598,7 +3598,14 @@ class LauncherActivity :
         packageName ?: return
         if (!viewModel.state.value.prefs.popupNotifications) return
         val user = viewModel.appCatalog().userForSerial(userSerial) ?: Process.myUserHandle()
-        SupernovaNotificationListener.previewsFor(packageName, user.hashCode()).forEach { preview ->
+        // Fork: as one card that goes through all of them (fork/notifications).
+        val asCard = viewModel.state.value.prefs.popupNotificationCard
+        if (asCard) {
+            com.supernova.launcher.fork.notifications.NotificationCardRows
+                .add(this, menu, packageName, user, popupSurface().text)
+        }
+        val lines = if (asCard) emptyList() else SupernovaNotificationListener.previewsFor(packageName, user.hashCode())
+        lines.forEach { preview ->
             // A swipe clears it, unless the app made it one the shade won't.
             val clear: (() -> Unit)? = preview.clearKey?.let { key -> { SupernovaNotificationListener.clear(key) } }
             menu.addNotification(preview.title, preview.text, clear) {

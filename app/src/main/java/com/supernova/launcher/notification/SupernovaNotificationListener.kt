@@ -170,7 +170,7 @@ class SupernovaNotificationListener : NotificationListenerService() {
             .mapValues { (_, group) ->
                 group.sortedByDescending { it.postTime }
                     .mapNotNull(::previewOf)
-                    .take(PREVIEWS_PER_APP)
+                    .take(PREVIEWS_KEPT) // Fork: all of them, for the notification card
             }
             .filterValues { it.isNotEmpty() }
     }
@@ -235,6 +235,7 @@ class SupernovaNotificationListener : NotificationListenerService() {
 
     companion object {
         private const val PREVIEWS_PER_APP = 2
+        private const val PREVIEWS_KEPT = 50 // Fork
         private const val REFRESH_DELAY_MS = 100L
 
         @Volatile
@@ -310,6 +311,10 @@ class SupernovaNotificationListener : NotificationListenerService() {
             state.value.counts["$userHash/$packageName"] ?: 0
 
         fun previewsFor(packageName: String, userHash: Int): List<NotificationPreview> =
+            allPreviewsFor(packageName, userHash).take(PREVIEWS_PER_APP)
+
+        // Fork: every one of the app's, newest first, for the notification card.
+        fun allPreviewsFor(packageName: String, userHash: Int): List<NotificationPreview> =
             previews["$userHash/$packageName"].orEmpty()
     }
 }
