@@ -320,6 +320,24 @@ class SupernovaPopupMenu(
         rowCount++
     }
 
+    // Fork: the notification card (fork/notifications) in the notification
+    // group, where the lines go; the returned call takes it out as the last
+    // cleared line goes.
+    fun addNotificationPanel(panel: View): () -> Unit {
+        beginGroup(Group.NOTIFICATION)
+        if (style == PopupMenuStyle.PILLS) {
+            panel.background = com.supernova.launcher.ui.theme.SurfaceShapes
+                .background(surfaceColor, null, context.dp(20).toFloat())
+        }
+        panel.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        addGroupRow(panel, content)
+        notificationRows.add(panel)
+        rowCount++
+        return { removeNotificationRow(panel) }
+    }
+
     private val notificationRows = ArrayList<View>()
 
     // A cleared notification's line leaves the open menu. The last one takes

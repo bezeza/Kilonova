@@ -174,4 +174,8 @@
     <string name="fork_folder_spacing_normal">Normal</string>
     <string name="fork_folder_spacing_roomy">Roomy</string>
     <string name="fork_anim_spring">Spring</string>
+    <string name="fork_popup_notification_card">Notifications as one card</string>
+    <string name="fork_popup_notification_card_summary">One at a time: swipe it away and the next one comes up</string>
+    <string name="fork_popup_notifications_header">Notifications</string>
+    <string name="fork_popup_notifications_count">%1$d</string>
 </resources>

@@ -318,6 +318,7 @@ data class LauncherPrefs(
     val folderOptions: String = "",
     val drawerTabOptions: String = "", // Fork
     val dockSpread: Boolean = false, // Fork
+    val popupNotificationCard: Boolean = true, // Fork
     val tilesNoPlate: Boolean = false, // Fork
     val drawerHeight: Int = 100, // Fork: percent of the screen
     val drawerPrivateSpace: Boolean = true, // Fork

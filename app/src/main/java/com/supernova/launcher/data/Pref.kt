@@ -243,6 +243,7 @@ object Pref {
     val folderOptions = text("folder_options")
     val drawerTabOptions = text("drawer_tab_options") // Fork
     val dockSpread = bool("dock_spread") // Fork
+    val popupNotificationCard = bool("popup_notification_card") // Fork
     val tilesNoPlate = bool("tiles_no_plate") // Fork
     val drawerHeight = int("drawer_height", DrawerHeightFit.HALF..DrawerHeightFit.FULL) // Fork
     val drawerPrivateSpace = bool("drawer_private_space") // Fork

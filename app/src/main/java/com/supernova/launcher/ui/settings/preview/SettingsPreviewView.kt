@@ -478,7 +478,16 @@ class SettingsPreviewView @JvmOverloads constructor(
             cardBackground = prefs.popupCardBg, style = prefs.popupStyle, groupShortcuts = prefs.popupGroupShortcuts
         )
         menu.actionIcons = prefs.popupActionIcons
-        if (prefs.popupNotifications) {
+        if (prefs.popupNotifications && prefs.popupNotificationCard) {
+            // Fork: the notification card, as the menu shows it.
+            val made = com.supernova.launcher.notification.NotificationPreview(
+                apps.firstOrNull()?.first?.label?.toString().orEmpty(),
+                context.getString(R.string.preview_popup_notification), contentIntent = null, postTime = 0L
+            )
+            val text = Styles.resolve(context, prefs).of(SurfaceId.POPUP).text
+            com.supernova.launcher.fork.notifications.NotificationCardRows
+                .preview(context, menu, made, apps.firstOrNull()?.second?.copied(), text)
+        } else if (prefs.popupNotifications) {
             menu.addNotification(
                 apps.firstOrNull()?.first?.label?.toString().orEmpty(),
                 context.getString(R.string.preview_popup_notification)

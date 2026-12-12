@@ -171,4 +171,8 @@
     <string name="fork_folder_spacing_normal">Обычно</string>
     <string name="fork_folder_spacing_roomy">Просторно</string>
     <string name="fork_anim_spring">Пружина</string>
+    <string name="fork_popup_notification_card">Уведомления одной карточкой</string>
+    <string name="fork_popup_notification_card_summary">По одному: смахните уведомление, и появится следующее</string>
+    <string name="fork_popup_notifications_header">Уведомления</string>
+    <string name="fork_popup_notifications_count">%1$d</string>
 </resources>
