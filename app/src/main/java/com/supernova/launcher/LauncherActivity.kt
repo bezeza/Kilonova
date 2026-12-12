@@ -3599,10 +3599,12 @@ class LauncherActivity :
         if (!viewModel.state.value.prefs.popupNotifications) return
         val user = viewModel.appCatalog().userForSerial(userSerial) ?: Process.myUserHandle()
         // Fork: as one card that goes through all of them (fork/notifications).
-        val asCard = viewModel.state.value.prefs.popupNotificationCard
+        val prefs = viewModel.state.value.prefs
+        val asCard = prefs.popupNotificationCard
         if (asCard) {
-            com.supernova.launcher.fork.notifications.NotificationCardRows
-                .add(this, menu, packageName, user, popupSurface().text)
+            val look = com.supernova.launcher.fork.notifications
+                .CardLook(popupSurface().text, prefs.popupNotificationCardPosition)
+            com.supernova.launcher.fork.notifications.NotificationCardRows.add(this, menu, packageName, user, look)
         }
         val lines = if (asCard) emptyList() else SupernovaNotificationListener.previewsFor(packageName, user.hashCode())
         lines.forEach { preview ->

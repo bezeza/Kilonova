@@ -4,7 +4,9 @@ import androidx.core.graphics.toColorInt
 import android.content.Context
 import com.supernova.launcher.R
 import com.supernova.launcher.fork.dock.DockSpreadRows
+import com.supernova.launcher.fork.notifications.NotificationCardPosition
 import com.supernova.launcher.fork.notifications.NotificationCardRows
+import com.supernova.launcher.fork.notifications.notificationCardPositionLabel
 import com.supernova.launcher.fork.drawer.DrawerHeightRows
 import com.supernova.launcher.fork.drawer.PrivateSpaceRow
 import com.supernova.launcher.fork.tabs.DrawerTabRows
@@ -2174,7 +2176,13 @@ object SettingsCatalogue {
         )
     ).map {
         val tabs = DrawerTabRows.addTo(it, context, viewModel)
-        NotificationCardRows.addTo(DockSpreadRows.addTo(tabs, viewModel), viewModel)
+        val position = rows.choice(
+            R.string.fork_popup_notification_card_position, NotificationCardPosition.entries,
+            { p -> p.popupNotificationCardPosition }, { pos -> notificationCardPositionLabel(pos) },
+            visibleIf = { p -> p.popupNotifications && p.popupNotificationCard },
+            onPick = { pos -> viewModel.set(Pref.popupNotificationCardPosition, pos) }
+        )
+        NotificationCardRows.addTo(DockSpreadRows.addTo(tabs, viewModel), viewModel, position)
     } // Fork
         .map { DrawerHeightRows.addTo(it, context, viewModel) } // Fork
         .map { PrivateSpaceRow.addTo(it, viewModel) } // Fork
