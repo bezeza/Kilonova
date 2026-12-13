@@ -2628,6 +2628,7 @@ class LauncherActivity :
     // don't spread across the screen; but never so narrow its icons lose
     // their tight slots, up to the window.
     // A tablet keeps the cap itself: its dock has room, and its bar matches.
+    @Suppress("ReturnCount") // Fork: the spread dock's early return
     private fun stackedDockWidthPx(prefs: LauncherPrefs, cap: Int): Int {
         val window = resources.displayMetrics.widthPixels - systemInsets.left - systemInsets.right // Fork
         if (prefs.dockSpread) return DockSpread.rowWidth(window, dockSideMarginPx(prefs, false)) // Fork
