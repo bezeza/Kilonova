@@ -7,7 +7,7 @@ on:
     branches: [ci/dock-shots-225]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   shots:
@@ -70,3 +70,18 @@ jobs:
           path: |
             shots/
             **/build/reports/androidTests/
+
+      # Artifacts can't be fetched from where the pictures are read, so they
+      # also go to a throwaway branch of their own, one per variant.
+      - name: Push shots to a throwaway branch
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          mkdir -p shots && cd shots
+          git init -q
+          git add .
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m "dock shots $VARIANT" --allow-empty
+          git push -f "https://x-access-token:${TOKEN}@github.com/${REPO}" "HEAD:refs/heads/ci/dock-shots-225-$VARIANT"
