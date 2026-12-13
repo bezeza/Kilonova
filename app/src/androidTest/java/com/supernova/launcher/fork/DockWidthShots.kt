@@ -48,22 +48,32 @@ class DockWidthShots {
         runBlocking {
             graph.repository.replantDefaultLayout(dock)
             graph.preferences.set(Pref.homeOrientation, "LANDSCAPE")
-            graph.preferences.set(Pref.dockBgStyle, DockBgStyle.ROUNDED)
             graph.preferences.set(Pref.dockBgOpacity, BG_OPACITY)
         }
         device.executeShellCommand("mkdir -p $DIR")
         val report = StringBuilder()
         report.append("display ${device.displayWidth}x${device.displayHeight}, ")
             .append("sw ${context.resources.configuration.smallestScreenWidthDp}dp, dock apps ${dock.size}\n")
-        for (spread in listOf(false, true)) {
-            runBlocking { graph.preferences.set(Pref.dockSpread, spread) }
-            assertTrue("the home screen didn't draw", launchHome(context, device, WAIT_MS))
-            Thread.sleep(SETTLE_MS)
-            device.waitForIdle()
-            val bar = device.findObject(By.res(context.packageName, "dockBar"))
-            val bounds = bar?.visibleBounds
-            report.append("spread=$spread dockBar=$bounds width=${bounds?.width()}\n")
-            device.executeShellCommand("screencap -p $DIR/dock-spread-$spread.png")
+        // Without a background, and with one kept off the edges: the two
+        // looks where the dock had its own width (a full-bleed slab never did).
+        val looks = listOf(
+            "nobg" to (DockBgStyle.NONE to false),
+            "bg-margins" to (DockBgStyle.ROUNDED to true)
+        )
+        for ((name, look) in looks) {
+            for (spread in listOf(false, true)) {
+                runBlocking {
+                    graph.preferences.set(Pref.dockBgStyle, look.first)
+                    graph.preferences.set(Pref.dockBgPadding, look.second)
+                    graph.preferences.set(Pref.dockSpread, spread)
+                }
+                assertTrue("the home screen didn't draw", launchHome(context, device, WAIT_MS))
+                Thread.sleep(SETTLE_MS)
+                device.waitForIdle()
+                val bounds = device.findObject(By.res(context.packageName, "dockBar"))?.visibleBounds
+                report.append("$name spread=$spread dockBar=$bounds width=${bounds?.width()}\n")
+                device.executeShellCommand("screencap -p $DIR/$name-spread-$spread.png")
+            }
         }
         android.util.Log.i("DockWidthShots", report.toString())
     }
