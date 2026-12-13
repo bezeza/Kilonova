@@ -1,0 +1,91 @@
+# Temporary, on the ci/shots-216-223 branch only: emulator pictures of PRs #216-#223 merged together
+# ("after"), and of main's badge for comparison ("before"). Not for main.
+name: Stack shots (PR 216-223)
+
+on:
+  push:
+    branches: [ci/shots-216-223]
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: after
+            part: all
+          - variant: before
+            part: dot
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Use main's code for the "before" pictures
+        if: matrix.variant == 'before'
+        run: |
+          git checkout origin/main -- app/src
+          git checkout HEAD -- app/src/androidTest/java/com/supernova/launcher/fork/StackShots.kt
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Build the APKs
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Pictures on a phone-sized emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            mkdir -p shots
+            find app/build/outputs/apk -name '*.apk' | tee shots/apks.txt
+            adb install -r -t $(find app/build/outputs/apk/debug -name '*.apk' | head -1)
+            adb install -r -t $(find app/build/outputs/apk/androidTest -name '*.apk' | head -1)
+            adb shell cmd locale set-app-locales io.github.bezeza.kilonova.debug --locales uk-UA || true
+            adb shell cmd notification allow_listener io.github.bezeza.kilonova.debug/com.supernova.launcher.notification.SupernovaNotificationListener || true
+            adb shell settings put global hide_error_dialogs 1
+            adb shell pm list instrumentation | tee shots/instrumentation.txt
+            adb logcat -c || true
+            adb shell am instrument -w -e supernovaDisposable true -e part ${{ matrix.part }} -e class com.supernova.launcher.fork.StackShots $(adb shell pm list instrumentation | grep kilonova | head -1 | sed 's/instrumentation://; s/ .*//') > shots/instrument.txt 2>&1 || true
+            adb pull /data/local/tmp/kilonova-shots shots/ || true
+            adb logcat -d -s StackShots:I > shots/report.txt || true
+            adb logcat -d -b crash > shots/crash.txt || true
+            adb logcat -d -v time > shots/logcat-full.txt || true
+            adb exec-out screencap -p > shots/final-screen.png || true
+
+      - name: Push shots to a throwaway branch
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          mkdir -p shots && cd shots
+          git init -q
+          git add .
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m "stack shots $VARIANT" --allow-empty
+          git push -f "https://x-access-token:${TOKEN}@github.com/${REPO}" "HEAD:refs/heads/ci/shots-216-223-$VARIANT"
