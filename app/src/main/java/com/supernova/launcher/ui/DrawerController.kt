@@ -50,16 +50,12 @@ import com.supernova.launcher.fork.frequent.FrequentTile
 import com.supernova.launcher.fork.frequent.FrequentTop
 import com.supernova.launcher.fork.categories.CategoryColumnsLayout
 import com.supernova.launcher.fork.categories.OTHER_APPS_ID
-import com.supernova.launcher.fork.categories.CategoryReorder
 import com.supernova.launcher.fork.categories.CategorySort
 import com.supernova.launcher.fork.categories.HiddenCategory
 import com.supernova.launcher.fork.categories.Orderings
 import com.supernova.launcher.fork.categories.CategoryEntry
 import com.supernova.launcher.fork.categories.ScreenLook
-import com.supernova.launcher.fork.categories.ReadyCategories
-import com.supernova.launcher.fork.categories.TileChange
 import com.supernova.launcher.fork.categories.TileLook
-import com.supernova.launcher.ui.settings.groups.NewGroupSheet
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.ThemeEngine
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -119,16 +115,17 @@ class DrawerController(
     // fork/categories; the hooks in this file are marked "Fork:".
     // A tap on a tile opens the category on a screen of its own, which draws
     // its apps with a second adapter of the drawer's kind.
+    private val edits = com.supernova.launcher.fork.categories.DrawerCategoryEdits(binding.root.context, viewModel)
     private val categoryAdapter: AppDrawerAdapter = newCellAdapter { view, app -> onCategoryAppClick(view, app) }
     private val categories: CategoriesController = ForkHooks.categories(
         binding.drawerListContainer, viewModel.appCatalog(), decorateIcon,
         CategoriesActions(
             onAppClick, onAppLongPress, ::openCategoryScreen, onFolderLongPress,
             CategoryEdits(
-                ::placeCategoryLarge, ::changeCategoryOptions, ::addAppsToCategory, ::changeCategoryOrder,
-                ::changeCategoryTiles, ::resetFrequentExcluded, ::newCategory,
-                ::holdRecentApp, ::resetRecentExcluded, ::addCategoryToHome, ::placeRecentApp,
-                columns = categoryColumns() // Fork
+                edits::placeCategoryLarge, edits::changeCategoryOptions, edits::addAppsToCategory,
+                edits::changeCategoryOrder, edits::changeCategoryTiles, edits.resetFrequentExcluded,
+                edits::newCategory, ::holdRecentApp, edits.resetRecentExcluded, edits::addCategoryToHome,
+                ::placeRecentApp, columns = edits.categoryColumns() // Fork
             )
         ),
         categoryAdapter
@@ -2541,15 +2538,9 @@ class DrawerController(
             com.supernova.launcher.fork.categories.Entry(it.group.id, own.size, own.col, own.row)
         }
         val changes = FrequentTile.firstPlacement(others)
-        changeCategoryTiles(changes)
-        changeCategoryOrder(FrequentTile.orderAfter(changes))
+        edits.changeCategoryTiles(changes)
+        edits.changeCategoryOrder(FrequentTile.orderAfter(changes))
     }
-
-    // Fork: the apps taken off the Frequent tile come back.
-    private fun resetFrequentExcluded() = viewModel.set(com.supernova.launcher.data.Pref.frequentExcluded, emptySet())
-
-    // Fork: the apps taken off the newest-installs row come back.
-    private fun resetRecentExcluded() = viewModel.set(com.supernova.launcher.data.Pref.recentExcluded, emptySet())
 
     // Fork: an app of the newest-installs row held: its menu is the drawer's, with "Do not show here" in it.
     private var recentHeld = false
@@ -2593,10 +2584,10 @@ class DrawerController(
                 { _, group, apps -> showCategoryScreen(group, apps, standalone = false, controller, cells) },
                 { view, group, apps -> if (group.id != OTHER_APPS_ID) onFolderLongPress(view, group, apps) },
                 CategoryEdits(
-                    ::placeCategoryLarge, ::changeCategoryOptions, ::addAppsToCategory, ::changeCategoryOrder,
-                    ::changeCategoryTiles, ::resetFrequentExcluded, ::newCategory,
-                    ::holdRecentApp, ::resetRecentExcluded, ::addCategoryToHome, ::placeRecentApp,
-                    columns = categoryColumns() // Fork
+                    edits::placeCategoryLarge, edits::changeCategoryOptions, edits::addAppsToCategory,
+                    edits::changeCategoryOrder, edits::changeCategoryTiles, edits.resetFrequentExcluded,
+                    edits::newCategory, ::holdRecentApp, edits.resetRecentExcluded, edits::addCategoryToHome,
+                    ::placeRecentApp, columns = edits.categoryColumns() // Fork
                 )
             ),
             cells
@@ -2651,38 +2642,6 @@ class DrawerController(
         categories.onScreenAppClick({ onAppClick(view, app) }, app)
     }
 
-    // Fork: the apps chosen as large icons become the folder's first apps, in the order chosen.
-    private fun placeCategoryLarge(group: DrawerGroup, picked: List<LaunchableApp>) {
-        if (group.id == OTHER_APPS_ID || FrequentTile.isFrequent(group.id)) return
-        picked.asReversed().forEach { viewModel.moveAppInFolder(group.id, it, LauncherViewModel.InFolderMove.START) }
-        // The choice is a manual order: a sort of its own would undo it.
-        changeCategoryOptions(group.id) { it.copy(sort = CategorySort.MANUAL) }
-    }
-
-    // Fork: one category's own options, stored by its folder id; the categories that are gone are dropped.
-    // Fork: the tiles dragged to a new order: the folders' own, the ones without a tile keeping their places.
-    private fun changeCategoryOrder(shown: List<String>) {
-        val all = viewModel.drawerFolderGroups().map { it.id }
-        viewModel.setGroupOrder(com.supernova.launcher.data.DrawerGroupType.FOLDER, CategoryReorder.merged(all, shown))
-    }
-
-    // Fork: tiles put in cells (and some given another size) in one write, as moving a tile moves others.
-    private fun changeCategoryTiles(changes: Map<String, TileChange>) {
-        val raw = viewModel.state.value.prefs.categoriesOptions
-        val existing = viewModel.drawerGroups().map { it.id }
-        viewModel.set(
-            com.supernova.launcher.data.Pref.categoriesOptions,
-            CategoryOptionsStore.updateTiles(raw, changes, existing)
-        )
-    }
-
-    private fun changeCategoryOptions(id: String, change: (CategoryOptions) -> CategoryOptions) {
-        val raw = viewModel.state.value.prefs.categoriesOptions
-        val existing = viewModel.drawerGroups().map { it.id }
-        val updated = CategoryOptionsStore.update(raw, id, existing, change)
-        viewModel.set(com.supernova.launcher.data.Pref.categoriesOptions, updated)
-    }
-
     // Fork: a category's own screen, set up as the drawer's grid is.
     @Suppress("UNUSED_PARAMETER")
     private fun openCategoryScreen(view: View, group: DrawerGroup, apps: List<LaunchableApp>) =
@@ -2706,60 +2665,12 @@ class DrawerController(
         }
     }
 
-    // Fork: the "+" on the screen: the folder's apps to pick, as in the folder's menu.
-    private fun addAppsToCategory(group: DrawerGroup) {
-        if (group.id == OTHER_APPS_ID || FrequentTile.isFrequent(group.id)) return
-        val icons = ItemIcons(binding.root.context, viewModel)
-        GroupChecklist(binding.root.context, viewModel, icons).show(group, viewModel.visibleApps())
-    }
-
     // Fork: the Frequent category's screen, asked for by its tile on the home screen.
     fun showFrequentScreen() {
         val prefs = viewModel.state.value.prefs
         val stored = CategoryOptionsStore.decode(prefs.categoriesOptions)
         val entry = frequentTile(prefs, stored) ?: return
         showCategoryScreen(entry.group, entry.apps, standalone = !categoriesStyle)
-    }
-
-    // Fork: the category's tile on the home screen.
-    private fun addCategoryToHome(group: DrawerGroup) {
-        val context = binding.root.context
-        if (DesktopLock.refused(context, viewModel)) return
-        val message = if (viewModel.addCategoryTile(group)) R.string.fork_home_tile_added else R.string.no_room_on_page
-        android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
-    }
-
-    // Fork: "New category" in a tile's menu. The folder is made when its name is given and goes again when the
-    // checklist closes with nothing ticked, so a category with no apps is never left behind.
-    private fun newCategory(spot: Pair<Int, Int>?) {
-        // Fork: one of the standard categories, filled at once, or one of the user's own.
-        viewModel.readyCategories { offers ->
-            if (offers.isEmpty()) {
-                ownCategory(spot)
-            } else {
-                ReadyCategories.choose(binding.root.context, offers, { ownCategory(spot) }) { offer ->
-                    viewModel.createReadyCategory(offer) { id -> placeNewCategory(id, spot) }
-                }
-            }
-        }
-    }
-
-    private fun placeNewCategory(id: String, spot: Pair<Int, Int>?) {
-        if (spot != null) changeCategoryTiles(mapOf(id to TileChange(null, spot.first, spot.second)))
-    }
-
-    private fun ownCategory(spot: Pair<Int, Int>?) {
-        val context = binding.root.context
-        NewGroupSheet.show(context, viewModel, DrawerGroupType.FOLDER) { created ->
-            GroupChecklist(context, viewModel, ItemIcons(context, viewModel))
-                .show(created, viewModel.visibleApps()) { saved ->
-                    if (!saved) {
-                        viewModel.removeGroup(created)
-                    } else {
-                        placeNewCategory(created.id, spot)
-                    }
-                }
-        }
     }
 
     private fun showCategoryScreen(
@@ -2776,12 +2687,6 @@ class DrawerController(
         if (controller === categories) screenTab = selectedTab // Fork
         controller.openScreen(group, apps, look, standalone)
     }
-
-    // Fork: the columns setting, for the "⋮" of a category's screen.
-    private fun categoryColumns() = com.supernova.launcher.fork.categories.ColumnsSetting(
-        { viewModel.state.value.prefs.categoriesColumns },
-        { viewModel.set(com.supernova.launcher.data.Pref.categoriesColumns, it) }
-    )
 
     // Fork: how an open category's apps stand. "Like the menu" copies the drawer's grid as it always did; the others
     // take the columns the setting gives (CategoryColumnsLayout), so the icons fill them, and a category with fewer
