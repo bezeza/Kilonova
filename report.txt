@@ -1,0 +1,6 @@
+--------- beginning of main
+12-13 22:48:46.228  6012  6058 I DockWidthShots: display 1920x1080, sw 811dp, dock apps 5
+12-13 22:48:46.228  6012  6058 I DockWidthShots: nobg spread=false dockBar=Rect(285, 897 - 1635, 987) width=1350
+12-13 22:48:46.228  6012  6058 I DockWidthShots: nobg spread=true dockBar=Rect(0, 897 - 1920, 987) width=1920
+12-13 22:48:46.228  6012  6058 I DockWidthShots: bg-margins spread=false dockBar=Rect(285, 877 - 1635, 987) width=1350
+12-13 22:48:46.228  6012  6058 I DockWidthShots: bg-margins spread=true dockBar=Rect(13, 877 - 1907, 987) width=1894
