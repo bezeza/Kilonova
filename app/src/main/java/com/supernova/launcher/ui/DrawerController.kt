@@ -33,31 +33,12 @@ import com.supernova.launcher.data.PausedApps
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.search.AppSearchProvider
 import com.supernova.launcher.databinding.ActivityLauncherBinding
-import androidx.lifecycle.viewModelScope
-import com.supernova.launcher.fork.ForkHooks
 import com.supernova.launcher.fork.drawer.DrawerHeight
 import com.supernova.launcher.fork.drawer.DrawerHeightFit
-import com.supernova.launcher.fork.categories.CategoriesActions
+import com.supernova.launcher.fork.categories.DrawerCategories
 import com.supernova.launcher.fork.categories.CategoriesController
-import com.supernova.launcher.fork.categories.CategoriesData
-import com.supernova.launcher.fork.categories.CategoryEdits
-import com.supernova.launcher.fork.categories.CategoryOptions
-import com.supernova.launcher.fork.categories.CategorySettings
-import com.supernova.launcher.fork.categories.CategoryOptionsStore
-import com.supernova.launcher.fork.categories.CategoryOrder
-import com.supernova.launcher.fork.categories.CategoryColumns
-import com.supernova.launcher.fork.frequent.FrequentTile
-import com.supernova.launcher.fork.frequent.FrequentTop
-import com.supernova.launcher.fork.categories.CategoryColumnsLayout
-import com.supernova.launcher.fork.categories.OTHER_APPS_ID
-import com.supernova.launcher.fork.categories.CategorySort
-import com.supernova.launcher.fork.categories.HiddenCategory
-import com.supernova.launcher.fork.categories.Orderings
-import com.supernova.launcher.fork.categories.CategoryEntry
-import com.supernova.launcher.fork.categories.ScreenLook
 import com.supernova.launcher.fork.categories.TileLook
 import com.supernova.launcher.ui.theme.Styles
-import com.supernova.launcher.ui.theme.ThemeEngine
 import com.supernova.launcher.ui.theme.SurfaceId
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -111,26 +92,29 @@ class DrawerController(
 
     val adapter = newCellAdapter()
 
-    // Fork: the Categories style's own list. Everything it does lives in
-    // fork/categories; the hooks in this file are marked "Fork:".
-    // A tap on a tile opens the category on a screen of its own, which draws
-    // its apps with a second adapter of the drawer's kind.
-    private val edits = com.supernova.launcher.fork.categories.DrawerCategoryEdits(binding.root.context, viewModel)
-    private val categoryAdapter: AppDrawerAdapter = newCellAdapter { view, app -> onCategoryAppClick(view, app) }
-    private val categories: CategoriesController = ForkHooks.categories(
-        binding.drawerListContainer, viewModel.appCatalog(), decorateIcon,
-        CategoriesActions(
-            onAppClick, onAppLongPress, ::openCategoryScreen, onFolderLongPress,
-            CategoryEdits(
-                edits::placeCategoryLarge, edits::changeCategoryOptions, edits::addAppsToCategory,
-                edits::changeCategoryOrder, edits::changeCategoryTiles, edits.resetFrequentExcluded,
-                edits::newCategory, ::holdRecentApp, edits.resetRecentExcluded, edits::addCategoryToHome,
-                ::placeRecentApp, columns = edits.categoryColumns() // Fork
-            )
-        ),
-        categoryAdapter
-    ).also { it.onScreenChanged = { applyListVisibility() } }
-    private var categoriesStyle = false
+    // Fork: the Categories style's own list. Everything it does lives in fork/categories/DrawerCategories;
+    // the hooks in this file are marked "Fork:".
+    private val cats = DrawerCategories(
+        binding.root.context, viewModel, binding.drawerListContainer, decorateIcon, onAppClick, onAppLongPress,
+        onFolderClick, onFolderLongPress,
+        object : DrawerCategories.Host {
+            override val selectedTab get() = this@DrawerController.selectedTab
+            override val searchingExternally get() = this@DrawerController.searchingExternally
+            override val searchEmpty get() = binding.drawerSearch.text.isNullOrEmpty()
+            override val recycler get() = binding.drawerRecycler
+            override val adapter get() = this@DrawerController.adapter
+            override val lastDisplay get() = this@DrawerController.lastDisplay
+            override fun columnCount(prefs: LauncherPrefs) = this@DrawerController.columnCount(prefs)
+            override fun appsForTab(tab: Any?) = this@DrawerController.appsForTab(tab)
+            override fun peekedHiddenKeys() = this@DrawerController.peekedHiddenKeys()
+            override fun sameTab(a: Any?, b: Any?) = this@DrawerController.sameTab(a, b)
+            override fun newCellAdapter(onCellClick: (View, LaunchableApp) -> Unit) =
+                this@DrawerController.newCellAdapter(onCellClick)
+            override fun resubmit() = if (populated) submit() else needsRefresh = true
+            override fun listChanged() = applyListVisibility()
+        }
+    )
+    private val categories: CategoriesController get() = cats.list
 
     // A group tab held and moved along the bar: the group tabs in a new order.
     // The selected tab's indicator colour, which a tab drag hides meanwhile.
@@ -154,7 +138,7 @@ class DrawerController(
         onLongPress = onAppLongPress,
         onWebSearch = { onWebSearch(binding.drawerSearch.text?.toString().orEmpty().trim()) },
         onChip = { chip, query -> onChipSearch(chip, query) },
-        onFolderClick = { view, folder -> onFolderTap(view, folder.group, folder.members) }, // Fork
+        onFolderClick = { view, folder -> cats.onFolderTap(view, folder.group, folder.members) }, // Fork
         onFolderLongPress = { view, folder -> onFolderLongPress(view, folder.group, folder.members) }
     ).apply {
         onFolderTouched = { folder, down -> this@DrawerController.onFolderTouched?.invoke(folder.members.size, down) }
@@ -230,7 +214,6 @@ class DrawerController(
     // as the drawer opening.
     private var suppressExpandCallback = false
     private var selectedTab: Any? = null
-    private var screenTab: Any? = null // Fork: the tab a folder's screen was opened on
     // The tab showing, by position, so a newly picked one knows which side
     // it slides in from; -1 before the bar has one.
     private var shownTabIndex = -1
@@ -363,7 +346,7 @@ class DrawerController(
         val next = if (offset == 0f) null else adjacentTab(delta)
         // Fork: in the Categories style the All tab is the tiles, and the peek is a plain list of apps: the picture of
         // the tiles as they last showed rides in instead (none yet: the tab changes on the lift, as before).
-        if (next != null && categoriesStyle && binding.drawerTabs.getTabAt(next)?.tag == null) {
+        if (next != null && cats.style && binding.drawerTabs.getTabAt(next)?.tag == null) {
             showTilesPeek(delta * container.width.toFloat())
             moveTabIndicator(next, abs(offset) / container.width.coerceAtLeast(1))
             return
@@ -393,7 +376,7 @@ class DrawerController(
     private var tilesPeek: android.widget.ImageView? = null
 
     private fun snapshotTiles() {
-        if (categoriesStyle) tileSnapshot.take(categories.tilesView) else tileSnapshot.drop()
+        if (cats.style) tileSnapshot.take(categories.tilesView) else tileSnapshot.drop()
     }
 
     private fun showTilesPeek(x: Float) {
@@ -869,9 +852,9 @@ class DrawerController(
         // A paged drawer with nothing to page (an empty tab, no matches)
         // shows the flat list, where the empty state and the search rows live.
         val pagedEmpty = paged && adapter.items().isEmpty()
-        val categoriesShown = categoriesShown() // Fork
+        val categoriesShown = cats.shown() // Fork
         categories.setVisible(categoriesShown)
-        val screenOpen = screenOverList() // Fork
+        val screenOpen = cats.screenOverList() // Fork
         val pagedList = paged && !pagedEmpty
         val flatHidden = categoriesShown || screenOpen || pagedList
         binding.drawerRecycler.visibility = if (searchingExternally || flatHidden) View.GONE else View.VISIBLE
@@ -1397,7 +1380,7 @@ class DrawerController(
     // scroll parked. Shared by open() and the finger pull.
     private fun prepareContent(prefs: LauncherPrefs) {
         dateButton?.text = SearchBarButtons.dateText(context)
-        openFrequent(prefs) // Fork
+        cats.openFrequent(prefs) // Fork
         // Neighbour and spare pages for the paged style (stockSparePages).
         if (spareTiles > 0) stockSparePages(spareTiles)
         // Usage orders shift with every launch; those changes no longer
@@ -2115,7 +2098,7 @@ class DrawerController(
             if (iconsChanged) {
                 adapter.notifyDataSetChanged()
                 categories.rebind() // Fork
-                homeCategories.forEach { it.rebind() } // Fork
+                cats.homeCategories.forEach { it.rebind() } // Fork
             }
             syncPages()
         } else {
@@ -2202,7 +2185,7 @@ class DrawerController(
     fun notifyContentChanged() {
         adapter.notifyDataSetChanged()
         categories.rebind() // Fork
-        homeCategories.forEach { it.rebind() } // Fork
+        cats.homeCategories.forEach { it.rebind() } // Fork
         syncPages()
         // The recents row's icons carry badges too, and its key can't see a
         // count move.
@@ -2351,8 +2334,8 @@ class DrawerController(
             if (section) viewModel.privateApps() else emptyList()
         )
         adapter.submit(content.apps, content.folders, prefs.drawerFoldersFirst, listOrder(prefs), replace)
-        submitCategories(prefs, tab, content.folders, content.apps) // Fork
-        submitHomeCategories(prefs) // Fork
+        cats.submitCategories(prefs, tab, content.folders, content.apps) // Fork
+        cats.submitHomeCategories(prefs) // Fork
         applyListVisibility() // Fork
         revealPrivateSectionIfDue()
         // The first apps make a tile measurable.
@@ -2419,318 +2402,14 @@ class DrawerController(
         return TabContent(apps, folders, emptyState)
     }
 
-    // Fork: the Categories list, from the same folders and apps as the grid.
-    private fun submitCategories(
-        prefs: LauncherPrefs,
-        tab: Any?,
-        folders: List<AppDrawerAdapter.FolderEntry>,
-        apps: List<LaunchableApp>
-    ) {
-        if (!categoriesStyle || tab != null) return
-        val data = categoriesData(prefs, folders.map { it.group to it.members }, apps, SurfaceId.DRAWER)
-        categories.submit(data, showRecent = prefs.categoriesShowRecent)
-        placeFrequentFirst(prefs, data)
-    }
-
-    // Fork: the categories and the tiles' look, from the folders (with the apps they hold) and the apps outside them.
-    // [surface] is the style the tiles take their colours from: the drawer's, or the home screen's.
-    private fun categoriesData(
-        prefs: LauncherPrefs,
-        folders: List<Pair<DrawerGroup, List<LaunchableApp>>>,
-        apps: List<LaunchableApp>,
-        surface: SurfaceId
-    ): CategoriesData {
-        val stored = CategoryOptionsStore.decode(prefs.categoriesOptions)
-        val frequentTile = frequentTile(prefs, stored) // Fork
-        val options = if (frequentTile == null) {
-            stored
-        } else {
-            stored + (FrequentTile.ID to FrequentTile.optionsOf(stored[FrequentTile.ID]))
-        }
-        val usage = AppUsage(viewModel.launchCounts(), emptyList(), viewModel::hiddenKey)
-        val orderings = Orderings<LaunchableApp>(
-            alphabetical = { DrawerOrder.sorted(it, DrawerSort.ALPHA, usage) },
-            byUse = { DrawerOrder.sorted(it, DrawerSort.MOST_USED, usage) },
-            keyOf = viewModel::hiddenKey
-        )
-        val withFrequent = listOfNotNull(frequentTile?.let { it.group to it.apps }) + folders
-        val (hiddenFolders, shownFolders) = withFrequent.partition { options[it.first.id]?.hidden == true }
-        val recent = appsForTab(null).filterNot { viewModel.hiddenKey(it) in prefs.recentExcluded }
-        return CategoriesData(
-            unplaced = com.supernova.launcher.fork.categories.WhereToPut.unplaced(viewModel, recent),
-            categories = shownFolders.map { (group, folderApps) ->
-                val sort = options[group.id]?.sort ?: CategorySort.DRAWER
-                val note = frequentTile?.note?.takeIf { FrequentTile.isFrequent(group.id) }
-                CategoryEntry(group, CategoryOrder.apply(folderApps, sort, group.members.toList(), orderings), note)
-            },
-            settings = CategorySettings(
-                options,
-                hiddenFolders.map { HiddenCategory(it.first.id, it.first.name) },
-                prefs.categoriesRecentCount,
-                prefs.recentExcluded.size
-            ),
-            loose = apps,
-            recent = recent,
-            look = TileLook(
-                textColor = Styles.resolve(binding.root.context, prefs).of(surface).text,
-                backdrop = com.supernova.launcher.ui.theme.StyleConfig.decode(prefs.styleConfig)
-                    .styleFor(surface).alpha ?: prefs.drawerBgOpacity,
-                showIcons = prefs.categoriesShowIcons,
-                plate = !prefs.tilesNoPlate, // Fork
-                launchFromIcons = prefs.categoriesLaunchLarge,
-                menuSurface = Styles.resolve(binding.root.context, prefs).of(SurfaceId.POPUP).surface,
-                menuText = Styles.resolve(binding.root.context, prefs).of(SurfaceId.POPUP).text,
-                accent = ThemeEngine.accentColor(binding.root.context, prefs.accentColor)
-            )
-        )
-    }
-
-    // Fork: the Frequent category as a tile: a group of its own with the apps of the top, and what the tile says
-    // while it has none. Null while the category is off.
-    private class FrequentEntry(val group: DrawerGroup, val apps: List<LaunchableApp>, val note: String?)
-
-    private val frequent = FrequentTop(context, viewModel.viewModelScope) {
-        if (populated) submit() else needsRefresh = true
-    }
-    private var frequentPlacing = false
-
-    private fun frequentTile(prefs: LauncherPrefs, stored: Map<String, CategoryOptions>): FrequentEntry? {
-        if (!prefs.frequentEnabled) return null
-        frequent.load()
-        val byKey = viewModel.visibleApps().associateBy(viewModel::hiddenKey)
-        val keys = frequent.shown(
-            FrequentTile.capacity(FrequentTile.optionsOf(stored[FrequentTile.ID])), byKey.keys, prefs.frequentExcluded
-        )
-        val apps = keys.mapNotNull(byKey::get)
-        val group = DrawerGroup(
-            name = context.getString(R.string.fork_frequent_name),
-            members = apps.mapTo(mutableSetOf()) { viewModel.hiddenKey(it) },
-            id = FrequentTile.ID
-        )
-        val status = if (frequent.collecting) R.string.fork_frequent_collecting else R.string.fork_frequent_empty
-        return FrequentEntry(group, apps, context.getString(status).takeIf { apps.isEmpty() })
-    }
-
-    // Fork: the drawer is opening: what the last opening worked out is shown, and a new top is worked out.
-    private fun openFrequent(prefs: LauncherPrefs) {
-        if (!prefs.frequentEnabled) return
-        frequent.load()
-        val stored = CategoryOptionsStore.decode(prefs.categoriesOptions)
-        val places = FrequentTile.capacity(FrequentTile.optionsOf(stored[FrequentTile.ID]))
-        val eligible = viewModel.visibleApps().mapTo(HashSet(), viewModel::hiddenKey)
-        val installed = viewModel.state.value.apps.mapTo(HashSet(), viewModel::hiddenKey)
-        frequent.opened(places, installed, eligible, prefs.frequentExcluded)
-    }
-
-    // Fork: the first time the category is on, its tile goes to the top as the largest size, and the others make
-    // way. Once its options are stored this is over for good; turning the category off and on again leaves the
-    // tile where the user put it.
-    private fun placeFrequentFirst(prefs: LauncherPrefs, data: CategoriesData) {
-        val stored = CategoryOptionsStore.decode(prefs.categoriesOptions)
-        if (!prefs.frequentEnabled || FrequentTile.ID in stored) {
-            frequentPlacing = false
-            return
-        }
-        if (frequentPlacing) return
-        frequentPlacing = true
-        val others = data.categories.filterNot { FrequentTile.isFrequent(it.group.id) }.map {
-            val own = stored[it.group.id] ?: CategoryOptions()
-            com.supernova.launcher.fork.categories.Entry(it.group.id, own.size, own.col, own.row)
-        }
-        val changes = FrequentTile.firstPlacement(others)
-        edits.changeCategoryTiles(changes)
-        edits.changeCategoryOrder(FrequentTile.orderAfter(changes))
-    }
-
-    // Fork: an app of the newest-installs row held: its menu is the drawer's, with "Do not show here" in it.
-    private var recentHeld = false
-
-    private fun holdRecentApp(view: View, app: LaunchableApp) {
-        recentHeld = true
-        try {
-            onAppLongPress(view, app)
-        } finally {
-            recentHeld = false
-        }
-    }
-
-    fun isRecentRowHold(): Boolean = recentHeld
-
-    // Fork: the "+" on a newest install: where it goes (fork/categories/WhereToPut).
-    private fun placeRecentApp(view: View, app: LaunchableApp) =
-        com.supernova.launcher.fork.categories.WhereToPut.show(view.context, viewModel, app)
-
-    // Fork: the screen of the Frequent category is open (the app menu then offers to take an app off it).
-    fun isFrequentScreenOpen(): Boolean =
-        categories.openId == FrequentTile.ID || homeCategories.any { it.openId == FrequentTile.ID }
-
-    // Fork: the categories page of the home screen. The pager has a copy of the page in up to three places, so each
-    // copy has a controller of its own, fed while its view is on a window with the folders and apps of the All
-    // list, as the Categories drawer is. Tapped, a tile opens the category on a screen of its own over the page.
-    private val homeCategories = mutableListOf<CategoriesController>()
-
-    fun newHomeCategories(
-        context: Context,
-        bottomClearance: () -> Int,
-        onScreenChanged: (Boolean) -> Unit
-    ): View {
-        val page = FrameLayout(context)
-        lateinit var controller: CategoriesController
-        val cells = newCellAdapter { view, app -> controller.onScreenAppClick({ onAppClick(view, app) }, app) }
-        controller = ForkHooks.categories(
-            page, viewModel.appCatalog(), decorateIcon,
-            CategoriesActions(
-                onAppClick, onAppLongPress,
-                { _, group, apps -> showCategoryScreen(group, apps, standalone = false, controller, cells) },
-                { view, group, apps -> if (group.id != OTHER_APPS_ID) onFolderLongPress(view, group, apps) },
-                CategoryEdits(
-                    edits::placeCategoryLarge, edits::changeCategoryOptions, edits::addAppsToCategory,
-                    edits::changeCategoryOrder, edits::changeCategoryTiles, edits.resetFrequentExcluded,
-                    edits::newCategory, ::holdRecentApp, edits.resetRecentExcluded, edits::addCategoryToHome,
-                    ::placeRecentApp, columns = edits.categoryColumns() // Fork
-                )
-            ),
-            cells
-        )
-        controller.bottomClearance = bottomClearance
-        controller.onScreenChanged = { onScreenChanged(controller.isScreenOpen) }
-        controller.setVisible(true)
-        page.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
-            override fun onViewAttachedToWindow(view: View) {
-                homeCategories.add(controller)
-                submitHomeCategories(viewModel.state.value.prefs)
-            }
-
-            override fun onViewDetachedFromWindow(view: View) {
-                homeCategories.remove(controller)
-                // The pager turns again once the page that held a screen is gone.
-                controller.closeScreen(animate = false)
-            }
-        })
-        return page
-    }
-
-    private fun submitHomeCategories(prefs: LauncherPrefs) {
-        if (homeCategories.isEmpty() || !prefs.categoriesHomePage) return
-        val entries = viewModel.drawerFoldersFor(null)
-            .filter { viewModel.drawerFolderHasContent(it) }
-            .map { it to viewModel.drawerFolderApps(it) }
-        val inFolders = viewModel.drawerFolderGroups()
-            .filter { viewModel.leavesMainList(it) }
-            .flatMapTo(mutableSetOf()) { it.members } - peekedHiddenKeys()
-        val apps = appsForTab(null).filterNot { viewModel.hiddenKey(it) in inFolders }
-        // The apps no folder took are one tile at the end, when there are some.
-        val other = DrawerGroup(
-            name = binding.root.context.getString(R.string.fork_other_apps),
-            members = apps.mapTo(mutableSetOf()) { viewModel.hiddenKey(it) },
-            id = OTHER_APPS_ID
-        )
-        val tiles = entries + listOfNotNull((other to apps).takeIf { apps.isNotEmpty() })
-        val data = categoriesData(prefs, tiles, emptyList(), SurfaceId.HOME)
-        homeCategories.forEach { it.submit(data, prefs.categoriesShowRecent) }
-        placeFrequentFirst(prefs, data)
-    }
-
-    // Fork: Back on the home screen's categories page: a category's screen closes, or the arranging stops.
-    fun homeCategoriesBack(): Boolean = homeCategories.any { it.back() }
-
-    // Fork: the pager left the categories page: a category's screen on it goes, with no animation.
-    fun closeHomeScreens() = homeCategories.forEach { it.closeScreen(animate = false) }
-
-    // Fork: an app tapped on a category's screen launches, unless its large icons are being chosen.
-    private fun onCategoryAppClick(view: View, app: LaunchableApp) {
-        categories.onScreenAppClick({ onAppClick(view, app) }, app)
-    }
-
-    // Fork: a category's own screen, set up as the drawer's grid is.
-    @Suppress("UNUSED_PARAMETER")
-    private fun openCategoryScreen(view: View, group: DrawerGroup, apps: List<LaunchableApp>) =
-        showCategoryScreen(group, apps, standalone = false)
-
-    // Fork: a search or another tab takes a folder's screen off the drawer; true while one is still over the list.
-    // The tab the folder was tapped on is not "another": any tab used to count, so a folder in a tab never opened.
-    private fun screenOverList(): Boolean {
-        val searched = searchingExternally || !binding.drawerSearch.text.isNullOrEmpty()
-        val leftItsTab = !sameTab(screenTab, selectedTab)
-        if (!categoriesStyle && (searched || leftItsTab)) categories.closeScreen(animate = false)
-        return categories.isScreenOpen
-    }
-
-    // Fork: a folder of the drawer tapped in another style opens on the screen, when its setting is on.
-    private fun onFolderTap(view: View, group: DrawerGroup, apps: List<LaunchableApp>) {
-        if (viewModel.state.value.prefs.folderScreen && !categoriesStyle) {
-            showCategoryScreen(group, apps, standalone = true)
-        } else {
-            onFolderClick(view, group, apps)
-        }
-    }
-
-    // Fork: the Frequent category's screen, asked for by its tile on the home screen.
-    fun showFrequentScreen() {
-        val prefs = viewModel.state.value.prefs
-        val stored = CategoryOptionsStore.decode(prefs.categoriesOptions)
-        val entry = frequentTile(prefs, stored) ?: return
-        showCategoryScreen(entry.group, entry.apps, standalone = !categoriesStyle)
-    }
-
-    private fun showCategoryScreen(
-        group: DrawerGroup,
-        apps: List<LaunchableApp>,
-        standalone: Boolean,
-        controller: CategoriesController = categories,
-        cells: AppDrawerAdapter = categoryAdapter
-    ) {
-        val prefs = viewModel.state.value.prefs
-        val recycler = binding.drawerRecycler
-        cells.displayMode = adapter.displayMode
-        val look = categoryLook(prefs, apps.size, cells, recycler)
-        if (controller === categories) screenTab = selectedTab // Fork
-        controller.openScreen(group, apps, look, standalone)
-    }
-
-    // Fork: how an open category's apps stand. "Like the menu" copies the drawer's grid as it always did; the others
-    // take the columns the setting gives (CategoryColumnsLayout), so the icons fill them, and a category with fewer
-    // apps than columns keeps the column's width and has its block centred.
-    private fun categoryLook(
-        prefs: LauncherPrefs,
-        appCount: Int,
-        cells: AppDrawerAdapter,
-        recycler: RecyclerView
-    ): ScreenLook {
-        val menuColumns = columnCount(prefs)
-        val display = lastDisplay
-        if (prefs.categoriesColumns == CategoryColumns.MENU || display == null) {
-            cells.tileWidthPx = adapter.tileWidthPx
-            cells.tileHeightPx = adapter.tileHeightPx
-            cells.tileContentPx = adapter.tileContentPx
-            cells.tileCompactPx = adapter.tileCompactPx
-            display?.let { cells.setDisplay(it.first, it.second, it.third) }
-            return ScreenLook(
-                menuColumns, recycler.paddingLeft, recycler.paddingTop, recycler.paddingRight, recycler.paddingBottom,
-                prefs.categoriesColumns
-            ) { count -> categoryLook(viewModel.state.value.prefs, count, cells, recycler) }
-        }
-        val width = (recycler.width.takeIf { it > 0 } ?: context.resources.displayMetrics.widthPixels) -
-            recycler.paddingLeft - recycler.paddingRight
-        val density = context.resources.displayMetrics.density
-        val layout = CategoryColumnsLayout.compute(
-            prefs.categoriesColumns, appCount, menuColumns, display.first, width, density
-        )
-        // The rows are the tiles' own height here, not the drawer's share of its height.
-        cells.tileWidthPx = layout.columnPx
-        cells.tileHeightPx = 0
-        cells.tileContentPx = adapter.tileContentPx
-        cells.tileCompactPx = adapter.tileCompactPx
-        cells.setDisplay(layout.iconScale, display.second, display.third)
-        return ScreenLook(
-            layout.shown, recycler.paddingLeft + layout.sidePx, recycler.paddingTop,
-            recycler.paddingRight + layout.sidePx, recycler.paddingBottom, prefs.categoriesColumns
-        ) { count -> categoryLook(viewModel.state.value.prefs, count, cells, recycler) }
-    }
-
-    // Fork: the Categories list covers the grid on the All tab, unsearched.
-    private fun categoriesShown(): Boolean = categoriesStyle && selectedTab == null &&
-        !searchingExternally && binding.drawerSearch.text.isNullOrEmpty()
+    // Fork: asked for by LauncherActivity; the work is in DrawerCategories.
+    fun isRecentRowHold() = cats.isRecentRowHold()
+    fun isFrequentScreenOpen() = cats.isFrequentScreenOpen()
+    fun showFrequentScreen() = cats.showFrequentScreen()
+    fun newHomeCategories(context: Context, bottomClearance: () -> Int, onScreenChanged: (Boolean) -> Unit) =
+        cats.newHomeCategories(context, bottomClearance, onScreenChanged)
+    fun homeCategoriesBack() = cats.homeCategoriesBack()
+    fun closeHomeScreens() = cats.closeHomeScreens()
 
     private fun listOrder(prefs: LauncherPrefs): AppDrawerAdapter.Order =
         when (prefs.drawerSort) {
@@ -3252,8 +2931,8 @@ class DrawerController(
 
         // Fork: Categories lays the usual grid out for search and tabs, and
         // draws its own list over it on the All tab.
-        categoriesStyle = prefs.drawerStyle == DrawerStyle.CATEGORIES
-        currentStyle = if (categoriesStyle) DrawerStyle.VERTICAL_GRID else prefs.drawerStyle
+        cats.style = prefs.drawerStyle == DrawerStyle.CATEGORIES
+        currentStyle = if (cats.style) DrawerStyle.VERTICAL_GRID else prefs.drawerStyle
         val recycler = binding.drawerRecycler
 
         when (currentStyle) {
