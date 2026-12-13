@@ -175,6 +175,9 @@
     <string name="fork_popup_notification_card_summary">По одному: смахните уведомление, и появится следующее</string>
     <string name="fork_popup_notifications_header">Уведомления</string>
     <string name="fork_popup_notifications_count">%1$d</string>
+    <string name="fork_popup_notifications_clear_all">Очистить все</string>
+    <string name="fork_popup_notifications_clear_cd">Очистить уведомления</string>
+    <string name="fork_popup_notifications_show_all">Показать все уведомления</string>
     <string name="fork_popup_notification_card_position">Положение карточки уведомлений</string>
     <string name="fork_popup_notification_card_top">Сверху</string>
     <string name="fork_popup_notification_card_bottom">Снизу</string>
