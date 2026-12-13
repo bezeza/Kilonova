@@ -377,6 +377,9 @@ class SupernovaPopupMenu(
 
     private var placed: Placement? = null
 
+    // Fork: for a card of the caller's that grew or shrank by itself (the notification stack opened into a list).
+    fun refitToContent() = refit()
+
     private fun refit() {
         val at = placed ?: return
         if (!popup.isShowing) return

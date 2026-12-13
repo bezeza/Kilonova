@@ -43,6 +43,7 @@ object NotificationCardRows {
         val atBottom = look.position == NotificationCardPosition.BOTTOM
         val remove = menu.addNotificationPanel(card, atBottom)
         card.onEmpty = remove
+        card.onResized = menu::refitToContent
     }
 
     // The settings preview's card: a made-up notification, shown as one of

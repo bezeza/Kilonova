@@ -14,6 +14,19 @@ internal class NotificationQueue<T>(items: List<T>, private val clearable: (T) -
     // A lone one the shade keeps has nowhere to go.
     val swipeable: Boolean get() = items.size > 1 || current?.let(clearable) == true
 
+    // All of them in order, for the opened list.
+    val all: List<T> get() = items.toList()
+
+    // One taken out of the list by its own swipe; false when it is not there or the app keeps it.
+    fun remove(item: T): Boolean = clearable(item) && items.remove(item)
+
+    // Everything that can be cleared, gone; the ones the app keeps stay. Returns what went.
+    fun clearAll(): List<T> {
+        val gone = items.filter(clearable)
+        items.removeAll(gone.toSet())
+        return gone
+    }
+
     // The one swiped away, to clear when clearable; null with none left.
     fun swipe(): T? {
         val top = items.removeFirstOrNull() ?: return null
