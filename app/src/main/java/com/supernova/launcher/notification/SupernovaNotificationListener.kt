@@ -123,6 +123,8 @@ class SupernovaNotificationListener : NotificationListenerService() {
     private val refreshRunnable = Runnable { refresh() }
     private val screen = ScreenOffPause(this, ::scheduleRefresh) // Fork
 
+    private var failedReads = 0 // Fork
+
     private fun scheduleRefresh() {
         handler.removeCallbacks(refreshRunnable)
         handler.postDelayed(refreshRunnable, REFRESH_DELAY_MS)
@@ -130,7 +132,21 @@ class SupernovaNotificationListener : NotificationListenerService() {
 
     private fun refresh() {
         if (screen.isOff()) return // Fork: nobody sees badges; read when it turns on
-        val active = runCatching { activeNotifications }.getOrNull() ?: return
+        val active = runCatching { activeNotifications }.getOrNull()
+        if (active == null) {
+            // Fork: a read that fails left the badges as the last good one drew
+            // them, and nothing asked again, so a removal that fell in that gap
+            // lit a badge until the launcher restarted. Ask again, and when it
+            // keeps failing the binding is dead: ask the system for a new one.
+            if (++failedReads < MAX_FAILED_READS) {
+                handler.postDelayed(refreshRunnable, RETRY_DELAY_MS)
+            } else {
+                failedReads = 0
+                runCatching { requestRebind(ComponentName(this, SupernovaNotificationListener::class.java)) }
+            }
+            return
+        }
+        failedReads = 0
         val ranking = runCatching { currentRanking }.getOrNull()
         val scratch = NotificationListenerService.Ranking()
         val candidates = active.map { candidateOf(it, ranking, scratch) }
@@ -237,6 +253,8 @@ class SupernovaNotificationListener : NotificationListenerService() {
         private const val PREVIEWS_PER_APP = 2
         private const val PREVIEWS_KEPT = 50 // Fork
         private const val REFRESH_DELAY_MS = 100L
+        private const val RETRY_DELAY_MS = 2_000L // Fork
+        private const val MAX_FAILED_READS = 3 // Fork
 
         @Volatile
         private var connected = false
@@ -259,6 +277,14 @@ class SupernovaNotificationListener : NotificationListenerService() {
         fun clear(key: String): Boolean {
             val service = live?.get() ?: return false
             return com.supernova.launcher.runLogged("clear notification") { service.cancelNotification(key) }.isSuccess
+        }
+
+        // Fork: read the notifications again now. A launcher coming back to the
+        // screen calls it, so a badge that missed a removal (the listener's
+        // callbacks lost while the launcher was behind an app) is right as the
+        // home screen shows; nothing changes when the read matches.
+        fun refreshNow() {
+            live?.get()?.scheduleRefresh()
         }
 
         // Access granted but no connection: some systems drop the binding
