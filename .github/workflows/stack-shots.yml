@@ -18,7 +18,7 @@ jobs:
       matrix:
         include:
           - variant: after
-            part: categories
+            part: dot
     steps:
       - uses: actions/checkout@v4
         with:
