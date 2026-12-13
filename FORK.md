@@ -744,3 +744,7 @@ CI (`.github/workflows/ci.yml`): upstream v0.3.3 не пускає `connectedDeb
 ## Реліз v0.3.5-fork.1.3
 
 `versionCode` 3523. Дрібний випуск: положення картки сповіщень у меню, вгорі або внизу, за замовчуванням внизу (PR #209). Нотатки `fastlane/metadata/android/{en-US,uk,ru-RU}/changelogs/3523.txt`. Картка «Що нового» не показується вдруге (`WelcomePlan.NEWS` не піднімали).
+
+## Реліз v0.3.5-fork.1.4
+
+`versionCode` 3524. Дрібний випуск: значки сповіщень у плитках-категоріях головного екрана більше не обрізаються (`CategoryTileCard.clipChildren = false`), довге натискання на порожньому місці з легким зсувом пальця відкриває меню, а не гортає сторінку (пейджер чекає `pagingTouchSlop`) (PR #212). Нотатки `fastlane/metadata/android/{en-US,uk,ru-RU}/changelogs/3524.txt`. Картка «Що нового» не показується вдруге.
