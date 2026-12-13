@@ -61,11 +61,12 @@ class StackShots {
         manager.createNotificationChannel(NotificationChannel(CHANNEL, "Shots", NotificationManager.IMPORTANCE_DEFAULT))
         log("display ${device.displayWidth}x${device.displayHeight}, listener=${SupernovaNotificationListener.isEnabled(context)}, part=$part")
         step("layout") { plantLayout() }
+        if (part == "categories") step("categories") { categories() }
         if (part == "all") {
             step("categories") { categories() }
             step("stack") { stack() }
         }
-        step("dot") { dot() }
+        if (part != "categories") step("dot") { dot() }
         if (part == "all") step("landscape") { landscape() }
         Log.i(TAG, report.toString())
         device.executeShellCommand("sh -c 'echo done > $DIR/done.txt'")
@@ -136,8 +137,16 @@ class StackShots {
         home()
         shot("01-home")
         openDrawer()
+        device.findObject(By.text(Pattern.compile("(?i)got it|зрозуміло|понятно")))?.click()
+        settle()
         shot("02-drawer-categories")
+        val w = device.displayWidth
+        val h = device.displayHeight
+        device.swipe(w / 2, h * 3 / 4, w / 2, h * 2 / 5, SWIPE_STEPS * 2)
+        settle()
+        shot("02b-drawer-scrolled")
         val tile = device.findObject(By.text(CAT_A)) ?: error("no tile named $CAT_A: ${texts()}")
+        log("tile label $CAT_A at ${tile.visibleBounds}")
         tile.click()
         settle()
         shot("03-category-open")
