@@ -1135,6 +1135,7 @@ class LauncherActivity :
         // A listener with access but no connection a while after start is
         // one the system dropped: no badge would ever come (#344).
         if (viewModel.state.value.prefs.badges) {
+            SupernovaNotificationListener.refreshNow() // Fork
             binding.root.postDelayed({
                 SupernovaNotificationListener.rebindIfDropped(applicationContext)
             }, LISTENER_REBIND_CHECK_MS)
