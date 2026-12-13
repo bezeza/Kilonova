@@ -1,0 +1,72 @@
+# Temporary, on the ci/dock-shots-225 branch only: screenshots of the dock on a
+# 1920x1080 screen for PR #225, before (main) and after (the fix). Not for main.
+name: Dock shots (PR 225)
+
+on:
+  push:
+    branches: [ci/dock-shots-225]
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [after, before]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Use main's app code for the "before" pictures
+        if: matrix.variant == 'before'
+        run: git checkout origin/main -- app/src/main
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Dock on a 1920x1080 screen
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            adb shell wm size 1920x1080
+            adb shell wm density 213
+            sleep 10
+            ./gradlew --no-daemon connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.supernovaDisposable=true -Pandroid.testInstrumentationRunnerArguments.class=com.supernova.launcher.fork.DockWidthShots || echo "test failed"
+            mkdir -p shots
+            adb pull /data/local/tmp/kilonova-shots shots/ || true
+            adb logcat -d -s DockWidthShots:I > shots/report.txt || true
+            adb exec-out screencap -p > shots/final-screen.png || true
+
+      - name: Upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dock-shots-${{ matrix.variant }}
+          if-no-files-found: warn
+          path: |
+            shots/
+            **/build/reports/androidTests/
