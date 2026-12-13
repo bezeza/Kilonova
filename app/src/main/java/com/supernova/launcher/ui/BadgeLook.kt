@@ -113,10 +113,13 @@ class BadgeFaces(private val context: Context) {
     private fun silhouetteOf(face: BadgeFace): Drawable? {
         val glyph = runCatching { face.smallIcon?.loadDrawable(context)?.mutate() }.getOrNull() ?: return null
         glyph.setTint(Color.WHITE)
+        // Measured over the icon's own square, not the badge's: drawn with the badge's inset around it,
+        // a filled square covered only about a third of the mask and passed for a silhouette.
+        val mask = createBitmap(SIZE_PX, SIZE_PX)
+        glyph.setBounds(0, 0, SIZE_PX, SIZE_PX)
+        glyph.draw(Canvas(mask))
         val inset = (SIZE_PX * GLYPH_INSET).toInt()
         glyph.setBounds(inset, inset, SIZE_PX - inset, SIZE_PX - inset)
-        val mask = createBitmap(SIZE_PX, SIZE_PX)
-        glyph.draw(Canvas(mask))
         return glyph.takeIf { GlyphCoverage.isSilhouette(mask) }
     }
 
