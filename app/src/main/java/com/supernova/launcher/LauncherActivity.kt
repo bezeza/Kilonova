@@ -1613,6 +1613,11 @@ class LauncherActivity :
             // the whole home screen until the drawer next opened. The
             // settings root's reason (8dc7642).
             defaultFocusHighlightEnabled = false
+            // A page turn starts after the paging slop (twice the touch slop), as ViewPager's did. At the
+            // touch slop a long press that drifted a few millimetres had already become a page swipe, and
+            // its lift flipped the page instead of opening the home menu (WorkspacePagerAdapter keeps the
+            // long press alive over the same distance).
+            setScrollingTouchSlop(androidx.recyclerview.widget.RecyclerView.TOUCH_SLOP_PAGING)
             com.supernova.launcher.ui.PageFlingSettle.attach(this)
             // A scroll effect leaves every page out of view see-through, and
             // a page that has slid out of the list keeps that look in its

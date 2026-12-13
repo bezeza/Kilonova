@@ -55,6 +55,9 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
     }
 
     init {
+        // A notification badge sits on its icon's corner and its outline runs past the icon's square (BadgeDrawable);
+        // clipped to that square, a corner badge or an avatar lost its edge on every icon of the card.
+        clipChildren = false
         addView(name)
         addView(empty)
         (large + mini).forEach { view ->
