@@ -622,7 +622,9 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
 
             var lastTouchX = 0f
             var lastTouchY = 0f
-            val touchSlop = android.view.ViewConfiguration.get(canvas.context).scaledTouchSlop
+            // The distance the pager waits for before it turns a page (LauncherActivity.setupWorkspace): a
+            // press that stays inside it is still a long press.
+            val touchSlop = android.view.ViewConfiguration.get(canvas.context).scaledPagingTouchSlop
             canvas.setOnTouchListener { view, event ->
                 when (event.actionMasked) {
                     android.view.MotionEvent.ACTION_DOWN -> {
