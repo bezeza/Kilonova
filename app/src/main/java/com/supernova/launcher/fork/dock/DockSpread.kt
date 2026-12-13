@@ -18,6 +18,13 @@ object DockSpread {
     fun visible(filled: List<Boolean>, spread: Boolean): List<Boolean> =
         if (spread && filled.any { it }) filled else filled.map { true }
 
+    // A landscape dock on a row of its own takes the whole row when spreading,
+    // on a tablet or TV box too, less the side margin it is laid out with, so a
+    // dock with a background does not run past the window. Upstream caps a wide
+    // screen's dock near its portrait width, which kept it at about three
+    // quarters of a 1080p screen however the switch was set.
+    fun rowWidth(window: Int, sideMargin: Int): Int = (window - 2 * sideMargin).coerceAtLeast(1)
+
     // Keeps [bar] right before every frame, so no drag path has to report itself.
     fun watch(bar: ViewGroup, spread: () -> Boolean) {
         if (bar.getTag(R.id.tag_fork_dock_spread) != null) return
