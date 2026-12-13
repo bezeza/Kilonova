@@ -76,9 +76,9 @@ import kotlinx.coroutines.withContext
 
 class LauncherViewModel(
     application: Application,
-    private val repository: LauncherRepository,
-    private val preferences: LauncherPreferences,
-    private val catalog: AppCatalog
+    internal val repository: LauncherRepository, // Fork: internal, for fork/categories/CategoryActions
+    internal val preferences: LauncherPreferences,
+    internal val catalog: AppCatalog
 ) : AndroidViewModel(application) {
 
     // Each activity keeps its own view model, but all of them share the
@@ -151,7 +151,7 @@ class LauncherViewModel(
     // A setting's write: off the main thread, fire and forget. Every plain
     // setter below is one of these.
     // A write that fails (a full disk) is noted, not a crash on every tap.
-    private fun persist(block: suspend () -> Unit) {
+    internal fun persist(block: suspend () -> Unit) {
         viewModelScope.launch { com.supernova.launcher.runLogged("save to the settings store") { block() } }
     }
 
@@ -964,43 +964,17 @@ class LauncherViewModel(
 
     fun removeItem(itemId: String) = persist { repository.removeItem(itemId) }
 
-    // Fork: a category's tile given another size; false when its page has no room for that.
-    fun setCategoryTileSize(itemId: String, span: Pair<Int, Int>): Boolean {
-        val prefs = state.value.prefs
-        fun resized(model: com.supernova.launcher.data.LauncherModel) = com.supernova.launcher.fork.categories
-            .HomeTiles.resizedTo(model, itemId, span, prefs.gridCols, prefs.gridRows)
-        val shown = com.supernova.launcher.data.WorkspaceGeometry
-            .fitted(state.value.model, prefs.gridCols, prefs.gridRows)
-        if (resized(shown) == null) return false
-        persist { repository.forkEdit(prefs.gridCols, prefs.gridRows) { resized(it) ?: it } }
-        return true
-    }
-
-    // Fork: how many large icons a category's tile has.
-    fun setCategoryTileLarge(itemId: String, large: Int) {
-        val prefs = state.value.prefs
-        persist {
-            repository.forkEdit(prefs.gridCols, prefs.gridRows) { model ->
-                model.copy(items = model.items.map { if (it.id == itemId) it.copy(tileLarge = large) else it })
-            }
-        }
-    }
-
-    // Fork: a drawer category's tile put on the home screen (fork/categories/HomeTiles); false when there is no room.
-    fun addCategoryTile(group: DrawerGroup): Boolean {
-        val prefs = state.value.prefs
-        val page = state.value.currentPage
-        val tiles = com.supernova.launcher.fork.categories.HomeTiles
-        val id = java.util.UUID.randomUUID().toString()
-        val tile = tiles.tile(id, group.id, group.name, prefs.categoriesOptions)
-        fun added(model: com.supernova.launcher.data.LauncherModel) =
-            tiles.added(model, tile, prefs.gridCols, prefs.gridRows, page)
-        val shown = com.supernova.launcher.data.WorkspaceGeometry
-            .fitted(state.value.model, prefs.gridCols, prefs.gridRows)
-        if (added(shown) == null) return false
-        persist { repository.forkEdit(prefs.gridCols, prefs.gridRows) { added(it) ?: it } }
-        return true
-    }
+    // Fork: the category actions live in fork/categories/CategoryActions; these are its entry points.
+    private val categoryActions = com.supernova.launcher.fork.categories.CategoryActions(this)
+    fun setCategoryTileSize(itemId: String, span: Pair<Int, Int>): Boolean = categoryActions.setTileSize(itemId, span)
+    fun setCategoryTileLarge(itemId: String, large: Int) = categoryActions.setTileLarge(itemId, large)
+    fun addCategoryTile(group: DrawerGroup): Boolean = categoryActions.addTile(group)
+    fun setAppFolders(app: LaunchableApp, folderIds: Set<String>) = categoryActions.setAppFolders(app, folderIds)
+    fun readyCategories(onReady: (List<com.supernova.launcher.fork.categories.ReadyCategory>) -> Unit) =
+        categoryActions.readyCategories(onReady)
+    fun createReadyCategory(offer: com.supernova.launcher.fork.categories.ReadyCategory, onSaved: (String) -> Unit) =
+        categoryActions.createReadyCategory(offer, onSaved)
+    fun joinNewGroup(app: LaunchableApp, groupId: String) = categoryActions.joinNewGroup(app, groupId)
 
     fun renameFolder(folderId: String, name: String) = persist { repository.renameFolder(folderId, name) }
 
@@ -1598,71 +1572,6 @@ class LauncherViewModel(
                         else -> group
                     }
                 }
-            }
-        }
-    }
-
-    // Fork: an app's menu set the folders it sits in (fork/categories/CategoryMembership): ticked ones take it, the
-    // others lose it, in one write.
-    fun setAppFolders(app: LaunchableApp, folderIds: Set<String>) {
-        val key = hiddenKey(app)
-        viewModelScope.launch {
-            preferences.updateDrawerGroups { groups ->
-                com.supernova.launcher.fork.categories.CategoryMembership.apply(groups, key, folderIds)
-            }
-        }
-    }
-
-    // Fork: the standard categories that could be made now (fork/categories/ReadyCategories).
-    fun readyCategories(onReady: (List<com.supernova.launcher.fork.categories.ReadyCategory>) -> Unit) {
-        viewModelScope.launch {
-            val offers = withContext(Dispatchers.Default) {
-                val groups = drawerGroups()
-                val apps = visibleApps()
-                    .filterNot { it.privateSpace || state.value.prefs.drawerWorkTab && it.work }
-                val sorting = com.supernova.launcher.fork.categories.CategorySorting<LaunchableApp>(
-                    categoryOf = {
-                        com.supernova.launcher.data.AppCategories
-                            .categoryOf(it.packageName, catalog.appCategory(it.packageName))
-                    },
-                    keyOf = ::hiddenKey,
-                    nameOf = {
-                        getApplication<Application>()
-                            .getString(com.supernova.launcher.ui.settings.EnumLabels.of(it))
-                    }
-                )
-                com.supernova.launcher.fork.categories.ReadyCategories.offers(
-                    apps = apps,
-                    claimed = groups.filter { it.type == DrawerGroupType.FOLDER && !it.smart }
-                        .flatMapTo(HashSet()) { it.members },
-                    taken = groups.mapTo(HashSet()) { it.name },
-                    sorting = sorting
-                )
-            }
-            onReady(offers)
-        }
-    }
-
-    // Fork: one of them made, with its apps; [onSaved] once it is stored, with its id.
-    fun createReadyCategory(
-        offer: com.supernova.launcher.fork.categories.ReadyCategory,
-        onSaved: (String) -> Unit
-    ) {
-        val group = DrawerGroup(
-            offer.name, offer.members, type = DrawerGroupType.FOLDER, keepInMain = false, id = DrawerGroup.newId()
-        )
-        viewModelScope.launch {
-            preferences.saveDrawerGroup(group)
-            onSaved(group.id)
-        }
-    }
-
-    // Fork: the app into a group made for it from "Add to category…".
-    fun joinNewGroup(app: LaunchableApp, groupId: String) {
-        val key = hiddenKey(app)
-        viewModelScope.launch {
-            preferences.updateDrawerGroups { groups ->
-                com.supernova.launcher.fork.categories.CategoryMembership.joined(groups, groupId, key)
             }
         }
     }
