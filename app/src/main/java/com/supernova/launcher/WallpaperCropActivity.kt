@@ -21,11 +21,10 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.databinding.ActivityWallpaperCropBinding
 import com.supernova.launcher.ui.WallpaperCrop
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.theme.AccentColor
 import com.supernova.launcher.ui.theme.ThemeEngine
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -45,8 +44,8 @@ class WallpaperCropActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val prefs = runBlocking { appGraph.preferences.flow.first() }
-        ThemeEngine.applyAccent(this, prefs.accentColor)
+        // The settings the process read at start: no wait on the store here.
+        ThemeEngine.applyAccent(this, appGraph.preferences.latest?.accentColor ?: AccentColor.BLUE)
         val uri = intent.data
         if (uri == null) {
             finish()
