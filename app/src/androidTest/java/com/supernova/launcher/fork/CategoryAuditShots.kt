@@ -51,6 +51,11 @@ class CategoryAuditShots {
         if (part == "ru") {
             step("ru-drawer") { drawer("ru") }
             step("ru-picker") { picker("ru", MUSIC) }
+        } else if (part == "flow") {
+            step("tile-menu") { tileMenu() }
+            step("picker-strip") { picker("4-strip", MUSIC) }
+            step("picker-half") { picker("4b-half", WORK) }
+            step("backup") { backupRoundTrip() }
         } else {
             step("light") { drawer("1-light") }
             step("home-page") { homePage("2-home") }
@@ -158,8 +163,7 @@ class CategoryAuditShots {
     private fun tileMenu() {
         home()
         openDrawer()
-        val tile = device.findObject(By.text(WORK)) ?: error("no tile $WORK: ${texts()}")
-        tile.parent?.longClick() ?: tile.longClick()
+        tileOf(WORK).longClick()
         settle()
         shot("3-tile-longpress")
         dump("3-tile-longpress")
@@ -190,16 +194,22 @@ class CategoryAuditShots {
     private fun openCategory(category: String) {
         home()
         openDrawer()
-        var tile = device.findObject(By.text(category))
-        if (tile == null) {
-            val w = device.displayWidth
-            val h = device.displayHeight
-            device.swipe(w / 2, h * 3 / 4, w / 2, h / 3, SWIPE_STEPS)
-            settle()
-            tile = device.findObject(By.text(category))
-        }
-        (tile ?: error("no tile $category: ${texts()}")).click()
+        tileOf(category).click()
         settle()
+    }
+
+    // A category's tile by its description ("Folder: name"), scrolled to where it is shown whole.
+    private fun tileOf(category: String): androidx.test.uiautomator.UiObject2 {
+        val pattern = Pattern.compile(".*: " + Pattern.quote(category))
+        val w = device.displayWidth
+        val h = device.displayHeight
+        repeat(6) {
+            val tile = device.findObject(By.desc(pattern))
+            if (tile != null && tile.visibleBounds.height() > h / 12 && tile.visibleBounds.bottom < h * 9 / 10) return tile
+            device.swipe(w / 2, h * 3 / 4, w / 2, h / 2, SWIPE_STEPS)
+            settle()
+        }
+        return device.findObject(By.desc(pattern)) ?: error("no tile $category: ${texts()}")
     }
 
     private fun startPicking() {
