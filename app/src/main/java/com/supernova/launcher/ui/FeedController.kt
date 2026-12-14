@@ -627,7 +627,9 @@ class FeedController(
         list.layoutManager = FeedLayoutManager(context) { list.widgetHolds && !cardDrag.holding }
         cardDrag.attach(pane.feedRecycler)
         // Fork: a long press on an empty spot opens a menu (add a widget, add shortcuts, settings).
-        com.supernova.launcher.fork.feed.EmptyFeedPress.attach(pane.feedRecycler) { anchor, x -> host.showEmptyMenu(anchor, x) }
+        com.supernova.launcher.fork.feed.EmptyFeedPress.attach(pane.feedRecycler) { anchor, x ->
+            host.showEmptyMenu(anchor, x)
+        }
         pane.feedSearchBar.onTap = { host.onOpenSearch() }
         pane.feedSearchBar.prefs = { viewModel.state.value.prefs }
         // The feed's Settings button opens the Feed page.
