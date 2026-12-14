@@ -219,6 +219,19 @@ class TileSlotsTest {
     }
 
     @Test
+    fun aStripOfSixKeepsItsChoiceAndFitsSixIcons() {
+        val options = mapOf("a" to CategoryOptions(large = CategoryOptions.STRIP_SIX))
+        val back = CategoryOptionsStore.decode(CategoryOptionsStore.encode(options))
+        assertEquals(CategoryOptions.STRIP_SIX, back.getValue("a").large)
+        assertEquals(6, CategoryOptions.stripCount(CategoryOptions.STRIP_SIX))
+        assertEquals(CategoryOptions.STRIP_SIX, CategoryOptions.stripValue(CategoryOptions.STRIP_SIX))
+        assertEquals(4, CategoryOptions.stripValue(3))
+        val slots = TileSlots.of(CategoryOptions(size = CategoryOptions.STRIP, large = CategoryOptions.STRIP_SIX))
+        assertEquals(6, TileSlots.largeCount(slots))
+        assertTrue(noOverlap(slots))
+    }
+
+    @Test
     fun theCornerOfOneAndFiveReachesByItsSmallCells() {
         val slots = TileSlots.normal(CategoryOptions.ONE_AND_FIVE)
         val geometry = CardGeometry({ slots }, { 0 })

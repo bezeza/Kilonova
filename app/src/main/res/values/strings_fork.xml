@@ -85,6 +85,7 @@
     <string name="fork_menu_one_five">1 large + 5 small</string>
     <string name="fork_menu_strip_4">Icons in the strip: 4</string>
     <string name="fork_menu_strip_5">Icons in the strip: 5</string>
+    <string name="fork_menu_strip_6">Icons in the strip: 6</string>
     <string name="fork_about">About the fork</string>
     <string name="fork_about_summary">Fork by bezeza · original by tanujnotes</string>
     <string name="fork_about_author">Fork by: bezeza</string>
