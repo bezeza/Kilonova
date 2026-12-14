@@ -226,7 +226,7 @@ class TileSlotsTest {
         assertEquals(6, CategoryOptions.stripCount(CategoryOptions.STRIP_SIX))
         assertEquals(CategoryOptions.STRIP_SIX, CategoryOptions.stripValue(CategoryOptions.STRIP_SIX))
         assertEquals(4, CategoryOptions.stripValue(3))
-        val slots = TileSlots.of(CategoryOptions(size = CategoryOptions.STRIP, large = CategoryOptions.STRIP_SIX))
+        val slots = TileSlots.of(CategoryOptions(size = CategorySize.STRIP, large = CategoryOptions.STRIP_SIX))
         assertEquals(6, TileSlots.largeCount(slots))
         assertTrue(noOverlap(slots))
     }
