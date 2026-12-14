@@ -1,6 +1,6 @@
 Kilonova v0.3.5-fork.1.6
 • Feed: a long press on an empty spot opens a menu: add a widget, apps and shortcuts, Feed settings
 • The desktop slides away with the Feed like a home-screen page; "Desktop moves with the Feed" off brings the old fade back
-• Notification card in an app's menu: 1, 2, 3 lines of text or the whole text
+• Notification card in an app's menu: title only, 1, 2, 3 lines of text or the whole text
 • Settings name the notification badge plainly
 • Categories page: a notification badge goes out as soon as its notification is gone
