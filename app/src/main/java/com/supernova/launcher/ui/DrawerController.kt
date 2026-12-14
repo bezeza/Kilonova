@@ -492,10 +492,10 @@ class DrawerController(
     private fun peekStrip(prefs: LauncherPrefs): View? {
         // Fork: without the buttons a tab under the top bar still has the gap strip; drawn
         // without it, the neighbour's icons stood higher than where they landed.
-        val underTabs = underTopTabs(prefs)
-        val strip = prefs.drawerSortButtons || underTabs
+        val gap = tabAlign(prefs).gapPx
+        val strip = prefs.drawerSortButtons || gap > 0
         if (!strip || !binding.drawerSearch.text.isNullOrBlank()) return null
-        peekSortBars.show(prefs, topRow = false, list = true, underTabs = underTabs)
+        peekSortBars.show(prefs, topRow = false, list = true, gapPx = gap)
         peekSortBars.applyColors(Styles.resolve(context, prefs).of(SurfaceId.DRAWER).text)
         return peekSortBars.listBar
     }
@@ -988,7 +988,8 @@ class DrawerController(
     private fun spaceTopRow(underTabs: Boolean) {
         val row = binding.drawerFrequentRow
         val lp = row.layoutParams as? ViewGroup.MarginLayoutParams ?: return
-        val top = if (underTabs) context.resources.getDimensionPixelSize(R.dimen.space_ms) else 0
+        val top = (if (underTabs) context.resources.getDimensionPixelSize(R.dimen.space_ms) else 0) +
+            tabAlign(viewModel.state.value.prefs).topRowExtraPx // Fork
         if (lp.topMargin == top) return
         lp.topMargin = top
         row.layoutParams = lp
@@ -2533,9 +2534,27 @@ class DrawerController(
     private fun underTopTabs(prefs: LauncherPrefs): Boolean =
         prefs.drawerTabBar == DrawerTabBar.TOP && !binding.drawerTabs.isGone
 
+    // Fork: a tab's first row at the height of the All tab's top row, whose own padding
+    // differs from where a grid tile puts its icon (fork/tabs/TabHeader).
+    private fun tabAlign(prefs: LauncherPrefs): TabHeader.Align {
+        val underTabs = underTopTabs(prefs)
+        return TabHeader.align(
+            topRowShown = currentStyle == DrawerStyle.VERTICAL_GRID && !binding.drawerTabs.isGone &&
+                allTopRowShows(prefs),
+            baseGapPx = if (underTabs) context.resources.getDimensionPixelSize(R.dimen.space_ms) else 0,
+            defaultGapPx = if (underTabs) context.dp(TabHeader.GAP_DP) else 0,
+            topRowIconPx = context.dp(TabHeader.TOP_ROW_PAD_DP) + context.dp(TabHeader.TOP_ROW_CELL_PAD_DP),
+            gridIconPx = TabHeader.gridIconTopPx(
+                adapter.tileHeightPx, context.dp(AppDrawerAdapter.TILE_PADDING_V_DP),
+                adapter.tileContentPx, adapter.tileCompactPx
+            )
+        )
+    }
+
     private fun setFrequentRowVisible(prefs: LauncherPrefs, visible: Boolean, list: Boolean) {
         binding.drawerFrequentRow.visibility = if (visible) View.VISIBLE else View.GONE
-        sortBars.show(prefs, topRow = visible, list = list, underTabs = underTopTabs(prefs)) // Fork
+        sortBars.show(prefs, topRow = visible, list = list, gapPx = tabAlign(prefs).gapPx) // Fork
+        if (visible) spaceTopRow(underTopTabs(prefs)) // Fork: its margin follows the grid's rows (TabHeader.align)
         headerVisible = visible || sortBars.listBar.visibility == View.VISIBLE
         placeListHeader()
     }
