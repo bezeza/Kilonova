@@ -1,0 +1,147 @@
+--------- beginning of main
+12-14 20:22:43.515  2806  3251 I CatAudit: display 1080x2400, part=flow
+12-14 20:22:45.393  2806  3251 I CatAudit: launchable apps (18): Chrome, Gmail, Google, Google Фото, Maps, TMoble, YT Music, YouTube, Годинник, Голосовий пошук, Диск, Календар, Камера, Контакти, Налаштування, Повідомлення, Телефон, Файли
+12-14 20:22:47.329  2806  3251 I CatAudit: planted group Музика manual=false members=[Main, ConversationListActivityGmail, SearchActivity, HomeActivity, MapsActivity, StkMain]
+12-14 20:22:47.329  2806  3251 I CatAudit: planted group Месенджери manual=false members=[MusicActivity, Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher]
+12-14 20:22:47.329  2806  3251 I CatAudit: planted group Робота manual=false members=[PeopleActivity, Settings]
+12-14 20:22:47.330  2806  3251 I CatAudit: planted group Соцмережі manual=false members=[ConversationListActivity, GoogleDialtactsActivity, LauncherActivity, Main, ConversationListActivityGmail, SearchActivity, HomeActivity, MapsActivity]
+12-14 20:22:47.330  2806  3251 I CatAudit: planted group Інструменти manual=false members=[StkMain, MusicActivity, Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher, PeopleActivity]
+12-14 20:22:47.331  2806  3251 I CatAudit: planted group Держава і зв’язок manual=false members=[Settings, ConversationListActivity, GoogleDialtactsActivity]
+12-14 20:22:47.331  2806  3251 I CatAudit: planted group Навчання і читання manual=false members=[LauncherActivity, Main, ConversationListActivityGmail, SearchActivity]
+12-14 20:22:47.331  2806  3251 I CatAudit: planted group ШІ manual=false members=[HomeActivity, MapsActivity]
+12-14 20:22:47.332  2806  3251 I CatAudit: planted group Годинники manual=false members=[StkMain, MusicActivity]
+12-14 20:22:47.332  2806  3251 I CatAudit: planted group Банки й фінанси manual=false members=[Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity]
+12-14 20:22:47.332  2806  3251 I CatAudit: planted group Нотатки manual=false members=[CameraLauncher]
+12-14 20:22:47.332  2806  3251 I CatAudit: planted options {"audit-0":{"sort":"DRAWER","size":"STRIP","large":5},"audit-1":{"sort":"DRAWER","size":"STRIP","large":5},"audit-2":{"sort":"DRAWER","size":"HALF"},"audit-4":{"sort":"DRAWER","size":"NORMAL","large":6},"audit-5":{"sort":"DRAWER","size":"SMALL"},"audit-6":{"sort":"DRAWER","size":"SMALL"},"audit-7":{"sort":"DRAWER","size":"SMALL"},"audit-8":{"sort":"DRAWER","size":"SMALL"},"audit-9":{"sort":"DRAWER","size":"STRIP","large":4}}
+12-14 20:22:47.333  2806  3251 I CatAudit: STEP layout: ok
+12-14 20:23:25.158  2806  3251 I CatAudit: shot flow-3-tile-longpress
+12-14 20:23:27.479  2806  3251 I CatAudit: no options item in the tile menu: Search | desc:App store | Collecting stats… | Frequent | desc:Folder: Frequent | desc:Chrome | desc:Gmail | desc:Google | desc:Maps | desc:Photos | Музика | desc:Folder: Музика | desc:Calendar | desc:Camera | desc:Clock | desc:Drive | desc:Voice Search | Месенджери | desc:Folder: Месенджери | desc:Contacts | desc:Settings | Робота | desc:Folder: Робота | desc:Folder: Інструменти | desc:Files | Соцмережі | desc:Folder: Соцмережі | Держава і зв’язок | desc:Folder: Держава і зв’язок | ШІ | desc:Folder: ШІ | desc:Small | desc:Half | desc:Normal | desc:Strip | desc:Tall | desc:Wide | desc:Full width | Half · 2×1 | Add to Home | Name and apps | Category settings | Reorder tiles
+12-14 20:23:33.377  2806  3251 I CatAudit: STEP tile-menu: ok
+12-14 20:24:05.616  2806  3251 I CatAudit: shot flow-4-strip-a-open
+12-14 20:24:05.929  2806  3251 I CatAudit: STEP picker-strip: FAILED IllegalStateException: no ⋮ button: 
+12-14 20:24:06.250  2806  3251 I CatAudit: shot flow-fail-picker-strip
+12-14 20:24:40.565  2806  3251 I CatAudit: shot flow-4b-half-a-open
+12-14 20:24:42.981  2806  3251 I CatAudit: shot flow-flow-menu-508
+12-14 20:24:46.220  2806  3251 I CatAudit: shot flow-4b-half-b-picking
+12-14 20:24:46.297  2806  3251 I CatAudit: 4b-half hint: Search | desc:App store | desc:Back | Робота | Choose large icon 1 of 2 | Cancel | Contacts | desc:Contacts | Settings | desc:Settings
+12-14 20:24:54.191  2806  3251 I CatAudit: STEP picker-half: ok
+12-14 20:25:32.589  2806  3251 I CatAudit: shot flow-flow-menu-708
+12-14 20:25:35.693  2806  3251 I CatAudit: shot flow-5-a-picking
+12-14 20:25:35.782  2806  3251 I CatAudit: labels on the category screen: [Choose large icon 1 of 3, Cancel, Chrome, Files, Gmail, Google, Maps, Messages, Phone, Photos]
+12-14 20:25:40.572  2806  3251 I CatAudit: shot flow-5-b-picked
+12-14 20:25:40.572  2806  3251 I CatAudit: picked: [Photos, Phone, Messages]
+12-14 20:25:45.853  2806  3251 I CatAudit: after picking group Музика manual=false members=[Main, ConversationListActivityGmail, SearchActivity, HomeActivity, MapsActivity, StkMain]
+12-14 20:25:45.854  2806  3251 I CatAudit: after picking group Месенджери manual=false members=[MusicActivity, Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher]
+12-14 20:25:45.854  2806  3251 I CatAudit: after picking group Робота manual=false members=[PeopleActivity, Settings]
+12-14 20:25:45.854  2806  3251 I CatAudit: after picking group Соцмережі manual=true members=[HomeActivity, GoogleDialtactsActivity, ConversationListActivity, Main, LauncherActivity, ConversationListActivityGmail, SearchActivity, MapsActivity]
+12-14 20:25:45.854  2806  3251 I CatAudit: after picking group Інструменти manual=false members=[StkMain, MusicActivity, Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher, PeopleActivity]
+12-14 20:25:45.855  2806  3251 I CatAudit: after picking group Держава і зв’язок manual=false members=[Settings, ConversationListActivity, GoogleDialtactsActivity]
+12-14 20:25:45.855  2806  3251 I CatAudit: after picking group ШІ manual=false members=[HomeActivity, MapsActivity]
+12-14 20:25:45.855  2806  3251 I CatAudit: after picking group Навчання і читання manual=false members=[LauncherActivity, Main, ConversationListActivityGmail, SearchActivity]
+12-14 20:25:45.855  2806  3251 I CatAudit: after picking group Годинники manual=false members=[StkMain, MusicActivity]
+12-14 20:25:45.856  2806  3251 I CatAudit: after picking group Банки й фінанси manual=false members=[Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity]
+12-14 20:25:45.856  2806  3251 I CatAudit: after picking group Нотатки manual=false members=[CameraLauncher]
+12-14 20:25:45.856  2806  3251 I CatAudit: after picking options {"audit-0":{"sort":"DRAWER","size":"STRIP","large":5,"col":0,"row":4},"audit-1":{"sort":"DRAWER","size":"STRIP","large":5,"col":0,"row":5},"audit-2":{"sort":"DRAWER","size":"HALF","col":0,"row":6},"audit-4":{"sort":"DRAWER","size":"NORMAL","large":6,"col":0,"row":7},"audit-5":{"sort":"DRAWER","size":"SMALL","col":2,"row":8},"audit-6":{"sort":"DRAWER","size":"SMALL","col":2,"row":9},"audit-7":{"sort":"DRAWER","size":"SMALL","col":3,"row":8},"audit-8":{"sort":"DRAWER","size":"SMALL","col":3,"row":9},"audit-9":{"sort":"DRAWER","size":"STRIP","large":4,"col":0,"row":10},"fork:frequent":{"sort":"DRAWER","size":"LARGE","col":0,"row":0},"audit-3":{"sort":"MANUAL","size":"NORMAL","col":2,"row":6},"audit-10":{"sort":"DRAWER","size":"NORMAL","col":0,"row":11}}
+12-14 20:26:17.670  2806  3251 I CatAudit: shot flow-5-c-social-after-pick
+12-14 20:26:22.941  2806  3251 I CatAudit: backup holds social group: Соцмережі|0/com.google.android.apps.photos/com.google.android.apps.photos.home.HomeActivity,0/com.google.android.dialer/com.google.android.dialer.extensions.GoogleDialtactsActivity,0/com.google.android.apps.messaging/com.google.android.apps.messaging.ui.ConversationListActivity,0/com.android.chrome/com.google.android.apps.chrome.Main,0/com.google.android.documentsui/com.android.documentsui.LauncherActivity,0/com.google.android.gm/com.google.android.gm.ConversationListActivityGmail,0/com.google.android.googlequicksearchbox/com.google.android.googlequicksearchbox.SearchActivity,0/com.google.android.apps.maps/com.google.android.maps.MapsActivity|3|FOLDER|manual|move|||||audit-3
+12-14 20:26:22.942  2806  3251 I CatAudit: backup holds options: [categoriesOptions":"{\"audit-0\":{\"sort\":\"DRAWER\"]
+12-14 20:26:22.984  2806  3251 I CatAudit: scrambled group Музика manual=false members=[Main, ConversationListActivityGmail, SearchActivity, HomeActivity, MapsActivity, StkMain]
+12-14 20:26:22.985  2806  3251 I CatAudit: scrambled group Месенджери manual=false members=[MusicActivity, Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher]
+12-14 20:26:22.985  2806  3251 I CatAudit: scrambled group Робота manual=false members=[PeopleActivity, Settings]
+12-14 20:26:22.986  2806  3251 I CatAudit: scrambled group Соцмережі manual=false members=[Main, MapsActivity, ConversationListActivity, HomeActivity, GoogleDialtactsActivity, LauncherActivity, ConversationListActivityGmail, SearchActivity]
+12-14 20:26:22.986  2806  3251 I CatAudit: scrambled group Інструменти manual=false members=[StkMain, MusicActivity, Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher, PeopleActivity]
+12-14 20:26:22.986  2806  3251 I CatAudit: scrambled group Держава і зв’язок manual=false members=[Settings, ConversationListActivity, GoogleDialtactsActivity]
+12-14 20:26:22.987  2806  3251 I CatAudit: scrambled group ШІ manual=false members=[HomeActivity, MapsActivity]
+12-14 20:26:22.987  2806  3251 I CatAudit: scrambled group Навчання і читання manual=false members=[LauncherActivity, Main, ConversationListActivityGmail, SearchActivity]
+12-14 20:26:22.987  2806  3251 I CatAudit: scrambled group Годинники manual=false members=[StkMain, MusicActivity]
+12-14 20:26:22.988  2806  3251 I CatAudit: scrambled group Банки й фінанси manual=false members=[Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity]
+12-14 20:26:22.988  2806  3251 I CatAudit: scrambled group Нотатки manual=false members=[CameraLauncher]
+12-14 20:26:22.988  2806  3251 I CatAudit: scrambled options {"audit-0":{"sort":"DRAWER","size":"STRIP","large":5,"col":0,"row":4},"audit-1":{"sort":"DRAWER","size":"STRIP","large":5,"col":0,"row":5},"audit-2":{"sort":"DRAWER","size":"HALF","col":0,"row":6},"audit-4":{"sort":"DRAWER","size":"NORMAL","large":6,"col":0,"row":7},"audit-5":{"sort":"DRAWER","size":"SMALL","col":2,"row":8},"audit-6":{"sort":"DRAWER","size":"SMALL","col":2,"row":9},"audit-7":{"sort":"DRAWER","size":"SMALL","col":3,"row":8},"audit-8":{"sort":"DRAWER","size":"SMALL","col":3,"row":9},"audit-9":{"sort":"DRAWER","size":"STRIP","large":4,"col":0,"row":10},"fork:frequent":{"sort":"DRAWER","size":"LARGE","col":0,"row":0},"audit-3":{"sort":"DRAWER","size":"NORMAL","col":2,"row":6},"audit-10":{"sort":"DRAWER","size":"NORMAL","col":0,"row":11}}
+12-14 20:26:23.135  2806  3251 I CatAudit: import result: ImportResult(restored=1, droppedMissingApps=0, widgetsNeedingRebind=0, leftOut=0)
+12-14 20:26:23.143  2806  3251 I CatAudit: restored group Музика manual=false members=[Main, ConversationListActivityGmail, SearchActivity, HomeActivity, MapsActivity, StkMain]
+12-14 20:26:23.143  2806  3251 I CatAudit: restored group Месенджери manual=false members=[MusicActivity, Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher]
+12-14 20:26:23.144  2806  3251 I CatAudit: restored group Робота manual=false members=[PeopleActivity, Settings]
+12-14 20:26:23.144  2806  3251 I CatAudit: restored group Соцмережі manual=true members=[HomeActivity, GoogleDialtactsActivity, ConversationListActivity, Main, LauncherActivity, ConversationListActivityGmail, SearchActivity, MapsActivity]
+12-14 20:26:23.145  2806  3251 I CatAudit: restored group Інструменти manual=false members=[StkMain, MusicActivity, Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher, PeopleActivity]
+12-14 20:26:23.145  2806  3251 I CatAudit: restored group Держава і зв’язок manual=false members=[Settings, ConversationListActivity, GoogleDialtactsActivity]
+12-14 20:26:23.145  2806  3251 I CatAudit: restored group ШІ manual=false members=[HomeActivity, MapsActivity]
+12-14 20:26:23.146  2806  3251 I CatAudit: restored group Навчання і читання manual=false members=[LauncherActivity, Main, ConversationListActivityGmail, SearchActivity]
+12-14 20:26:23.146  2806  3251 I CatAudit: restored group Годинники manual=false members=[StkMain, MusicActivity]
+12-14 20:26:23.147  2806  3251 I CatAudit: restored group Банки й фінанси manual=false members=[Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity]
+12-14 20:26:23.147  2806  3251 I CatAudit: restored group Нотатки manual=false members=[CameraLauncher]
+12-14 20:26:23.147  2806  3251 I CatAudit: restored options {"audit-0":{"sort":"DRAWER","size":"STRIP","large":5,"col":0,"row":4},"audit-1":{"sort":"DRAWER","size":"STRIP","large":5,"col":0,"row":5},"audit-2":{"sort":"DRAWER","size":"HALF","col":0,"row":6},"audit-4":{"sort":"DRAWER","size":"NORMAL","large":6,"col":0,"row":7},"audit-5":{"sort":"DRAWER","size":"SMALL","col":2,"row":8},"audit-6":{"sort":"DRAWER","size":"SMALL","col":2,"row":9},"audit-7":{"sort":"DRAWER","size":"SMALL","col":3,"row":8},"audit-8":{"sort":"DRAWER","size":"SMALL","col":3,"row":9},"audit-9":{"sort":"DRAWER","size":"STRIP","large":4,"col":0,"row":10},"fork:frequent":{"sort":"DRAWER","size":"LARGE","col":0,"row":0},"audit-3":{"sort":"MANUAL","size":"NORMAL","col":2,"row":6},"audit-10":{"sort":"DRAWER","size":"NORMAL","col":0,"row":11}}
+12-14 20:27:17.119  2806  3251 I CatAudit: shot flow-5-d-social-after-restore
+12-14 20:27:22.374  2806  3251 I CatAudit: STEP backup: ok
+12-14 20:27:22.374  2806  3251 I CatAudit: display 1080x2400, part=flow
+12-14 20:27:22.374  2806  3251 I CatAudit: launchable apps (18): Chrome, Gmail, Google, Google Фото, Maps, TMoble, YT Music, YouTube, Годинник, Голосовий пошук, Диск, Календар, Камера, Контакти, Налаштування, Повідомлення, Телефон, Файли
+12-14 20:27:22.374  2806  3251 I CatAudit: planted group Музика manual=false members=[Main, ConversationListActivityGmail, SearchActivity, HomeActivity, MapsActivity, StkMain]
+12-14 20:27:22.374  2806  3251 I CatAudit: planted group Месенджери manual=false members=[MusicActivity, Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher]
+12-14 20:27:22.374  2806  3251 I CatAudit: planted group Робота manual=false members=[PeopleActivity, Settings]
+12-14 20:27:22.374  2806  3251 I CatAudit: planted group Соцмережі manual=false members=[ConversationListActivity, GoogleDialtactsActivity, LauncherActivity, Main, ConversationListActivityGmail, SearchActivity, HomeActivity, MapsActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: planted group Інструменти manual=false members=[StkMain, MusicActivity, Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher, PeopleActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: planted group Держава і зв’язок manual=false members=[Settings, ConversationListActivity, GoogleDialtactsActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: planted group Навчання і читання manual=false members=[LauncherActivity, Main, ConversationListActivityGmail, SearchActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: planted group ШІ manual=false members=[HomeActivity, MapsActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: planted group Годинники manual=false members=[StkMain, MusicActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: planted group Банки й фінанси manual=false members=[Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: planted group Нотатки manual=false members=[CameraLauncher]
+12-14 20:27:22.374  2806  3251 I CatAudit: planted options {"audit-0":{"sort":"DRAWER","size":"STRIP","large":5},"audit-1":{"sort":"DRAWER","size":"STRIP","large":5},"audit-2":{"sort":"DRAWER","size":"HALF"},"audit-4":{"sort":"DRAWER","size":"NORMAL","large":6},"audit-5":{"sort":"DRAWER","size":"SMALL"},"audit-6":{"sort":"DRAWER","size":"SMALL"},"audit-7":{"sort":"DRAWER","size":"SMALL"},"audit-8":{"sort":"DRAWER","size":"SMALL"},"audit-9":{"sort":"DRAWER","size":"STRIP","large":4}}
+12-14 20:27:22.374  2806  3251 I CatAudit: STEP layout: ok
+12-14 20:27:22.374  2806  3251 I CatAudit: shot flow-3-tile-longpress
+12-14 20:27:22.374  2806  3251 I CatAudit: no options item in the tile menu: Search | desc:App store | Collecting stats… | Frequent | desc:Folder: Frequent | desc:Chrome | desc:Gmail | desc:Google | desc:Maps | desc:Photos | Музика | desc:Folder: Музика | desc:Calendar | desc:Camera | desc:Clock | desc:Drive | desc:Voice Search | Месенджери | desc:Folder: Месенджери | desc:Contacts | desc:Settings | Робота | desc:Folder: Робота | desc:Folder: Інструменти | desc:Files | Соцмережі | desc:Folder: Соцмережі | Держава і зв’язок | desc:Folder: Держава і зв’язок | ШІ | desc:Folder: ШІ | desc:Small | desc:Half | desc:Normal | desc:Strip | desc:Tall | desc:Wide | desc:Full width | Half · 2×1 | Add to Home | Name and apps | Category settings | Reorder tiles
+12-14 20:27:22.374  2806  3251 I CatAudit: STEP tile-menu: ok
+12-14 20:27:22.374  2806  3251 I CatAudit: shot flow-4-strip-a-open
+12-14 20:27:22.374  2806  3251 I CatAudit: STEP picker-strip: FAILED IllegalStateException: no ⋮ button: 
+12-14 20:27:22.374  2806  3251 I CatAudit: shot flow-fail-picker-strip
+12-14 20:27:22.374  2806  3251 I CatAudit: shot flow-4b-half-a-open
+12-14 20:27:22.374  2806  3251 I CatAudit: shot flow-flow-menu-508
+12-14 20:27:22.374  2806  3251 I CatAudit: shot flow-4b-half-b-picking
+12-14 20:27:22.374  2806  3251 I CatAudit: 4b-half hint: Search | desc:App store | desc:Back | Робота | Choose large icon 1 of 2 | Cancel | Contacts | desc:Contacts | Settings | desc:Settings
+12-14 20:27:22.374  2806  3251 I CatAudit: STEP picker-half: ok
+12-14 20:27:22.374  2806  3251 I CatAudit: shot flow-flow-menu-708
+12-14 20:27:22.374  2806  3251 I CatAudit: shot flow-5-a-picking
+12-14 20:27:22.374  2806  3251 I CatAudit: labels on the category screen: [Choose large icon 1 of 3, Cancel, Chrome, Files, Gmail, Google, Maps, Messages, Phone, Photos]
+12-14 20:27:22.374  2806  3251 I CatAudit: shot flow-5-b-picked
+12-14 20:27:22.374  2806  3251 I CatAudit: picked: [Photos, Phone, Messages]
+12-14 20:27:22.374  2806  3251 I CatAudit: after picking group Музика manual=false members=[Main, ConversationListActivityGmail, SearchActivity, HomeActivity, MapsActivity, StkMain]
+12-14 20:27:22.374  2806  3251 I CatAudit: after picking group Месенджери manual=false members=[MusicActivity, Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher]
+12-14 20:27:22.374  2806  3251 I CatAudit: after picking group Робота manual=false members=[PeopleActivity, Settings]
+12-14 20:27:22.374  2806  3251 I CatAudit: after picking group Соцмережі manual=true members=[HomeActivity, GoogleDialtactsActivity, ConversationListActivity, Main, LauncherActivity, ConversationListActivityGmail, SearchActivity, MapsActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: after picking group Інструменти manual=false members=[StkMain, MusicActivity, Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher, PeopleActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: after picking group Держава і зв’язок manual=false members=[Settings, ConversationListActivity, GoogleDialtactsActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: after picking group ШІ manual=false members=[HomeActivity, MapsActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: after picking group Навчання і читання manual=false members=[LauncherActivity, Main, ConversationListActivityGmail, SearchActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: after picking group Годинники manual=false members=[StkMain, MusicActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: after picking group Банки й фінанси manual=false members=[Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: after picking group Нотатки manual=false members=[CameraLauncher]
+12-14 20:27:22.374  2806  3251 I CatAudit: after picking options {"audit-0":{"sort":"DRAWER","size":"STRIP","large":5,"col":0,"row":4},"audit-1":{"sort":"DRAWER","size":"STRIP","large":5,"col":0,"row":5},"audit-2":{"sort":"DRAWER","size":"HALF","col":0,"row":6},"audit-4":{"sort":"DRAWER","size":"NORMAL","large":6,"col":0,"row":7},"audit-5":{"sort":"DRAWER","size":"SMALL","col":2,"row":8},"audit-6":{"sort":"DRAWER","size":"SMALL","col":2,"row":9},"audit-7":{"sort":"DRAWER","size":"SMALL","col":3,"row":8},"audit-8":{"sort":"DRAWER","size":"SMALL","col":3,"row":9},"audit-9":{"sort":"DRAWER","size":"STRIP","large":4,"col":0,"row":10},"fork:frequent":{"sort":"DRAWER","size":"LARGE","col":0,"row":0},"audit-3":{"sort":"MANUAL","size":"NORMAL","col":2,"row":6},"audit-10":{"sort":"DRAWER","size":"NORMAL","col":0,"row":11}}
+12-14 20:27:22.374  2806  3251 I CatAudit: shot flow-5-c-social-after-pick
+12-14 20:27:22.374  2806  3251 I CatAudit: backup holds social group: Соцмережі|0/com.google.android.apps.photos/com.google.android.apps.photos.home.HomeActivity,0/com.google.android.dialer/com.google.android.dialer.extensions.GoogleDialtactsActivity,0/com.google.android.apps.messaging/com.google.android.apps.messaging.ui.ConversationListActivity,0/com.android.chrome/com.google.android.apps.chrome.Main,0/com.google.android.documentsui/com.android.documentsui.LauncherActivity,0/com.google.android.gm/com.google.android.gm.ConversationListActivityGmail,0/com.google.android.googlequicksearchbox/com.google.android.googlequicksearchbox.SearchActivity,0/com.google.android.apps.maps/com.google.android.maps.MapsActivity|3|FOLDER|manual|move|||||audit-3
+12-14 20:27:22.374  2806  3251 I CatAudit: backup holds options: [categoriesOptions":"{\"audit-0\":{\"sort\":\"DRAWER\"]
+12-14 20:27:22.374  2806  3251 I CatAudit: scrambled group Музика manual=false members=[Main, ConversationListActivityGmail, SearchActivity, HomeActivity, MapsActivity, StkMain]
+12-14 20:27:22.374  2806  3251 I CatAudit: scrambled group Месенджери manual=false members=[MusicActivity, Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher]
+12-14 20:27:22.374  2806  3251 I CatAudit: scrambled group Робота manual=false members=[PeopleActivity, Settings]
+12-14 20:27:22.374  2806  3251 I CatAudit: scrambled group Соцмережі manual=false members=[Main, MapsActivity, ConversationListActivity, HomeActivity, GoogleDialtactsActivity, LauncherActivity, ConversationListActivityGmail, SearchActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: scrambled group Інструменти manual=false members=[StkMain, MusicActivity, Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher, PeopleActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: scrambled group Держава і зв’язок manual=false members=[Settings, ConversationListActivity, GoogleDialtactsActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: scrambled group ШІ manual=false members=[HomeActivity, MapsActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: scrambled group Навчання і читання manual=false members=[LauncherActivity, Main, ConversationListActivityGmail, SearchActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: scrambled group Годинники manual=false members=[StkMain, MusicActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: scrambled group Банки й фінанси manual=false members=[Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: scrambled group Нотатки manual=false members=[CameraLauncher]
+12-14 20:27:22.374  2806  3251 I CatAudit: scrambled options {"audit-0":{"sort":"DRAWER","size":"STRIP","large":5,"col":0,"row":4},"audit-1":{"sort":"DRAWER","size":"STRIP","large":5,"col":0,"row":5},"audit-2":{"sort":"DRAWER","size":"HALF","col":0,"row":6},"audit-4":{"sort":"DRAWER","size":"NORMAL","large":6,"col":0,"row":7},"audit-5":{"sort":"DRAWER","size":"SMALL","col":2,"row":8},"audit-6":{"sort":"DRAWER","size":"SMALL","col":2,"row":9},"audit-7":{"sort":"DRAWER","size":"SMALL","col":3,"row":8},"audit-8":{"sort":"DRAWER","size":"SMALL","col":3,"row":9},"audit-9":{"sort":"DRAWER","size":"STRIP","large":4,"col":0,"row":10},"fork:frequent":{"sort":"DRAWER","size":"LARGE","col":0,"row":0},"audit-3":{"sort":"DRAWER","size":"NORMAL","col":2,"row":6},"audit-10":{"sort":"DRAWER","size":"NORMAL","col":0,"row":11}}
+12-14 20:27:22.374  2806  3251 I CatAudit: import result: ImportResult(restored=1, droppedMissingApps=0, widgetsNeedingRebind=0, leftOut=0)
+12-14 20:27:22.374  2806  3251 I CatAudit: restored group Музика manual=false members=[Main, ConversationListActivityGmail, SearchActivity, HomeActivity, MapsActivity, StkMain]
+12-14 20:27:22.374  2806  3251 I CatAudit: restored group Месенджери manual=false members=[MusicActivity, Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher]
+12-14 20:27:22.374  2806  3251 I CatAudit: restored group Робота manual=false members=[PeopleActivity, Settings]
+12-14 20:27:22.374  2806  3251 I CatAudit: restored group Соцмережі manual=true members=[HomeActivity, GoogleDialtactsActivity, ConversationListActivity, Main, LauncherActivity, ConversationListActivityGmail, SearchActivity, MapsActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: restored group Інструменти manual=false members=[StkMain, MusicActivity, Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher, PeopleActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: restored group Держава і зв’язок manual=false members=[Settings, ConversationListActivity, GoogleDialtactsActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: restored group ШІ manual=false members=[HomeActivity, MapsActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: restored group Навчання і читання manual=false members=[LauncherActivity, Main, ConversationListActivityGmail, SearchActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: restored group Годинники manual=false members=[StkMain, MusicActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: restored group Банки й фінанси manual=false members=[Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity]
+12-14 20:27:22.374  2806  3251 I CatAudit: restored group Нотатки manual=false members=[CameraLauncher]
+12-14 20:27:22.374  2806  3251 I CatAudit: restored options {"audit-0":{"sort":"DRAWER","size":"STRIP","large":5,"col":0,"row":4},"audit-1":{"sort":"DRAWER","size":"STRIP","large":5,"col":0,"row":5},"audit-2":{"sort":"DRAWER","size":"HALF","col":0,"row":6},"audit-4":{"sort":"DRAWER","size":"NORMAL","large":6,"col":0,"row":7},"audit-5":{"sort":"DRAWER","size":"SMALL","col":2,"row":8},"audit-6":{"sort":"DRAWER","size":"SMALL","col":2,"row":9},"audit-7":{"sort":"DRAWER","size":"SMALL","col":3,"row":8},"audit-8":{"sort":"DRAWER","size":"SMALL","col":3,"row":9},"audit-9":{"sort":"DRAWER","size":"STRIP","large":4,"col":0,"row":10},"fork:frequent":{"sort":"DRAWER","size":"LARGE","col":0,"row":0},"audit-3":{"sort":"MANUAL","size":"NORMAL","col":2,"row":6},"audit-10":{"sort":"DRAWER","size":"NORMAL","col":0,"row":11}}
+12-14 20:27:22.374  2806  3251 I CatAudit: shot flow-5-d-social-after-restore
+12-14 20:27:22.374  2806  3251 I CatAudit: STEP backup: ok

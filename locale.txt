@@ -1,0 +1,1 @@
+Locales for io.github.bezeza.kilonova.debug for user 0 are [uk]
