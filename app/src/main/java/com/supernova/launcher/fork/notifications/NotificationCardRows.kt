@@ -31,7 +31,7 @@ object NotificationCardRows {
         val icon = runCatching { packages.getUserBadgedIcon(packages.getApplicationIcon(packageName), user) }
             .getOrNull()
         val card = NotificationCard(
-            context, previews, icon, look.textColor,
+            context, previews, icon, look.textColor, look.textLines,
             onOpen = { preview ->
                 // The app's own tap intent; a stale one just no-ops.
                 runCatching { preview.contentIntent?.let(PendingStarts::send) }
@@ -55,12 +55,19 @@ object NotificationCardRows {
         icon: Drawable?,
         look: CardLook
     ) {
-        val card = NotificationCard(context, listOf(made, made), icon, look.textColor, onOpen = {}, onClear = {})
+        val card = NotificationCard(
+            context, listOf(made, made), icon, look.textColor, look.textLines, onOpen = {}, onClear = {}
+        )
         menu.addNotificationPanel(card, look.position == NotificationCardPosition.BOTTOM)
     }
 
     // `position` is the choice row under the switch, built where the choice rows are.
-    fun addTo(section: SettingsSection, viewModel: LauncherViewModel, position: SettingItem): SettingsSection {
+    fun addTo(
+        section: SettingsSection,
+        viewModel: LauncherViewModel,
+        position: SettingItem,
+        textLines: SettingItem
+    ): SettingsSection {
         val at = section.items.indexOfFirst { it is SettingItem.Toggle && it.title == R.string.popup_notifications }
         if (at < 0) return section
         val items = section.items.toMutableList()
@@ -75,6 +82,7 @@ object NotificationCardRows {
             )
         )
         items.add(at + 2, position)
+        items.add(at + 3, textLines)
         return SettingsSection(section.title, items)
     }
 }

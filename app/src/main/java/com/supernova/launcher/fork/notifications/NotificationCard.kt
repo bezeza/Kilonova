@@ -31,6 +31,7 @@ internal class NotificationCard(
     previews: List<NotificationPreview>,
     private val icon: Drawable?,
     private val textColor: Int,
+    private val textLines: NotificationTextLines,
     private val onOpen: (NotificationPreview) -> Unit,
     private val onClear: (NotificationPreview) -> Unit
 ) : LinearLayout(context) {
@@ -224,6 +225,7 @@ internal class NotificationCard(
         val body = TextView(context).apply {
             line((SUB_ALPHA shl ALPHA_SHIFT) or (textColor and RGB), TEXT_SP, bold = false)
             text = if (preview.title.isBlank()) "" else preview.text
+            maxLines = textLines.max
             visibility = if (text.isNullOrBlank()) GONE else VISIBLE
         }
         addView(title)
