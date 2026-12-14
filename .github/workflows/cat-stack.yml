@@ -1,0 +1,94 @@
+# Temporary, on the ci/cat-stack branch only: a light test APK of PRs #237–#240 and an emulator check of them.
+# Not for main.
+name: Categories stack check
+
+on:
+  push:
+    branches: [ci/cat-stack]
+
+permissions:
+  contents: write
+
+jobs:
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Build the debug APKs for the check
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
+
+      - name: Build the light APK (own package, minified, debug key)
+        run: |
+          sed -i 's/signingConfig = signingConfigs.findByName("release")/signingConfig = signingConfigs.getByName("debug")\n            applicationIdSuffix = ".stack"\n            versionNameSuffix = "-stack-237-240"/' app/build.gradle.kts
+          grep -n 'stack' app/build.gradle.kts
+          ./gradlew --no-daemon assembleRelease
+          mkdir -p out
+          cp app/build/outputs/apk/release/*.apk out/kilonova-stack-237-240.apk
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kilonova-stack-237-240
+          path: out/kilonova-stack-237-240.apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Check on a phone-sized emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: false
+          script: |
+            mkdir -p shots
+            adb install -r -t $(find app/build/outputs/apk/debug -name '*.apk' | head -1)
+            adb install -r -t $(find app/build/outputs/apk/androidTest -name '*.apk' | head -1)
+            adb shell settings put global hide_error_dialogs 1
+            adb shell cmd locale set-app-locales io.github.bezeza.kilonova.debug --locales uk-UA || true
+            adb logcat -c || true
+            adb shell am instrument -w -e supernovaDisposable true -e class com.supernova.launcher.fork.CategoryStackCheck $(adb shell pm list instrumentation | grep kilonova | head -1 | sed 's/instrumentation://; s/ .*//') > shots/instrument.txt 2>&1 || true
+            adb pull /data/local/tmp/kilonova-shots shots/ || true
+            adb logcat -d -s CatStack:I > shots/report.txt || true
+            adb logcat -d -b crash > shots/crash-debug.txt || true
+            adb logcat -c || true
+            adb install -r out/kilonova-stack-237-240.apk > shots/stack-install.txt 2>&1 || true
+            adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME io.github.bezeza.kilonova.stack > shots/stack-home.txt 2>&1 || true
+            adb shell am start -W -n $(tail -1 shots/stack-home.txt | tr -d '\r') >> shots/stack-start.txt 2>&1 || true
+            sleep 8
+            adb shell screencap -p /data/local/tmp/stack-start.png || true
+            adb pull /data/local/tmp/stack-start.png shots/ || true
+            adb shell pidof io.github.bezeza.kilonova.stack > shots/stack-pid.txt 2>&1 || true
+            adb logcat -d -b crash > shots/crash-stack.txt || true
+
+      - name: Push the results and the APK to a throwaway branch
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p shots && cp out/*.apk shots/ 2>/dev/null || true
+          cd shots
+          git init -q
+          git add .
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m "categories stack check" --allow-empty
+          git push -f "https://x-access-token:${TOKEN}@github.com/${REPO}" "HEAD:refs/heads/ci/cat-stack-shots"
