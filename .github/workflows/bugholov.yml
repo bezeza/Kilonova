@@ -41,8 +41,13 @@ jobs:
         run: |
           TAG=${WANT:-$(git -C src describe --tags --abbrev=0 --match 'v*')}
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          git -C src worktree add ../base "$TAG"
           echo "hunting in $(git -C src rev-parse --short HEAD), updating from $TAG"
+      # A clone of its own: the release build refuses a git worktree.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.base.outputs.tag }}
+          path: base
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
