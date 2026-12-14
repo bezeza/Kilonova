@@ -5,6 +5,7 @@ import android.app.Activity
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.graphics.Rect
 import android.os.Build
 import android.os.Process
 import android.os.SystemClock
@@ -122,7 +123,7 @@ class HomeCategoriesBadgeTest {
     // Icons on the shown category tiles of the home screen whose drawable carries a badge.
     private fun badgesOnPage(): Int = onPage { views ->
         views.filterIsInstance<CategoryTileCard>().sumOf { card ->
-            descendants(card).count { it is ImageView && it.isShown && it.drawable is BadgeDrawable }
+            descendants(card).count { it is ImageView && it.drawable is BadgeDrawable }
         }
     }
 
@@ -132,7 +133,8 @@ class HomeCategoriesBadgeTest {
             val activity = ActivityLifecycleMonitorRegistry.getInstance()
                 .getActivitiesInStage(Stage.RESUMED).firstOrNull() as Activity? ?: return@runOnMainSync
             val pager = activity.findViewById<View>(R.id.workspacePager) ?: return@runOnMainSync
-            result = count(descendants(pager).filter { it.isShown })
+            // On the screen, not only attached: the pager keeps the page beside the shown one laid out too.
+            result = count(descendants(pager).filter { it.isShown && it.getGlobalVisibleRect(Rect()) })
         }
         return result
     }
