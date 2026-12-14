@@ -3636,7 +3636,7 @@ class LauncherActivity :
         val asCard = prefs.popupNotificationCard
         if (asCard) {
             val look = com.supernova.launcher.fork.notifications
-                .CardLook(popupSurface().text, prefs.popupNotificationCardPosition)
+                .CardLook(popupSurface().text, prefs.popupNotificationCardPosition, prefs.popupNotificationTextLines)
             com.supernova.launcher.fork.notifications.NotificationCardRows.add(this, menu, packageName, user, look)
         }
         val lines = if (asCard) emptyList() else SupernovaNotificationListener.previewsFor(packageName, user.hashCode())
