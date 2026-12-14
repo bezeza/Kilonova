@@ -34,8 +34,9 @@ internal object CategoryMotion {
     @Suppress("LongParameterList") // A rect and a size, read together.
     fun originOf(left: Int, top: Int, right: Int, bottom: Int, width: Int, height: Int): Origin? {
         val noView = width <= 0 || height <= 0
-        if (noView || right <= left || bottom <= top) return null
-        val scale = ((right - left).toFloat() / width).coerceIn(MIN_SCALE, 1f)
+        val noRect = right <= left || bottom <= top
+        // No view or no rect is a scale of 1, which is no origin.
+        val scale = if (noView || noRect) 1f else ((right - left).toFloat() / width).coerceIn(MIN_SCALE, 1f)
         if (scale >= 1f) return null
         val shrink = 1f - scale
         // The rect's middle stays put: a box of the view's shape, of the rect's width, round its centre.

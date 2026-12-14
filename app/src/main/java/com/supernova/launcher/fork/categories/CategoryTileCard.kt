@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.view.isVisible
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LaunchableApp
 import kotlin.properties.Delegates
@@ -144,7 +145,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         val moreAt = CategoryLayout.moreIndex(slots, tile)
         val grown = CategoryMotion.newlyLarge(shownLarge, tile.large)
         shownLarge = tile.large
-        more.visibility = if (moreAt >= 0) VISIBLE else GONE
+        more.isVisible = moreAt >= 0
         if (moreAt >= 0) {
             val count = tile.hidden + 1
             more.text = context.getString(R.string.fork_more_count, count)
@@ -214,7 +215,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
             view.measure(spec, spec)
         }
         large.forEachIndexed { index, view -> measureIcon(view, largeSlots.getOrNull(index)) }
-        measureIcon(more, largeSlots.lastOrNull().takeIf { more.visibility == VISIBLE })
+        measureIcon(more, largeSlots.lastOrNull().takeIf { more.isVisible })
         mini.forEachIndexed { index, view -> measureIcon(view, miniSlots.getOrNull(index)) }
         val target = geometry.cornerTarget(width, height).takeUnless { alone }
         corner.measure(
@@ -250,7 +251,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         }
         large.forEachIndexed { index, view -> placeAt(view, largeSlots.getOrNull(index)) }
         mini.forEachIndexed { index, view -> placeAt(view, miniSlots.getOrNull(index)) }
-        placeAt(more, largeSlots.lastOrNull().takeIf { more.visibility == VISIBLE })
+        placeAt(more, largeSlots.lastOrNull().takeIf { more.isVisible })
         val target = geometry.cornerTarget(width, height).takeUnless { alone }
         corner.layout(target?.left ?: 0, target?.top ?: 0, target?.right ?: 0, target?.bottom ?: 0)
         centre(empty, pad, y0, width - 2 * pad, ref)

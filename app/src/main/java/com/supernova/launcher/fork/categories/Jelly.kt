@@ -82,8 +82,7 @@ internal object Jelly {
     // As the launcher's setting has it, and none at all while the system's animations are off (Remove animations,
     // or an animator scale of 0 in the developer options).
     fun duration(context: Context, baseMs: Long): Long {
-        if (!ValueAnimator.areAnimatorsEnabled()) return 0L
-        val prefs = context.appGraph.preferences.latest ?: return 0L
+        val prefs = context.appGraph.preferences.latest.takeIf { ValueAnimator.areAnimatorsEnabled() } ?: return 0L
         return Animations.duration(prefs, baseMs)
     }
 }
