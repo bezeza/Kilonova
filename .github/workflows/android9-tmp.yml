@@ -3,7 +3,7 @@ name: Android 9 tests (temporary)
 
 on:
   push:
-    branches: [ci/android9-tests]
+    branches: [ci/android9-tests, ci/a11y-dialog-probe]
 
 jobs:
   ui-tests:
@@ -37,7 +37,7 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
-          script: ./gradlew --no-daemon connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.supernovaDisposable=true || { find app/build/outputs/androidTest-results -name '*.xml' -exec grep -h -A6 -e '<failure' -e 'tests=' {} + </dev/null | cut -c1-1500 | head -150; exit 1; }
+          script: ./gradlew --no-daemon connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.supernovaDisposable=true -Pandroid.testInstrumentationRunnerArguments.class=com.supernova.launcher.AccessibilityPromptProbe || { find app/build/outputs/androidTest-results -name '*.xml' -exec grep -h -A6 -e '<failure' -e 'tests=' {} + </dev/null | cut -c1-1500 | head -150; exit 1; }
 
       - name: Upload test reports
         if: always()
