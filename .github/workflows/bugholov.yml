@@ -1,0 +1,120 @@
+# Temporary, on the ci/bugholov branch only: the pre-release bug hunt («Баголов») for the
+# current main and for the feed-cube pull request. Not for main.
+name: Bugholov
+
+on:
+  push:
+    branches: [ci/bugholov]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [main, feed-cube, v0.3.5-fork.1.5]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: bh
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          path: src
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - name: Build
+        working-directory: src
+        run: |
+          if [ "${{ matrix.ref }}" = v0.3.5-fork.1.5 ]; then
+            ./gradlew --no-daemon assembleRelease
+          else
+            cp ../bh/app/src/androidTest/java/com/supernova/launcher/fork/Bugholov*.kt app/src/androidTest/java/com/supernova/launcher/fork/
+            ./gradlew --no-daemon assembleRelease assembleDebug assembleDebugAndroidTest
+          fi
+          mkdir -p ../out
+          cp app/build/outputs/apk/release/*.apk ../out/release-unsigned.apk
+          cp app/build/outputs/mapping/release/mapping.txt ../out/ || true
+          cp app/build/outputs/apk/debug/*.apk ../out/debug.apk 2>/dev/null || true
+          cp app/build/outputs/apk/androidTest/debug/*.apk ../out/test.apk 2>/dev/null || true
+          ls -la ../out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-${{ matrix.ref }}
+          path: out/
+          retention-days: 3
+
+  hunt:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [main, feed-cube]
+        api: [35, 28]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk-${{ matrix.ref }}
+          path: new
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk-v0.3.5-fork.1.5
+          path: old
+      - name: Sign both release builds with one throwaway key
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          keytool -genkeypair -keystore k.jks -storepass bughunt -keypass bughunt -alias k -keyalg RSA \
+            -keysize 2048 -validity 30 -dname CN=bugholov >/dev/null
+          for d in new old; do
+            "$BT/apksigner" sign --ks k.jks --ks-pass pass:bughunt --out $d/release.apk $d/release-unsigned.apk
+          done
+          ls -la new old
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Hunt on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: false
+          script: bash .github/scripts/bugholov.sh out new/release.apk old/release.apk new/debug.apk new/test.apk
+      - name: Readable stack traces
+        if: always()
+        run: |
+          R="$ANDROID_HOME/cmdline-tools/latest/bin/retrace"
+          [ -x "$R" ] && [ -s out/crash.txt ] && "$R" new/mapping.txt out/crash.txt > out/crash-retraced.txt 2>&1 || true
+          [ -x "$R" ] && [ -s out/errors.txt ] && "$R" new/mapping.txt out/errors.txt > out/errors-retraced.txt 2>&1 || true
+          rm -f out/logcat.txt.gz; gzip -k out/logcat.txt 2>/dev/null; rm -f out/logcat.txt
+          du -sh out
+      - name: Push results to a throwaway branch
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p out && cd out
+          git init -q
+          git add .
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m "bugholov ${{ matrix.ref }} api ${{ matrix.api }}" --allow-empty
+          git push -f "https://x-access-token:${TOKEN}@github.com/${REPO}" "HEAD:refs/heads/ci/bugholov-out-${{ matrix.ref }}-${{ matrix.api }}"
