@@ -529,7 +529,10 @@ class CategoriesController(
             list.add(CategoryRow.Recent(recent, slots, recentSize, note, unplaced))
         }
         recentHidden = data.settings.recentHidden
-        data.categories.mapTo(list) { CategoryRow.Tile(it, data.settings.options[it.group.id] ?: CategoryOptions()) }
+        data.categories.mapTo(list) { entry ->
+            val own = data.settings.options[entry.group.id] ?: CategoryOptions()
+            CategoryRow.Tile(entry, own.shownFor(empty = entry.apps.isEmpty() && entry.note == null))
+        }
         list.add(CategoryRow.NewCategory())
         if (data.loose.isNotEmpty()) {
             if (data.categories.isNotEmpty()) {
@@ -560,7 +563,8 @@ class CategoriesController(
             onSize = { size -> actions.edits.onOptions(group.id) { it.copy(size = size) } },
             onLarge = { count -> actions.edits.onOptions(group.id) { it.copy(large = count) } },
             onHide = { actions.edits.onOptions(group.id) { it.copy(hidden = true) } },
-            onFolderMenu = { actions.onCategoryLongPress(view, group, apps) }
+            onFolderMenu = { actions.onCategoryLongPress(view, group, apps) },
+            onTint = { tint -> actions.edits.onOptions(group.id) { it.copy(tint = tint) } }
         )
         CategoryOptionsDialog.show(view.context, group.name, options[group.id] ?: CategoryOptions(), handlers)
     }

@@ -24,7 +24,10 @@ data class TileLook(
     // marks the size the tile has.
     val menuSurface: Int = 0xFF2B2F36.toInt(),
     val menuText: Int = 0xFFFFFFFF.toInt(),
-    val accent: Int = 0xFF4C8DF6.toInt()
+    val accent: Int = 0xFF4C8DF6.toInt(),
+    // The tiles lie straight on the wallpaper (the home screen's page): their text gets a shadow, as a desktop label
+    // has, so it reads over a light wallpaper too.
+    val onWallpaper: Boolean = false
 )
 
 // What the drawer hands over to draw: the categories in the folders' order,

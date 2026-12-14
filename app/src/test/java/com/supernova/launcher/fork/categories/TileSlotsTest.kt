@@ -219,6 +219,19 @@ class TileSlotsTest {
     }
 
     @Test
+    fun aStripOfSixKeepsItsChoiceAndFitsSixIcons() {
+        val options = mapOf("a" to CategoryOptions(large = CategoryOptions.STRIP_SIX))
+        val back = CategoryOptionsStore.decode(CategoryOptionsStore.encode(options))
+        assertEquals(CategoryOptions.STRIP_SIX, back.getValue("a").large)
+        assertEquals(6, CategoryOptions.stripCount(CategoryOptions.STRIP_SIX))
+        assertEquals(CategoryOptions.STRIP_SIX, CategoryOptions.stripValue(CategoryOptions.STRIP_SIX))
+        assertEquals(4, CategoryOptions.stripValue(3))
+        val slots = TileSlots.of(CategoryOptions(size = CategoryOptions.STRIP, large = CategoryOptions.STRIP_SIX))
+        assertEquals(6, TileSlots.largeCount(slots))
+        assertTrue(noOverlap(slots))
+    }
+
+    @Test
     fun theCornerOfOneAndFiveReachesByItsSmallCells() {
         val slots = TileSlots.normal(CategoryOptions.ONE_AND_FIVE)
         val geometry = CardGeometry({ slots }, { 0 })
@@ -235,5 +248,32 @@ class TileSlotsTest {
         assertEquals(null, HomeSlots.grid(options, 2, 400, 580))
         assertEquals(4 to 5, HomeSlots.grid(CategoryOptions(), 2, 400, 580))
         assertEquals(4 to 5, HomeSlots.grid(options, 2, 400, 580, own = true))
+    }
+
+    @Test
+    fun aSmallTileOfOneOrTwoAppsShowsThemLargeUnderItsName() {
+        val small = CategoryOptions(size = CategorySize.SMALL)
+        for (apps in 1..2) {
+            val slots = TileSlots.of(small, apps)
+            assertEquals(apps, TileSlots.largeCount(slots))
+            assertEquals(0, TileSlots.miniCount(slots))
+            assertTrue(inside(slots))
+            assertTrue(noOverlap(slots))
+            assertEquals(TileSlots.SMALL_NAME, TileSlots.nameShare(slots), eps)
+            // Larger than the small icons a small tile has otherwise.
+            assertTrue(slots.all { it.size > TileSlots.small().first().size })
+        }
+    }
+
+    @Test
+    fun aSmallTileOfMoreAppsOrNoneKeepsItsCorner() {
+        val small = CategoryOptions(size = CategorySize.SMALL)
+        for (apps in listOf(0, 3, 9)) {
+            val slots = TileSlots.of(small, apps)
+            assertEquals(0, TileSlots.largeCount(slots))
+            assertEquals(4, TileSlots.miniCount(slots))
+        }
+        // Other sizes do not change with the count.
+        assertEquals(3, TileSlots.largeCount(TileSlots.of(CategoryOptions(), 1)))
     }
 }

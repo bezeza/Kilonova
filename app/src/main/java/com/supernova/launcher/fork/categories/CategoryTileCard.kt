@@ -64,6 +64,16 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         )
     }
 
+    // A row with room to spare shows this in its last place: a tap on it opens the category, as "+N" does on a
+    // full one.
+    private val openButton = ImageView(context).apply {
+        setImageResource(R.drawable.ic_fork_open_category)
+        scaleType = ImageView.ScaleType.FIT_CENTER
+        contentDescription = context.getString(R.string.fork_open_category)
+        visibility = GONE
+    }
+    private var openAt = -1
+
     // Shown in place of the icons while the category holds no app.
     private val empty = TextView(context).apply {
         setText(R.string.fork_empty_category)
@@ -80,6 +90,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         addView(name)
         addView(empty)
         addView(more)
+        addView(openButton)
         (large + mini).forEach { view ->
             view.scaleType = ImageView.ScaleType.FIT_CENTER
             addView(view)
@@ -119,13 +130,17 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         empty.text = text ?: context.getString(R.string.fork_empty_category)
     }
 
-    fun setColors(card: Int, text: Int) {
+    // [onWallpaper]: the card lies on the wallpaper, so its own text gets a shadow to read over a light one.
+    fun setColors(card: Int, text: Int, onWallpaper: Boolean = false) {
         shape.setColor(card)
         edgeColor(text)
-        empty.setTextColor(text)
-        name.setTextColor(text)
-        more.setTextColor(text)
+        val shadow = if (onWallpaper) resources.displayMetrics.density * SHADOW_DP else 0f
+        listOf(empty, name, more).forEach {
+            it.setTextColor(text)
+            it.setShadowLayer(shadow, 0f, 0f, CategoryTint.shadowColor(text))
+        }
         moreShape.setColor((text and RGB_MASK) or (MORE_ALPHA shl ALPHA_SHIFT))
+        openButton.imageTintList = android.content.res.ColorStateList.valueOf(text)
     }
 
 
@@ -146,6 +161,10 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         val grown = CategoryMotion.newlyLarge(shownLarge, tile.large)
         shownLarge = tile.large
         more.isVisible = moreAt >= 0
+        openAt = CategoryLayout.openIndex(slots, tile)
+        openButton.isVisible = openAt >= 0
+        openButton.setOnClickListener(open)
+        openButton.setOnLongClickListener { openLongPress(it); true }
         if (moreAt >= 0) {
             val count = tile.hidden + 1
             more.text = context.getString(R.string.fork_more_count, count)
@@ -216,17 +235,19 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         }
         large.forEachIndexed { index, view -> measureIcon(view, largeSlots.getOrNull(index)) }
         measureIcon(more, largeSlots.lastOrNull().takeIf { more.isVisible })
+        measureIcon(openButton, largeSlots.getOrNull(openAt).takeIf { openButton.isVisible })
         mini.forEachIndexed { index, view -> measureIcon(view, miniSlots.getOrNull(index)) }
         val target = geometry.cornerTarget(width, height).takeUnless { alone }
         corner.measure(
             MeasureSpec.makeMeasureSpec(target?.width ?: 0, MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(target?.height ?: 0, MeasureSpec.EXACTLY)
         )
+        val strip = (TileSlots.nameShare(slots) * ref).toInt()
+        // Under a small card's name, not over it.
         empty.measure(
             MeasureSpec.makeMeasureSpec(width - 2 * geometry.padding(width, height), MeasureSpec.EXACTLY),
-            MeasureSpec.makeMeasureSpec(ref, MeasureSpec.AT_MOST)
+            MeasureSpec.makeMeasureSpec(ref - strip, MeasureSpec.AT_MOST)
         )
-        val strip = (TileSlots.nameShare(slots) * ref).toInt()
         name.measure(
             MeasureSpec.makeMeasureSpec(width - 2 * geometry.padding(width, height), MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(strip, MeasureSpec.EXACTLY)
@@ -252,9 +273,11 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         large.forEachIndexed { index, view -> placeAt(view, largeSlots.getOrNull(index)) }
         mini.forEachIndexed { index, view -> placeAt(view, miniSlots.getOrNull(index)) }
         placeAt(more, largeSlots.lastOrNull().takeIf { more.isVisible })
+        placeAt(openButton, largeSlots.getOrNull(openAt).takeIf { openButton.isVisible })
         val target = geometry.cornerTarget(width, height).takeUnless { alone }
         corner.layout(target?.left ?: 0, target?.top ?: 0, target?.right ?: 0, target?.bottom ?: 0)
-        centre(empty, pad, y0, width - 2 * pad, ref)
+        val strip = (TileSlots.nameShare(slots) * ref).toInt()
+        centre(empty, pad, y0 + strip, width - 2 * pad, ref - strip)
         name.layout(pad, y0, pad + name.measuredWidth, y0 + name.measuredHeight)
     }
 
@@ -266,6 +289,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
 
     companion object {
         private const val CORNER_DP = 24f
+        private const val SHADOW_DP = 2f
         private const val ICON_FILL = 0.8f
         private const val EMPTY_SP = 11f
         private const val NAME_SP = 10f

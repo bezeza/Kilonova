@@ -82,6 +82,7 @@
     <string name="fork_menu_one_five">1 велика + 5 малих</string>
     <string name="fork_menu_strip_4">Іконок у смузі: 4</string>
     <string name="fork_menu_strip_5">Іконок у смузі: 5</string>
+    <string name="fork_menu_strip_6">Іконок у смузі: 6</string>
     <string name="fork_about">Про форк</string>
     <string name="fork_about_summary">Форк: bezeza · оригінал: tanujnotes</string>
     <string name="fork_about_author">Автор форку: bezeza</string>
@@ -194,4 +195,17 @@
     <string name="fork_popup_notification_lines_full">Весь текст (до 12 рядків)</string>
     <string name="fork_feed_desk_slides">Стіл їде разом зі стрічкою</string>
     <string name="fork_feed_desk_slides_summary">Як сторінка головного екрана. Вимкнено: стрічка виїжджає поверх столу, а він тьмяніє</string>
+    <string name="fork_open_category">Відкрити категорію</string>
+    <string name="fork_tile_tint">Колір плитки: %1$s</string>
+    <string name="fork_tint_none">Як у всіх</string>
+    <string name="fork_tint_red">Червоний</string>
+    <string name="fork_tint_orange">Помаранчевий</string>
+    <string name="fork_tint_amber">Бурштиновий</string>
+    <string name="fork_tint_green">Зелений</string>
+    <string name="fork_tint_teal">Бірюзовий</string>
+    <string name="fork_tint_blue">Синій</string>
+    <string name="fork_tint_purple">Фіолетовий</string>
+    <string name="fork_tint_pink">Рожевий</string>
+    <string name="fork_tint_gray">Сірий</string>
+    <string name="fork_empty_short">Порожньо</string>
 </resources>
