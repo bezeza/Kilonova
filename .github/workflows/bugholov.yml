@@ -5,6 +5,8 @@
 name: Bugholov
 
 on:
+  push:
+    branches: [ci/bugholov-v2] # temporary, ci branch only
   workflow_dispatch:
     inputs:
       ref:
