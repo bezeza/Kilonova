@@ -201,4 +201,15 @@
     <string name="fork_feed_desk_slides_summary">Like a page of the home screen. Off: the Feed slides over the desktop, which fades</string>
     <string name="fork_open_category">Open category</string>
     <string name="fork_category_name_opens" translatable="false">%1$s ›</string>
+    <string name="fork_tile_tint">Tile colour: %1$s</string>
+    <string name="fork_tint_none">As the others</string>
+    <string name="fork_tint_red">Red</string>
+    <string name="fork_tint_orange">Orange</string>
+    <string name="fork_tint_amber">Amber</string>
+    <string name="fork_tint_green">Green</string>
+    <string name="fork_tint_teal">Teal</string>
+    <string name="fork_tint_blue">Blue</string>
+    <string name="fork_tint_purple">Purple</string>
+    <string name="fork_tint_pink">Pink</string>
+    <string name="fork_tint_gray">Grey</string>
 </resources>

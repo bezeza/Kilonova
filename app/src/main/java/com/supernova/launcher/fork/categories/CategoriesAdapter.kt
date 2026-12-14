@@ -31,7 +31,8 @@ internal sealed class CategoryRow(val key: String, val content: String) {
 
     class Tile(val entry: CategoryEntry, val options: CategoryOptions = CategoryOptions()) : CategoryRow(
         "tile/${entry.group.id}",
-        entry.group.name + "|" + options.size + options.large + "@" + options.col + "," + options.row + "|" +
+        entry.group.name + "|" + options.size + options.large + options.tint + "@" + options.col + "," +
+            options.row + "|" +
             entry.note + "|" + entry.apps.joinToString(",") { appKey(it) }
     ) {
         val slots = TileSlots.of(options, entry.apps.size)
@@ -317,7 +318,7 @@ internal class CategoriesAdapter(
 
         fun bind(row: CategoryRow.Tile) {
             val entry = row.entry
-            card.setColors(cardColor(), textColor)
+            card.setColors(TileTint.cardColor(row.options.tint, cardColor()), textColor)
             // A row's icons launch apps and leave little room between them, so its name says it opens the category.
             title.text = if (TileSlots.isRow(row.slots)) {
                 view.context.getString(R.string.fork_category_name_opens, entry.group.name)

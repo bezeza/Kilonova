@@ -53,11 +53,13 @@ data class CategoryOptions(
     val row: Int? = null,
     // The apps chosen as the large icons, by key, in the order chosen. They lead the category whatever its sort, so
     // a sort by name or by launches keeps them; an app no longer in the category is passed over.
-    val big: List<String> = emptyList()
+    val big: List<String> = emptyList(),
+    // The tile's own colour, by its name in [TileTint]; empty for the usual tint.
+    val tint: String = TileTint.NONE
 ) {
     val isDefault: Boolean
         get() = sort == CategorySort.DRAWER && !hidden && size == CategorySize.NORMAL && large == LARGE_DEFAULT &&
-            col == null && row == null && big.isEmpty()
+            col == null && row == null && big.isEmpty() && tint == TileTint.NONE
 
     // How many large icons the tile shows; a tile of small icons alone (SMALL, or a normal one with none) is
     // still given the usual three to choose, which it shows once it is made bigger.
@@ -109,7 +111,9 @@ internal class StoredOptions(
     val col: Int = NO_CELL,
     val row: Int = NO_CELL,
     // Written only when some are chosen; an older build ignores the key.
-    val big: List<String> = emptyList()
+    val big: List<String> = emptyList(),
+    // Written only for a tile with a colour of its own; an older build ignores the key.
+    val tint: String = ""
 )
 
 private const val NO_CELL = -1
@@ -133,7 +137,7 @@ object CategoryOptionsStore {
             val placed = v.col >= 0 && v.row >= 0
             CategoryOptions(
                 CategorySort.fromName(v.sort), v.hidden, CategorySize.fromName(v.size), large,
-                v.col.takeIf { placed }, v.row.takeIf { placed }, v.big.distinct()
+                v.col.takeIf { placed }, v.row.takeIf { placed }, v.big.distinct(), TileTint.read(v.tint)
             )
         } ?: emptyMap()
     }
@@ -148,7 +152,7 @@ object CategoryOptionsStore {
         val stored = options.filter { (id, v) -> !v.isDefault || id in KEPT_KEYS }
             .mapValues { (_, v) ->
                 StoredOptions(
-                    v.sort.name, v.hidden, v.size.name, v.large, v.col ?: NO_CELL, v.row ?: NO_CELL, v.big
+                    v.sort.name, v.hidden, v.size.name, v.large, v.col ?: NO_CELL, v.row ?: NO_CELL, v.big, v.tint
                 )
             }
         return if (stored.isEmpty()) "" else json.encodeToString(stored)

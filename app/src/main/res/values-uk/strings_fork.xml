@@ -195,4 +195,15 @@
     <string name="fork_feed_desk_slides">Стіл їде разом зі стрічкою</string>
     <string name="fork_feed_desk_slides_summary">Як сторінка головного екрана. Вимкнено: стрічка виїжджає поверх столу, а він тьмяніє</string>
     <string name="fork_open_category">Відкрити категорію</string>
+    <string name="fork_tile_tint">Колір плитки: %1$s</string>
+    <string name="fork_tint_none">Як у всіх</string>
+    <string name="fork_tint_red">Червоний</string>
+    <string name="fork_tint_orange">Помаранчевий</string>
+    <string name="fork_tint_amber">Бурштиновий</string>
+    <string name="fork_tint_green">Зелений</string>
+    <string name="fork_tint_teal">Бірюзовий</string>
+    <string name="fork_tint_blue">Синій</string>
+    <string name="fork_tint_purple">Фіолетовий</string>
+    <string name="fork_tint_pink">Рожевий</string>
+    <string name="fork_tint_gray">Сірий</string>
 </resources>

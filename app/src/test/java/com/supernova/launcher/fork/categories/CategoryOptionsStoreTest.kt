@@ -96,4 +96,21 @@ class CategoryOptionsStoreTest {
         val back = CategoryOptionsStore.decode("""{"Ігри":{"size":"HUGE","hidden":true}}""")
         assertEquals(CategorySize.NORMAL, back.getValue("Ігри").size)
     }
+
+    @Test
+    fun aTileColourRoundTripsAndAnUnknownOneIsTheUsualTint() {
+        val raw = CategoryOptionsStore.encode(mapOf("Робота" to CategoryOptions(tint = "blue")))
+        assertEquals("blue", CategoryOptionsStore.decode(raw).getValue("Робота").tint)
+        val unknown = CategoryOptionsStore.decode("""{"Робота":{"tint":"ultraviolet","hidden":true}}""")
+        assertEquals(TileTint.NONE, unknown.getValue("Робота").tint)
+        // The usual tint is a default: nothing is written for it.
+        assertEquals("", CategoryOptionsStore.encode(mapOf("Робота" to CategoryOptions(tint = TileTint.NONE))))
+    }
+
+    @Test
+    fun aTileColourMakesTheCardThatColourAndNoneKeepsTheUsualOne() {
+        assertEquals(0x1234, TileTint.cardColor(TileTint.NONE, 0x1234))
+        assertEquals(0x42A5F5, TileTint.cardColor("blue", 0) and 0xFFFFFF)
+        assertTrue(TileTint.cardColor("blue", 0) ushr 24 > 0)
+    }
 }
