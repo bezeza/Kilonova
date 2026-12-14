@@ -41,4 +41,21 @@ class NotificationQueueTest {
         assertTrue(NotificationQueue(listOf("kept", "kept2")) { false }.swipeable)
         assertFalse(NotificationQueue(emptyList<String>()) { true }.swipeable)
     }
+
+    @Test
+    fun clearAllTakesEverythingTheAppDoesNotKeep() {
+        val queue = NotificationQueue(listOf("a", "kept", "b")) { it != "kept" }
+        assertEquals(listOf("a", "b"), queue.clearAll())
+        assertEquals(listOf("kept"), queue.all)
+        assertEquals(emptyList<String>(), queue.clearAll())
+    }
+
+    @Test
+    fun aRowOfTheOpenedListGoesOnItsOwn() {
+        val queue = NotificationQueue(listOf("a", "kept", "b")) { it != "kept" }
+        assertTrue(queue.remove("b"))
+        assertFalse(queue.remove("kept"))
+        assertFalse(queue.remove("zzz"))
+        assertEquals(listOf("a", "kept"), queue.all)
+    }
 }

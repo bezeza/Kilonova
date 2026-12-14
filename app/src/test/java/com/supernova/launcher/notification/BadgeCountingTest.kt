@@ -58,17 +58,16 @@ class BadgeCountingTest {
     }
 
     @Test
-    fun ongoingOnTheDefaultChannelAndEmptyNotificationsAreLeftOut() {
+    fun ongoingAndEmptyNotificationsAreLeftOut() {
         val left = listOf(chat.copy(ongoing = true, defaultChannel = true), chat.copy(hasContent = false))
         assertTrue(BadgeCounting.badged(left).isEmpty())
         assertFalse(BadgeCounting.badged(listOf(chat)).isEmpty())
     }
 
-    // A foreground service's notification on a channel of its own (a push
-    // service, a stopwatch, music) badges, as in the reference (#344).
+    // Fork: a player, navigation or a foreground service on a channel of its own is no news either.
     @Test
-    fun ongoingOnItsOwnChannelCounts() {
-        assertEquals(mapOf("0/com.chat" to 1), BadgeCounting.counts(listOf(chat.copy(ongoing = true))))
+    fun ongoingOnItsOwnChannelIsLeftOutToo() {
+        assertTrue(BadgeCounting.badged(listOf(chat.copy(ongoing = true))).isEmpty())
         assertEquals(mapOf("0/com.chat" to 1), BadgeCounting.counts(listOf(chat.copy(defaultChannel = true))))
     }
 
