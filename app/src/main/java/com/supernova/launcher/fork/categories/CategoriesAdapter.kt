@@ -318,7 +318,12 @@ internal class CategoriesAdapter(
         fun bind(row: CategoryRow.Tile) {
             val entry = row.entry
             card.setColors(cardColor(), textColor)
-            title.text = entry.group.name
+            // A row's icons launch apps and leave little room between them, so its name says it opens the category.
+            title.text = if (TileSlots.isRow(row.slots)) {
+                view.context.getString(R.string.fork_category_name_opens, entry.group.name)
+            } else {
+                entry.group.name
+            }
             title.setTextColor(textColor)
             showGlyph(title, entry.group.name)
             view.contentDescription = view.context.getString(R.string.fork_category_desc, entry.group.name)
