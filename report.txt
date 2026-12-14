@@ -1,0 +1,7 @@
+--------- beginning of main
+12-14 20:58:05.946  4072  4271 I TabsHeight: uk-rows6-light: all top row icon y=552, tab first icon y=552, diff=0
+12-14 20:58:30.451  4072  4271 I TabsHeight: uk-rows6-dark: all top row icon y=552, tab first icon y=552, diff=0
+12-14 20:58:54.114  4072  4271 I TabsHeight: uk-rows0-light: all top row icon y=552, tab first icon y=552, diff=0
+12-14 20:59:16.874  4072  4271 I TabsHeight: uk-rows0-dark: all top row icon y=552, tab first icon y=552, diff=0
+12-14 20:59:28.667  6239  6260 I TabsHeight: ru-rows6-light: all top row icon y=552, tab first icon y=552, diff=0
+12-14 20:59:51.391  6239  6260 I TabsHeight: ru-rows0-light: all top row icon y=552, tab first icon y=552, diff=0
