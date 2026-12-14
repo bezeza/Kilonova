@@ -31,12 +31,13 @@ internal class FeedCube {
     private val deskGlass = Glass(roundLeft = false)
 
     // [progress]: 0 = the Feed parked, 1 = open. Off, or at rest parked, it puts back what it turned.
-    fun set(pane: View?, pager: View, progress: Float, on: Boolean) {
+    // [dockStays]: the panel ends above the dock and the dock stays; off, the panel fills the screen, the dock fades.
+    fun set(pane: View?, pager: View, progress: Float, on: Boolean, dockStays: Boolean) {
         if (!on || progress <= 0f) {
             clear(pane, pager)
             return
         }
-        if (!turned) pane?.let { endAboveDock(it, pager) }
+        pane?.let { if (dockStays) endAboveDock(it, pager) else backToFullHeight(it) }
         turned = true
         val centre = (pager.top + pager.bottom) / 2f
         val density = pager.resources.displayMetrics.density
