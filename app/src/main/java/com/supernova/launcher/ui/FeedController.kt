@@ -220,6 +220,10 @@ class FeedController(
     }
     private var homeAnimator: android.animation.ValueAnimator? = null
 
+    // Fork: how far in the page is as last drawn (0 = parked, 1 = open). The animations start from it; the desktop's
+    // alpha no longer says, since it stays opaque while it slides.
+    private var homeShown = 0f
+
     private fun applyHomeFade(shown: Float) {
         homeAnimator?.cancel()
         drawShown(shown)
@@ -231,6 +235,7 @@ class FeedController(
         // Fork: the desktop slides away with the page's edge, as the pager's page does for the categories on the
         // right, instead of fading in place under it; fully in, it is out of sight.
         val progress = shown.coerceIn(0f, 1f)
+        homeShown = progress
         val slide = progress * paneWidth()
         for (view in homeViews) {
             view.translationX = slide
@@ -245,7 +250,7 @@ class FeedController(
             applyHomeFade(shown)
             return
         }
-        val from = 1f - binding.workspacePager.alpha
+        val from = homeShown
         homeAnimator = android.animation.ValueAnimator.ofFloat(from, shown).apply {
             this.duration = duration
             this.interpolator = interpolator
