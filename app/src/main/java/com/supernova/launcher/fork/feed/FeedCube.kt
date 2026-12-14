@@ -4,11 +4,11 @@ import android.view.View
 
 // The page effect "Cube" for the Feed. The categories on the right are a page of the home pager, so the effect chosen
 // for the pages turns them like a cube's faces; the Feed is a panel of its own and slid flat. Here the Feed and the
-// desktop turn as two faces of the same cube: the Feed on the left, hinged on its right edge, the desktop on the right,
-// hinged on its left edge, as the pager's own cube does (PageTransformers.cube). The desktop is the pager with the dock,
-// the search bar and the indicator, all turned about the same line through the middle of the screen, so it is a face
-// as tall as the Feed's (the pager alone stops above the dock, and the Feed looked the bigger). The panel's slide and
-// the desktop's shift are still done by the Feed controller; this only adds the turn.
+// desktop turn as two faces of the same cube: the Feed on the left, hinged on its right edge, the desktop on the
+// right, hinged on its left edge, as the pager's own cube does (PageTransformers.cube). The desktop is the pager with
+// the dock, the search bar and the indicator, all turned about the same line through the middle of the screen, so it
+// is a face as tall as the Feed's (the pager alone stops above the dock, and the Feed looked the bigger). The panel's
+// slide and the desktop's shift are still done by the Feed controller; this only adds the turn.
 internal class FeedCube {
     private var turned = false
 
