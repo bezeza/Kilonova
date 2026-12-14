@@ -181,6 +181,13 @@
     <string name="fork_popup_notification_card_position">Положення картки сповіщень</string>
     <string name="fork_popup_notification_card_top">Угорі</string>
     <string name="fork_popup_notification_card_bottom">Унизу</string>
+    <string name="fork_popup_notification_lines">Рядків тексту сповіщення</string>
+    <string name="fork_popup_notification_lines_hidden">Сховати текст</string>
+    <string name="fork_popup_notification_hidden">Сповіщення</string>
+    <string name="fork_popup_notification_lines_one">1 рядок</string>
+    <string name="fork_popup_notification_lines_two">2 рядки</string>
+    <string name="fork_popup_notification_lines_three">3 рядки</string>
+    <string name="fork_popup_notification_lines_full">Весь текст (до 12 рядків)</string>
     <string name="fork_feed_desk_slides">Стіл їде разом зі стрічкою</string>
     <string name="fork_feed_desk_slides_summary">Як сторінка головного екрана. Вимкнено: стрічка виїжджає поверх столу, а він тьмяніє</string>
 </resources>
