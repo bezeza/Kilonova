@@ -94,11 +94,7 @@ class BadgeFaces(private val context: Context) {
         val picture = runCatching { face.picture?.loadDrawable(context) }.getOrNull() ?: shortcutIcon(face)
         // No picture: the notification's own small icon, white on its color
         // (the shade's look), or on the app icon's color when it set none.
-        val glyph = if (picture == null) {
-            runCatching { face.smallIcon?.loadDrawable(context)?.mutate() }.getOrNull()
-        } else {
-            null
-        }
+        val glyph = if (picture == null) silhouetteOf(face) else null
         if (picture == null && glyph == null) return null
         val bitmap = createBitmap(SIZE_PX, SIZE_PX)
         val canvas = Canvas(bitmap)
@@ -107,12 +103,24 @@ class BadgeFaces(private val context: Context) {
         } else if (glyph != null) {
             val tint = face.color.takeIf { it != Notification.COLOR_DEFAULT && Color.alpha(it) != 0 }
             canvas.drawColor(tint ?: fallbackColor)
-            glyph.setTint(Color.WHITE)
-            val inset = (SIZE_PX * GLYPH_INSET).toInt()
-            glyph.setBounds(inset, inset, SIZE_PX - inset, SIZE_PX - inset)
             glyph.draw(canvas)
         }
         return bitmap
+    }
+
+    // Fork: the small icon, white and placed, when it is a silhouette. A filled one would be a
+    // plain white square, so the dot stands in for it (GlyphCoverage).
+    private fun silhouetteOf(face: BadgeFace): Drawable? {
+        val glyph = runCatching { face.smallIcon?.loadDrawable(context)?.mutate() }.getOrNull() ?: return null
+        glyph.setTint(Color.WHITE)
+        // Measured over the icon's own square, not the badge's: drawn with the badge's inset around it,
+        // a filled square covered only about a third of the mask and passed for a silhouette.
+        val mask = createBitmap(SIZE_PX, SIZE_PX)
+        glyph.setBounds(0, 0, SIZE_PX, SIZE_PX)
+        glyph.draw(Canvas(mask))
+        val inset = (SIZE_PX * GLYPH_INSET).toInt()
+        glyph.setBounds(inset, inset, SIZE_PX - inset, SIZE_PX - inset)
+        return glyph.takeIf { GlyphCoverage.isSilhouette(mask) }
     }
 
     private fun drawCentreCropped(picture: Drawable, canvas: Canvas) {
