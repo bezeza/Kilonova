@@ -99,6 +99,7 @@ data class CategoryOptions(
 class TileChange(val size: CategorySize?, val col: Int, val row: Int)
 
 @Serializable
+@Suppress("LongParameterList") // One field for each option a category stores.
 internal class StoredOptions(
     val sort: String = "",
     val hidden: Boolean = false,

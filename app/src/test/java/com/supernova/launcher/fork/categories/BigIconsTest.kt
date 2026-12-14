@@ -30,7 +30,10 @@ class BigIconsTest {
 
     @Test
     fun theRestKeepTheirSort() {
-        assertEquals(listOf("chat", "calendar", "notes", "drive", "mail"), order(CategorySort.FREQUENCY, listOf("chat")))
+        assertEquals(
+            listOf("chat", "calendar", "notes", "drive", "mail"),
+            order(CategorySort.FREQUENCY, listOf("chat"))
+        )
         assertEquals(listOf("notes", "calendar", "chat", "drive", "mail"), order(CategorySort.ALPHA, listOf("notes")))
     }
 
