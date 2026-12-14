@@ -12,6 +12,7 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import com.supernova.launcher.SettingsActivity
 import com.supernova.launcher.appGraph
+import com.supernova.launcher.describeScreen
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
@@ -152,6 +153,14 @@ class BugholovTour {
                 Thread.sleep(SETTLE_MS)
                 shot("settings-" + seen.size)
                 Log.i(TAG, "SECTION $label ${seen.size} $title")
+                // "Restart" asks first; its Cancel keeps this test's process alive.
+                val cancel = device.findObject(By.res("android", "button2"))
+                if (cancel != null) {
+                    Log.i(TAG, "SECTION $label «$title» asks first: Cancel")
+                    cancel.click()
+                    Thread.sleep(SWIPE_PAUSE_MS)
+                    continue
+                }
                 // A row such as "Default launcher" opens a screen of the system's; Back returns.
                 val left = !device.hasObject(By.pkg(appId))
                 if (left) Log.i(TAG, "SECTION $label «$title» opens ${device.currentPackageName}")
@@ -252,24 +261,29 @@ class BugholovTour {
         val scale = shellText("settings get global animator_duration_scale").trim().ifEmpty { "1" }
         shell("settings put global animator_duration_scale $SLOW_ANIMATIONS")
         try {
-            repeat(PAGES_MAX) { i ->
-                device.swipe(w / 5, y, w * 4 / 5, y, SWIPE_STEPS)
-                Thread.sleep(IN_FLIGHT_MS)
-                shot("cube-right-$i-turning")
-                Thread.sleep(SWIPE_PAUSE_MS * SLOW_ANIMATIONS)
-            }
-            shot("cube-left-end")
+            // Towards the later desktop pages and back, never into the Feed left of the first
+            // page: a swipe that ends on the Feed can land on its "add a widget" button.
             repeat(2) { i ->
                 device.swipe(w * 4 / 5, y, w / 5, y, SWIPE_STEPS)
                 Thread.sleep(IN_FLIGHT_MS)
                 shot("cube-left-$i-turning")
                 Thread.sleep(SWIPE_PAUSE_MS * SLOW_ANIMATIONS)
             }
+            shot("cube-left-end")
+            repeat(2) { i ->
+                device.swipe(w / 5, y, w * 4 / 5, y, SWIPE_STEPS)
+                Thread.sleep(IN_FLIGHT_MS)
+                shot("cube-right-$i-turning")
+                Thread.sleep(SWIPE_PAUSE_MS * SLOW_ANIMATIONS)
+            }
         } finally {
             shell("settings put global animator_duration_scale ${if (scale == "null") "1" else scale}")
         }
-        shot("cube-page2")
-        check(device.hasObject(By.res(appId, "workspacePager")), "the home screen is gone after the cube pages")
+        shot("cube-back-on-first")
+        check(
+            device.hasObject(By.res(appId, "workspacePager")),
+            "the home screen is gone after the cube pages: ${describeScreen(device)}",
+        )
         runBlocking { context.appGraph.preferences.set(Pref.scrollEffect, effect) }
     }
 

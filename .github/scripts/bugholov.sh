@@ -27,14 +27,27 @@ tap() {
   adb shell input tap $at; sleep 2
 }
 on_home() { dump | grep -q ":id/workspacePager"; }
+# Tap the first wanted node in an earlier dump ($1), without dumping again.
+tap_in() {
+  local xml=$1 at; shift
+  at=$(printf '%s' "$xml" | python3 "$HERE/bugholov_tap.py" "$@")
+  [ -n "$at" ] || return 1
+  adb shell input tap $at; sleep 2
+}
 # The first run a person goes through: the language, then the wizard skipped, then the
 # "what's new" card closed. Ends on the home screen, or says it didn't get there.
 first_run() {
-  local i
-  for i in $(seq 1 12); do
-    on_home && ! tap text:Close && return 0
-    tap text:English || tap id:onboardingSkip || tap text:Done || tap text:Close ||
-      tap id:onboardingNext || tap text:Next || adb shell input keyevent KEYCODE_BACK
+  local i xml
+  for i in $(seq 1 15); do
+    xml=$(dump)
+    if grep -q 'text="Choose a language"' <<<"$xml"; then
+      tap_in "$xml" text:English; tap text:Next || tap id:onboardingNext
+    elif grep -q ':id/workspacePager' <<<"$xml"; then
+      tap_in "$xml" text:Close || return 0
+    else
+      tap_in "$xml" id:onboardingSkip text:Skip text:Done text:Close id:onboardingNext text:Next ||
+        adb shell input keyevent KEYCODE_BACK
+    fi
     sleep 2
   done
   on_home
@@ -187,6 +200,8 @@ adb pull /data/local/tmp/bugholov "$OUT/tour" >/dev/null 2>&1
 # 6. On the oldest Android the app supports, the whole instrumented suite too.
 if [ "$SDK_INT" -le 29 ]; then
   log "instrumented suite"
+  # The tours leave their language and settings behind; the suite starts from a clean app.
+  adb shell pm clear $DPKG >/dev/null 2>&1
   adb shell am instrument -w -e supernovaDisposable true -e notClass com.supernova.launcher.fork.BugholovTour \
     "$RUNNER" >"$OUT/suite.txt" 2>&1
   tail -15 "$OUT/suite.txt" >>"$OUT/steps.txt"
@@ -207,7 +222,8 @@ ANRS=$(grep -c "ANR in io.github.bezeza" "$OUT/logcat.txt" || true)
   echo "- crashes: $CRASHES, ANRs: $ANRS"
   echo "- monkey events: $(grep -h 'Events injected' "$OUT"/monkey-*.txt | awk -F: '{s+=$2} END {print s+0}')"
   echo "- home labels that differ across the update: $(wc -l <"$OUT/update-label-diff.txt")"
-  echo "- memory after the run: $(grep -m1 'TOTAL PSS' "$OUT/meminfo.txt" | awk '{print $3}') KB PSS"
+  # "TOTAL PSS:" from Android 10 on, a bare "TOTAL:" before it.
+  echo "- memory after the run: $(grep -m1 -E 'TOTAL PSS:|^ *TOTAL:' "$OUT/meminfo.txt" | awk -F: '{split($2, a, " "); print a[1]}') KB PSS"
   if [ ${#PROBLEMS[@]} -eq 0 ]; then
     echo; echo "VERDICT: OK"
   else
