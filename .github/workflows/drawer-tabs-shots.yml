@@ -66,6 +66,7 @@ jobs:
             adb shell settings put global hide_error_dialogs 1
             adb shell pm list instrumentation | tee shots/instrumentation.txt
             adb logcat -c || true
+            adb shell am instrument -w -e supernovaDisposable true -e shotTag warm -e class com.supernova.launcher.fork.DrawerTabsHeightShots $(adb shell pm list instrumentation | grep kilonova | head -1 | sed 's/instrumentation://; s/ .*//') > shots/instrument-warm.txt 2>&1 || true
             adb shell am instrument -w -e supernovaDisposable true -e shotTag uk -e class com.supernova.launcher.fork.DrawerTabsHeightShots $(adb shell pm list instrumentation | grep kilonova | head -1 | sed 's/instrumentation://; s/ .*//') > shots/instrument-uk.txt 2>&1 || true
             adb shell cmd locale set-app-locales io.github.bezeza.kilonova.debug --locales ru-RU || true
             adb shell am instrument -w -e supernovaDisposable true -e shotTag ru -e class com.supernova.launcher.fork.DrawerTabsHeightShots $(adb shell pm list instrumentation | grep kilonova | head -1 | sed 's/instrumentation://; s/ .*//') > shots/instrument-ru.txt 2>&1 || true

@@ -90,6 +90,8 @@ class DrawerTabsHeightShots {
                 )
             }
         }
+        // The first run only records the launches: the top row reads them from the next start on.
+        if (tag == "warm") return
         val report = StringBuilder()
         var worst = 0
         for (rows in listOf(6, 0)) {
@@ -140,7 +142,8 @@ class DrawerTabsHeightShots {
                     .firstOrNull { it.text?.toString()?.contains(GROUP_NAME) == true || it.contentDescription?.toString()?.contains(GROUP_NAME) == true }
                     ?: tabs.getTabAt(tabs.tabCount - 1)
             }
-            tab?.select()
+            // A tap on the tab that shows opens its menu.
+            if (tab != null && !tab.isSelected) tab.select()
         }
         SystemClock.sleep(SETTLE_MS)
         device.waitForIdle()
