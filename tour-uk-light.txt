@@ -1,0 +1,23 @@
+
+com.supernova.launcher.fork.BugholovTour:
+Error in tour(com.supernova.launcher.fork.BugholovTour):
+java.lang.AssertionError: problems in uk-light:
+settings «Default launcher»: the launcher left the screen
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.supernova.launcher.fork.BugholovTour.tour(BugholovTour.kt:88)
+
+
+Time: 144.933
+There was 1 failure:
+1) tour(com.supernova.launcher.fork.BugholovTour)
+java.lang.AssertionError: problems in uk-light:
+settings «Default launcher»: the launcher left the screen
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.supernova.launcher.fork.BugholovTour.tour(BugholovTour.kt:88)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
