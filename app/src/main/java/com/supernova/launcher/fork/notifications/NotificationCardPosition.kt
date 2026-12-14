@@ -14,8 +14,8 @@ enum class NotificationCardPosition {
     )
 }
 
-// What a card is drawn in and where it stands.
-class CardLook(val textColor: Int, val position: NotificationCardPosition)
+// What a card is drawn in, where it stands and how much of a text it shows.
+class CardLook(val textColor: Int, val position: NotificationCardPosition, val textLines: NotificationTextLines)
 
 @androidx.annotation.StringRes
 fun notificationCardPositionLabel(position: NotificationCardPosition): Int = when (position) {

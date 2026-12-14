@@ -243,7 +243,7 @@ badge_text_color|Цвет числа
 badge_corner_radius|Радиус углов
 badge_outline|Контур
 badge_position|Положение значка
-badge_size|Размер значка
+badge_size|Размер значка уведомления
 badge_test|Проверить значок уведомления
 badge_test_summary|Отправить уведомление, чтобы показать значок на значке настроек
 badge_test_channel|Тестовые уведомления
@@ -990,7 +990,7 @@ accessibility_agree|Согласен
 accessibility_decline|Отклонить
 checklist_hide_placed|Скрыть приложения из других групп
 badged_apps_all|Все приложения
-badge_on_corner|Значок на углу
+badge_on_corner|Значок уведомления на углу
 badge_on_corner_summary|Наполовину за пределами иконки, поэтому закрывает её меньше
 auto_backups_latest|Последняя: %1$s
 group_put_in|Положить в
