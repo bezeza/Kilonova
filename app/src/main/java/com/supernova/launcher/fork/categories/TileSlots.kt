@@ -95,6 +95,10 @@ internal object TileSlots {
     // A strip is one row: [count] large icons across its whole width, each as large as the strip is high.
     fun strip(count: Int): List<Slot> = List(count) { Slot(it.toFloat(), 0f, 1f, true) }
 
+    // Large icons side by side in one row, as a strip and a half tile have them.
+    fun isRow(slots: List<Slot>): Boolean =
+        slots.size >= GRID_TWO && slots.all { it.large && it.y == 0f && it.size == 1f }
+
     // A half tile is a normal one's width and half its height: two large icons in a row, each as large as the tile
     // is high.
     fun half(): List<Slot> = strip(GRID_TWO)

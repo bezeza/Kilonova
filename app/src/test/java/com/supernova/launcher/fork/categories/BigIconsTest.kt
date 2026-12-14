@@ -30,7 +30,8 @@ class BigIconsTest {
 
     @Test
     fun theRestKeepTheirSort() {
-        assertEquals(listOf("chat", "calendar", "notes", "drive", "mail"), order(CategorySort.FREQUENCY, listOf("chat")))
+        val byUse = order(CategorySort.FREQUENCY, listOf("chat"))
+        assertEquals(listOf("chat", "calendar", "notes", "drive", "mail"), byUse)
         assertEquals(listOf("notes", "calendar", "chat", "drive", "mail"), order(CategorySort.ALPHA, listOf("notes")))
     }
 
@@ -95,8 +96,9 @@ class BigIconsTest {
     @Test
     fun aChangeOfAnotherOptionKeepsTheChoice() {
         val raw = CategoryOptionsStore.encode(mapOf("Ігри" to CategoryOptions(big = listOf("0/g/G"))))
-        val updated = CategoryOptionsStore.update(raw, "Ігри", listOf("Ігри")) { it.copy(sort = CategorySort.ALPHA) }
-        val moved = CategoryOptionsStore.updateTiles(updated, mapOf("Ігри" to TileChange(null, 0, 2)), listOf("Ігри"))
+        val ids = listOf("Ігри")
+        val updated = CategoryOptionsStore.update(raw, "Ігри", ids) { it.copy(sort = CategorySort.ALPHA) }
+        val moved = CategoryOptionsStore.updateTiles(updated, mapOf("Ігри" to TileChange(null, 0, 2)), ids)
         assertEquals(listOf("0/g/G"), CategoryOptionsStore.decode(moved).getValue("Ігри").big)
     }
 

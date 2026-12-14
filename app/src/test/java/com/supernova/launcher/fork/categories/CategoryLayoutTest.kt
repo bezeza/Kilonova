@@ -77,4 +77,29 @@ class CategoryLayoutTest {
     fun recentlyInstalledOfNothingIsEmpty() {
         assertTrue(CategoryLayout.recentlyInstalled(emptyList<String>(), 4) { 1L }.isEmpty())
     }
+
+    @Test
+    fun aFullStripShowsPlusNInItsLastIcon() {
+        val strip = TileSlots.strip(5)
+        val apps = (1..8).map { "app$it" }
+        val tile = CategoryLayout.tile(apps, strip)
+        assertEquals(4, CategoryLayout.moreIndex(strip, tile))
+        // The last icon gives its app up: 4 shown, "+4" for the rest.
+        assertEquals(3, tile.hidden)
+    }
+
+    @Test
+    fun aStripWithRoomForAllHasNoPlusN() {
+        val strip = TileSlots.strip(5)
+        assertEquals(-1, CategoryLayout.moreIndex(strip, CategoryLayout.tile((1..5).toList(), strip)))
+        assertEquals(-1, CategoryLayout.moreIndex(strip, CategoryLayout.tile((1..3).toList(), strip)))
+    }
+
+    @Test
+    fun aHalfTileAndASquareOneHaveNoPlusN() {
+        val half = TileSlots.half()
+        assertEquals(-1, CategoryLayout.moreIndex(half, CategoryLayout.tile((1..6).toList(), half)))
+        val normal = TileSlots.normal(3)
+        assertEquals(-1, CategoryLayout.moreIndex(normal, CategoryLayout.tile((1..20).toList(), normal)))
+    }
 }

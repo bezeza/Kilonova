@@ -37,12 +37,30 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
 
 
     // A small tile's name, in a strip along the top of the card: the one name it has, none under the card.
+    // It shrinks, down to [NAME_MIN_SP], before it is cut short, so a long name such as «Держава і зв’язок» fits.
     private val name = TextView(context).apply {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, NAME_SP)
         gravity = Gravity.CENTER
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
         visibility = GONE
+        androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+            this, NAME_MIN_SP, NAME_SP.toInt(), 1, TypedValue.COMPLEX_UNIT_SP
+        )
+    }
+
+    // A strip with more apps than icons shows "+N" in place of its last icon: the apps it has no room for, and a tap
+    // on it opens the category.
+    private val moreShape = GradientDrawable().apply { shape = GradientDrawable.OVAL }
+    private val more = TextView(context).apply {
+        gravity = Gravity.CENTER
+        maxLines = 1
+        typeface = android.graphics.Typeface.DEFAULT_BOLD
+        background = moreShape
+        visibility = GONE
+        androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+            this, MORE_MIN_SP, MORE_SP, 1, TypedValue.COMPLEX_UNIT_SP
+        )
     }
 
     // Shown in place of the icons while the category holds no app.
@@ -60,6 +78,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         clipChildren = false
         addView(name)
         addView(empty)
+        addView(more)
         (large + mini).forEach { view ->
             view.scaleType = ImageView.ScaleType.FIT_CENTER
             addView(view)
@@ -104,6 +123,8 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         edgeColor(text)
         empty.setTextColor(text)
         name.setTextColor(text)
+        more.setTextColor(text)
+        moreShape.setColor((text and RGB_MASK) or (MORE_ALPHA shl ALPHA_SHIFT))
     }
 
 
@@ -120,8 +141,17 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         setOnLongClickListener { openLongPress(it); true }
         corner.setOnClickListener(open)
         corner.setOnLongClickListener { openLongPress(it); true }
+        val moreAt = CategoryLayout.moreIndex(slots, tile)
+        more.visibility = if (moreAt >= 0) VISIBLE else GONE
+        if (moreAt >= 0) {
+            val count = tile.hidden + 1
+            more.text = context.getString(R.string.fork_more_count, count)
+            more.contentDescription = context.getString(R.string.fork_more_apps, count)
+            more.setOnClickListener(open)
+            more.setOnLongClickListener { openLongPress(it); true }
+        }
         large.forEachIndexed { index, view ->
-            val app = tile.large.getOrNull(index)
+            val app = tile.large.getOrNull(index)?.takeIf { index != moreAt }
             view.visibility = if (app == null) INVISIBLE else VISIBLE
             if (app == null) {
                 icons.clear(view)
@@ -178,6 +208,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
             view.measure(spec, spec)
         }
         large.forEachIndexed { index, view -> measureIcon(view, largeSlots.getOrNull(index)) }
+        measureIcon(more, largeSlots.lastOrNull().takeIf { more.visibility == VISIBLE })
         mini.forEachIndexed { index, view -> measureIcon(view, miniSlots.getOrNull(index)) }
         val target = geometry.cornerTarget(width, height).takeUnless { alone }
         corner.measure(
@@ -200,24 +231,25 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         val height = b - t
         val pad = geometry.padding(width, height)
         val ref = geometry.reference(width, height)
-        val x0 = geometry.left(width, height)
         val y0 = geometry.top(width, height)
         val (largeSlots, miniSlots) = LoneSlot.places(slots, alone)
-        large.forEachIndexed { index, view -> place(view, largeSlots.getOrNull(index), x0, y0, ref) }
-        mini.forEachIndexed { index, view -> place(view, miniSlots.getOrNull(index), x0, y0, ref) }
+        val placeAt = { view: View, slot: TileSlots.Slot? -> place(view, slot, width, height, y0, ref) }
+        large.forEachIndexed { index, view -> placeAt(view, largeSlots.getOrNull(index)) }
+        mini.forEachIndexed { index, view -> placeAt(view, miniSlots.getOrNull(index)) }
+        placeAt(more, largeSlots.lastOrNull().takeIf { more.visibility == VISIBLE })
         val target = geometry.cornerTarget(width, height).takeUnless { alone }
         corner.layout(target?.left ?: 0, target?.top ?: 0, target?.right ?: 0, target?.bottom ?: 0)
         centre(empty, pad, y0, width - 2 * pad, ref)
         name.layout(pad, y0, pad + name.measuredWidth, y0 + name.measuredHeight)
     }
 
-    private fun place(view: View, slot: TileSlots.Slot?, x0: Int, y0: Int, ref: Int) {
+    private fun place(view: View, slot: TileSlots.Slot?, width: Int, height: Int, y0: Int, ref: Int) {
         if (slot == null) {
             view.layout(0, 0, 0, 0)
             return
         }
         val size = (slot.size * ref).toInt()
-        centre(view, x0 + (slot.x * ref).toInt(), y0 + (slot.y * ref).toInt(), size, size)
+        centre(view, geometry.slotLeft(slot, width, height, ICON_FILL), y0 + (slot.y * ref).toInt(), size, size)
     }
 
     private fun centre(view: View, left: Int, top: Int, width: Int, height: Int) {
@@ -231,6 +263,12 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         private const val ICON_FILL = 0.8f
         private const val EMPTY_SP = 11f
         private const val NAME_SP = 10f
+        private const val NAME_MIN_SP = 7
+        private const val MORE_SP = 18
+        private const val MORE_MIN_SP = 9
+        private const val MORE_ALPHA = 0x2E
+        private const val RGB_MASK = 0xFFFFFF
+        private const val ALPHA_SHIFT = 24
         private const val EMPTY_LINES = 4
     }
 }

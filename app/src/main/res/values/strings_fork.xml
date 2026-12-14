@@ -23,6 +23,8 @@
     <string name="fork_pick_large_done">Large icons chosen</string>
     <string name="fork_make_big">Make large</string>
     <string name="fork_make_small">Make small</string>
+    <string name="fork_more_count" translatable="false">+%1$d</string>
+    <string name="fork_more_apps">%1$d more apps</string>
     <string name="fork_tap_large_icon">Tap on a large icon</string>
     <string name="fork_tap_large_icon_summary">On: launches the app, as in iOS. Off: any tap on the tile opens the category</string>
     <string name="fork_sort_inside">Sort inside: %1$s</string>
