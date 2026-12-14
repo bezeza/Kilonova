@@ -1,6 +1,9 @@
 package com.supernova.launcher.fork
 
+import android.app.WallpaperManager
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.os.Process
 import android.os.SystemClock
 import android.os.UserManager
@@ -8,7 +11,6 @@ import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
-import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -28,7 +30,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.regex.Pattern
 
-// Temporary, on the ci/cat-stack branch only: a check of PRs #237–#240 on a layout shaped like a real one (the
+// Temporary, on the ci/cat-stack branch only: a check of PRs #237–#248 on a layout shaped like a real one (the
 // same categories, sizes, sorts and cells, filled with the emulator's own apps). Not for main. Each check is tried
 // on its own and logged under the tag CatStack as CHECK name: PASS / FAIL / NOTE.
 @RunWith(AndroidJUnit4::class)
@@ -55,11 +57,23 @@ class CategoryStackCheck {
         step("make-large") { makeLarge() }
         step("big-in-backup") { bigInBackup() }
         step("animations-off") { animationsOff() }
+        step("open-button") { openButton() }
+        step("strip-six") { stripSix() }
+        step("tile-tint") { tileTint() }
+        step("new-button") { newButton() }
+        step("empty-home") { emptyHome() }
+        step("empty-drawer") { emptyDrawer() }
         device.executeShellCommand("sh -c 'echo done > $DIR/done.txt'")
     }
 
     // Size, sort, cell and large count of each category as on the phone this copies; members are stock apps.
     private class Plan(val name: String, val count: Int, val options: CategoryOptions, val manual: Boolean = false)
+
+    private fun white() = runCatching {
+        val bitmap = Bitmap.createBitmap(WALL, WALL, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }
+        WallpaperManager.getInstance(context).setBitmap(bitmap)
+        log("wallpaper set to white")
+    }.onFailure { log("NOTE wallpaper not set: ${it.message}") }
 
     private fun plantLayout() {
         val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
@@ -81,7 +95,7 @@ class CategoryStackCheck {
             Plan("Ігри", 42, o(m, CategorySize.NORMAL, 2, 1, 6), manual = true),
             Plan(SOCIAL, 10, o(d, CategorySize.NORMAL, 0, 3, 6)),
             Plan("Фото і монтаж", 17, o(d, CategorySize.NORMAL, 2, 3, 6)),
-            Plan("Медицина", 17, o(d, CategorySize.SMALL, 0, 5)),
+            Plan("Медицина", 17, o(d, CategorySize.SMALL, 0, 5).copy(tint = "blue")),
             Plan("Держава і зв’язок", 9, o(d, CategorySize.SMALL, 1, 5)),
             Plan("Системні", 26, o(d, CategorySize.SMALL, 2, 5)),
             Plan("Навчання і читання", 8, o(d, CategorySize.SMALL, 3, 5)),
@@ -93,9 +107,10 @@ class CategoryStackCheck {
             Plan("ШІ", 25, o(d, CategorySize.SMALL, 2, 7)),
             Plan("Годинники", 12, o(d, CategorySize.SMALL, 3, 7)),
             Plan("Музика і аудіо", 15, o(m, CategorySize.SMALL, 0, 9), manual = true),
-            Plan("Робота і пошта", 19, o(m, CategorySize.SMALL, 1, 9), manual = true),
-            Plan(BANKS, 35, o(d, CategorySize.STRIP, 0, 10)),
-            Plan("Мережа і VPN", 16, o(d, CategorySize.STRIP, 0, 11))
+            Plan(WORK, 2, o(m, CategorySize.SMALL, 1, 9), manual = true),
+            Plan(BANKS, 35, o(d, CategorySize.STRIP, 0, 10, CategoryOptions.STRIP_SIX)),
+            Plan(VPN, 2, o(d, CategorySize.STRIP, 0, 11)),
+            Plan(EMPTY, 0, o(d, CategorySize.NORMAL, 0, 12))
         )
         val groups = plan.mapIndexed { i, p ->
             next = i * 3 // each category starts at another app, as real ones differ
@@ -116,6 +131,7 @@ class CategoryStackCheck {
             graph.preferences.updateDrawerGroups { groups }
             graph.preferences.set(Pref.categoriesOptions, CategoryOptionsStore.encode(options))
         }
+        white()
         log("planted ${groups.size} categories")
     }
 
@@ -130,15 +146,6 @@ class CategoryStackCheck {
         val w = device.displayWidth
         val y = device.displayHeight / 2
         device.swipe(w * 4 / 5, y, w / 5, y, SWIPE_STEPS)
-        settle()
-        // A hint over the bottom tiles, and a list left scrolled by the step before: back to the top.
-        device.findObject(By.text(Pattern.compile("(?i)got it|зрозуміло|понятно")))?.click()
-        // Scrolled in the list itself: a swipe down past its top would be the home screen's own gesture.
-        val list = device.findObject(By.scrollable(true).pkg(appId))
-        var turns = 0
-        while (list != null && turns++ < 8 && list.scroll(Direction.UP, 1f)) Unit
-        device.executeShellCommand("cmd statusbar collapse")
-        log("page at the top after $turns turns; scrollables: ${device.findObjects(By.scrollable(true).pkg(appId)).map { it.className }}")
         settle()
     }
 
@@ -173,14 +180,14 @@ class CategoryStackCheck {
         result("more-count", plus.any { tile.visibleBounds.contains(it.visibleBounds) })
     }
 
-    // The labels are kept from screen readers (the icon names the size), so they are checked on the picture.
     private fun sizeLabels() {
         categoriesPage()
-        nameOf(SOCIAL).longClick()
+        tileOf(SOCIAL).longClick()
         settle()
         shot("3-tile-menu")
-        log("tile menu: ${texts()}")
-        result("tile-menu-opens", device.hasObject(By.desc(Pattern.compile("(?i).*(2×2|normal|звичайн|обычн).*"))))
+        val labels = listOf("2×2", "4×2", "1×1", "4×4", "2×4", "4×1", "2×1").filter { device.hasObject(By.text(it)) }
+        log("size labels shown: $labels")
+        result("size-labels", labels.size >= 5)
         device.pressBack(); settle()
     }
 
@@ -281,6 +288,119 @@ class CategoryStackCheck {
         }
     }
 
+    // A strip of two apps in four places opens from its spare place; a full strip has no such button.
+    private fun openButton() {
+        categoriesPage()
+        val vpn = tileOf(VPN).visibleBounds
+        val buttons = device.findObjects(By.desc(OPEN))
+        log("open buttons: ${buttons.map { it.visibleBounds }}; vpn tile $vpn")
+        shot("8-a-open-button")
+        val own = buttons.firstOrNull { vpn.contains(it.visibleBounds) }
+        result("open-button-shown", own != null)
+        val messengers = tileOf(MESSENGERS).visibleBounds
+        result("open-button-not-on-full-row", device.findObjects(By.desc(OPEN)).none { messengers.contains(it.visibleBounds) })
+        tileOf(VPN)
+        device.findObjects(By.desc(OPEN)).firstOrNull()?.click() ?: error("no open button")
+        settle()
+        shot("8-b-opened-by-button")
+        result("open-button-opens", device.hasObject(By.desc(MORE)))
+        device.pressBack(); settle()
+    }
+
+    // The banks strip, set to six, offers six in its menu.
+    private fun stripSix() {
+        categoriesPage()
+        val tile = tileOf(BANKS)
+        shot("9-a-strip-six")
+        tile.longClick()
+        settle()
+        shot("9-b-strip-menu")
+        val texts = texts()
+        log("strip menu: $texts")
+        val six = device.findObject(By.text(Pattern.compile(".*(смузі|полосе|strip): 6.*")))
+        if (six == null) {
+            device.findObject(By.text(Pattern.compile("(?i)налаштування категорії|настройки категории|category settings")))?.click()
+            settle()
+            shot("9-c-strip-options")
+            log("options: ${texts()}")
+        }
+        result("strip-six-offered", six != null || device.hasObject(By.text(Pattern.compile(".*: 6$"))))
+        device.pressBack(); settle()
+    }
+
+    // A tile of its own colour; its options name the colour.
+    private fun tileTint() {
+        categoriesPage()
+        tileOf("Медицина").longClick()
+        settle()
+        device.findObject(By.text(Pattern.compile("(?i)налаштування категорії|настройки категории|category settings")))
+            ?.click() ?: error("no options row: ${texts()}")
+        settle()
+        shot("10-a-tint-options")
+        val row = device.findObject(By.text(Pattern.compile("(?i)(колір плитки|цвет плитки|tile colou?r).*")))
+        log("tint row: ${row?.text}")
+        result("tint-row", Regex("(?i)синій|синий|blue").containsMatchIn(row?.text.orEmpty()))
+        device.pressBack(); settle()
+        categoriesPage()
+        tileOf("Медицина")
+        shot("10-b-tinted-tile")
+    }
+
+    // The "+ New category" button is narrower than the page.
+    private fun newButton() {
+        categoriesPage()
+        val w = device.displayWidth
+        val h = device.displayHeight
+        var button: UiObject2? = null
+        repeat(8) {
+            button = device.findObject(By.text(Pattern.compile(".*(Нова категорія|Новая категория|New category).*")))
+            if (button != null) return@repeat
+            device.swipe(w / 2, h * 3 / 4, w / 2, h / 4, SWIPE_STEPS)
+            settle()
+        }
+        shot("11-new-button")
+        val b = button?.visibleBounds
+        log("new button: $b of width $w")
+        result("new-button-narrow", b != null && b.width() < w * 2 / 3)
+    }
+
+    // An empty category: on the home page it has no tile (no content); in the drawer it takes one cell.
+    private fun emptyHome() {
+        categoriesPage()
+        val w = device.displayWidth
+        val h = device.displayHeight
+        repeat(6) { device.swipe(w / 2, h * 3 / 4, w / 2, h / 4, SWIPE_STEPS) }
+        settle()
+        shot("12-empty-home")
+        val tile = device.findObject(By.desc(Pattern.compile(".*: " + Pattern.quote(EMPTY))))
+        log("NOTE empty category on the home page: ${tile?.visibleBounds ?: "no tile"}")
+    }
+
+    private fun emptyDrawer() {
+        runBlocking { graph.preferences.set(Pref.drawerStyle, DrawerStyle.CATEGORIES) }
+        check(launchHome(context, device, WAIT_MS)) { "the home screen didn't draw" }
+        settle()
+        val w = device.displayWidth
+        val h = device.displayHeight
+        device.swipe(w / 2, h * 4 / 5, w / 2, h / 5, SWIPE_STEPS)
+        settle()
+        shot("13-a-drawer")
+        var tile: UiObject2? = null
+        repeat(8) {
+            tile = device.findObject(By.desc(Pattern.compile(".*: " + Pattern.quote(EMPTY))))
+            if (tile != null) return@repeat
+            device.swipe(w / 2, h * 3 / 4, w / 2, h / 4, SWIPE_STEPS)
+            settle()
+        }
+        shot("13-b-drawer-empty")
+        val b = tile?.visibleBounds
+        val note = device.findObject(By.text(Pattern.compile("Порожньо|Пусто|Empty")))
+        log("empty tile in the drawer: $b; note: ${note?.visibleBounds}")
+        if (b == null) log("NOTE no empty tile in the drawer either") else result("empty-one-cell", b.width() < w / 3)
+        device.pressBack(); settle()
+        runBlocking { graph.preferences.set(Pref.drawerStyle, DrawerStyle.VERTICAL_GRID) }
+    }
+
     private fun startPicking() {
         val more = device.findObject(By.desc(Pattern.compile("(?i)більше параметрів|больше параметров|more options")))
             ?: error("no ⋮ button: ${texts()}")
@@ -353,6 +473,12 @@ class CategoryStackCheck {
         const val MESSENGERS = "Месенджери"
         const val SOCIAL = "Соцмережі"
         const val BANKS = "Банки й фінанси"
+        const val WORK = "Робота і пошта"
+        const val VPN = "Мережа і VPN"
+        const val EMPTY = "Порожня"
+        const val WALL = 64
+        val OPEN: Pattern = Pattern.compile("(?i)відкрити категорію|открыть категорию|open category")
+        val MORE: Pattern = Pattern.compile("(?i)більше параметрів|больше параметров|more options")
         const val WAIT_MS = 20_000L
         const val SETTLE_MS = 2_000L
         const val MID_MS = 90L
