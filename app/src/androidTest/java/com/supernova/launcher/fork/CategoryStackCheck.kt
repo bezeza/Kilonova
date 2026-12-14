@@ -62,6 +62,7 @@ class CategoryStackCheck {
         step("tile-tint") { tileTint() }
         step("new-button") { newButton() }
         step("empty-home") { emptyHome() }
+        step("frequent-row") { frequentRow() }
         step("empty-drawer") { emptyDrawer() }
         device.executeShellCommand("sh -c 'echo done > $DIR/done.txt'")
     }
@@ -146,6 +147,15 @@ class CategoryStackCheck {
         val w = device.displayWidth
         val y = device.displayHeight / 2
         device.swipe(w * 4 / 5, y, w / 5, y, SWIPE_STEPS)
+        settle()
+        toTop()
+    }
+
+    // The page keeps where it was scrolled; back to its top.
+    private fun toTop() {
+        val w = device.displayWidth
+        val h = device.displayHeight
+        repeat(6) { device.swipe(w / 2, h / 4, w / 2, h * 3 / 4, SWIPE_STEPS) }
         settle()
     }
 
@@ -374,6 +384,16 @@ class CategoryStackCheck {
         shot("12-empty-home")
         val tile = device.findObject(By.desc(Pattern.compile(".*: " + Pattern.quote(EMPTY))))
         log("NOTE empty category on the home page: ${tile?.visibleBounds ?: "no tile"}")
+    }
+
+    // Frequent with nothing counted yet: its note in one row, not a big empty square.
+    private fun frequentRow() {
+        categoriesPage()
+        val tile = device.findObject(By.desc(Pattern.compile(".*: (Часто|Frequent).*")))
+        val b = tile?.visibleBounds
+        log("frequent tile: $b")
+        shot("14-frequent")
+        result("frequent-one-row", b != null && b.height() < device.displayWidth / 3)
     }
 
     private fun emptyDrawer() {
