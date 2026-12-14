@@ -9,8 +9,8 @@ import kotlin.math.sin
 // slid flat. Here the Feed and the pager turn as two faces of the same cube: the Feed on the left, hinged on its right
 // edge, the pager on the right, hinged on its left edge, as the pager's own cube does (PageTransformers.cube). The
 // Feed is cut to the pager's top and bottom edges while it turns, so its face is as tall as the pager's and the dock
-// stands still under both; as the page comes to rest the cut opens and the dock fades (restAlpha). The panel's slide and the
-// pager's shift are still done by the Feed controller; this only adds the turn.
+// stands still under both; as the page comes to rest the cut opens and the dock fades (restAlpha). The panel's slide
+// and the pager's shift are still done by the Feed controller; this only adds the turn.
 internal class FeedCube {
     private var turned = false
     private val cut = Rect()
