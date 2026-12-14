@@ -1,0 +1,17 @@
+--------- beginning of main
+12-14 00:02:28.123  3202  3632 I StackShots: display 1080x2400, listener=true, part=dot
+12-14 00:02:29.978  3202  3632 I StackShots: launchable apps: Chrome, Gmail, Google, Google Фото, Maps, TMoble, YT Music, YouTube, Годинник, Голосовий пошук, Диск, Календар, Камера, Контакти, Налаштування, Повідомлення, Телефон, Файли
+12-14 00:02:31.258  3202  3632 I StackShots: STEP layout: ok
+12-14 00:02:41.292  3202  3632 I StackShots: shot 12-dynamic-solid-icon
+12-14 00:02:41.464  3202  3632 I StackShots: 12-dynamic-solid-icon icon bounds=227,1349,421,1392
+12-14 00:03:06.241  3202  3632 I StackShots: shot 13-dynamic-silhouette
+12-14 00:03:06.276  3202  3632 I StackShots: 13-dynamic-silhouette icon bounds=227,1349,421,1392
+12-14 00:03:06.277  3202  3632 I StackShots: STEP dot: ok
+12-14 00:03:06.277  3202  3632 I StackShots: display 1080x2400, listener=true, part=dot
+12-14 00:03:06.277  3202  3632 I StackShots: launchable apps: Chrome, Gmail, Google, Google Фото, Maps, TMoble, YT Music, YouTube, Годинник, Голосовий пошук, Диск, Календар, Камера, Контакти, Налаштування, Повідомлення, Телефон, Файли
+12-14 00:03:06.277  3202  3632 I StackShots: STEP layout: ok
+12-14 00:03:06.277  3202  3632 I StackShots: shot 12-dynamic-solid-icon
+12-14 00:03:06.277  3202  3632 I StackShots: 12-dynamic-solid-icon icon bounds=227,1349,421,1392
+12-14 00:03:06.277  3202  3632 I StackShots: shot 13-dynamic-silhouette
+12-14 00:03:06.277  3202  3632 I StackShots: 13-dynamic-silhouette icon bounds=227,1349,421,1392
+12-14 00:03:06.277  3202  3632 I StackShots: STEP dot: ok

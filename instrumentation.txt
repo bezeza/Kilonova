@@ -1,0 +1,1 @@
+instrumentation:io.github.bezeza.kilonova.debug.test/com.supernova.launcher.LauncherTestRunner (target=io.github.bezeza.kilonova.debug)

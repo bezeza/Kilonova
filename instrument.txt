@@ -1,0 +1,8 @@
+
+com.supernova.launcher.fork.StackShots:.
+
+Time: 40.404
+
+OK (1 test)
+
+
