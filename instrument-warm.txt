@@ -1,0 +1,8 @@
+
+com.supernova.launcher.fork.DrawerTabsHeightShots:.
+
+Time: 11.814
+
+OK (1 test)
+
+
