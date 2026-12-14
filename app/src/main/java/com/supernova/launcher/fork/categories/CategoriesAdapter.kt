@@ -573,13 +573,17 @@ internal class CategoriesAdapter(
             )
             val pad = dp(context, TILE_MARGIN_DP)
             row.setPadding(pad, pad, pad, pad)
-            shape.cornerRadius = dp(context, RECENT_CORNER_DP).toFloat()
+            shape.cornerRadius = dp(context, NEW_HEIGHT_DP).toFloat()
             button.background = shape
             button.setTextSize(TypedValue.COMPLEX_UNIT_SP, NEW_SP)
             button.gravity = Gravity.CENTER
             button.minHeight = dp(context, NEW_HEIGHT_DP)
+            // A button as wide as its words, in the middle under the tiles: not a whole row that reads as one more
+            // tile.
+            val side = dp(context, NEW_SIDE_DP)
+            button.setPadding(side, 0, side, 0)
             row.addView(button, FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL
             ))
         }
 
@@ -606,10 +610,11 @@ internal class CategoriesAdapter(
         const val TYPE_LOOSE = 3
         const val TYPE_HIDDEN = 4
         const val TYPE_NEW = 5
-        const val NEW_SP = 14f
+        const val NEW_SP = 13f
+        const val NEW_SIDE_DP = 20f
         const val SHADOW_DP = 3f
         const val SHADOW_DY_DP = 1f
-        const val NEW_HEIGHT_DP = 48f
+        const val NEW_HEIGHT_DP = 40f
         const val PAYLOAD_EDIT = "edit"
         const val PAYLOAD_RELAYOUT = "relayout"
         const val SPAN_TILE = 2
