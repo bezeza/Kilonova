@@ -1,6 +1,8 @@
 package com.supernova.launcher.fork.feed
 
+import android.graphics.Color
 import android.graphics.Rect
+import android.graphics.drawable.GradientDrawable
 import android.view.View
 import kotlin.math.sin
 
@@ -14,6 +16,8 @@ import kotlin.math.sin
 internal class FeedCube {
     private var turned = false
     private val cut = Rect()
+    private var plate: GradientDrawable? = null
+    private var plateWas: android.graphics.drawable.Drawable? = null
 
     // [progress]: 0 = the Feed parked, 1 = open. Off, or at rest parked, it puts back what it turned.
     fun set(pane: View?, pager: View, progress: Float, on: Boolean) {
@@ -40,6 +44,22 @@ internal class FeedCube {
         pager.pivotX = -pager.left.toFloat()
         pager.pivotY = pager.height / 2f
         pager.rotationY = QUARTER_TURN * progress
+        glass(pager, progress)
+    }
+
+    // The pager has no edge of its own, so while it turns it gets a pane of frosted glass behind its pages: a pale
+    // fill with a thin light rim, there for the middle of the turn and gone at both ends.
+    private fun glass(pager: View, progress: Float) {
+        val density = pager.resources.displayMetrics.density
+        val drawable = plate ?: GradientDrawable().also {
+            plate = it
+            plateWas = pager.background
+            it.cornerRadius = PLATE_RADIUS_DP * density
+            it.setColor(Color.argb(PLATE_FILL, WHITE, WHITE, WHITE))
+            it.setStroke(density.toInt().coerceAtLeast(1), Color.argb(PLATE_RIM, WHITE, WHITE, WHITE))
+            pager.background = it
+        }
+        drawable.alpha = (OPAQUE * sin(Math.PI * progress).toFloat()).toInt()
     }
 
     private fun clear(pane: View?, pager: View) {
@@ -49,6 +69,11 @@ internal class FeedCube {
         pane?.alpha = 1f
         pane?.scaleX = 1f
         pane?.scaleY = 1f
+        if (plate != null) {
+            pager.background = plateWas
+            plate = null
+            plateWas = null
+        }
         for (view in listOfNotNull(pane, pager)) {
             view.rotationY = 0f
             view.resetPivot()
@@ -58,6 +83,11 @@ internal class FeedCube {
     companion object {
         private const val QUARTER_TURN = 90f
         private const val RELEASE_FROM = 0.85f
+        private const val PLATE_RADIUS_DP = 28f
+        private const val PLATE_FILL = 36
+        private const val PLATE_RIM = 90
+        private const val WHITE = 255
+        private const val OPAQUE = 255
 
         // How see-through the Feed gets at the middle of the turn, so it reads as glass like the category tiles.
         private const val GLASS = 0.4f
