@@ -96,13 +96,20 @@ class HomeCategoriesBadgeTest {
     @Test
     fun aBadgeOnTheCategoriesPageGoesOutWithItsNotification() {
         assertTrue("the categories page didn't come up", turnToCategoriesPage())
+        shot("0-page")
         val user = Process.myUserHandle().hashCode()
         manager.notify(NOTIFICATION_ID, notification())
         assertTrue("no badge for the posted notification", waitFor { SupernovaNotificationListener.countFor(appId, user) > 0 })
-        assertTrue("the category's icon took no badge", waitFor { badgesOnPage() > 0 })
+        val came = waitFor { badgesOnPage() > 0 }
+        shot("1-posted")
+        android.util.Log.i("CatsBadge", "after post: count=${SupernovaNotificationListener.countFor(appId, user)} badges on page=${badgesOnPage()}")
+        assertTrue("the category's icon took no badge", came)
         manager.cancel(NOTIFICATION_ID)
         assertTrue("the badge went out of the count", waitFor { SupernovaNotificationListener.countFor(appId, user) == 0 })
-        assertTrue("the badge stayed on the categories page", waitFor { badgesOnPage() == 0 })
+        val went = waitFor { badgesOnPage() == 0 }
+        shot("2-cancelled")
+        android.util.Log.i("CatsBadge", "after cancel: count=${SupernovaNotificationListener.countFor(appId, user)} badges on page=${badgesOnPage()}")
+        assertTrue("the badge stayed on the categories page", went)
     }
 
     // The page is the pager's last; with no looping it is to the right of the first page, else it may be either side.
@@ -115,6 +122,11 @@ class HomeCategoriesBadgeTest {
             device.waitForIdle()
         }
         return waitFor { cardsOnPage() > 0 }
+    }
+
+    private fun shot(name: String) {
+        device.executeShellCommand("mkdir -p /data/local/tmp/kilonova-shots")
+        device.executeShellCommand("screencap -p /data/local/tmp/kilonova-shots/$name.png")
     }
 
     private fun cardsOnPage(): Int = onPage { views -> views.count { it is CategoryTileCard } }
