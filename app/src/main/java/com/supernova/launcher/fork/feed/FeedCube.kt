@@ -8,8 +8,8 @@ import kotlin.math.sin
 // for the pages turns them like a cube's faces, above the dock, which stands still; the Feed is a panel of its own and
 // slid flat. Here the Feed and the pager turn as two faces of the same cube: the Feed on the left, hinged on its right
 // edge, the pager on the right, hinged on its left edge, as the pager's own cube does (PageTransformers.cube). The
-// Feed is cut at the pager's bottom edge while it turns, so its face is as tall as the pager's and the dock stands
-// still under both; as the page comes to rest the cut opens and the dock fades (restAlpha). The panel's slide and the
+// Feed is cut to the pager's top and bottom edges while it turns, so its face is as tall as the pager's and the dock
+// stands still under both; as the page comes to rest the cut opens and the dock fades (restAlpha). The panel's slide and the
 // pager's shift are still done by the Feed controller; this only adds the turn.
 internal class FeedCube {
     private var turned = false
@@ -27,8 +27,10 @@ internal class FeedCube {
             it.pivotX = it.width.toFloat()
             it.pivotY = centre - it.top
             it.rotationY = QUARTER_TURN * (progress - 1f)
-            val bottom = pager.bottom + ((it.bottom - pager.bottom) * release(progress)).toInt()
-            cut.set(0, 0, it.width, bottom - it.top)
+            val open = release(progress)
+            val top = pager.top + ((it.top - pager.top) * open).toInt()
+            val bottom = pager.bottom + ((it.bottom - pager.bottom) * open).toInt()
+            cut.set(0, top - it.top, it.width, bottom - it.top)
             it.clipBounds = cut
             it.alpha = 1f - GLASS * sin(Math.PI * progress).toFloat()
         }
