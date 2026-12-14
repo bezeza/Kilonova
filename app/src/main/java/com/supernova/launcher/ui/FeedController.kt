@@ -239,15 +239,16 @@ class FeedController(
         homeShown = progress
         val prefs = viewModel.state.value.prefs
         val slides = prefs.feedDeskSlides
-        // The cube turns the whole desktop and the page like faces.
+        // The cube turns the pager and the page like faces; the dock and the rest stand still, as under the pager's.
         val cube = slides && prefs.scrollEffect == ScrollEffect.CUBE
         val slide = if (slides) progress * paneWidth() else 0f
         val alpha = if (slides) (if (progress >= 1f) 0f else 1f) else 1f - progress
         for (view in homeViews) {
-            view.translationX = slide
-            view.alpha = alpha
+            val stays = cube && view !== binding.workspacePager
+            view.translationX = if (stays) 0f else slide
+            view.alpha = if (stays) com.supernova.launcher.fork.feed.FeedCube.restAlpha(progress) else alpha
         }
-        feedCube.set(ui?.root, homeViews, binding.root.height.toFloat(), progress, cube)
+        feedCube.set(ui?.root, binding.workspacePager, progress, cube)
         wallpaperBlur?.setProgress(shown)
     }
 

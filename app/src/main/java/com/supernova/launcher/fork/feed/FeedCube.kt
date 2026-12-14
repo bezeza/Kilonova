@@ -1,47 +1,58 @@
 package com.supernova.launcher.fork.feed
 
+import android.graphics.Rect
 import android.view.View
 
 // The page effect "Cube" for the Feed. The categories on the right are a page of the home pager, so the effect chosen
-// for the pages turns them like a cube's faces; the Feed is a panel of its own and slid flat. Here the Feed and the
-// desktop turn as two faces of the same cube: the Feed on the left, hinged on its right edge, the desktop on the
-// right, hinged on its left edge, as the pager's own cube does (PageTransformers.cube). The desktop is the pager with
-// the dock, the search bar and the indicator, all turned about the same line through the middle of the screen, so it
-// is a face as tall as the Feed's (the pager alone stops above the dock, and the Feed looked the bigger). The panel's
-// slide and the desktop's shift are still done by the Feed controller; this only adds the turn.
+// for the pages turns them like a cube's faces, above the dock, which stands still; the Feed is a panel of its own and
+// slid flat. Here the Feed and the pager turn as two faces of the same cube: the Feed on the left, hinged on its right
+// edge, the pager on the right, hinged on its left edge, as the pager's own cube does (PageTransformers.cube). The
+// Feed is cut at the pager's bottom edge while it turns, so its face is as tall as the pager's and the dock stands
+// still under both; as the page comes to rest the cut opens and the dock fades (restAlpha). The panel's slide and the
+// pager's shift are still done by the Feed controller; this only adds the turn.
 internal class FeedCube {
     private var turned = false
+    private val cut = Rect()
 
     // [progress]: 0 = the Feed parked, 1 = open. Off, or at rest parked, it puts back what it turned.
-    // [height]: of the screen the views stand in.
-    fun set(pane: View?, desk: List<View>, height: Float, progress: Float, on: Boolean) {
+    fun set(pane: View?, pager: View, progress: Float, on: Boolean) {
         if (!on || progress <= 0f) {
-            clear(pane, desk)
+            clear(pane, pager)
             return
         }
         turned = true
+        val centre = (pager.top + pager.bottom) / 2f
         pane?.let {
             it.pivotX = it.width.toFloat()
-            it.pivotY = height / 2f
+            it.pivotY = centre - it.top
             it.rotationY = QUARTER_TURN * (progress - 1f)
+            val bottom = pager.bottom + ((it.bottom - pager.bottom) * release(progress)).toInt()
+            cut.set(0, 0, it.width, bottom - it.top)
+            it.clipBounds = cut
         }
-        for (view in desk) {
-            view.pivotX = -view.left.toFloat()
-            view.pivotY = height / 2f - view.top
-            view.rotationY = QUARTER_TURN * progress
-        }
+        pager.pivotX = -pager.left.toFloat()
+        pager.pivotY = pager.height / 2f
+        pager.rotationY = QUARTER_TURN * progress
     }
 
-    private fun clear(pane: View?, desk: List<View>) {
+    private fun clear(pane: View?, pager: View) {
         if (!turned) return
         turned = false
-        for (view in listOfNotNull(pane) + desk) {
+        pane?.clipBounds = null
+        for (view in listOfNotNull(pane, pager)) {
             view.rotationY = 0f
             view.resetPivot()
         }
     }
 
-    private companion object {
-        const val QUARTER_TURN = 90f
+    companion object {
+        private const val QUARTER_TURN = 90f
+        private const val RELEASE_FROM = 0.85f
+
+        // How far the cut and the dock's stay are let go, over the last of the way in.
+        private fun release(progress: Float) = ((progress - RELEASE_FROM) / (1f - RELEASE_FROM)).coerceIn(0f, 1f)
+
+        // The dock, the search bar and the indicator stand still under the cube, and are gone as it comes to rest.
+        fun restAlpha(progress: Float) = 1f - release(progress)
     }
 }
