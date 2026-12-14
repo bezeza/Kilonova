@@ -239,7 +239,15 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         val ref = geometry.reference(width, height)
         val y0 = geometry.top(width, height)
         val (largeSlots, miniSlots) = LoneSlot.places(slots, alone)
-        val placeAt = { view: View, slot: TileSlots.Slot? -> place(view, slot, width, height, y0, ref) }
+        // An icon to its slot, or out of sight when it has none.
+        fun placeAt(view: View, slot: TileSlots.Slot?) {
+            if (slot == null) {
+                view.layout(0, 0, 0, 0)
+                return
+            }
+            val size = (slot.size * ref).toInt()
+            centre(view, geometry.slotLeft(slot, width, height, ICON_FILL), y0 + (slot.y * ref).toInt(), size, size)
+        }
         large.forEachIndexed { index, view -> placeAt(view, largeSlots.getOrNull(index)) }
         mini.forEachIndexed { index, view -> placeAt(view, miniSlots.getOrNull(index)) }
         placeAt(more, largeSlots.lastOrNull().takeIf { more.visibility == VISIBLE })
@@ -247,15 +255,6 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         corner.layout(target?.left ?: 0, target?.top ?: 0, target?.right ?: 0, target?.bottom ?: 0)
         centre(empty, pad, y0, width - 2 * pad, ref)
         name.layout(pad, y0, pad + name.measuredWidth, y0 + name.measuredHeight)
-    }
-
-    private fun place(view: View, slot: TileSlots.Slot?, width: Int, height: Int, y0: Int, ref: Int) {
-        if (slot == null) {
-            view.layout(0, 0, 0, 0)
-            return
-        }
-        val size = (slot.size * ref).toInt()
-        centre(view, geometry.slotLeft(slot, width, height, ICON_FILL), y0 + (slot.y * ref).toInt(), size, size)
     }
 
     private fun centre(view: View, left: Int, top: Int, width: Int, height: Int) {
