@@ -17,7 +17,7 @@ on:
         default: ''
 
 permissions:
-  contents: read
+  contents: write # temporary, ci branch only: results pushed to a branch
 
 jobs:
   build:
@@ -135,3 +135,14 @@ jobs:
           [ -f out/summary.md ] || { echo "no summary: the hunt didn't finish" | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; }
           cat out/summary.md >> "$GITHUB_STEP_SUMMARY"
           ! grep -q "VERDICT: FAIL" out/summary.md
+      - name: Push results to a throwaway branch (temporary, ci branch only)
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p out && cd out
+          git init -q
+          git add .
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m "bugholov api ${{ matrix.api }}" --allow-empty
+          git push -f "https://x-access-token:${TOKEN}@github.com/${REPO}" "HEAD:refs/heads/ci/bugholov-v2-out-${{ matrix.api }}"
