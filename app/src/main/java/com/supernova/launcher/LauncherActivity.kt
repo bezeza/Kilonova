@@ -1999,6 +1999,17 @@ class LauncherActivity :
 
                 override fun addShortcutsCard() = cards.edit(null)
 
+                // Fork: a long press on an empty spot of the Feed.
+                override fun showEmptyMenu(anchor: View, touchX: Float) {
+                    val menu = newItemPopup()
+                    drag.activeItemPopup = menu
+                    menu.addRow(getString(R.string.feed_add_widget), R.drawable.ic_menu_widgets) { cards.addWidget() }
+                    menu.addRow(getString(R.string.feed_add_shortcuts_cta), R.drawable.ic_menu_add) { cards.edit(null) }
+                    menu.addRow(getString(R.string.feed_settings), R.drawable.ic_menu_settings) { openFeedSettings() }
+                    menu.show(anchor, touchX)
+                    menu.makeModal()
+                }
+
                 override fun openFeedSettings() {
                     startActivity(
                         Intent(this@LauncherActivity, SettingsActivity::class.java)
