@@ -8,6 +8,7 @@ import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -132,7 +133,10 @@ class CategoryStackCheck {
         settle()
         // A hint over the bottom tiles, and a list left scrolled by the step before: back to the top.
         device.findObject(By.text(Pattern.compile("(?i)got it|зрозуміло|понятно")))?.click()
-        repeat(4) { device.swipe(w / 2, device.displayHeight / 3, w / 2, device.displayHeight * 4 / 5, SWIPE_STEPS) }
+        // Scrolled in the list itself: a swipe down past its top would be the home screen's own gesture.
+        val list = device.findObject(By.scrollable(true).pkg(appId))
+        var turns = 0
+        while (list != null && turns++ < 8 && list.scroll(Direction.UP, 1f)) Unit
         settle()
     }
 
