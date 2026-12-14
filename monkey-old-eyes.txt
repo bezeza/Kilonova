@@ -1,0 +1,590 @@
+  bash arg: -p
+  bash arg: io.github.bezeza.kilonova
+  bash arg: -s
+  bash arg: 103
+  bash arg: --throttle
+  bash arg: 70
+  bash arg: --pct-syskeys
+  bash arg: 4
+  bash arg: --pct-appswitch
+  bash arg: 3
+  bash arg: --ignore-crashes
+  bash arg: --ignore-timeouts
+  bash arg: --ignore-security-exceptions
+  bash arg: --monitor-native-crashes
+  bash arg: -v
+  bash arg: 2000
+args: [-p, io.github.bezeza.kilonova, -s, 103, --throttle, 70, --pct-syskeys, 4, --pct-appswitch, 3, --ignore-crashes, --ignore-timeouts, --ignore-security-exceptions, --monitor-native-crashes, -v, 2000]
+ arg: "-p"
+ arg: "io.github.bezeza.kilonova"
+ arg: "-s"
+ arg: "103"
+ arg: "--throttle"
+ arg: "70"
+ arg: "--pct-syskeys"
+ arg: "4"
+ arg: "--pct-appswitch"
+ arg: "3"
+ arg: "--ignore-crashes"
+ arg: "--ignore-timeouts"
+ arg: "--ignore-security-exceptions"
+ arg: "--monitor-native-crashes"
+ arg: "-v"
+ arg: "2000"
+data="io.github.bezeza.kilonova"
+data="103"
+arg="--throttle" mCurArgData="null" mNextArg=5 argwas="--throttle" nextarg="70"
+data="70"
+arg="--pct-syskeys" mCurArgData="null" mNextArg=7 argwas="--pct-syskeys" nextarg="4"
+data="4"
+arg="--pct-appswitch" mCurArgData="null" mNextArg=9 argwas="--pct-appswitch" nextarg="3"
+data="3"
+arg="--ignore-crashes" mCurArgData="null" mNextArg=11 argwas="--ignore-crashes" nextarg="--ignore-timeouts"
+arg="--ignore-timeouts" mCurArgData="null" mNextArg=12 argwas="--ignore-timeouts" nextarg="--ignore-security-exceptions"
+arg="--ignore-security-exceptions" mCurArgData="null" mNextArg=13 argwas="--ignore-security-exceptions" nextarg="--monitor-native-crashes"
+arg="--monitor-native-crashes" mCurArgData="null" mNextArg=14 argwas="--monitor-native-crashes" nextarg="-v"
+:Monkey: seed=103 count=2000
+:AllowPackage: io.github.bezeza.kilonova
+:IncludeCategory: android.intent.category.LAUNCHER
+:IncludeCategory: android.intent.category.MONKEY
+// Event percentages:
+//   0: 14.53125%
+//   1: 9.6875%
+//   2: 1.9375%
+//   3: 14.53125%
+//   4: -0.0%
+//   5: -0.0%
+//   6: 24.21875%
+//   7: 14.53125%
+//   8: 4.0%
+//   9: 3.0%
+//   10: 0.96875%
+//   11: 12.59375%
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-4.0)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-4.0)
+:Sending Touch (ACTION_DOWN): 0:(524.0,111.0)
+:Sending Touch (ACTION_UP): 0:(531.74023,115.659256)
+:Sending Touch (ACTION_DOWN): 0:(981.0,408.0)
+:Sending Touch (ACTION_UP): 0:(915.9352,391.41855)
+:Sending Touch (ACTION_DOWN): 0:(512.0,707.0)
+:Sending Touch (ACTION_UP): 0:(501.0735,723.2047)
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Touch (ACTION_DOWN): 0:(854.0,1017.0)
+:Sending Touch (ACTION_UP): 0:(864.80914,1018.376)
+:Sending Touch (ACTION_DOWN): 0:(996.0,537.0)
+:Sending Touch (ACTION_UP): 0:(910.1804,564.4116)
+:Sending Touch (ACTION_DOWN): 0:(642.0,1080.0)
+:Sending Touch (ACTION_UP): 0:(639.88824,1081.8182)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,0.0)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.android.documentsui/.LauncherActivity } in package com.android.documentsui
+:Sending Trackball (ACTION_MOVE): 0:(0.0,1.0)
+    //[calendar_time:2026-12-14 20:42:18.879  system_uptime:241812]
+    // Sending event #100
+:Sending Touch (ACTION_DOWN): 0:(928.0,1332.0)
+:Sending Touch (ACTION_UP): 0:(930.48914,1320.556)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,-2.0)
+:Sending Touch (ACTION_DOWN): 0:(946.0,1286.0)
+:Sending Touch (ACTION_UP): 0:(938.87805,1277.6405)
+:Sending Touch (ACTION_DOWN): 0:(509.0,1103.0)
+:Sending Touch (ACTION_UP): 0:(539.86725,1120.6497)
+:Sending Touch (ACTION_DOWN): 0:(800.0,1622.0)
+:Sending Touch (ACTION_UP): 0:(789.00525,1615.5651)
+:Sending Touch (ACTION_DOWN): 0:(1000.0,975.0)
+:Sending Touch (ACTION_UP): 0:(1009.3106,919.58673)
+:Sending Touch (ACTION_DOWN): 0:(5.0,475.0)
+:Sending Touch (ACTION_UP): 0:(3.443777,467.20856)
+:Sending Touch (ACTION_DOWN): 0:(290.0,1125.0)
+:Sending Touch (ACTION_UP): 0:(294.2382,1125.1498)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(321.0,2156.0)
+:Sending Touch (ACTION_UP): 0:(319.70496,2166.835)
+:Sending Touch (ACTION_DOWN): 0:(663.0,1116.0)
+:Sending Touch (ACTION_UP): 0:(660.79175,1123.8337)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.android.calculator2/.Calculator } in package com.android.calculator2
+:Sending Flip keyboardOpen=false
+Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invalid argument)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(447.0,1177.0)
+:Sending Touch (ACTION_UP): 0:(449.8822,1159.0791)
+:Sending Touch (ACTION_DOWN): 0:(569.0,349.0)
+    //[calendar_time:2026-12-14 20:42:22.404  system_uptime:245338]
+    // Sending event #200
+:Sending Touch (ACTION_UP): 0:(461.8209,341.59564)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,-2.0)
+:Sending Touch (ACTION_DOWN): 0:(539.0,371.0)
+:Sending Touch (ACTION_UP): 0:(521.09796,378.20062)
+:Sending Touch (ACTION_DOWN): 0:(815.0,1451.0)
+:Sending Touch (ACTION_UP): 0:(866.9958,1381.2169)
+    // Rejecting start of Intent { cmp=com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.opa.OpaActivity } in package com.google.android.googlequicksearchbox
+:Sending Touch (ACTION_DOWN): 0:(850.0,846.0)
+:Sending Touch (ACTION_UP): 0:(842.4029,853.5181)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,-2.0)
+:Sending Touch (ACTION_DOWN): 0:(773.0,1531.0)
+:Sending Touch (ACTION_UP): 0:(768.0085,1557.8381)
+:Sending Touch (ACTION_DOWN): 0:(418.0,1724.0)
+:Sending Touch (ACTION_UP): 0:(404.1005,1723.8873)
+:Sending Touch (ACTION_DOWN): 0:(815.0,2211.0)
+:Sending Touch (ACTION_UP): 0:(811.9056,2208.8604)
+:Sending Touch (ACTION_DOWN): 0:(366.0,1753.0)
+:Sending Touch (ACTION_UP): 0:(328.06854,1802.9999)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.apps.messaging/.ui.ConversationListActivity } in package com.google.android.apps.messaging
+:Sending Touch (ACTION_DOWN): 0:(154.0,130.0)
+:Sending Touch (ACTION_UP): 0:(152.36734,131.25829)
+:Sending Touch (ACTION_DOWN): 0:(1021.0,330.0)
+:Sending Touch (ACTION_UP): 0:(1012.61786,333.367)
+    // Allowing start of Intent { cmp=io.github.bezeza.kilonova/com.supernova.launcher.SettingsLauncherAlias } in package io.github.bezeza.kilonova
+:Sending Trackball (ACTION_MOVE): 0:(2.0,4.0)
+:Sending Touch (ACTION_DOWN): 0:(922.0,1928.0)
+:Sending Touch (ACTION_UP): 0:(922.9602,1940.8599)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-5.0)
+    //[calendar_time:2026-12-14 20:42:26.050  system_uptime:248983]
+    // Sending event #300
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Trackball (ACTION_MOVE): 0:(2.0,1.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(423.0,56.0)
+:Sending Touch (ACTION_UP): 0:(424.12762,47.678764)
+:Sending Touch (ACTION_DOWN): 0:(415.0,1731.0)
+:Sending Touch (ACTION_UP): 0:(419.80594,1714.601)
+:Sending Touch (ACTION_DOWN): 0:(586.0,1424.0)
+:Sending Touch (ACTION_UP): 0:(583.4192,1406.4086)
+:Sending Touch (ACTION_DOWN): 0:(544.0,1983.0)
+:Sending Touch (ACTION_UP): 0:(544.99243,1993.6459)
+:Sending Touch (ACTION_DOWN): 0:(573.0,1970.0)
+:Sending Touch (ACTION_UP): 0:(569.59827,1970.5455)
+:Sending Touch (ACTION_DOWN): 0:(673.0,607.0)
+:Sending Touch (ACTION_UP): 0:(672.3352,608.1783)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Trackball (ACTION_MOVE): 0:(0.0,1.0)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,-5.0)
+:Sending Touch (ACTION_DOWN): 0:(603.0,1093.0)
+    //[calendar_time:2026-12-14 20:42:29.780  system_uptime:252714]
+    // Sending event #400
+:Sending Touch (ACTION_UP): 0:(670.5355,1168.1018)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-2.0)
+:Sending Touch (ACTION_DOWN): 0:(593.0,37.0)
+:Sending Touch (ACTION_UP): 0:(595.1297,36.735836)
+:Sending Touch (ACTION_DOWN): 0:(1013.0,1075.0)
+:Sending Touch (ACTION_UP): 0:(1011.9041,1071.8741)
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Touch (ACTION_DOWN): 0:(119.0,1914.0)
+:Sending Touch (ACTION_UP): 0:(231.76817,1849.3967)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.dialer/.extensions.GoogleDialtactsActivity } in package com.google.android.dialer
+:Sending Trackball (ACTION_MOVE): 0:(1.0,4.0)
+:Sending Touch (ACTION_DOWN): 0:(583.0,1268.0)
+:Sending Touch (ACTION_UP): 0:(714.9486,1174.9962)
+:Sending Touch (ACTION_DOWN): 0:(320.0,1666.0)
+:Sending Touch (ACTION_UP): 0:(317.2418,1667.5562)
+:Sending Touch (ACTION_DOWN): 0:(804.0,1674.0)
+:Sending Touch (ACTION_UP): 0:(792.1044,1667.4725)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.apps.photos/.home.HomeActivity } in package com.google.android.apps.photos
+:Sending Trackball (ACTION_MOVE): 0:(3.0,0.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+    //[calendar_time:2026-12-14 20:42:33.761  system_uptime:256694]
+    // Sending event #500
+    // Allowing start of Intent { cmp=io.github.bezeza.kilonova/com.supernova.launcher.SettingsLauncherAlias } in package io.github.bezeza.kilonova
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-4.0)
+:Sending Touch (ACTION_DOWN): 0:(178.0,373.0)
+:Sending Touch (ACTION_UP): 0:(180.60399,373.03406)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,3.0)
+:Sending Touch (ACTION_DOWN): 0:(58.0,225.0)
+:Sending Touch (ACTION_UP): 0:(59.221794,225.42398)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(840.0,1512.0)
+:Sending Touch (ACTION_UP): 0:(817.25006,1533.1011)
+:Sending Touch (ACTION_DOWN): 0:(829.0,320.0)
+:Sending Touch (ACTION_UP): 0:(840.60834,322.62357)
+:Sending Touch (ACTION_DOWN): 0:(377.0,1587.0)
+:Sending Touch (ACTION_UP): 0:(372.0482,1576.1621)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,2.0)
+    //[calendar_time:2026-12-14 20:42:36.581  system_uptime:259514]
+    // Sending event #600
+:Sending Touch (ACTION_DOWN): 0:(649.0,1781.0)
+:Sending Touch (ACTION_UP): 0:(686.53253,1857.1562)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,4.0)
+    // Rejecting start of Intent { act=android.intent.action.CALL_BUTTON cmp=com.google.android.dialer/com.google.android.apps.dialer.extensions.GoogleDialtactsActivity } in package com.google.android.dialer
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-5.0)
+:Sending Touch (ACTION_DOWN): 0:(476.0,2183.0)
+:Sending Touch (ACTION_UP): 0:(370.48285,2171.0198)
+:Sending Touch (ACTION_DOWN): 0:(50.0,786.0)
+:Sending Touch (ACTION_UP): 0:(82.192444,749.153)
+:Sending Touch (ACTION_DOWN): 0:(23.0,1716.0)
+:Sending Touch (ACTION_UP): 0:(24.105984,1732.6418)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,-2.0)
+:Sending Touch (ACTION_DOWN): 0:(162.0,885.0)
+:Sending Touch (ACTION_UP): 0:(159.33493,885.09344)
+:Sending Touch (ACTION_DOWN): 0:(640.0,868.0)
+:Sending Touch (ACTION_UP): 0:(646.4333,872.1658)
+:Sending Touch (ACTION_DOWN): 0:(923.0,1760.0)
+:Sending Touch (ACTION_UP): 0:(920.3602,1759.9657)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,0.0)
+    //[calendar_time:2026-12-14 20:42:39.432  system_uptime:262365]
+    // Sending event #700
+:Sending Trackball (ACTION_MOVE): 0:(4.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(358.0,234.0)
+:Sending Touch (ACTION_UP): 0:(360.5213,227.83942)
+:Sending Touch (ACTION_DOWN): 0:(441.0,1893.0)
+:Sending Touch (ACTION_UP): 0:(493.51886,1823.3607)
+:Sending Touch (ACTION_DOWN): 0:(737.0,576.0)
+:Sending Touch (ACTION_UP): 0:(746.21216,591.9165)
+:Sending Touch (ACTION_DOWN): 0:(338.0,2171.0)
+:Sending Touch (ACTION_UP): 0:(279.369,2171.412)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,-5.0)
+:Sending Touch (ACTION_DOWN): 0:(57.0,627.0)
+:Sending Touch (ACTION_UP): 0:(93.40839,595.85156)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,2.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Touch (ACTION_DOWN): 0:(424.0,1092.0)
+:Sending Touch (ACTION_UP): 0:(425.5559,1096.7784)
+:Sending Flip keyboardOpen=true
+Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invalid argument)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(894.0,1916.0)
+:Sending Touch (ACTION_UP): 0:(892.4213,1911.3541)
+:Sending Touch (ACTION_DOWN): 0:(989.0,960.0)
+:Sending Touch (ACTION_UP): 0:(921.26294,1006.65216)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.android.chrome/com.google.android.apps.chrome.Main } in package com.android.chrome
+    // Rejecting start of Intent { act=android.intent.action.CALL_BUTTON cmp=com.google.android.dialer/com.google.android.apps.dialer.extensions.GoogleDialtactsActivity } in package com.google.android.dialer
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,1.0)
+    //[calendar_time:2026-12-14 20:42:42.372  system_uptime:265305]
+    // Sending event #800
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(1013.0,518.0)
+:Sending Touch (ACTION_UP): 0:(1010.2808,513.5977)
+:Sending Touch (ACTION_DOWN): 0:(354.0,226.0)
+:Sending Touch (ACTION_UP): 0:(443.45868,327.6324)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Touch (ACTION_DOWN): 0:(291.0,2185.0)
+:Sending Touch (ACTION_UP): 0:(244.87761,2210.6304)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,0.0)
+:Sending Flip keyboardOpen=false
+Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invalid argument)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(69.0,2072.0)
+:Sending Touch (ACTION_UP): 0:(64.281555,2067.6965)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.dialer/.extensions.GoogleDialtactsActivity } in package com.google.android.dialer
+:Sending Touch (ACTION_DOWN): 0:(352.0,675.0)
+:Sending Touch (ACTION_UP): 0:(390.5962,645.9549)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(49.0,964.0)
+:Sending Touch (ACTION_UP): 0:(57.930405,947.07776)
+    //[calendar_time:2026-12-14 20:42:44.871  system_uptime:267805]
+    // Sending event #900
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(1063.0,799.0)
+:Sending Touch (ACTION_UP): 0:(1066.8043,783.7917)
+:Sending Touch (ACTION_DOWN): 0:(591.0,1592.0)
+:Sending Touch (ACTION_UP): 0:(595.6327,1590.8842)
+:Sending Touch (ACTION_DOWN): 0:(851.0,1707.0)
+:Sending Touch (ACTION_UP): 0:(858.4159,1674.428)
+:Sending Touch (ACTION_DOWN): 0:(660.0,207.0)
+:Sending Touch (ACTION_UP): 0:(661.9938,202.70494)
+:Sending Touch (ACTION_DOWN): 0:(694.0,135.0)
+:Sending Touch (ACTION_UP): 0:(689.0531,126.884254)
+:Sending Touch (ACTION_DOWN): 0:(572.0,1385.0)
+:Sending Touch (ACTION_UP): 0:(566.3946,1375.582)
+:Sending Touch (ACTION_DOWN): 0:(459.0,33.0)
+:Sending Touch (ACTION_UP): 0:(489.74042,17.98375)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,3.0)
+:Sending Touch (ACTION_DOWN): 0:(951.0,158.0)
+    //[calendar_time:2026-12-14 20:42:47.525  system_uptime:270458]
+    // Sending event #1000
+:Sending Touch (ACTION_UP): 0:(1001.84686,251.76546)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,3.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Touch (ACTION_DOWN): 0:(371.0,2194.0)
+:Sending Touch (ACTION_UP): 0:(422.5484,2136.398)
+:Sending Touch (ACTION_DOWN): 0:(528.0,836.0)
+:Sending Touch (ACTION_UP): 0:(532.5782,838.9771)
+    // Rejecting start of Intent { cmp=com.google.android.setupwizard/.predeferred.PreDeferredSetupWizardActivity } in package com.google.android.setupwizard
+:Sending Trackball (ACTION_MOVE): 0:(3.0,2.0)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(417.0,2161.0)
+:Sending Touch (ACTION_UP): 0:(478.48334,2124.4663)
+:Sending Touch (ACTION_DOWN): 0:(993.0,1461.0)
+:Sending Touch (ACTION_UP): 0:(939.6547,1480.2954)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,3.0)
+:Sending Touch (ACTION_DOWN): 0:(167.0,1241.0)
+:Sending Touch (ACTION_UP): 0:(166.97166,1251.0701)
+    //[calendar_time:2026-12-14 20:42:50.120  system_uptime:273053]
+    // Sending event #1100
+    //[calendar_time:2026-12-14 20:42:50.190  system_uptime:273123]
+    // Sending event #1100
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-2.0)
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Touch (ACTION_DOWN): 0:(1002.0,1717.0)
+:Sending Touch (ACTION_UP): 0:(994.00696,1724.6312)
+:Sending Touch (ACTION_DOWN): 0:(212.0,671.0)
+:Sending Touch (ACTION_UP): 0:(210.22958,670.88696)
+:Sending Flip keyboardOpen=true
+Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invalid argument)
+    // Injection Failed
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.apps.messaging/.ui.ConversationListActivity } in package com.google.android.apps.messaging
+:Sending Touch (ACTION_DOWN): 0:(956.0,781.0)
+:Sending Touch (ACTION_UP): 0:(893.41846,840.172)
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,0.0)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(349.0,1099.0)
+:Sending Touch (ACTION_UP): 0:(348.33807,1097.0027)
+:Sending Touch (ACTION_DOWN): 0:(1000.0,1723.0)
+:Sending Touch (ACTION_UP): 0:(883.8283,1693.0562)
+:Sending Touch (ACTION_DOWN): 0:(512.0,170.0)
+:Sending Touch (ACTION_UP): 0:(506.43405,166.28102)
+:Sending Touch (ACTION_DOWN): 0:(374.0,921.0)
+:Sending Touch (ACTION_UP): 0:(374.59824,905.37787)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.android.contacts/.activities.PeopleActivity } in package com.android.contacts
+:Sending Touch (ACTION_DOWN): 0:(685.0,1704.0)
+:Sending Touch (ACTION_UP): 0:(728.6619,1647.3436)
+:Sending Touch (ACTION_DOWN): 0:(877.0,2213.0)
+:Sending Touch (ACTION_UP): 0:(849.65314,2236.5024)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,3.0)
+    //[calendar_time:2026-12-14 20:42:54.310  system_uptime:277243]
+    // Sending event #1200
+:Sending Touch (ACTION_DOWN): 0:(52.0,858.0)
+:Sending Touch (ACTION_UP): 0:(48.126095,856.2376)
+:Sending Touch (ACTION_DOWN): 0:(633.0,2214.0)
+:Sending Touch (ACTION_UP): 0:(636.4217,2234.3247)
+:Sending Touch (ACTION_DOWN): 0:(706.0,131.0)
+:Sending Touch (ACTION_UP): 0:(711.08875,127.28025)
+:Sending Touch (ACTION_DOWN): 0:(789.0,2122.0)
+:Sending Touch (ACTION_UP): 0:(788.23126,2104.156)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,0.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Touch (ACTION_DOWN): 0:(181.0,822.0)
+:Sending Touch (ACTION_UP): 0:(187.28983,867.99524)
+:Sending Touch (ACTION_DOWN): 0:(975.0,854.0)
+:Sending Touch (ACTION_UP): 0:(981.2446,849.68134)
+:Sending Touch (ACTION_DOWN): 0:(835.0,1053.0)
+:Sending Touch (ACTION_UP): 0:(825.88916,1041.8811)
+:Sending Touch (ACTION_DOWN): 0:(649.0,1902.0)
+:Sending Touch (ACTION_UP): 0:(632.451,1915.8379)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Touch (ACTION_DOWN): 0:(644.0,791.0)
+:Sending Touch (ACTION_UP): 0:(641.8737,769.6578)
+:Sending Touch (ACTION_DOWN): 0:(671.0,998.0)
+:Sending Touch (ACTION_UP): 0:(659.5194,994.68164)
+:Sending Flip keyboardOpen=false
+Got IOException performing flipjava.io.IOException: write failed: EINVAL (Invalid argument)
+    // Injection Failed
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.android.calculator2/.Calculator } in package com.android.calculator2
+    //[calendar_time:2026-12-14 20:42:58.641  system_uptime:281574]
+    // Sending event #1300
+    //[calendar_time:2026-12-14 20:42:58.714  system_uptime:281648]
+    // Sending event #1300
+:Sending Touch (ACTION_DOWN): 0:(859.0,1280.0)
+:Sending Touch (ACTION_UP): 0:(823.2567,1275.7454)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,3.0)
+:Sending Touch (ACTION_DOWN): 0:(640.0,2211.0)
+:Sending Touch (ACTION_UP): 0:(639.9126,2221.7578)
+:Sending Touch (ACTION_DOWN): 0:(1045.0,322.0)
+:Sending Touch (ACTION_UP): 0:(1041.4049,311.52402)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,1.0)
+    // Allowing start of Intent { cmp=io.github.bezeza.kilonova/com.supernova.launcher.SettingsLauncherAlias } in package io.github.bezeza.kilonova
+:Sending Touch (ACTION_DOWN): 0:(1062.0,1889.0)
+:Sending Touch (ACTION_UP): 0:(1075.933,1893.3772)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,4.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-1.0)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-2.0)
+:Sending Touch (ACTION_DOWN): 0:(257.0,1448.0)
+:Sending Touch (ACTION_UP): 0:(269.12756,1438.6611)
+:Sending Touch (ACTION_DOWN): 0:(397.0,1738.0)
+:Sending Touch (ACTION_UP): 0:(408.75073,1765.2054)
+:Sending Touch (ACTION_DOWN): 0:(904.0,1995.0)
+:Sending Touch (ACTION_UP): 0:(913.37616,1987.0276)
+:Sending Touch (ACTION_DOWN): 0:(836.0,1920.0)
+:Sending Touch (ACTION_UP): 0:(927.70276,1906.096)
+    //[calendar_time:2026-12-14 20:43:00.841  system_uptime:283774]
+    // Sending event #1400
+:Sending Touch (ACTION_DOWN): 0:(499.0,1449.0)
+:Sending Touch (ACTION_UP): 0:(560.2115,1427.1201)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,-2.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(136.0,219.0)
+:Sending Touch (ACTION_UP): 0:(139.69681,249.44167)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Touch (ACTION_DOWN): 0:(986.0,838.0)
+:Sending Touch (ACTION_UP): 0:(1031.4395,885.20856)
+:Sending Touch (ACTION_DOWN): 0:(202.0,1944.0)
+:Sending Touch (ACTION_UP): 0:(197.76404,1945.1431)
+:Sending Touch (ACTION_DOWN): 0:(399.0,2028.0)
+:Sending Touch (ACTION_UP): 0:(396.0142,2027.6863)
+:Sending Touch (ACTION_DOWN): 0:(665.0,327.0)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.dialer/.extensions.GoogleDialtactsActivity } in package com.google.android.dialer
+:Sending Touch (ACTION_UP): 0:(685.05096,438.1387)
+:Sending Touch (ACTION_DOWN): 0:(277.0,1946.0)
+:Sending Touch (ACTION_UP): 0:(286.41476,1911.0785)
+    //[calendar_time:2026-12-14 20:43:02.899  system_uptime:285832]
+    // Sending event #1500
+    //[calendar_time:2026-12-14 20:43:02.973  system_uptime:285907]
+    // Sending event #1500
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-5.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(952.0,925.0)
+:Sending Touch (ACTION_UP): 0:(896.6174,888.4534)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.android.camera2/com.android.camera.CameraLauncher } in package com.android.camera2
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,3.0)
+:Sending Touch (ACTION_DOWN): 0:(122.0,1113.0)
+:Sending Touch (ACTION_UP): 0:(122.63749,1111.6923)
+:Sending Touch (ACTION_DOWN): 0:(510.0,1074.0)
+:Sending Touch (ACTION_UP): 0:(507.46924,1062.155)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-1.0)
+    // Rejecting start of Intent { act=android.speech.action.WEB_SEARCH cmp=com.google.android.googlequicksearchbox/.SearchActivity } in package com.google.android.googlequicksearchbox
+:Sending Touch (ACTION_DOWN): 0:(210.0,928.0)
+:Sending Touch (ACTION_UP): 0:(159.41273,977.0687)
+:Sending Touch (ACTION_DOWN): 0:(92.0,1326.0)
+:Sending Touch (ACTION_UP): 0:(95.41102,1330.2006)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,0.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+    //[calendar_time:2026-12-14 20:43:05.593  system_uptime:288526]
+    // Sending event #1600
+    //[calendar_time:2026-12-14 20:43:05.663  system_uptime:288597]
+    // Sending event #1600
+:Sending Touch (ACTION_DOWN): 0:(496.0,118.0)
+:Sending Touch (ACTION_UP): 0:(495.17014,120.44049)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Touch (ACTION_DOWN): 0:(193.0,1483.0)
+:Sending Touch (ACTION_UP): 0:(183.35559,1497.2483)
+:Sending Touch (ACTION_DOWN): 0:(871.0,1106.0)
+:Sending Touch (ACTION_UP): 0:(871.7308,1117.2039)
+:Sending Touch (ACTION_DOWN): 0:(404.0,1328.0)
+:Sending Touch (ACTION_UP): 0:(400.9756,1357.6448)
+:Sending Touch (ACTION_DOWN): 0:(211.0,1759.0)
+:Sending Touch (ACTION_UP): 0:(201.02031,1770.1936)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.android.camera2/com.android.camera.CameraLauncher } in package com.android.camera2
+:Sending Touch (ACTION_DOWN): 0:(419.0,888.0)
+:Sending Touch (ACTION_UP): 0:(418.69818,900.24603)
+:Sending Touch (ACTION_DOWN): 0:(1055.0,1761.0)
+:Sending Touch (ACTION_UP): 0:(1080.0,1755.7832)
+:Sending Touch (ACTION_DOWN): 0:(748.0,1281.0)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.android.chrome/com.google.android.apps.chrome.Main } in package com.android.chrome
+:Sending Touch (ACTION_UP): 0:(744.98444,1282.2432)
+:Sending Touch (ACTION_DOWN): 0:(743.0,411.0)
+:Sending Touch (ACTION_UP): 0:(733.76135,403.22266)
+:Sending Touch (ACTION_DOWN): 0:(355.0,1068.0)
+:Sending Touch (ACTION_UP): 0:(358.40347,1067.4031)
+:Sending Touch (ACTION_DOWN): 0:(572.0,538.0)
+:Sending Touch (ACTION_UP): 0:(559.46185,537.0909)
+:Sending Touch (ACTION_DOWN): 0:(732.0,921.0)
+:Sending Touch (ACTION_UP): 0:(734.6761,917.2439)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+    // Rejecting start of Intent { act=android.intent.action.CALL_BUTTON cmp=com.google.android.dialer/com.google.android.apps.dialer.extensions.GoogleDialtactsActivity } in package com.google.android.dialer
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-1.0)
+:Sending Touch (ACTION_DOWN): 0:(538.0,256.0)
+:Sending Touch (ACTION_UP): 0:(524.98773,250.33908)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-5.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(485.0,361.0)
+:Sending Touch (ACTION_UP): 0:(487.22888,356.62393)
+    //[calendar_time:2026-12-14 20:43:09.007  system_uptime:291940]
+    // Sending event #1700
+    //[calendar_time:2026-12-14 20:43:09.078  system_uptime:292011]
+    // Sending event #1700
+:Sending Touch (ACTION_DOWN): 0:(1060.0,443.0)
+:Sending Touch (ACTION_UP): 0:(1067.0016,418.38284)
+:Sending Touch (ACTION_DOWN): 0:(138.0,1326.0)
+:Sending Touch (ACTION_UP): 0:(146.83298,1332.1437)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.deskclock/com.android.deskclock.DeskClock } in package com.google.android.deskclock
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Touch (ACTION_DOWN): 0:(377.0,86.0)
+:Sending Touch (ACTION_UP): 0:(399.5181,84.24066)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,1.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-1.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(218.0,956.0)
+:Sending Touch (ACTION_UP): 0:(216.75403,946.40216)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(575.0,1648.0)
+:Sending Touch (ACTION_UP): 0:(577.0172,1659.1927)
+    // Rejecting start of Intent { act=android.intent.action.CALL_BUTTON cmp=com.google.android.dialer/com.google.android.apps.dialer.extensions.GoogleDialtactsActivity } in package com.google.android.dialer
+:Sending Trackball (ACTION_MOVE): 0:(0.0,3.0)
+:Sending Touch (ACTION_DOWN): 0:(876.0,425.0)
+:Sending Touch (ACTION_UP): 0:(782.51086,522.32764)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Trackball (ACTION_MOVE): 0:(4.0,1.0)
+    //[calendar_time:2026-12-14 20:43:11.829  system_uptime:294762]
+    // Sending event #1800
+:Sending Touch (ACTION_DOWN): 0:(380.0,639.0)
+:Sending Touch (ACTION_UP): 0:(379.9668,639.3535)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-5.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(878.0,1220.0)
+:Sending Touch (ACTION_UP): 0:(867.8295,1214.7429)
+:Sending Touch (ACTION_DOWN): 0:(929.0,1965.0)
+:Sending Touch (ACTION_UP): 0:(916.0009,1965.8524)
+:Sending Touch (ACTION_DOWN): 0:(844.0,668.0)
+:Sending Touch (ACTION_UP): 0:(800.0189,672.1545)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(103.0,1317.0)
+:Sending Touch (ACTION_UP): 0:(102.56874,1319.0239)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.googlequicksearchbox/.VoiceSearchActivity } in package com.google.android.googlequicksearchbox
+:Sending Touch (ACTION_DOWN): 0:(659.0,255.0)
+:Sending Touch (ACTION_UP): 0:(664.1175,259.85733)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(607.0,1966.0)
+:Sending Touch (ACTION_UP): 0:(613.6482,1966.9867)
+:Sending Touch (ACTION_DOWN): 0:(338.0,1279.0)
+:Sending Touch (ACTION_UP): 0:(339.0278,1270.7068)
+    //[calendar_time:2026-12-14 20:43:14.328  system_uptime:297262]
+    // Sending event #1900
+:Sending Touch (ACTION_DOWN): 0:(875.0,697.0)
+:Sending Touch (ACTION_UP): 0:(876.809,697.95374)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,0.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Touch (ACTION_DOWN): 0:(715.0,1586.0)
+:Sending Touch (ACTION_UP): 0:(662.39734,1524.8506)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(345.0,1186.0)
+:Sending Touch (ACTION_UP): 0:(356.75037,1188.0249)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.android.contacts/.activities.PeopleActivity } in package com.android.contacts
+:Sending Touch (ACTION_DOWN): 0:(338.0,1933.0)
+:Sending Touch (ACTION_UP): 0:(336.7696,1932.4891)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(208.0,534.0)
+:Sending Touch (ACTION_UP): 0:(208.73096,534.2553)
+:Sending Touch (ACTION_DOWN): 0:(583.0,1829.0)
+:Sending Touch (ACTION_UP): 0:(597.8154,1828.7206)
+:Sending Touch (ACTION_DOWN): 0:(838.0,1891.0)
+:Sending Touch (ACTION_UP): 0:(836.92377,1892.0778)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.apps.maps/com.google.android.maps.MapsActivity } in package com.google.android.apps.maps
+:Sending Touch (ACTION_DOWN): 0:(1007.0,603.0)
+:Sending Touch (ACTION_UP): 0:(989.9191,636.5726)
+:Sending Touch (ACTION_DOWN): 0:(751.0,1331.0)
+:Sending Touch (ACTION_UP): 0:(745.40955,1316.7114)
+Events injected: 2000
+:Sending rotation degree=0, persist=false
+:Dropped: keys=1 pointers=0 trackballs=0 flips=5 rotations=0
+## Network stats: elapsed time=62230ms (0ms mobile, 0ms wifi, 62230ms not connected)
+// Monkey finished

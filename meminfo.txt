@@ -1,0 +1,49 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 510871 Realtime: 510871
+
+** MEMINFO in pid 5477 [io.github.bezeza.kilonova] **
+                   Pss  Private  Private  SwapPss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------
+  Native Heap    49333    49248        0        0   106496    50614    55881
+  Dalvik Heap     9213     9156        0        0     9779     4890     4889
+ Dalvik Other     5728     5728        0        0                           
+        Stack      100      100        0        0                           
+       Ashmem        5        0        0        0                           
+    Other dev      100        0      100        0                           
+     .so mmap     3024      128      304        0                           
+    .apk mmap    31355        0     7736        0                           
+    .ttf mmap      160        0       20        0                           
+    .dex mmap     2066        4      444        0                           
+    .oat mmap     1394        0        4        0                           
+    .art mmap     2383     1760        4        0                           
+   Other mmap      332        4        4        0                           
+      Unknown     1412     1368        0        0                           
+        TOTAL   106605    67496     8616        0   116275    55504    60770
+ 
+ App Summary
+                       Pss(KB)
+                        ------
+           Java Heap:    10920
+         Native Heap:    49248
+                Code:     8640
+               Stack:      100
+            Graphics:        0
+       Private Other:     7204
+              System:    30493
+ 
+               TOTAL:   106605       TOTAL SWAP PSS:        0
+ 
+ Objects
+               Views:      397         ViewRootImpl:        3
+         AppContexts:        9           Activities:        4
+              Assets:       22        AssetManagers:        0
+       Local Binders:       36        Proxy Binders:       43
+       Parcel memory:       50         Parcel count:       93
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 

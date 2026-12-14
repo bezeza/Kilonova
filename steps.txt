@@ -1,0 +1,95 @@
+20:38:47 sdk 28
+20:38:47 install 1.5
+20:39:05 monkey old-1.5 seed 15
+Events injected: 800
+20:39:30 update to new
+Performing Streamed Install
+Success
+20:39:40 fresh start
+20:39:55 monkey phone-light seed 101
+Events injected: 2500
+20:41:12 monkey phone-dark seed 102
+Events injected: 2000
+20:42:16 monkey old-eyes seed 103
+Events injected: 2000
+20:43:28 monkey small seed 104
+Events injected: 2000
+20:44:31 monkey tablet-land seed 105
+Events injected: 2000
+20:45:52 monkey dont-keep-activities seed 200
+Events injected: 1500
+20:46:34 process death in Settings
+20:46:40 note: still running after am kill
+20:46:44 low memory
+20:46:48 tour
+20:46:51 tour uk-light
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+20:48:40 tour ru-dark
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+20:50:42 tour en-old-eyes
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+20:52:43 tour uk-small
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+20:54:39 tour uk-tablet-land
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+20:56:51 tour pseudo-rtl
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+20:58:59 tour power-uk
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+21:00:47 tour power-small-dark
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+21:02:15 tour power-tablet-land
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+21:03:56 instrumented suite
+	at android.app.UiAutomation.grantRuntimePermission(UiAutomation.java:906)
+	at com.supernova.launcher.fork.NotificationStackTest.ongoingOnesAreLeftOutAndClearingTheRestPutsTheBadgeOut(NotificationStackTest.kt:38)
+	... 33 trimmed
+Caused by: java.lang.IllegalArgumentException: Unknown permission: android.permission.POST_NOTIFICATIONS
+	at android.os.Parcel.createException(Parcel.java:1954)
+	at android.os.Parcel.readException(Parcel.java:1918)
+	at android.os.Parcel.readException(Parcel.java:1868)
+	at android.app.IUiAutomationConnection$Stub$Proxy.grantRuntimePermission(IUiAutomationConnection.java:465)
+	at android.app.UiAutomation.grantRuntimePermissionAsUser(UiAutomation.java:938)
+	... 36 more
+
+FAILURES!!!
+Tests run: 35,  Failures: 4
+
+
+21:04:45 done

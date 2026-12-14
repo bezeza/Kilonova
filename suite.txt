@@ -1,0 +1,117 @@
+
+com.supernova.launcher.BackupFilesTest:......
+com.supernova.launcher.IconSizeTableTest:......
+com.supernova.launcher.ImportBudgetTest:..
+com.supernova.launcher.LauncherSystemTest:.
+Error in widgetConfigurationResultSurvivesLauncherRecreation(com.supernova.launcher.LauncherSystemTest):
+java.lang.IllegalStateException: widget setup did not open
+	at com.supernova.launcher.LauncherSystemTest$widgetConfigurationResultSurvivesLauncherRecreation$1.invokeSuspend(LauncherSystemTest.kt:102)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:98)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:54)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlockingImpl(Builders.kt:30)
+	at kotlinx.coroutines.BuildersKt.runBlockingImpl(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK(Builders.concurrent.kt:172)
+	at kotlinx.coroutines.BuildersKt.runBlockingK(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK$default(Builders.concurrent.kt:157)
+	at kotlinx.coroutines.BuildersKt.runBlockingK$default(Unknown Source:1)
+	at com.supernova.launcher.LauncherSystemTest.widgetConfigurationResultSurvivesLauncherRecreation(LauncherSystemTest.kt:88)
+
+com.supernova.launcher.LayoutEditTest:..
+Error in aScreenReaderActionMovesAnIcon(com.supernova.launcher.LayoutEditTest):
+java.lang.AssertionError: the icon doesn't offer "Move right"
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertNotNull(Assert.java:713)
+	at com.supernova.launcher.LayoutEditTest.aScreenReaderActionMovesAnIcon(LayoutEditTest.kt:180)
+.
+com.supernova.launcher.PackPlateSizeTest:.
+com.supernova.launcher.SmokeTest:....
+com.supernova.launcher.fork.BackupFolderTest:....
+com.supernova.launcher.fork.HomeBadgeTest:.
+com.supernova.launcher.fork.HomeCategoriesBadgeTest:
+Error in aBadgeOnTheCategoriesPageGoesOutWithItsNotification(com.supernova.launcher.fork.HomeCategoriesBadgeTest):
+java.lang.SecurityException: Error granting runtime permission
+	at android.app.UiAutomation.grantRuntimePermissionAsUser(UiAutomation.java:941)
+	at android.app.UiAutomation.grantRuntimePermission(UiAutomation.java:906)
+	at com.supernova.launcher.fork.HomeCategoriesBadgeTest.aCategoryOnTheHomeScreen(HomeCategoriesBadgeTest.kt:63)
+	... 34 trimmed
+Caused by: java.lang.IllegalArgumentException: Unknown permission: android.permission.POST_NOTIFICATIONS
+	at android.os.Parcel.createException(Parcel.java:1954)
+	at android.os.Parcel.readException(Parcel.java:1918)
+	at android.os.Parcel.readException(Parcel.java:1868)
+	at android.app.IUiAutomationConnection$Stub$Proxy.grantRuntimePermission(IUiAutomationConnection.java:465)
+	at android.app.UiAutomation.grantRuntimePermissionAsUser(UiAutomation.java:938)
+	... 37 more
+
+com.supernova.launcher.fork.NotificationStackTest:
+Error in ongoingOnesAreLeftOutAndClearingTheRestPutsTheBadgeOut(com.supernova.launcher.fork.NotificationStackTest):
+java.lang.SecurityException: Error granting runtime permission
+	at android.app.UiAutomation.grantRuntimePermissionAsUser(UiAutomation.java:941)
+	at android.app.UiAutomation.grantRuntimePermission(UiAutomation.java:906)
+	at com.supernova.launcher.fork.NotificationStackTest.ongoingOnesAreLeftOutAndClearingTheRestPutsTheBadgeOut(NotificationStackTest.kt:38)
+	... 33 trimmed
+Caused by: java.lang.IllegalArgumentException: Unknown permission: android.permission.POST_NOTIFICATIONS
+	at android.os.Parcel.createException(Parcel.java:1954)
+	at android.os.Parcel.readException(Parcel.java:1918)
+	at android.os.Parcel.readException(Parcel.java:1868)
+	at android.app.IUiAutomationConnection$Stub$Proxy.grantRuntimePermission(IUiAutomationConnection.java:465)
+	at android.app.UiAutomation.grantRuntimePermissionAsUser(UiAutomation.java:938)
+	... 36 more
+
+com.supernova.launcher.fork.StepperLeakTest:..
+
+Time: 44.755
+There were 4 failures:
+1) widgetConfigurationResultSurvivesLauncherRecreation(com.supernova.launcher.LauncherSystemTest)
+java.lang.IllegalStateException: widget setup did not open
+	at com.supernova.launcher.LauncherSystemTest$widgetConfigurationResultSurvivesLauncherRecreation$1.invokeSuspend(LauncherSystemTest.kt:102)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:98)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:54)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlockingImpl(Builders.kt:30)
+	at kotlinx.coroutines.BuildersKt.runBlockingImpl(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK(Builders.concurrent.kt:172)
+	at kotlinx.coroutines.BuildersKt.runBlockingK(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK$default(Builders.concurrent.kt:157)
+	at kotlinx.coroutines.BuildersKt.runBlockingK$default(Unknown Source:1)
+	at com.supernova.launcher.LauncherSystemTest.widgetConfigurationResultSurvivesLauncherRecreation(LauncherSystemTest.kt:88)
+2) aScreenReaderActionMovesAnIcon(com.supernova.launcher.LayoutEditTest)
+java.lang.AssertionError: the icon doesn't offer "Move right"
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertNotNull(Assert.java:713)
+	at com.supernova.launcher.LayoutEditTest.aScreenReaderActionMovesAnIcon(LayoutEditTest.kt:180)
+3) aBadgeOnTheCategoriesPageGoesOutWithItsNotification(com.supernova.launcher.fork.HomeCategoriesBadgeTest)
+java.lang.SecurityException: Error granting runtime permission
+	at android.app.UiAutomation.grantRuntimePermissionAsUser(UiAutomation.java:941)
+	at android.app.UiAutomation.grantRuntimePermission(UiAutomation.java:906)
+	at com.supernova.launcher.fork.HomeCategoriesBadgeTest.aCategoryOnTheHomeScreen(HomeCategoriesBadgeTest.kt:63)
+	... 34 trimmed
+Caused by: java.lang.IllegalArgumentException: Unknown permission: android.permission.POST_NOTIFICATIONS
+	at android.os.Parcel.createException(Parcel.java:1954)
+	at android.os.Parcel.readException(Parcel.java:1918)
+	at android.os.Parcel.readException(Parcel.java:1868)
+	at android.app.IUiAutomationConnection$Stub$Proxy.grantRuntimePermission(IUiAutomationConnection.java:465)
+	at android.app.UiAutomation.grantRuntimePermissionAsUser(UiAutomation.java:938)
+	... 37 more
+4) ongoingOnesAreLeftOutAndClearingTheRestPutsTheBadgeOut(com.supernova.launcher.fork.NotificationStackTest)
+java.lang.SecurityException: Error granting runtime permission
+	at android.app.UiAutomation.grantRuntimePermissionAsUser(UiAutomation.java:941)
+	at android.app.UiAutomation.grantRuntimePermission(UiAutomation.java:906)
+	at com.supernova.launcher.fork.NotificationStackTest.ongoingOnesAreLeftOutAndClearingTheRestPutsTheBadgeOut(NotificationStackTest.kt:38)
+	... 33 trimmed
+Caused by: java.lang.IllegalArgumentException: Unknown permission: android.permission.POST_NOTIFICATIONS
+	at android.os.Parcel.createException(Parcel.java:1954)
+	at android.os.Parcel.readException(Parcel.java:1918)
+	at android.os.Parcel.readException(Parcel.java:1868)
+	at android.app.IUiAutomationConnection$Stub$Proxy.grantRuntimePermission(IUiAutomationConnection.java:465)
+	at android.app.UiAutomation.grantRuntimePermissionAsUser(UiAutomation.java:938)
+	... 36 more
+
+FAILURES!!!
+Tests run: 35,  Failures: 4
+
+
