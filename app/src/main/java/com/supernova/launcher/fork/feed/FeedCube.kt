@@ -2,6 +2,7 @@ package com.supernova.launcher.fork.feed
 
 import android.graphics.Rect
 import android.view.View
+import kotlin.math.sin
 
 // The page effect "Cube" for the Feed. The categories on the right are a page of the home pager, so the effect chosen
 // for the pages turns them like a cube's faces, above the dock, which stands still; the Feed is a panel of its own and
@@ -29,6 +30,7 @@ internal class FeedCube {
             val bottom = pager.bottom + ((it.bottom - pager.bottom) * release(progress)).toInt()
             cut.set(0, 0, it.width, bottom - it.top)
             it.clipBounds = cut
+            it.alpha = 1f - GLASS * sin(Math.PI * progress).toFloat()
         }
         pager.pivotX = -pager.left.toFloat()
         pager.pivotY = pager.height / 2f
@@ -39,6 +41,7 @@ internal class FeedCube {
         if (!turned) return
         turned = false
         pane?.clipBounds = null
+        pane?.alpha = 1f
         for (view in listOfNotNull(pane, pager)) {
             view.rotationY = 0f
             view.resetPivot()
@@ -48,6 +51,9 @@ internal class FeedCube {
     companion object {
         private const val QUARTER_TURN = 90f
         private const val RELEASE_FROM = 0.85f
+
+        // How see-through the Feed gets at the middle of the turn, so it reads as glass like the category tiles.
+        private const val GLASS = 0.4f
 
         // How far the cut and the dock's stay are let go, over the last of the way in.
         private fun release(progress: Float) = ((progress - RELEASE_FROM) / (1f - RELEASE_FROM)).coerceIn(0f, 1f)
