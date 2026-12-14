@@ -62,8 +62,8 @@ internal class FeedCube {
         // How see-through the Feed gets at the middle of the turn, so it reads as glass like the category tiles.
         private const val GLASS = 0.4f
 
-        // The pager's pages keep a margin inside their edges that the Feed's plate does not, so the Feed turns this much
-        // smaller, to look as big as the page beside it, and grows back to full size as it comes to rest.
+        // The pager's pages keep a margin inside their edges that the Feed's plate does not, so the Feed turns this
+        // much smaller, to look as big as the page beside it, and grows back to full size as it comes to rest.
         private const val FIT = 0.1f
 
         // How far the cut and the dock's stay are let go, over the last of the way in.
