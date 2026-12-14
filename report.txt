@@ -1,0 +1,131 @@
+--------- beginning of main
+12-14 20:09:22.606  2984  3446 I CatAudit: display 1080x2400, part=uk
+12-14 20:09:23.176  2984  3446 I CatAudit: launchable apps (18): Chrome, Gmail, Google, Google Фото, Maps, TMoble, YT Music, YouTube, Годинник, Голосовий пошук, Диск, Календар, Камера, Контакти, Налаштування, Повідомлення, Телефон, Файли
+12-14 20:09:23.856  2984  3446 I CatAudit: planted group Музика manual=false members=[Main, ConversationListActivityGmail, SearchActivity, HomeActivity, MapsActivity, StkMain]
+12-14 20:09:23.856  2984  3446 I CatAudit: planted group Месенджери manual=false members=[MusicActivity, Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher]
+12-14 20:09:23.856  2984  3446 I CatAudit: planted group Робота manual=false members=[PeopleActivity, Settings]
+12-14 20:09:23.856  2984  3446 I CatAudit: planted group Соцмережі manual=false members=[ConversationListActivity, GoogleDialtactsActivity, LauncherActivity, Main, ConversationListActivityGmail, SearchActivity, HomeActivity, MapsActivity]
+12-14 20:09:23.857  2984  3446 I CatAudit: planted group Інструменти manual=false members=[StkMain, MusicActivity, Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher, PeopleActivity]
+12-14 20:09:23.857  2984  3446 I CatAudit: planted group Держава і зв’язок manual=false members=[Settings, ConversationListActivity, GoogleDialtactsActivity]
+12-14 20:09:23.857  2984  3446 I CatAudit: planted group Навчання і читання manual=false members=[LauncherActivity, Main, ConversationListActivityGmail, SearchActivity]
+12-14 20:09:23.857  2984  3446 I CatAudit: planted group ШІ manual=false members=[HomeActivity, MapsActivity]
+12-14 20:09:23.857  2984  3446 I CatAudit: planted group Годинники manual=false members=[StkMain, MusicActivity]
+12-14 20:09:23.857  2984  3446 I CatAudit: planted group Банки й фінанси manual=false members=[Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity]
+12-14 20:09:23.857  2984  3446 I CatAudit: planted group Нотатки manual=false members=[CameraLauncher]
+12-14 20:09:23.857  2984  3446 I CatAudit: planted options {"audit-0":{"sort":"DRAWER","size":"STRIP","large":5},"audit-1":{"sort":"DRAWER","size":"STRIP","large":5},"audit-2":{"sort":"DRAWER","size":"HALF"},"audit-4":{"sort":"DRAWER","size":"NORMAL","large":6},"audit-5":{"sort":"DRAWER","size":"SMALL"},"audit-6":{"sort":"DRAWER","size":"SMALL"},"audit-7":{"sort":"DRAWER","size":"SMALL"},"audit-8":{"sort":"DRAWER","size":"SMALL"},"audit-9":{"sort":"DRAWER","size":"STRIP","large":4}}
+12-14 20:09:23.858  2984  3446 I CatAudit: STEP layout: ok
+12-14 20:09:40.157  2984  3446 I CatAudit: shot uk-1-light-a-top
+12-14 20:09:47.610  2984  3446 I CatAudit: shot uk-1-light-b-mid
+12-14 20:09:56.950  2984  3446 I CatAudit: shot uk-1-light-c-bottom
+12-14 20:09:59.893  2984  3446 I CatAudit: STEP light: ok
+12-14 20:10:27.842  2984  3446 I CatAudit: shot uk-2-home-right
+12-14 20:10:35.609  2984  3446 I CatAudit: shot uk-2-home-left
+12-14 20:10:35.609  2984  3446 I CatAudit: STEP home-page: ok
+12-14 20:10:44.220  2984  3446 I CatAudit: STEP tile-menu: FAILED IllegalStateException: no tile Робота: Search | desc:App store | desc:Calendar | desc:Clock | desc:Contacts | desc:Drive | Інструменти | desc:Folder: Інструменти | desc:Folder: Соцмережі | Держава і зв’язок | desc:Folder: Держава і зв’язок | ШІ | desc:Folder: ШІ | Навчання і читання | desc:Folder: Навчання і читання | Годинники | desc:Folder: Годинники | desc:Voice Search | Банки й фінанси | desc:Folder: Банки й фінанси | desc:Camera | Нотатки | desc:Folder: Нотатки | ＋ New category | Other apps | Debug Settings | desc:Debug Settings | Kilonova Debug | desc:Kilonova Debug | Leaks | desc:Leaks
+12-14 20:10:44.486  2984  3446 I CatAudit: shot uk-fail-tile-menu
+12-14 20:11:18.750  2984  3446 I CatAudit: STEP picker-strip: FAILED IllegalStateException: no tile Музика: Search | desc:App store | desc:Calendar | desc:Clock | desc:Contacts | desc:Drive | Інструменти | desc:Folder: Інструменти | desc:Folder: Соцмережі | Держава і зв’язок | desc:Folder: Держава і зв’язок | ШІ | desc:Folder: ШІ | Навчання і читання | desc:Folder: Навчання і читання | Годинники | desc:Folder: Годинники | desc:Voice Search | Банки й фінанси | desc:Folder: Банки й фінанси | desc:Camera | Нотатки | desc:Folder: Нотатки | ＋ New category | Other apps | Debug Settings | desc:Debug Settings | Kilonova Debug | desc:Kilonova Debug | Leaks | desc:Leaks
+12-14 20:11:19.000  2984  3446 I CatAudit: shot uk-fail-picker-strip
+12-14 20:11:53.162  2984  3446 I CatAudit: STEP backup: FAILED IllegalStateException: no tile Соцмережі: Search | desc:App store | desc:Calendar | desc:Clock | desc:Contacts | desc:Drive | Інструменти | desc:Folder: Інструменти | desc:Folder: Соцмережі | Держава і зв’язок | desc:Folder: Держава і зв’язок | ШІ | desc:Folder: ШІ | Навчання і читання | desc:Folder: Навчання і читання | Годинники | desc:Folder: Годинники | desc:Voice Search | Банки й фінанси | desc:Folder: Банки й фінанси | desc:Camera | Нотатки | desc:Folder: Нотатки | ＋ New category | Other apps | Debug Settings | desc:Debug Settings | Kilonova Debug | desc:Kilonova Debug | Leaks | desc:Leaks
+12-14 20:11:53.426  2984  3446 I CatAudit: shot uk-fail-backup
+12-14 20:12:23.828  2984  3446 I CatAudit: shot uk-6-dark-a-top
+12-14 20:12:29.401  2984  3446 I CatAudit: shot uk-6-dark-b-mid
+12-14 20:12:35.968  2984  3446 I CatAudit: shot uk-6-dark-c-bottom
+12-14 20:12:38.680  2984  3446 I CatAudit: STEP dark: ok
+12-14 20:13:09.539  2984  3446 I CatAudit: shot uk-7-font130-a-top
+12-14 20:13:14.971  2984  3446 I CatAudit: shot uk-7-font130-b-mid
+12-14 20:13:21.438  2984  3446 I CatAudit: shot uk-7-font130-c-bottom
+12-14 20:13:26.152  2984  3446 I CatAudit: STEP font: ok
+12-14 20:13:56.557  2984  3446 I CatAudit: shot uk-8-small-a-top
+12-14 20:14:01.115  2984  3446 I CatAudit: shot uk-8-small-b-mid
+12-14 20:14:06.286  2984  3446 I CatAudit: shot uk-8-small-c-bottom
+12-14 20:14:11.191  2984  3446 I CatAudit: STEP small: ok
+12-14 20:14:42.525  2984  3446 I CatAudit: shot uk-9-wide-a-top
+12-14 20:14:48.140  2984  3446 I CatAudit: shot uk-9-wide-b-mid
+12-14 20:14:54.789  2984  3446 I CatAudit: shot uk-9-wide-c-bottom
+12-14 20:14:59.665  2984  3446 I CatAudit: STEP wide: ok
+12-14 20:14:59.665  2984  3446 I CatAudit: display 1080x2400, part=uk
+12-14 20:14:59.665  2984  3446 I CatAudit: launchable apps (18): Chrome, Gmail, Google, Google Фото, Maps, TMoble, YT Music, YouTube, Годинник, Голосовий пошук, Диск, Календар, Камера, Контакти, Налаштування, Повідомлення, Телефон, Файли
+12-14 20:14:59.665  2984  3446 I CatAudit: planted group Музика manual=false members=[Main, ConversationListActivityGmail, SearchActivity, HomeActivity, MapsActivity, StkMain]
+12-14 20:14:59.665  2984  3446 I CatAudit: planted group Месенджери manual=false members=[MusicActivity, Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher]
+12-14 20:14:59.665  2984  3446 I CatAudit: planted group Робота manual=false members=[PeopleActivity, Settings]
+12-14 20:14:59.665  2984  3446 I CatAudit: planted group Соцмережі manual=false members=[ConversationListActivity, GoogleDialtactsActivity, LauncherActivity, Main, ConversationListActivityGmail, SearchActivity, HomeActivity, MapsActivity]
+12-14 20:14:59.665  2984  3446 I CatAudit: planted group Інструменти manual=false members=[StkMain, MusicActivity, Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher, PeopleActivity]
+12-14 20:14:59.665  2984  3446 I CatAudit: planted group Держава і зв’язок manual=false members=[Settings, ConversationListActivity, GoogleDialtactsActivity]
+12-14 20:14:59.665  2984  3446 I CatAudit: planted group Навчання і читання manual=false members=[LauncherActivity, Main, ConversationListActivityGmail, SearchActivity]
+12-14 20:14:59.665  2984  3446 I CatAudit: planted group ШІ manual=false members=[HomeActivity, MapsActivity]
+12-14 20:14:59.665  2984  3446 I CatAudit: planted group Годинники manual=false members=[StkMain, MusicActivity]
+12-14 20:14:59.665  2984  3446 I CatAudit: planted group Банки й фінанси manual=false members=[Shell$HomeActivity, DeskClock, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity]
+12-14 20:14:59.665  2984  3446 I CatAudit: planted group Нотатки manual=false members=[CameraLauncher]
+12-14 20:14:59.665  2984  3446 I CatAudit: planted options {"audit-0":{"sort":"DRAWER","size":"STRIP","large":5},"audit-1":{"sort":"DRAWER","size":"STRIP","large":5},"audit-2":{"sort":"DRAWER","size":"HALF"},"audit-4":{"sort":"DRAWER","size":"NORMAL","large":6},"audit-5":{"sort":"DRAWER","size":"SMALL"},"audit-6":{"sort":"DRAWER","size":"SMALL"},"audit-7":{"sort":"DRAWER","size":"SMALL"},"audit-8":{"sort":"DRAWER","size":"SMALL"},"audit-9":{"sort":"DRAWER","size":"STRIP","large":4}}
+12-14 20:14:59.665  2984  3446 I CatAudit: STEP layout: ok
+12-14 20:14:59.665  2984  3446 I CatAudit: shot uk-1-light-a-top
+12-14 20:14:59.665  2984  3446 I CatAudit: shot uk-1-light-b-mid
+12-14 20:14:59.665  2984  3446 I CatAudit: shot uk-1-light-c-bottom
+12-14 20:14:59.665  2984  3446 I CatAudit: STEP light: ok
+12-14 20:14:59.665  2984  3446 I CatAudit: shot uk-2-home-right
+12-14 20:14:59.665  2984  3446 I CatAudit: shot uk-2-home-left
+12-14 20:14:59.665  2984  3446 I CatAudit: STEP home-page: ok
+12-14 20:14:59.665  2984  3446 I CatAudit: STEP tile-menu: FAILED IllegalStateException: no tile Робота: Search | desc:App store | desc:Calendar | desc:Clock | desc:Contacts | desc:Drive | Інструменти | desc:Folder: Інструменти | desc:Folder: Соцмережі | Держава і зв’язок | desc:Folder: Держава і зв’язок | ШІ | desc:Folder: ШІ | Навчання і читання | desc:Folder: Навчання і читання | Годинники | desc:Folder: Годинники | desc:Voice Search | Банки й фінанси | desc:Folder: Банки й фінанси | desc:Camera | Нотатки | desc:Folder: Нотатки | ＋ New category | Other apps | Debug Settings | desc:Debug Settings | Kilonova Debug | desc:Kilonova Debug | Leaks | desc:Leaks
+12-14 20:14:59.665  2984  3446 I CatAudit: shot uk-fail-tile-menu
+12-14 20:14:59.665  2984  3446 I CatAudit: STEP picker-strip: FAILED IllegalStateException: no tile Музика: Search | desc:App store | desc:Calendar | desc:Clock | desc:Contacts | desc:Drive | Інструменти | desc:Folder: Інструменти | desc:Folder: Соцмережі | Держава і зв’язок | desc:Folder: Держава і зв’язок | ШІ | desc:Folder: ШІ | Навчання і читання | desc:Folder: Навчання і читання | Годинники | desc:Folder: Годинники | desc:Voice Search | Банки й фінанси | desc:Folder: Банки й фінанси | desc:Camera | Нотатки | desc:Folder: Нотатки | ＋ New category | Other apps | Debug Settings | desc:Debug Settings | Kilonova Debug | desc:Kilonova Debug | Leaks | desc:Leaks
+12-14 20:14:59.665  2984  3446 I CatAudit: shot uk-fail-picker-strip
+12-14 20:14:59.665  2984  3446 I CatAudit: STEP backup: FAILED IllegalStateException: no tile Соцмережі: Search | desc:App store | desc:Calendar | desc:Clock | desc:Contacts | desc:Drive | Інструменти | desc:Folder: Інструменти | desc:Folder: Соцмережі | Держава і зв’язок | desc:Folder: Держава і зв’язок | ШІ | desc:Folder: ШІ | Навчання і читання | desc:Folder: Навчання і читання | Годинники | desc:Folder: Годинники | desc:Voice Search | Банки й фінанси | desc:Folder: Банки й фінанси | desc:Camera | Нотатки | desc:Folder: Нотатки | ＋ New category | Other apps | Debug Settings | desc:Debug Settings | Kilonova Debug | desc:Kilonova Debug | Leaks | desc:Leaks
+12-14 20:14:59.665  2984  3446 I CatAudit: shot uk-fail-backup
+12-14 20:14:59.665  2984  3446 I CatAudit: shot uk-6-dark-a-top
+12-14 20:14:59.665  2984  3446 I CatAudit: shot uk-6-dark-b-mid
+12-14 20:14:59.665  2984  3446 I CatAudit: shot uk-6-dark-c-bottom
+12-14 20:14:59.665  2984  3446 I CatAudit: STEP dark: ok
+12-14 20:14:59.665  2984  3446 I CatAudit: shot uk-7-font130-a-top
+12-14 20:14:59.665  2984  3446 I CatAudit: shot uk-7-font130-b-mid
+12-14 20:14:59.665  2984  3446 I CatAudit: shot uk-7-font130-c-bottom
+12-14 20:14:59.665  2984  3446 I CatAudit: STEP font: ok
+12-14 20:14:59.665  2984  3446 I CatAudit: shot uk-8-small-a-top
+12-14 20:14:59.665  2984  3446 I CatAudit: shot uk-8-small-b-mid
+12-14 20:14:59.665  2984  3446 I CatAudit: shot uk-8-small-c-bottom
+12-14 20:14:59.665  2984  3446 I CatAudit: STEP small: ok
+12-14 20:14:59.665  2984  3446 I CatAudit: shot uk-9-wide-a-top
+12-14 20:14:59.665  2984  3446 I CatAudit: shot uk-9-wide-b-mid
+12-14 20:14:59.665  2984  3446 I CatAudit: shot uk-9-wide-c-bottom
+12-14 20:14:59.665  2984  3446 I CatAudit: STEP wide: ok
+12-14 20:15:01.524  7087  7108 I CatAudit: display 1080x2400, part=ru
+12-14 20:15:01.656  7087  7108 I CatAudit: launchable apps (18): Chrome, Gmail, Google, Maps, TMoble, YT Music, YouTube, Голосовой поиск, Диск, Календарь, Камера, Контакты, Настройки, Сообщения, Телефон, Файлы, Фото, Часы
+12-14 20:15:01.705  7087  7108 I CatAudit: planted group Музика manual=false members=[Main, ConversationListActivityGmail, SearchActivity, MapsActivity, StkMain, MusicActivity]
+12-14 20:15:01.705  7087  7108 I CatAudit: planted group Месенджери manual=false members=[Shell$HomeActivity, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher, PeopleActivity, Settings]
+12-14 20:15:01.705  7087  7108 I CatAudit: planted group Робота manual=false members=[ConversationListActivity, GoogleDialtactsActivity]
+12-14 20:15:01.705  7087  7108 I CatAudit: planted group Соцмережі manual=false members=[LauncherActivity, HomeActivity, DeskClock, Main, ConversationListActivityGmail, SearchActivity, MapsActivity, StkMain]
+12-14 20:15:01.705  7087  7108 I CatAudit: planted group Інструменти manual=false members=[MusicActivity, Shell$HomeActivity, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher, PeopleActivity, Settings, ConversationListActivity]
+12-14 20:15:01.705  7087  7108 I CatAudit: planted group Держава і зв’язок manual=false members=[GoogleDialtactsActivity, LauncherActivity, HomeActivity]
+12-14 20:15:01.705  7087  7108 I CatAudit: planted group Навчання і читання manual=false members=[DeskClock, Main, ConversationListActivityGmail, SearchActivity]
+12-14 20:15:01.706  7087  7108 I CatAudit: planted group ШІ manual=false members=[MapsActivity, StkMain]
+12-14 20:15:01.706  7087  7108 I CatAudit: planted group Годинники manual=false members=[MusicActivity, Shell$HomeActivity]
+12-14 20:15:01.706  7087  7108 I CatAudit: planted group Банки й фінанси manual=false members=[VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher, PeopleActivity]
+12-14 20:15:01.706  7087  7108 I CatAudit: planted group Нотатки manual=false members=[Settings]
+12-14 20:15:01.706  7087  7108 I CatAudit: planted options {"audit-0":{"sort":"DRAWER","size":"STRIP","large":5},"audit-1":{"sort":"DRAWER","size":"STRIP","large":5},"audit-2":{"sort":"DRAWER","size":"HALF"},"audit-4":{"sort":"DRAWER","size":"NORMAL","large":6},"audit-5":{"sort":"DRAWER","size":"SMALL"},"audit-6":{"sort":"DRAWER","size":"SMALL"},"audit-7":{"sort":"DRAWER","size":"SMALL"},"audit-8":{"sort":"DRAWER","size":"SMALL"},"audit-9":{"sort":"DRAWER","size":"STRIP","large":4}}
+12-14 20:15:01.706  7087  7108 I CatAudit: STEP layout: ok
+12-14 20:15:12.979  7087  7108 I CatAudit: shot ru-ru-a-top
+12-14 20:15:18.450  7087  7108 I CatAudit: shot ru-ru-b-mid
+12-14 20:15:24.938  7087  7108 I CatAudit: shot ru-ru-c-bottom
+12-14 20:15:27.691  7087  7108 I CatAudit: STEP ru-drawer: ok
+12-14 20:16:00.795  7087  7108 I CatAudit: STEP ru-picker: FAILED IllegalStateException: no tile Музика: Поиск | desc:Магазин приложений | desc:Голосовой поиск | desc:Календарь | desc:Камера | desc:Контакты | Інструменти | desc:Папка: Інструменти | desc:Папка: Соцмережі | Держава і зв’язок | desc:Папка: Держава і зв’язок | ШІ | desc:Папка: ШІ | Навчання і читання | desc:Папка: Навчання і читання | Годинники | desc:Папка: Годинники | desc:Диск | Банки й фінанси | desc:Папка: Банки й фінанси | desc:Настройки | Нотатки | desc:Папка: Нотатки | ＋ Новая категория | Другие приложения | Настройки Kilonova | desc:Настройки Kilonova | Kilonova Debug | desc:Kilonova Debug | Leaks | desc:Leaks
+12-14 20:16:01.058  7087  7108 I CatAudit: shot ru-fail-ru-picker
+12-14 20:16:02.723  7087  7108 I CatAudit: display 1080x2400, part=ru
+12-14 20:16:02.723  7087  7108 I CatAudit: launchable apps (18): Chrome, Gmail, Google, Maps, TMoble, YT Music, YouTube, Голосовой поиск, Диск, Календарь, Камера, Контакты, Настройки, Сообщения, Телефон, Файлы, Фото, Часы
+12-14 20:16:02.723  7087  7108 I CatAudit: planted group Музика manual=false members=[Main, ConversationListActivityGmail, SearchActivity, MapsActivity, StkMain, MusicActivity]
+12-14 20:16:02.723  7087  7108 I CatAudit: planted group Месенджери manual=false members=[Shell$HomeActivity, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher, PeopleActivity, Settings]
+12-14 20:16:02.723  7087  7108 I CatAudit: planted group Робота manual=false members=[ConversationListActivity, GoogleDialtactsActivity]
+12-14 20:16:02.723  7087  7108 I CatAudit: planted group Соцмережі manual=false members=[LauncherActivity, HomeActivity, DeskClock, Main, ConversationListActivityGmail, SearchActivity, MapsActivity, StkMain]
+12-14 20:16:02.723  7087  7108 I CatAudit: planted group Інструменти manual=false members=[MusicActivity, Shell$HomeActivity, VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher, PeopleActivity, Settings, ConversationListActivity]
+12-14 20:16:02.723  7087  7108 I CatAudit: planted group Держава і зв’язок manual=false members=[GoogleDialtactsActivity, LauncherActivity, HomeActivity]
+12-14 20:16:02.723  7087  7108 I CatAudit: planted group Навчання і читання manual=false members=[DeskClock, Main, ConversationListActivityGmail, SearchActivity]
+12-14 20:16:02.723  7087  7108 I CatAudit: planted group ШІ manual=false members=[MapsActivity, StkMain]
+12-14 20:16:02.723  7087  7108 I CatAudit: planted group Годинники manual=false members=[MusicActivity, Shell$HomeActivity]
+12-14 20:16:02.723  7087  7108 I CatAudit: planted group Банки й фінанси manual=false members=[VoiceSearchActivity, NewMainProxyActivity, AllInOneActivity, CameraLauncher, PeopleActivity]
+12-14 20:16:02.723  7087  7108 I CatAudit: planted group Нотатки manual=false members=[Settings]
+12-14 20:16:02.723  7087  7108 I CatAudit: planted options {"audit-0":{"sort":"DRAWER","size":"STRIP","large":5},"audit-1":{"sort":"DRAWER","size":"STRIP","large":5},"audit-2":{"sort":"DRAWER","size":"HALF"},"audit-4":{"sort":"DRAWER","size":"NORMAL","large":6},"audit-5":{"sort":"DRAWER","size":"SMALL"},"audit-6":{"sort":"DRAWER","size":"SMALL"},"audit-7":{"sort":"DRAWER","size":"SMALL"},"audit-8":{"sort":"DRAWER","size":"SMALL"},"audit-9":{"sort":"DRAWER","size":"STRIP","large":4}}
+12-14 20:16:02.723  7087  7108 I CatAudit: STEP layout: ok
+12-14 20:16:02.723  7087  7108 I CatAudit: shot ru-ru-a-top
+12-14 20:16:02.723  7087  7108 I CatAudit: shot ru-ru-b-mid
+12-14 20:16:02.723  7087  7108 I CatAudit: shot ru-ru-c-bottom
+12-14 20:16:02.723  7087  7108 I CatAudit: STEP ru-drawer: ok
+12-14 20:16:02.723  7087  7108 I CatAudit: STEP ru-picker: FAILED IllegalStateException: no tile Музика: Поиск | desc:Магазин приложений | desc:Голосовой поиск | desc:Календарь | desc:Камера | desc:Контакты | Інструменти | desc:Папка: Інструменти | desc:Папка: Соцмережі | Держава і зв’язок | desc:Папка: Держава і зв’язок | ШІ | desc:Папка: ШІ | Навчання і читання | desc:Папка: Навчання і читання | Годинники | desc:Папка: Годинники | desc:Диск | Банки й фінанси | desc:Папка: Банки й фінанси | desc:Настройки | Нотатки | desc:Папка: Нотатки | ＋ Новая категория | Другие приложения | Настройки Kilonova | desc:Настройки Kilonova | Kilonova Debug | desc:Kilonova Debug | Leaks | desc:Leaks
+12-14 20:16:02.723  7087  7108 I CatAudit: shot ru-fail-ru-picker
