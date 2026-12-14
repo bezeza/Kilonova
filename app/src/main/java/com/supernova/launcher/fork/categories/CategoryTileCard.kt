@@ -64,7 +64,8 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         )
     }
 
-    // A row with room to spare shows this in its last place: a tap on it opens the category, as "+N" does on a full one.
+    // A row with room to spare shows this in its last place: a tap on it opens the category, as "+N" does on a
+    // full one.
     private val openButton = ImageView(context).apply {
         setImageResource(R.drawable.ic_fork_open_category)
         scaleType = ImageView.ScaleType.FIT_CENTER
