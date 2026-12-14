@@ -1,0 +1,41 @@
+# Temporary, on the ci/apk-236 branch only: a minified release APK of PR 236 with its own package name
+# (io.github.bezeza.kilonova.tabs), signed with the runner's debug key. Not for main.
+name: Test APK (PR 236)
+
+on:
+  push:
+    branches: [ci/apk-236]
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - name: Build
+        run: ./gradlew --no-daemon assembleRelease
+      - name: Push the APK to a throwaway branch
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir out
+          cp $(find app/build/outputs/apk/release -name '*.apk' | head -1) out/kilonova-tabs-236.apk
+          "$ANDROID_HOME"/build-tools/*/aapt2 dump badging out/kilonova-tabs-236.apk 2>/dev/null | head -3 > out/badging.txt || true
+          cd out
+          git init -q
+          git add .
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m "apk 236"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${REPO}" "HEAD:refs/heads/ci/apk-236-out"

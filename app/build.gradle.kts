@@ -62,7 +62,10 @@ android {
             isPseudoLocalesEnabled = true
         }
         release {
-            signingConfig = signingConfigs.findByName("release")
+            // Temporary (ci/apk-236): a test build of PR 236 beside the main app, signed with the debug key.
+            applicationIdSuffix = ".tabs"
+            versionNameSuffix = "-pr236"
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
