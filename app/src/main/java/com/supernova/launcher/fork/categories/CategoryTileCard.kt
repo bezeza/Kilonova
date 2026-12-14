@@ -130,12 +130,15 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         empty.text = text ?: context.getString(R.string.fork_empty_category)
     }
 
-    fun setColors(card: Int, text: Int) {
+    // [onWallpaper]: the card lies on the wallpaper, so its own text gets a shadow to read over a light one.
+    fun setColors(card: Int, text: Int, onWallpaper: Boolean = false) {
         shape.setColor(card)
         edgeColor(text)
-        empty.setTextColor(text)
-        name.setTextColor(text)
-        more.setTextColor(text)
+        val shadow = if (onWallpaper) resources.displayMetrics.density * SHADOW_DP else 0f
+        listOf(empty, name, more).forEach {
+            it.setTextColor(text)
+            it.setShadowLayer(shadow, 0f, 0f, CategoryTint.shadowColor(text))
+        }
         moreShape.setColor((text and RGB_MASK) or (MORE_ALPHA shl ALPHA_SHIFT))
         openButton.imageTintList = android.content.res.ColorStateList.valueOf(text)
     }
@@ -284,6 +287,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
 
     companion object {
         private const val CORNER_DP = 24f
+        private const val SHADOW_DP = 2f
         private const val ICON_FILL = 0.8f
         private const val EMPTY_SP = 11f
         private const val NAME_SP = 10f
