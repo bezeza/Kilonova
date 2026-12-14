@@ -34,7 +34,7 @@ internal sealed class CategoryRow(val key: String, val content: String) {
         entry.group.name + "|" + options.size + options.large + "@" + options.col + "," + options.row + "|" +
             entry.note + "|" + entry.apps.joinToString(",") { appKey(it) }
     ) {
-        val slots = TileSlots.of(options)
+        val slots = TileSlots.of(options, entry.apps.size)
         val layout = CategoryLayout.tile(entry.apps, slots)
     }
 

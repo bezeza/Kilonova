@@ -24,10 +24,13 @@ internal object TileSlots {
     private const val BIG_CORNER = 0.75f
     private const val EIGHTH = 0.125f
     private const val TALL_CORNER_X = 0.25f
+    private const val FEW_MAX = 2
+    private const val FEW_ONE = 0.66f
 
-    // The layout a tile of these options has.
-    fun of(options: CategoryOptions): List<Slot> = when (options.size) {
-        CategorySize.SMALL -> small()
+    // The layout a tile of these options has. A small tile of [apps] one or two apps shows them as large icons
+    // under its name (see [smallFew]); the count makes no other size change.
+    fun of(options: CategoryOptions, apps: Int = Int.MAX_VALUE): List<Slot> = when (options.size) {
+        CategorySize.SMALL -> if (apps in 1..FEW_MAX) smallFew(apps) else small()
         CategorySize.NORMAL -> normal(CategoryOptions.normalLayout(options.large))
         CategorySize.WIDE -> double()
         CategorySize.STRIP -> strip(CategoryOptions.stripCount(options.large))
@@ -115,8 +118,21 @@ internal object TileSlots {
         }
     }
 
-    // The share of the card's height the icons leave free along its top, for the name inside the card.
-    fun nameShare(slots: List<Slot>): Float = slots.minOfOrNull { it.y } ?: 0f
+    // A small tile of one or two apps: under its name, one large icon in the middle, or two side by side, each a
+    // half of the card. Large, so a tap launches the app, as on any other tile; a tap beside them opens the category.
+    fun smallFew(apps: Int): List<Slot> {
+        val room = 1f - SMALL_NAME
+        return if (apps == 1) {
+            listOf(Slot(0f, SMALL_NAME + (room - FEW_ONE) / 2f, FEW_ONE, true))
+        } else {
+            val y = SMALL_NAME + (room - HALF) / 2f
+            listOf(Slot(0f, y, HALF, true), Slot(HALF, y, HALF, true))
+        }
+    }
+
+    // The share of the card's height the icons leave free along its top, for the name inside the card: no more than
+    // a small tile's strip, as the large icons of a small tile of one or two apps stand a little lower.
+    fun nameShare(slots: List<Slot>): Float = minOf(slots.minOfOrNull { it.y } ?: 0f, SMALL_NAME)
 
     fun largeCount(slots: List<Slot>): Int = slots.count { it.large }
 
