@@ -99,7 +99,9 @@ class LauncherSystemTest {
             assertShown(launchHome(context, device, WAIT_MS)) // Fork
             val original = resumedLauncher()
             instrumentation.runOnMainSync { original.widgets.bind(info, WidgetController.Target.SearchBar) }
-            val done = checkNotNull(device.wait(Until.findObject(finish), WAIT_MS)) { "widget setup did not open" }
+            val done = checkNotNull(device.wait(Until.findObject(finish), WAIT_MS)) {
+                "widget setup did not open: ${describeScreen(device)}" // Fork: what was there instead
+            }
             instrumentation.runOnMainSync { original.recreate() }
             done.click()
             assertShown(device.wait(Until.hasObject(workspace), WAIT_MS))
