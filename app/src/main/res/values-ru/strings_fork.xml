@@ -181,4 +181,6 @@
     <string name="fork_popup_notification_card_position">Положение карточки уведомлений</string>
     <string name="fork_popup_notification_card_top">Сверху</string>
     <string name="fork_popup_notification_card_bottom">Снизу</string>
+    <string name="fork_feed_desk_slides">Стол едет вместе с лентой</string>
+    <string name="fork_feed_desk_slides_summary">Как страница главного экрана. Выключено: лента выезжает поверх стола, а он тускнеет</string>
 </resources>

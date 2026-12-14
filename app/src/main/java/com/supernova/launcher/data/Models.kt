@@ -633,6 +633,7 @@ data class LauncherPrefs(
     // default because they are permission-gated. The page itself starts on.
     val feedEnabled: Boolean = true,
     val feedEdgeSwipe: Boolean = true,
+    val feedDeskSlides: Boolean = true, // Fork: the desktop slides away with the page, or fades under it
     val feedShowSearch: Boolean = true,
     // The wallpaper's blur behind the feed page, as drawerBgBlur is the
     // drawer's; 0 is off, the default.

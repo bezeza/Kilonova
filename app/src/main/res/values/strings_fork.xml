@@ -184,4 +184,6 @@
     <string name="fork_popup_notification_card_position">Notification card position</string>
     <string name="fork_popup_notification_card_top">Top</string>
     <string name="fork_popup_notification_card_bottom">Bottom</string>
+    <string name="fork_feed_desk_slides">Desktop moves with the Feed</string>
+    <string name="fork_feed_desk_slides_summary">Like a page of the home screen. Off: the Feed slides over the desktop, which fades</string>
 </resources>

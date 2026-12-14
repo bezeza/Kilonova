@@ -386,6 +386,7 @@ object Pref {
     val homeOrientation = text("home_orientation")
     val feedEnabled = bool("feed_enabled")
     val feedEdgeSwipe = bool("feed_edge_swipe")
+    val feedDeskSlides = bool("feed_desk_slides") // Fork
     val feedShowSearch = bool("feed_show_search")
     val feedBgBlur = int("feed_bg_blur", 0..BG_BLUR_MAX)
     val feedShadeColor = text("feed_shade_color")
