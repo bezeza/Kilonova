@@ -1,0 +1,88 @@
+# Temporary, on the ci/drawer-tabs-shots branch only: DrawerTabsHeightShots with the fix ("after") and on
+# main's code ("before"). Not for main.
+name: Drawer tabs height shots
+
+on:
+  push:
+    branches: [ci/drawer-tabs-shots]
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: after
+          - variant: before
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Use main's code for the "before" pictures
+        if: matrix.variant == 'before'
+        run: |
+          git checkout origin/main -- app/src/main app/src/test
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Build the APKs
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Pictures on a phone-sized emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            mkdir -p shots
+            find app/build/outputs/apk -name '*.apk' | tee shots/apks.txt
+            adb install -r -t $(find app/build/outputs/apk/debug -name '*.apk' | head -1)
+            adb install -r -t $(find app/build/outputs/apk/androidTest -name '*.apk' | head -1)
+            adb shell cmd locale set-app-locales io.github.bezeza.kilonova.debug --locales uk-UA || true
+            adb shell settings put global hide_error_dialogs 1
+            adb shell pm list instrumentation | tee shots/instrumentation.txt
+            adb logcat -c || true
+            adb shell am instrument -w -e supernovaDisposable true -e shotTag uk -e class com.supernova.launcher.fork.DrawerTabsHeightShots $(adb shell pm list instrumentation | grep kilonova | head -1 | sed 's/instrumentation://; s/ .*//') > shots/instrument-uk.txt 2>&1 || true
+            adb shell cmd locale set-app-locales io.github.bezeza.kilonova.debug --locales ru-RU || true
+            adb shell am instrument -w -e supernovaDisposable true -e shotTag ru -e class com.supernova.launcher.fork.DrawerTabsHeightShots $(adb shell pm list instrumentation | grep kilonova | head -1 | sed 's/instrumentation://; s/ .*//') > shots/instrument-ru.txt 2>&1 || true
+            adb pull /data/local/tmp/kilonova-shots shots/ || true
+            adb logcat -d -s TabsHeight:I > shots/report.txt || true
+            adb logcat -d -b crash > shots/crash.txt || true
+            adb exec-out screencap -p > shots/final-screen.png || true
+
+      - name: Push shots to a throwaway branch
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          mkdir -p shots && cd shots
+          git init -q
+          git add .
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m "drawer tabs $VARIANT" --allow-empty
+          git push -f "https://x-access-token:${TOKEN}@github.com/${REPO}" "HEAD:refs/heads/ci/drawer-tabs-shots-$VARIANT"
