@@ -1,0 +1,2 @@
+--------- beginning of main
+12-14 08:03:29.764  2901  3609 I CatsBadge: after post: count=1 badges on page=0

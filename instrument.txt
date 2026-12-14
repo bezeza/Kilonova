@@ -1,0 +1,21 @@
+
+com.supernova.launcher.fork.HomeCategoriesBadgeTest:
+Error in aBadgeOnTheCategoriesPageGoesOutWithItsNotification(com.supernova.launcher.fork.HomeCategoriesBadgeTest):
+java.lang.AssertionError: the category's icon took no badge
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.supernova.launcher.fork.HomeCategoriesBadgeTest.aBadgeOnTheCategoriesPageGoesOutWithItsNotification(HomeCategoriesBadgeTest.kt:107)
+
+
+Time: 28.195
+There was 1 failure:
+1) aBadgeOnTheCategoriesPageGoesOutWithItsNotification(com.supernova.launcher.fork.HomeCategoriesBadgeTest)
+java.lang.AssertionError: the category's icon took no badge
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.supernova.launcher.fork.HomeCategoriesBadgeTest.aBadgeOnTheCategoriesPageGoesOutWithItsNotification(HomeCategoriesBadgeTest.kt:107)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
