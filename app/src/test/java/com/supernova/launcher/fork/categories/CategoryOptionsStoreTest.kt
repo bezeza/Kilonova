@@ -87,7 +87,7 @@ class CategoryOptionsStoreTest {
 
     @Test
     fun aLargeCountThatIsNotThreeOneOrZeroReadsAsThree() {
-        val back = CategoryOptionsStore.decode("""{"Ігри":{"large":7,"hidden":true}}""")
+        val back = CategoryOptionsStore.decode("""{"Ігри":{"large":8,"hidden":true}}""")
         assertEquals(3, back.getValue("Ігри").large)
     }
 
