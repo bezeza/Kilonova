@@ -2,7 +2,6 @@ package com.supernova.launcher.fork.feed
 
 import android.graphics.Color
 import android.graphics.Rect
-import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
@@ -10,6 +9,7 @@ import android.graphics.Outline
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
+import androidx.core.graphics.drawable.toDrawable
 import kotlin.math.sin
 
 // The page effect "Cube" for the Feed. The categories on the right are a page of the home pager, so the effect chosen
@@ -152,7 +152,7 @@ internal class FeedCube {
                 was = view.background
                 it.setColor(Color.argb(PLATE_FILL, WHITE, WHITE, WHITE))
                 it.setStroke(density.toInt().coerceAtLeast(1), Color.argb(PLATE_RIM, WHITE, WHITE, WHITE))
-                val stack = LayerDrawable(arrayOf(was ?: ColorDrawable(Color.TRANSPARENT), it))
+                val stack = LayerDrawable(arrayOf(was ?: Color.TRANSPARENT.toDrawable(), it))
                 layers = stack
                 view.background = stack
             }
