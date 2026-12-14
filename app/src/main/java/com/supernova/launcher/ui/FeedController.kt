@@ -209,8 +209,8 @@ class FeedController(
     // ---- Desktop fade -----------------------------------------------------
     //
     // The feed page shows dimmed wallpaper, never the home screen. The
-    // pane's background is only a dim, so the desktop underneath fades out
-    // in step with how far the pane is in (0 = parked, 1 = open).
+    // pane's background is only a dim, so the desktop underneath goes out of
+    // the way in step with how far the pane is in (0 = parked, 1 = open).
 
     private val homeViews: List<View> by lazy {
         listOf(
@@ -228,8 +228,14 @@ class FeedController(
     // How far the page is in: the desktop fades out under it and the
     // wallpaper blurs.
     private fun drawShown(shown: Float) {
-        val alpha = 1f - shown.coerceIn(0f, 1f)
-        for (view in homeViews) view.alpha = alpha
+        // Fork: the desktop slides away with the page's edge, as the pager's page does for the categories on the
+        // right, instead of fading in place under it; fully in, it is out of sight.
+        val progress = shown.coerceIn(0f, 1f)
+        val slide = progress * paneWidth()
+        for (view in homeViews) {
+            view.translationX = slide
+            view.alpha = if (progress >= 1f) 0f else 1f
+        }
         wallpaperBlur?.setProgress(shown)
     }
 
