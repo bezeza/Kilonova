@@ -182,6 +182,8 @@
     <string name="fork_popup_notification_card_top">Сверху</string>
     <string name="fork_popup_notification_card_bottom">Снизу</string>
     <string name="fork_popup_notification_lines">Строк текста уведомления</string>
+    <string name="fork_popup_notification_lines_hidden">Скрыть текст</string>
+    <string name="fork_popup_notification_hidden">Уведомление</string>
     <string name="fork_popup_notification_lines_one">1 строка</string>
     <string name="fork_popup_notification_lines_two">2 строки</string>
     <string name="fork_popup_notification_lines_three">3 строки</string>
