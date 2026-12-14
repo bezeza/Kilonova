@@ -209,8 +209,8 @@ class FeedController(
     // ---- Desktop fade -----------------------------------------------------
     //
     // The feed page shows dimmed wallpaper, never the home screen. The
-    // pane's background is only a dim, so the desktop underneath fades out
-    // in step with how far the pane is in (0 = parked, 1 = open).
+    // pane's background is only a dim, so the desktop underneath goes out of
+    // the way in step with how far the pane is in (0 = parked, 1 = open).
 
     private val homeViews: List<View> by lazy {
         listOf(
@@ -220,6 +220,10 @@ class FeedController(
     }
     private var homeAnimator: android.animation.ValueAnimator? = null
 
+    // Fork: how far in the page is as last drawn (0 = parked, 1 = open). The animations start from it; the desktop's
+    // alpha no longer says, since it stays opaque while it slides.
+    private var homeShown = 0f
+
     private fun applyHomeFade(shown: Float) {
         homeAnimator?.cancel()
         drawShown(shown)
@@ -228,8 +232,17 @@ class FeedController(
     // How far the page is in: the desktop fades out under it and the
     // wallpaper blurs.
     private fun drawShown(shown: Float) {
-        val alpha = 1f - shown.coerceIn(0f, 1f)
-        for (view in homeViews) view.alpha = alpha
+        // Fork: the desktop slides away with the page's edge, as the pager's page does for the categories on the
+        // right (setting "Desktop moves with the Feed"), or, with it off, fades in place under it as upstream does.
+        val progress = shown.coerceIn(0f, 1f)
+        homeShown = progress
+        val slides = viewModel.state.value.prefs.feedDeskSlides
+        val slide = if (slides) progress * paneWidth() else 0f
+        val alpha = if (slides) (if (progress >= 1f) 0f else 1f) else 1f - progress
+        for (view in homeViews) {
+            view.translationX = slide
+            view.alpha = alpha
+        }
         wallpaperBlur?.setProgress(shown)
     }
 
@@ -239,7 +252,7 @@ class FeedController(
             applyHomeFade(shown)
             return
         }
-        val from = 1f - binding.workspacePager.alpha
+        val from = homeShown
         homeAnimator = android.animation.ValueAnimator.ofFloat(from, shown).apply {
             this.duration = duration
             this.interpolator = interpolator

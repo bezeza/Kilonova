@@ -188,4 +188,6 @@
     <string name="fork_popup_notification_lines_two">2 строки</string>
     <string name="fork_popup_notification_lines_three">3 строки</string>
     <string name="fork_popup_notification_lines_full">Весь текст (до 12 строк)</string>
+    <string name="fork_feed_desk_slides">Стол едет вместе с лентой</string>
+    <string name="fork_feed_desk_slides_summary">Как страница главного экрана. Выключено: лента выезжает поверх стола, а он тускнеет</string>
 </resources>

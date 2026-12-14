@@ -191,4 +191,6 @@
     <string name="fork_popup_notification_lines_two">2 lines</string>
     <string name="fork_popup_notification_lines_three">3 lines</string>
     <string name="fork_popup_notification_lines_full">Whole text (up to 12 lines)</string>
+    <string name="fork_feed_desk_slides">Desktop moves with the Feed</string>
+    <string name="fork_feed_desk_slides_summary">Like a page of the home screen. Off: the Feed slides over the desktop, which fades</string>
 </resources>
