@@ -12,13 +12,29 @@ internal class Orderings<T>(
 // tested with strings for apps.
 internal object CategoryOrder {
 
-    fun <T> apply(apps: List<T>, sort: CategorySort, members: List<String>, orderings: Orderings<T>): List<T> =
-        when (sort) {
+    fun <T> apply(
+        apps: List<T>,
+        sort: CategorySort,
+        members: List<String>,
+        orderings: Orderings<T>,
+        big: List<String> = emptyList()
+    ): List<T> {
+        val sorted = when (sort) {
             CategorySort.DRAWER -> apps
             CategorySort.MANUAL -> manual(apps, members, orderings.keyOf)
             CategorySort.ALPHA -> orderings.alphabetical(apps)
             CategorySort.FREQUENCY -> orderings.byUse(apps)
         }
+        return bigFirst(sorted, big, orderings.keyOf)
+    }
+
+    // The apps chosen as large icons first, in the order chosen, then the rest as the sort left them.
+    fun <T> bigFirst(apps: List<T>, big: List<String>, keyOf: (T) -> String): List<T> {
+        if (big.isEmpty()) return apps
+        val rank = big.withIndex().associate { it.value to it.index }
+        val (first, rest) = apps.partition { keyOf(it) in rank }
+        return first.sortedBy { rank.getValue(keyOf(it)) } + rest
+    }
 
     // The folder's members as stored; an app it does not list goes last, in the order it came.
     fun <T> manual(apps: List<T>, members: List<String>, keyOf: (T) -> String): List<T> {

@@ -39,7 +39,8 @@ internal class CategoryPage(
     private var look: ScreenLook? = null
     private var shownApps: List<LaunchableApp> = emptyList()
 
-    private val bar = PickBar(context) { cancelPicking() }.apply { visibility = View.GONE }
+    // Cancel until an app is chosen, then Done: a tile with many large icons need not have all of them chosen.
+    private val bar = PickBar(context) { finishOrCancel() }.apply { visibility = View.GONE }
     private val notes = PageNotes(context)
 
     // The apps chosen so far, by their place in the grid, wear their numbers while choosing.
@@ -164,20 +165,26 @@ internal class CategoryPage(
         val current = picker ?: return false
         // A tap on an app already chosen takes it back; any other is the next large icon.
         if (!current.unpick(app)) current.pick(app)
-        if (current.isComplete) {
-            val chosen = current.picked
-            stopPicking()
-            onPicked(chosen)
-            notes.announceChosen()
-        } else {
-            showProgress(current)
-        }
+        if (current.isComplete) finish(current) else showProgress(current)
         return true
+    }
+
+    private fun finish(current: LargePicker<LaunchableApp>) {
+        val chosen = current.picked
+        stopPicking()
+        onPicked(chosen)
+        notes.announceChosen()
+    }
+
+    private fun finishOrCancel() {
+        val current = picker ?: return
+        if (current.picked.isEmpty()) cancelPicking() else finish(current)
     }
 
     // The bar says which large icon is next, and the apps chosen so far wear their numbers.
     private fun showProgress(current: LargePicker<LaunchableApp>) {
         bar.setMessage(appContext.getString(R.string.fork_pick_large_hint, current.next, current.slots))
+        bar.setButtonText(if (current.picked.isEmpty()) R.string.cancel else R.string.fork_edit_done)
         grid.invalidate()
     }
 
@@ -195,8 +202,9 @@ internal class CategoryPage(
         grid.invalidate()
     }
 
-    fun startPicking() {
-        val slots = minOf(CategoryLayout.LARGE_SLOTS, shownApps.size)
+    // [tileSlots]: as many large icons as the category's tile shows, or fewer if it has fewer apps.
+    fun startPicking(tileSlots: Int = CategoryLayout.LARGE_SLOTS) {
+        val slots = minOf(tileSlots, shownApps.size)
         if (slots < 1) return
         val current = LargePicker<LaunchableApp>(slots)
         picker = current

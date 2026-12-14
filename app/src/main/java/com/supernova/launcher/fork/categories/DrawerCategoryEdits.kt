@@ -20,12 +20,11 @@ import com.supernova.launcher.ui.settings.groups.NewGroupSheet
 // is the original author's (moved out of it, unchanged, to keep the merges from his releases small).
 internal class DrawerCategoryEdits(private val context: Context, private val viewModel: LauncherViewModel) {
 
-    // The apps chosen as large icons become the folder's first apps, in the order chosen.
+    // The apps chosen as large icons are kept with the category's options, in the order chosen, and lead it
+    // whatever its sort; the folder's own order and the sort stay as they were.
     fun placeCategoryLarge(group: DrawerGroup, picked: List<LaunchableApp>) {
         if (group.id == OTHER_APPS_ID || FrequentTile.isFrequent(group.id)) return
-        picked.asReversed().forEach { viewModel.moveAppInFolder(group.id, it, LauncherViewModel.InFolderMove.START) }
-        // The choice is a manual order: a sort of its own would undo it.
-        changeCategoryOptions(group.id) { it.copy(sort = CategorySort.MANUAL) }
+        changeCategoryOptions(group.id) { it.copy(big = picked.map(viewModel::hiddenKey)) }
     }
 
     // The tiles dragged to a new order: the folders' own, the ones without a tile keeping their places.

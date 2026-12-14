@@ -2411,6 +2411,7 @@ class DrawerController(
     // Fork: asked for by LauncherActivity; the work is in DrawerCategories.
     fun isRecentRowHold() = cats.isRecentRowHold()
     fun isFrequentScreenOpen() = cats.isFrequentScreenOpen()
+    fun openCategoryId() = cats.openCategoryId()
     fun showFrequentScreen() = cats.showFrequentScreen()
     fun newHomeCategories(context: Context, bottomClearance: () -> Int, onScreenChanged: (Boolean) -> Unit) =
         cats.newHomeCategories(context, bottomClearance, onScreenChanged)

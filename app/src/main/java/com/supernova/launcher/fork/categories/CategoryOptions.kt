@@ -50,11 +50,25 @@ data class CategoryOptions(
     // The cell the tile was put in, the top left one of its footprint; null while it was never put anywhere, and
     // the tile then stands where the order of the folders puts it.
     val col: Int? = null,
-    val row: Int? = null
+    val row: Int? = null,
+    // The apps chosen as the large icons, by key, in the order chosen. They lead the category whatever its sort, so
+    // a sort by name or by launches keeps them; an app no longer in the category is passed over.
+    val big: List<String> = emptyList()
 ) {
     val isDefault: Boolean
         get() = sort == CategorySort.DRAWER && !hidden && size == CategorySize.NORMAL && large == LARGE_DEFAULT &&
-            col == null && row == null
+            col == null && row == null && big.isEmpty()
+
+    // How many large icons the tile shows; a tile of small icons alone (SMALL, or a normal one with none) is
+    // still given the usual three to choose, which it shows once it is made bigger.
+    val bigSlots: Int
+        get() = TileSlots.largeCount(TileSlots.of(this)).takeIf { it > 0 } ?: CategoryLayout.LARGE_SLOTS
+
+    // [key] made a large icon: the first, the others moving down and the last of them going small if the tile has
+    // no room for one more.
+    fun withBig(key: String): CategoryOptions = copy(big = (listOf(key) + (big - key)).take(bigSlots))
+
+    fun withoutBig(key: String): CategoryOptions = copy(big = big - key)
 
     companion object {
         const val LARGE_DEFAULT = 3
@@ -92,7 +106,9 @@ internal class StoredOptions(
     val large: Int = CategoryOptions.LARGE_DEFAULT,
     // -1: no cell. Written only for a tile that has one; an older build leaves these keys alone.
     val col: Int = NO_CELL,
-    val row: Int = NO_CELL
+    val row: Int = NO_CELL,
+    // Written only when some are chosen; an older build ignores the key.
+    val big: List<String> = emptyList()
 )
 
 private const val NO_CELL = -1
@@ -116,7 +132,7 @@ object CategoryOptionsStore {
             val placed = v.col >= 0 && v.row >= 0
             CategoryOptions(
                 CategorySort.fromName(v.sort), v.hidden, CategorySize.fromName(v.size), large,
-                v.col.takeIf { placed }, v.row.takeIf { placed }
+                v.col.takeIf { placed }, v.row.takeIf { placed }, v.big.distinct()
             )
         } ?: emptyMap()
     }
@@ -130,7 +146,9 @@ object CategoryOptionsStore {
         // sizes are not a category's.
         val stored = options.filter { (id, v) -> !v.isDefault || id in KEPT_KEYS }
             .mapValues { (_, v) ->
-                StoredOptions(v.sort.name, v.hidden, v.size.name, v.large, v.col ?: NO_CELL, v.row ?: NO_CELL)
+                StoredOptions(
+                    v.sort.name, v.hidden, v.size.name, v.large, v.col ?: NO_CELL, v.row ?: NO_CELL, v.big
+                )
             }
         return if (stored.isEmpty()) "" else json.encodeToString(stored)
     }

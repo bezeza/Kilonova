@@ -510,7 +510,8 @@ class CategoriesController(
     private fun showScreenMenu(view: View, apps: List<LaunchableApp>) {
         val group = openGroup ?: return
         val folder = !FrequentTile.isFrequent(group.id) && group.id != OTHER_APPS_ID
-        val pick = { screen.startPicking() }.takeIf { folder && apps.size > 1 }
+        val slots = (options[group.id] ?: CategoryOptions()).bigSlots
+        val pick = { screen.startPicking(slots) }.takeIf { folder && apps.size > 1 }
         val settings = { showOptions(view, group, apps) }.takeIf { folder && !standalone }
         CategoryMenu.show(view.context, group.name, actions.edits.columns, CategoryMenuActions(pick, settings))
     }

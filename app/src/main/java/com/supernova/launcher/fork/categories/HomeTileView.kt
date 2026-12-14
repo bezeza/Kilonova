@@ -46,15 +46,15 @@ internal fun homeTileContent(
 ): Pair<DrawerGroup, List<LaunchableApp>>? {
     val group = viewModel.drawerGroups().firstOrNull { it.id == item.categoryId } ?: return null
     val apps = viewModel.drawerFolderApps(group)
-    val sort = CategoryOptionsStore.decode(viewModel.state.value.prefs.categoriesOptions)[group.id]?.sort
-        ?: CategorySort.DRAWER
+    val own = CategoryOptionsStore.decode(viewModel.state.value.prefs.categoriesOptions)[group.id]
+        ?: CategoryOptions()
     val usage = AppUsage(viewModel.launchCounts(), emptyList(), viewModel::hiddenKey)
     val orderings = Orderings<LaunchableApp>(
         alphabetical = { DrawerOrder.sorted(it, DrawerSort.ALPHA, usage) },
         byUse = { DrawerOrder.sorted(it, DrawerSort.MOST_USED, usage) },
         keyOf = viewModel::hiddenKey
     )
-    return group to CategoryOrder.apply(apps, sort, group.members.toList(), orderings)
+    return group to CategoryOrder.apply(apps, own.sort, group.members.toList(), orderings, own.big)
 }
 
 // What a page compares to know that a tile must be drawn again: the category, its apps and its own order.

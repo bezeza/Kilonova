@@ -82,7 +82,7 @@ internal class CategoryScreen(
     // True while choosing, whatever the tap was: it is the choosing's, not a launch.
     fun handleTap(app: LaunchableApp): Boolean = page.handleTap(app)
 
-    fun startPicking() = page.startPicking()
+    fun startPicking(slots: Int) = page.startPicking(slots)
 
     // Back while choosing stops the choosing and leaves the screen open.
     fun cancelPicking(): Boolean = page.cancelPicking()

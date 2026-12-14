@@ -114,9 +114,10 @@ internal class DrawerCategories(
         return CategoriesData(
             unplaced = WhereToPut.unplaced(viewModel, recent),
             categories = shownFolders.map { (group, folderApps) ->
-                val sort = options[group.id]?.sort ?: CategorySort.DRAWER
+                val own = options[group.id] ?: CategoryOptions()
                 val note = frequentTile?.note?.takeIf { FrequentTile.isFrequent(group.id) }
-                CategoryEntry(group, CategoryOrder.apply(folderApps, sort, group.members.toList(), orderings), note)
+                val ordered = CategoryOrder.apply(folderApps, own.sort, group.members.toList(), orderings, own.big)
+                CategoryEntry(group, ordered, note)
             },
             settings = CategorySettings(
                 options,
@@ -214,6 +215,9 @@ internal class DrawerCategories(
     // Fork: the "+" on a newest install: where it goes (fork/categories/WhereToPut).
     private fun placeRecentApp(view: View, app: LaunchableApp) =
         WhereToPut.show(view.context, viewModel, app)
+
+    // Fork: the category whose screen is open, in the drawer or on the home screen's categories page; null if none.
+    fun openCategoryId(): String? = list.openId ?: homeCategories.firstNotNullOfOrNull { it.openId }
 
     // Fork: the screen of the Frequent category is open (the app menu then offers to take an app off it).
     fun isFrequentScreenOpen(): Boolean =
