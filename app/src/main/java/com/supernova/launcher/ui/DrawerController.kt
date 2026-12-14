@@ -2089,7 +2089,10 @@ class DrawerController(
             // (or the next open, if that comes first). Every settings and
             // layout write used to rebuild the whole list right here.
             needsRefresh = true
-            if (iconsChanged) iconsStale = true
+            if (iconsChanged) {
+                iconsStale = true
+                cats.homeCategories.forEach { it.rebind() } // Fork: on show on the home screen, as for badges
+            }
             refreshWhenIdle()
         } else if (populated) {
             submit()
@@ -2204,6 +2207,9 @@ class DrawerController(
         } else {
             // Only the rows' badges: the list itself is unchanged.
             badgesStale = true
+            // Fork: the home screen's categories page is on show while the sheet is closed, so it can't wait for
+            // the next open: a badge stayed on it until the launcher restarted.
+            cats.homeCategories.forEach { it.rebind() }
         }
     }
 
