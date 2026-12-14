@@ -1,0 +1,135 @@
+# «Баголов», the pre-release bug hunt (docs/testing/bugholov.md). Run by hand before a release:
+# Actions → Bugholov → Run workflow, or `gh workflow run bugholov.yml -f ref=main`.
+# It builds the release build of REF and of the last release before it, installs the old one,
+# updates it to the new one, and works the new one hard on two emulators: Android 15 and 9.
+name: Bugholov
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit to hunt in
+        default: main
+      baseline:
+        description: Release to update from (empty = the last v* tag before ref)
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      baseline: ${{ steps.base.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: bh
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          path: src
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The release to update from
+        id: base
+        env:
+          WANT: ${{ inputs.baseline }}
+        run: |
+          TAG=${WANT:-$(git -C src describe --tags --abbrev=0 --match 'v*')}
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          git -C src worktree add ../base "$TAG"
+          echo "hunting in $(git -C src rev-parse --short HEAD), updating from $TAG"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - name: Build the new one
+        working-directory: src
+        run: |
+          # A branch cut before the tour came in gets it from this workflow's own commit.
+          T=app/src/androidTest/java/com/supernova/launcher/fork/BugholovTour.kt
+          [ -f "$T" ] || cp "../bh/$T" "$T"
+          ./gradlew --no-daemon assembleRelease assembleDebug assembleDebugAndroidTest
+          mkdir -p ../out/new
+          cp app/build/outputs/apk/release/*.apk ../out/new/release-unsigned.apk
+          cp app/build/outputs/mapping/release/mapping.txt ../out/new/
+          cp app/build/outputs/apk/debug/*.apk ../out/new/debug.apk
+          cp app/build/outputs/apk/androidTest/debug/*.apk ../out/new/test.apk
+      - name: Build the last release
+        working-directory: base
+        run: |
+          ./gradlew --no-daemon assembleRelease
+          mkdir -p ../out/old
+          cp app/build/outputs/apk/release/*.apk ../out/old/release-unsigned.apk
+          ls -la ../out/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bugholov-apks
+          path: out/
+          retention-days: 3
+
+  hunt:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [35, 28]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: bugholov-apks
+          path: apks
+      - name: Sign both release builds with one throwaway key
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          keytool -genkeypair -keystore k.jks -storepass bughunt -keypass bughunt -alias k -keyalg RSA \
+            -keysize 2048 -validity 30 -dname CN=bugholov >/dev/null
+          for d in new old; do
+            "$BT/apksigner" sign --ks k.jks --ks-pass pass:bughunt --out apks/$d/release.apk apks/$d/release-unsigned.apk
+          done
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Hunt on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: false
+          script: bash .github/scripts/bugholov.sh out apks/new/release.apk apks/old/release.apk apks/new/debug.apk apks/new/test.apk
+      - name: Readable stack traces
+        if: always()
+        run: |
+          R="$ANDROID_HOME/cmdline-tools/latest/bin/retrace"
+          for f in crash errors; do
+            [ -x "$R" ] && [ -s out/$f.txt ] && "$R" apks/new/mapping.txt out/$f.txt > out/$f-retraced.txt 2>&1 || true
+          done
+          [ -f out/logcat.txt ] && gzip -f out/logcat.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bugholov-api${{ matrix.api }}
+          path: out/
+          retention-days: 14
+      - name: Verdict
+        if: always()
+        run: |
+          [ -f out/summary.md ] || { echo "no summary: the hunt didn't finish" | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; }
+          cat out/summary.md >> "$GITHUB_STEP_SUMMARY"
+          ! grep -q "VERDICT: FAIL" out/summary.md
