@@ -19,21 +19,26 @@ object BigIconMenu {
         // The category whose screen is open, null while none is.
         categoryId: String?
     ) {
-        if (categoryId == null || categoryId == OTHER_APPS_ID || FrequentTile.isFrequent(categoryId)) return
         val key = viewModel.hiddenKey(app)
-        val group = viewModel.drawerGroups().firstOrNull { it.id == categoryId } ?: return
-        if (key !in group.members) return
-        val own = CategoryOptionsStore.decode(viewModel.state.value.prefs.categoriesOptions)[categoryId]
+        val id = categoryId?.takeIf { canBeBig(viewModel, it, key) } ?: return
+        val own = CategoryOptionsStore.decode(viewModel.state.value.prefs.categoriesOptions)[id]
             ?: CategoryOptions()
         val edits = DrawerCategoryEdits(context, viewModel)
         if (key in own.big) {
             menu.addRow(context.getString(R.string.fork_make_small), R.drawable.ic_menu_to_back) {
-                edits.changeCategoryOptions(categoryId) { it.withoutBig(key) }
+                edits.changeCategoryOptions(id) { it.withoutBig(key) }
             }
         } else {
             menu.addRow(context.getString(R.string.fork_make_big), R.drawable.ic_menu_to_front) {
-                edits.changeCategoryOptions(categoryId) { it.withBig(key) }
+                edits.changeCategoryOptions(id) { it.withBig(key) }
             }
         }
+    }
+
+    // Only a category of the user's own whose apps the app is one of: "Other apps" and "Frequent" pick their apps.
+    private fun canBeBig(viewModel: LauncherViewModel, categoryId: String, key: String): Boolean {
+        if (categoryId == OTHER_APPS_ID || FrequentTile.isFrequent(categoryId)) return false
+        val group = viewModel.drawerGroups().firstOrNull { it.id == categoryId }
+        return group != null && key in group.members
     }
 }

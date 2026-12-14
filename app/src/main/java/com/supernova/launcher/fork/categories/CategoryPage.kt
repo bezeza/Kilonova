@@ -40,7 +40,7 @@ internal class CategoryPage(
     private var shownApps: List<LaunchableApp> = emptyList()
 
     // Cancel until an app is chosen, then Done: a tile with many large icons need not have all of them chosen.
-    private val bar = PickBar(context) { finishOrCancel() }.apply { visibility = View.GONE }
+    private val bar = PickBar(context) { finish() }.apply { visibility = View.GONE }
     private val notes = PageNotes(context)
 
     // The apps chosen so far, by their place in the grid, wear their numbers while choosing.
@@ -165,20 +165,21 @@ internal class CategoryPage(
         val current = picker ?: return false
         // A tap on an app already chosen takes it back; any other is the next large icon.
         if (!current.unpick(app)) current.pick(app)
-        if (current.isComplete) finish(current) else showProgress(current)
+        if (current.isComplete) finish() else showProgress(current)
         return true
     }
 
-    private fun finish(current: LargePicker<LaunchableApp>) {
-        val chosen = current.picked
+    // The choice is done: by the last large icon picked, or by the bar's Done. Its button reads Cancel until the
+    // first pick, and then it only stops the choosing.
+    private fun finish() {
+        val chosen = picker?.picked ?: return
+        if (chosen.isEmpty()) {
+            cancelPicking()
+            return
+        }
         stopPicking()
         onPicked(chosen)
         notes.announceChosen()
-    }
-
-    private fun finishOrCancel() {
-        val current = picker ?: return
-        if (current.picked.isEmpty()) cancelPicking() else finish(current)
     }
 
     // The bar says which large icon is next, and the apps chosen so far wear their numbers.
