@@ -37,7 +37,7 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
-          script: ./gradlew --no-daemon connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.supernovaDisposable=true
+          script: ./gradlew --no-daemon connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.supernovaDisposable=true || { for f in $(find app/build/outputs/androidTest-results -name '*.xml'); do grep -B1 -A8 '<failure' $f | head -80; done; grep -h 'tests=' $(find app/build/outputs/androidTest-results -name '*.xml') | head; exit 1; }
 
       - name: Upload test reports
         if: always()
