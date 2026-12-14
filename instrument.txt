@@ -1,0 +1,8 @@
+
+com.supernova.launcher.fork.HomeCategoriesBadgeTest:.
+
+Time: 27.307
+
+OK (1 test)
+
+
