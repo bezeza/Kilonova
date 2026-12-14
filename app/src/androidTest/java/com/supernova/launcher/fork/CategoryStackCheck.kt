@@ -192,7 +192,7 @@ class CategoryStackCheck {
 
     private fun sizeLabels() {
         categoriesPage()
-        tileOf(SOCIAL).longClick()
+        nameOf(SOCIAL).longClick()
         settle()
         shot("3-tile-menu")
         val labels = listOf("2×2", "4×2", "1×1", "4×4", "2×4", "4×1", "2×1").filter { device.hasObject(By.text(it)) }
@@ -301,14 +301,14 @@ class CategoryStackCheck {
     // A strip of two apps in four places opens from its spare place; a full strip has no such button.
     private fun openButton() {
         categoriesPage()
+        val messengers = tileOf(MESSENGERS).visibleBounds
+        result("open-button-not-on-full-row", device.findObjects(By.desc(OPEN)).none { messengers.contains(it.visibleBounds) })
         val vpn = tileOf(VPN).visibleBounds
         val buttons = device.findObjects(By.desc(OPEN))
         log("open buttons: ${buttons.map { it.visibleBounds }}; vpn tile $vpn")
         shot("8-a-open-button")
         val own = buttons.firstOrNull { vpn.contains(it.visibleBounds) }
         result("open-button-shown", own != null)
-        val messengers = tileOf(MESSENGERS).visibleBounds
-        result("open-button-not-on-full-row", device.findObjects(By.desc(OPEN)).none { messengers.contains(it.visibleBounds) })
         tileOf(VPN)
         device.findObjects(By.desc(OPEN)).firstOrNull()?.click() ?: error("no open button")
         settle()
