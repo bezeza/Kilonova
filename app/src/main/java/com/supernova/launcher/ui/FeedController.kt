@@ -233,13 +233,15 @@ class FeedController(
     // wallpaper blurs.
     private fun drawShown(shown: Float) {
         // Fork: the desktop slides away with the page's edge, as the pager's page does for the categories on the
-        // right, instead of fading in place under it; fully in, it is out of sight.
+        // right (setting "Desktop moves with the Feed"), or, with it off, fades in place under it as upstream does.
         val progress = shown.coerceIn(0f, 1f)
         homeShown = progress
-        val slide = progress * paneWidth()
+        val slides = viewModel.state.value.prefs.feedDeskSlides
+        val slide = if (slides) progress * paneWidth() else 0f
+        val alpha = if (slides) (if (progress >= 1f) 0f else 1f) else 1f - progress
         for (view in homeViews) {
             view.translationX = slide
-            view.alpha = if (progress >= 1f) 0f else 1f
+            view.alpha = alpha
         }
         wallpaperBlur?.setProgress(shown)
     }
