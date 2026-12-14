@@ -233,8 +233,9 @@ internal class DrawerCategories(
         bottomClearance: () -> Int,
         onScreenChanged: (Boolean) -> Unit
     ): View {
-        val page = FrameLayout(context)
         lateinit var controller: CategoriesController
+        // The tiles fade out at the page's ends rather than stop on a hard line.
+        val page = SoftEdgeFrame(context, { !controller.isScreenOpen }) { controller.isScrolledDown }
         val cells = host.newCellAdapter { view, app -> controller.onScreenAppClick({ onAppClick(view, app) }, app) }
         controller = ForkHooks.categories(
             page, viewModel.appCatalog(), decorateIcon,

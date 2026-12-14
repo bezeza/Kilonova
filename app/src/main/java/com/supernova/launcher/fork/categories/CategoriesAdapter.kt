@@ -321,7 +321,7 @@ internal class CategoriesAdapter(
             title.text = entry.group.name
             title.setTextColor(textColor)
             showGlyph(title, entry.group.name)
-            view.contentDescription = view.context.getString(R.string.folder_desc, entry.group.name)
+            view.contentDescription = view.context.getString(R.string.fork_category_desc, entry.group.name)
             // While arranging, a tap on the tile is its menu's, not the category's.
             val open = { target: View -> if (!editing) actions.onCategory(target, entry.group, entry.apps) }
             val openLongPress = { target: View -> actions.onCategoryLongPress(target, entry.group, entry.apps) }
