@@ -72,6 +72,11 @@ data class CategoryOptions(
 
     fun withoutBig(key: String): CategoryOptions = copy(big = big - key)
 
+    // As the tile is shown: a category with no app (and nothing to say instead) takes one cell, not its own size, so
+    // it does not hold a whole square of the page empty. Only the showing changes: the stored size comes back with
+    // the first app.
+    fun shownFor(empty: Boolean): CategoryOptions = if (empty) copy(size = CategorySize.SMALL) else this
+
     companion object {
         const val LARGE_DEFAULT = 3
 

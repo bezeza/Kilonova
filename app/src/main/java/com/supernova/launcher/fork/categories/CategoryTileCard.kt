@@ -242,11 +242,12 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
             MeasureSpec.makeMeasureSpec(target?.width ?: 0, MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(target?.height ?: 0, MeasureSpec.EXACTLY)
         )
+        val strip = (TileSlots.nameShare(slots) * ref).toInt()
+        // Under a small card's name, not over it.
         empty.measure(
             MeasureSpec.makeMeasureSpec(width - 2 * geometry.padding(width, height), MeasureSpec.EXACTLY),
-            MeasureSpec.makeMeasureSpec(ref, MeasureSpec.AT_MOST)
+            MeasureSpec.makeMeasureSpec(ref - strip, MeasureSpec.AT_MOST)
         )
-        val strip = (TileSlots.nameShare(slots) * ref).toInt()
         name.measure(
             MeasureSpec.makeMeasureSpec(width - 2 * geometry.padding(width, height), MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(strip, MeasureSpec.EXACTLY)
@@ -275,7 +276,8 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         placeAt(openButton, largeSlots.getOrNull(openAt).takeIf { openButton.isVisible })
         val target = geometry.cornerTarget(width, height).takeUnless { alone }
         corner.layout(target?.left ?: 0, target?.top ?: 0, target?.right ?: 0, target?.bottom ?: 0)
-        centre(empty, pad, y0, width - 2 * pad, ref)
+        val strip = (TileSlots.nameShare(slots) * ref).toInt()
+        centre(empty, pad, y0 + strip, width - 2 * pad, ref - strip)
         name.layout(pad, y0, pad + name.measuredWidth, y0 + name.measuredHeight)
     }
 

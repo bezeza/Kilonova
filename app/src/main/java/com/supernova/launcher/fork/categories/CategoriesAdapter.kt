@@ -349,7 +349,8 @@ internal class CategoriesAdapter(
             val small = row.options.size == CategorySize.SMALL
             title.visibility = if (small) View.GONE else View.VISIBLE
             card.setName(entry.group.name)
-            card.setEmptyText(entry.note)
+            // A small card has room for a word: the empty one says it is empty.
+            card.setEmptyText(entry.note ?: view.context.getString(R.string.fork_empty_short).takeIf { small })
             card.bind(row.layout, icons, actions, open = open, openLongPress = openLongPress)
             // The name under the tile opens it too.
             view.setOnClickListener(open)

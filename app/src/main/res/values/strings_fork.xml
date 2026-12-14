@@ -212,4 +212,5 @@
     <string name="fork_tint_purple">Purple</string>
     <string name="fork_tint_pink">Pink</string>
     <string name="fork_tint_gray">Grey</string>
+    <string name="fork_empty_short">Empty</string>
 </resources>

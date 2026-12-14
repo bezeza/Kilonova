@@ -206,4 +206,5 @@
     <string name="fork_tint_purple">Фиолетовый</string>
     <string name="fork_tint_pink">Розовый</string>
     <string name="fork_tint_gray">Серый</string>
+    <string name="fork_empty_short">Пусто</string>
 </resources>
