@@ -1,0 +1,2 @@
+Kilonova v0.3.5-fork.1.6
+• Categories page on the home screen: a notification badge now goes out as soon as its notification is gone, without restarting the launcher
