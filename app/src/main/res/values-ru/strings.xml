@@ -340,9 +340,9 @@
     <string name="badge_corner_radius">Радиус углов</string>
     <string name="badge_outline">Контур</string>
     <string name="badge_position">Положение значка</string>
-    <string name="badge_on_corner">Значок на углу</string>
+    <string name="badge_on_corner">Значок уведомления на углу</string>
     <string name="badge_on_corner_summary">Наполовину за пределами иконки, поэтому закрывает её меньше</string>
-    <string name="badge_size">Размер значка</string>
+    <string name="badge_size">Размер значка уведомления</string>
     <string name="badge_test">Проверить значок уведомления</string>
     <string name="badge_test_summary">Отправить уведомление, чтобы показать значок на значке настроек</string>
     <string name="badge_test_channel">Тестовые уведомления</string>
