@@ -122,5 +122,7 @@ class CategoryOptionsStoreTest {
         assertEquals(0, shown.col)
         assertEquals(2, shown.row)
         assertEquals(CategorySize.LARGE, normal.shownFor(empty = false).size)
+        assertEquals(CategorySize.STRIP, normal.shownFor(empty = true, note = true).size)
+        assertEquals(CategorySize.LARGE, normal.shownFor(empty = false, note = true).size)
     }
 }
