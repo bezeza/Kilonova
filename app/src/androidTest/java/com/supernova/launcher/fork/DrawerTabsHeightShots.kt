@@ -91,7 +91,12 @@ class DrawerTabsHeightShots {
             }
         }
         // The first run only records the launches: the top row reads them from the next start on.
-        if (tag == "warm") return
+        // The first start also sets the first-run defaults over these, so the warm-up starts the home screen once.
+        if (tag == "warm") {
+            launchHome(context, device, WAIT_MS)
+            SystemClock.sleep(SETTLE_MS)
+            return
+        }
         val report = StringBuilder()
         var worst = 0
         for (rows in listOf(6, 0)) {
