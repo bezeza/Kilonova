@@ -223,6 +223,7 @@ class FeedController(
     // Fork: how far in the page is as last drawn (0 = parked, 1 = open). The animations start from it; the desktop's
     // alpha no longer says, since it stays opaque while it slides.
     private var homeShown = 0f
+    private val feedCube = com.supernova.launcher.fork.feed.FeedCube() // Fork
 
     private fun applyHomeFade(shown: Float) {
         homeAnimator?.cancel()
@@ -236,13 +237,18 @@ class FeedController(
         // right (setting "Desktop moves with the Feed"), or, with it off, fades in place under it as upstream does.
         val progress = shown.coerceIn(0f, 1f)
         homeShown = progress
-        val slides = viewModel.state.value.prefs.feedDeskSlides
+        val prefs = viewModel.state.value.prefs
+        val slides = prefs.feedDeskSlides
+        // The cube turns the pager and the page like faces; the rest of the desktop (dock, search) stays and fades.
+        val cube = slides && prefs.scrollEffect == ScrollEffect.CUBE
         val slide = if (slides) progress * paneWidth() else 0f
         val alpha = if (slides) (if (progress >= 1f) 0f else 1f) else 1f - progress
         for (view in homeViews) {
-            view.translationX = slide
-            view.alpha = alpha
+            val stays = cube && view !== binding.workspacePager
+            view.translationX = if (stays) 0f else slide
+            view.alpha = if (stays) 1f - progress else alpha
         }
+        feedCube.set(ui?.root, binding.workspacePager, progress, cube)
         wallpaperBlur?.setProgress(shown)
     }
 
