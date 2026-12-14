@@ -130,6 +130,10 @@ class CategoryStackCheck {
         val y = device.displayHeight / 2
         device.swipe(w * 4 / 5, y, w / 5, y, SWIPE_STEPS)
         settle()
+        // A hint over the bottom tiles, and a list left scrolled by the step before: back to the top.
+        device.findObject(By.text(Pattern.compile("(?i)got it|зрозуміло|понятно")))?.click()
+        repeat(4) { device.swipe(w / 2, device.displayHeight / 3, w / 2, device.displayHeight * 4 / 5, SWIPE_STEPS) }
+        settle()
     }
 
     private fun homeShots() {
