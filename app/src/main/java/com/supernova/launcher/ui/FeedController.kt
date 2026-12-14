@@ -246,7 +246,8 @@ class FeedController(
         for (view in homeViews) {
             val stays = cube && view !== binding.workspacePager
             view.translationX = if (stays) 0f else slide
-            view.alpha = if (stays) com.supernova.launcher.fork.feed.FeedCube.restAlpha(progress) else alpha
+            val dock = view === binding.dockBar
+            view.alpha = if (stays) com.supernova.launcher.fork.feed.FeedCube.restAlpha(progress, dock) else alpha
         }
         feedCube.set(ui?.root, binding.workspacePager, progress, cube)
         wallpaperBlur?.setProgress(shown)
