@@ -137,6 +137,8 @@ class CategoryStackCheck {
         val list = device.findObject(By.scrollable(true).pkg(appId))
         var turns = 0
         while (list != null && turns++ < 8 && list.scroll(Direction.UP, 1f)) Unit
+        device.executeShellCommand("cmd statusbar collapse")
+        log("page at the top after $turns turns; scrollables: ${device.findObjects(By.scrollable(true).pkg(appId)).map { it.className }}")
         settle()
     }
 
