@@ -30,7 +30,7 @@ internal class NotificationCard(
     context: Context,
     previews: List<NotificationPreview>,
     private val icon: Drawable?,
-    private val textColor: Int,
+    private val look: CardLook,
     private val onOpen: (NotificationPreview) -> Unit,
     private val onClear: (NotificationPreview) -> Unit
 ) : LinearLayout(context) {
@@ -41,6 +41,8 @@ internal class NotificationCard(
     // Runs when the card changed its height, for the menu to fit it.
     var onResized: () -> Unit = {}
 
+    private val textColor = look.textColor
+    private val hidden = look.textLines == NotificationTextLines.HIDDEN
     private val queue = NotificationQueue(previews) { it.clearKey != null }
     private val count = TextView(context)
     private val clearButton = TextView(context)
@@ -212,18 +214,22 @@ internal class NotificationCard(
             isFocusable = true
             setOnClickListener { onOpen(preview) }
             setOnTouchListener(if (swipeable) SwipeAwayTouch(onSwiped) else null)
-            contentDescription = listOf(preview.title, preview.text).filter { it.isNotBlank() }.joinToString(". ")
+            contentDescription = listOf(preview.title, preview.text.takeUnless { hidden }.orEmpty())
+                .filter { it.isNotBlank() }.joinToString(". ")
         }
 
     private fun lines(preview: NotificationPreview): View = LinearLayout(context).apply {
         orientation = VERTICAL
         val title = TextView(context).apply {
             line(textColor, TITLE_SP, bold = true)
-            text = preview.title.ifBlank { preview.text }
+            text = preview.title.ifBlank {
+                if (hidden) context.getString(R.string.fork_popup_notification_hidden) else preview.text
+            }
         }
         val body = TextView(context).apply {
             line((SUB_ALPHA shl ALPHA_SHIFT) or (textColor and RGB), TEXT_SP, bold = false)
-            text = if (preview.title.isBlank()) "" else preview.text
+            text = if (hidden || preview.title.isBlank()) "" else preview.text
+            maxLines = look.textLines.max.coerceAtLeast(1)
             visibility = if (text.isNullOrBlank()) GONE else VISIBLE
         }
         addView(title)

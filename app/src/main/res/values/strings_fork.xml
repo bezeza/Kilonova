@@ -184,4 +184,11 @@
     <string name="fork_popup_notification_card_position">Notification card position</string>
     <string name="fork_popup_notification_card_top">Top</string>
     <string name="fork_popup_notification_card_bottom">Bottom</string>
+    <string name="fork_popup_notification_lines">Lines of notification text</string>
+    <string name="fork_popup_notification_lines_hidden">Hide the text</string>
+    <string name="fork_popup_notification_hidden">Notification</string>
+    <string name="fork_popup_notification_lines_one">1 line</string>
+    <string name="fork_popup_notification_lines_two">2 lines</string>
+    <string name="fork_popup_notification_lines_three">3 lines</string>
+    <string name="fork_popup_notification_lines_full">Whole text (up to 12 lines)</string>
 </resources>

@@ -6,7 +6,9 @@ import com.supernova.launcher.R
 import com.supernova.launcher.fork.dock.DockSpreadRows
 import com.supernova.launcher.fork.notifications.NotificationCardPosition
 import com.supernova.launcher.fork.notifications.NotificationCardRows
+import com.supernova.launcher.fork.notifications.NotificationTextLines
 import com.supernova.launcher.fork.notifications.notificationCardPositionLabel
+import com.supernova.launcher.fork.notifications.notificationTextLinesLabel
 import com.supernova.launcher.fork.drawer.DrawerHeightRows
 import com.supernova.launcher.fork.drawer.PrivateSpaceRow
 import com.supernova.launcher.fork.tabs.DrawerTabRows
@@ -2182,7 +2184,13 @@ object SettingsCatalogue {
             visibleIf = { p -> p.popupNotifications && p.popupNotificationCard },
             onPick = { pos -> viewModel.set(Pref.popupNotificationCardPosition, pos) }
         )
-        NotificationCardRows.addTo(DockSpreadRows.addTo(tabs, viewModel), viewModel, position)
+        val textLines = rows.choice(
+            R.string.fork_popup_notification_lines, NotificationTextLines.entries,
+            { p -> p.popupNotificationTextLines }, { lines -> notificationTextLinesLabel(lines) },
+            visibleIf = { p -> p.popupNotifications && p.popupNotificationCard },
+            onPick = { lines -> viewModel.set(Pref.popupNotificationTextLines, lines) }
+        )
+        NotificationCardRows.addTo(DockSpreadRows.addTo(tabs, viewModel), viewModel, position, textLines)
     } // Fork
         .map { DrawerHeightRows.addTo(it, context, viewModel) } // Fork
         .map { PrivateSpaceRow.addTo(it, viewModel) } // Fork

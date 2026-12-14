@@ -321,6 +321,8 @@ data class LauncherPrefs(
     val popupNotificationCard: Boolean = true, // Fork
     val popupNotificationCardPosition: com.supernova.launcher.fork.notifications.NotificationCardPosition =
         com.supernova.launcher.fork.notifications.NotificationCardPosition.BOTTOM, // Fork
+    val popupNotificationTextLines: com.supernova.launcher.fork.notifications.NotificationTextLines =
+        com.supernova.launcher.fork.notifications.NotificationTextLines.ONE, // Fork
     val tilesNoPlate: Boolean = false, // Fork
     val drawerHeight: Int = 100, // Fork: percent of the screen
     val drawerPrivateSpace: Boolean = true, // Fork
