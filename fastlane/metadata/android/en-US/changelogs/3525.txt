@@ -3,3 +3,4 @@ Kilonova v0.3.5-fork.1.5
 • Ongoing notifications (player, navigation) no longer light the badge or show in the menu
 • Dynamic badges: a filled notification icon gives a dot, not a white square
 • A badge goes out when its notification is gone
+• "Spread dock icons evenly" now fills the whole width on tablets and TV boxes too, and applies at once

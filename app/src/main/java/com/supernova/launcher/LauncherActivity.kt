@@ -2628,14 +2628,16 @@ class LauncherActivity :
     // don't spread across the screen; but never so narrow its icons lose
     // their tight slots, up to the window.
     // A tablet keeps the cap itself: its dock has room, and its bar matches.
+    @Suppress("ReturnCount") // Fork: the spread dock's early return
     private fun stackedDockWidthPx(prefs: LauncherPrefs, cap: Int): Int {
+        val window = resources.displayMetrics.widthPixels - systemInsets.left - systemInsets.right // Fork
+        if (prefs.dockSpread) return DockSpread.rowWidth(window, dockSideMarginPx(prefs, false)) // Fork
         if (com.supernova.launcher.data.DeviceProfile.isWide(this)) return cap
         val available = resources.displayMetrics.widthPixels - systemInsets.left - systemInsets.right
         val padding = 2 * dp(prefs.dockPaddingH)
         val roomy = prefs.dockCount * dockSlotPx(prefs, tight = false) + padding
         val tight = prefs.dockCount * dockSlotPx(prefs, tight = true) + padding
-        val width = if (prefs.dockSpread) available else maxOf(minOf(cap, roomy), tight) // Fork: spread takes all
-        return width.coerceAtMost(available)
+        return maxOf(minOf(cap, roomy), tight).coerceAtMost(available)
     }
 
     // The dock's margin at each side. A dock without a background spans the
@@ -2762,6 +2764,7 @@ class LauncherActivity :
             prefs.dockBgBehindNav, prefs.dockBgPadding,
             // What a landscape dock's width is worked out from.
             prefs.dockCount, prefs.iconScale, prefs.dockIconScale, prefs.dockMatchDesktop,
+            prefs.dockSpread, // Fork: the switch changes that width too
             swipeArrowWanted(prefs), prefs.labelColor,
             prefs.pageIndicatorStyle != IndicatorStyle.NONE, prefs.desktopPaddingV,
             systemInsets, dockHeightPx, isLandscape,
