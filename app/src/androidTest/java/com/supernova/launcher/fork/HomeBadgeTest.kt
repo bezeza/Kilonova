@@ -80,7 +80,10 @@ class HomeBadgeTest {
 
     @Test
     fun aBadgeGoesOutWhenItsNotificationIsCancelled() {
-        assumeTrue("needs the launcher's notification access", SupernovaNotificationListener.isEnabled(context))
+        // Granted here, as HomeCategoriesBadgeTest does: a fresh emulator has it off, and the
+        // test was skipped there (Android 9 reports that skip as a failure).
+        device.executeShellCommand("cmd notification allow_listener $appId/$LISTENER")
+        assumeTrue("needs the launcher's notification access", waitFor { SupernovaNotificationListener.isEnabled(context) })
         // Android 13 brought the permission; before it, posting needs none.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             instrumentation.uiAutomation.grantRuntimePermission(appId, Manifest.permission.POST_NOTIFICATIONS)
@@ -120,6 +123,7 @@ class HomeBadgeTest {
         const val MAX_BACKS = 3
         const val EDIT_SHEET = "editWidgetSheet"
         const val CHANNEL = "badge-test"
+        const val LISTENER = "com.supernova.launcher.notification.SupernovaNotificationListener"
         const val NOTIFICATION_ID = 7421
     }
 }
