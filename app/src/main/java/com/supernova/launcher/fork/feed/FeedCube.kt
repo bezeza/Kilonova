@@ -3,7 +3,9 @@ package com.supernova.launcher.fork.feed
 import android.graphics.Color
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
+import android.graphics.Outline
 import android.view.View
+import android.view.ViewOutlineProvider
 import kotlin.math.sin
 
 // The page effect "Cube" for the Feed. The categories on the right are a page of the home pager, so the effect chosen
@@ -16,6 +18,7 @@ import kotlin.math.sin
 internal class FeedCube {
     private var turned = false
     private val cut = Rect()
+    private var radius = 0f
     private var plate: GradientDrawable? = null
     private var plateWas: android.graphics.drawable.Drawable? = null
 
@@ -35,7 +38,12 @@ internal class FeedCube {
             val top = pager.top + ((it.top - pager.top) * open).toInt()
             val bottom = pager.bottom + ((it.bottom - pager.bottom) * open).toInt()
             cut.set(0, top - it.top, it.width, bottom - it.top)
-            it.clipBounds = cut
+            radius = PLATE_RADIUS_DP * it.resources.displayMetrics.density * (1f - open)
+            if (it.outlineProvider !== rounded) {
+                it.outlineProvider = rounded
+                it.clipToOutline = true
+            }
+            it.invalidateOutline()
             it.alpha = 1f - GLASS * sin(Math.PI * progress).toFloat()
         }
         pager.pivotX = -pager.left.toFloat()
@@ -59,10 +67,18 @@ internal class FeedCube {
         drawable.alpha = (OPAQUE * sin(Math.PI * progress).toFloat()).toInt()
     }
 
+    // The Feed's cut has the same rounded corners as the glass pane of the desktop beside it.
+    private val rounded = object : ViewOutlineProvider() {
+        override fun getOutline(view: View, outline: Outline) {
+            outline.setRoundRect(cut, radius)
+        }
+    }
+
     private fun clear(pane: View?, pager: View) {
         if (!turned) return
         turned = false
-        pane?.clipBounds = null
+        pane?.outlineProvider = ViewOutlineProvider.BACKGROUND
+        pane?.clipToOutline = false
         pane?.alpha = 1f
         if (plate != null) {
             pager.background = plateWas
