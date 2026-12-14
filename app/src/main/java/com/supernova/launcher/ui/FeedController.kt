@@ -239,16 +239,15 @@ class FeedController(
         homeShown = progress
         val prefs = viewModel.state.value.prefs
         val slides = prefs.feedDeskSlides
-        // The cube turns the pager and the page like faces; the rest of the desktop (dock, search) stays and fades.
+        // The cube turns the whole desktop and the page like faces.
         val cube = slides && prefs.scrollEffect == ScrollEffect.CUBE
         val slide = if (slides) progress * paneWidth() else 0f
         val alpha = if (slides) (if (progress >= 1f) 0f else 1f) else 1f - progress
         for (view in homeViews) {
-            val stays = cube && view !== binding.workspacePager
-            view.translationX = if (stays) 0f else slide
-            view.alpha = if (stays) 1f - progress else alpha
+            view.translationX = slide
+            view.alpha = alpha
         }
-        feedCube.set(ui?.root, binding.workspacePager, progress, cube)
+        feedCube.set(ui?.root, homeViews, binding.root.height.toFloat(), progress, cube)
         wallpaperBlur?.setProgress(shown)
     }
 
