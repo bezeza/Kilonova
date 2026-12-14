@@ -7,7 +7,7 @@ package com.supernova.launcher.fork.notifications
 enum class NotificationTextLines(val max: Int) {
     ONE(1),
     TWO(2),
-    THREE(3),
+    THREE(THREE_MAX),
     FULL(FULL_MAX);
 
     // Its name in the store and in a backup, read back leniently.
@@ -16,6 +16,7 @@ enum class NotificationTextLines(val max: Int) {
     )
 }
 
+private const val THREE_MAX = 3
 private const val FULL_MAX = 12
 
 @androidx.annotation.StringRes

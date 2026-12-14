@@ -30,8 +30,7 @@ internal class NotificationCard(
     context: Context,
     previews: List<NotificationPreview>,
     private val icon: Drawable?,
-    private val textColor: Int,
-    private val textLines: NotificationTextLines,
+    private val look: CardLook,
     private val onOpen: (NotificationPreview) -> Unit,
     private val onClear: (NotificationPreview) -> Unit
 ) : LinearLayout(context) {
@@ -42,6 +41,7 @@ internal class NotificationCard(
     // Runs when the card changed its height, for the menu to fit it.
     var onResized: () -> Unit = {}
 
+    private val textColor = look.textColor
     private val queue = NotificationQueue(previews) { it.clearKey != null }
     private val count = TextView(context)
     private val clearButton = TextView(context)
@@ -225,7 +225,7 @@ internal class NotificationCard(
         val body = TextView(context).apply {
             line((SUB_ALPHA shl ALPHA_SHIFT) or (textColor and RGB), TEXT_SP, bold = false)
             text = if (preview.title.isBlank()) "" else preview.text
-            maxLines = textLines.max
+            maxLines = look.textLines.max
             visibility = if (text.isNullOrBlank()) GONE else VISIBLE
         }
         addView(title)

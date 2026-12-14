@@ -31,7 +31,7 @@ object NotificationCardRows {
         val icon = runCatching { packages.getUserBadgedIcon(packages.getApplicationIcon(packageName), user) }
             .getOrNull()
         val card = NotificationCard(
-            context, previews, icon, look.textColor, look.textLines,
+            context, previews, icon, look,
             onOpen = { preview ->
                 // The app's own tap intent; a stale one just no-ops.
                 runCatching { preview.contentIntent?.let(PendingStarts::send) }
@@ -56,7 +56,7 @@ object NotificationCardRows {
         look: CardLook
     ) {
         val card = NotificationCard(
-            context, listOf(made, made), icon, look.textColor, look.textLines, onOpen = {}, onClear = {}
+            context, listOf(made, made), icon, look, onOpen = {}, onClear = {}
         )
         menu.addNotificationPanel(card, look.position == NotificationCardPosition.BOTTOM)
     }
@@ -81,8 +81,7 @@ object NotificationCardRows {
                 visibleIf = { it.popupNotifications }
             )
         )
-        items.add(at + 2, position)
-        items.add(at + 3, textLines)
+        items.addAll(at + 2, listOf(position, textLines))
         return SettingsSection(section.title, items)
     }
 }
