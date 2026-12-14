@@ -340,9 +340,9 @@
     <string name="badge_corner_radius">Радіус кутів</string>
     <string name="badge_outline">Контур</string>
     <string name="badge_position">Положення значка</string>
-    <string name="badge_on_corner">Значок на куті</string>
+    <string name="badge_on_corner">Значок сповіщення на куті</string>
     <string name="badge_on_corner_summary">Наполовину поза іконкою, тож закриває її менше</string>
-    <string name="badge_size">Розмір значка</string>
+    <string name="badge_size">Розмір значка сповіщення</string>
     <string name="badge_test">Перевірити значок сповіщення</string>
     <string name="badge_test_summary">Надіслати сповіщення, щоб показати значок на іконці налаштувань</string>
     <string name="badge_test_channel">Тестові сповіщення</string>
