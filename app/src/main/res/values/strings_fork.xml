@@ -214,4 +214,6 @@
     <string name="fork_tint_pink">Pink</string>
     <string name="fork_tint_gray">Grey</string>
     <string name="fork_empty_short">Empty</string>
+    <string name="fork_feed_dock_stays">Dock stays in the Feed</string>
+    <string name="fork_feed_dock_stays_summary">Cube effect only. On: the dock stays put, also in the open Feed. Off: it fades as the Feed opens and the Feed fills the screen</string>
 </resources>

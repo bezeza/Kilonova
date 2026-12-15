@@ -11,7 +11,6 @@ import androidx.core.content.ContextCompat
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
-import com.supernova.launcher.fork.tabs.TabHeader
 import com.supernova.launcher.ui.settings.EnumLabels
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -44,17 +43,19 @@ class DrawerSortBars(
 
     // topRow: the top row is showing; list: the list's button may show
     // (no query is filtering it).
-    fun show(prefs: LauncherPrefs, topRow: Boolean, list: Boolean, underTabs: Boolean = false) {
+    // gapPx: the bare strip's height when neither shows (Fork: TabHeader.align), 0 for none.
+    fun show(prefs: LauncherPrefs, topRow: Boolean, list: Boolean, gapPx: Int = 0) {
         val buttons = prefs.drawerSortButtons
         listButton.contentDescription = context.getString(
             R.string.drawer_sort_apps_desc, context.getString(EnumLabels.of(prefs.drawerSort))
         )
         divider.visibility = if (topRow) View.VISIBLE else View.GONE
         listButton.visibility = if (list && buttons) View.VISIBLE else View.GONE
-        // Fork: under a tab bar the bare strip stays as a gap between the tabs and the icons.
-        val bare = underTabs && !(topRow || buttons)
+        // Fork: under a tab bar the bare strip stays as a gap between the tabs and the icons,
+        // as tall as lines a tab's first row up with the All tab's (TabHeader.align).
+        val bare = gapPx > 0 && !(topRow || buttons)
         val gap = bare && list
-        listBar.minimumHeight = if (gap) context.dp(TabHeader.GAP_DP) else 0
+        listBar.minimumHeight = if (gap) gapPx else 0
         val strip = topRow || (list && buttons)
         listBar.visibility = if (gap || strip) View.VISIBLE else View.GONE
     }
