@@ -546,7 +546,7 @@ class CategoryStackCheck {
         categoriesPage()
         tileOf(BANKS).longClick()
         settle()
-        val add = device.findObject(By.text(Pattern.compile("(?i)(додати на головний|добавить на главный|add to home).*")))
+        val add = device.findObject(By.text(Pattern.compile("(?i)(плиткою на головний|плиткой на главный|tile to home|додати на головний|добавить на главный|add to home).*")))
         log("add row: ${add != null}")
         add?.click()
         settle()
@@ -643,7 +643,7 @@ class CategoryStackCheck {
         const val GAMES = "Ігри"
         val NAME_APPS: Pattern = Pattern.compile("(?i)(назва й застосунки|название и приложения|name and apps)")
         val OPTIONS: Pattern = Pattern.compile("(?i)(налаштування категорії|настройки категории|category settings)")
-        val TO_HOME: Pattern = Pattern.compile("(?i)(додати на головний|добавить на главный|add to home).*")
+        val TO_HOME: Pattern = Pattern.compile("(?i)(плиткою на головний|плиткой на главный|tile to home|додати на головний|добавить на главный|add to home).*")
         const val WALL = 64
         val OPEN: Pattern = Pattern.compile("(?i)відкрити категорію|открыть категорию|open category")
         val MORE: Pattern = Pattern.compile("(?i)більше параметрів|больше параметров|more options")
