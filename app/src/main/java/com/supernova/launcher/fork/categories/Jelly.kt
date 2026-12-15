@@ -2,6 +2,7 @@ package com.supernova.launcher.fork.categories
 
 import android.animation.Animator
 import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.animation.PropertyValuesHolder
 import android.content.Context
 import android.view.View
@@ -78,8 +79,10 @@ internal object Jelly {
             .start()
     }
 
-    private fun duration(context: Context, baseMs: Long): Long {
-        val prefs = context.appGraph.preferences.latest ?: return 0L
+    // As the launcher's setting has it, and none at all while the system's animations are off (Remove animations,
+    // or an animator scale of 0 in the developer options).
+    fun duration(context: Context, baseMs: Long): Long {
+        val prefs = context.appGraph.preferences.latest.takeIf { ValueAnimator.areAnimatorsEnabled() } ?: return 0L
         return Animations.duration(prefs, baseMs)
     }
 }

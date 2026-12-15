@@ -143,6 +143,8 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         corner.setOnClickListener(open)
         corner.setOnLongClickListener { openLongPress(it); true }
         val moreAt = CategoryLayout.moreIndex(slots, tile)
+        val grown = CategoryMotion.newlyLarge(shownLarge, tile.large)
+        shownLarge = tile.large
         more.isVisible = moreAt >= 0
         if (moreAt >= 0) {
             val count = tile.hidden + 1
@@ -161,6 +163,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
                 view.isClickable = false
             } else {
                 icons.bind(view, app)
+                if (app in grown) CategoryMotion.grow(view)
                 view.contentDescription = app.label
                 if (launchFromIcons) {
                     view.setOnClickListener { actions.onApp(it, app) }
@@ -188,6 +191,9 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         large.forEachIndexed { index, view -> view.setImageDrawable(largeIcons.getOrNull(index)) }
         mini.forEachIndexed { index, view -> view.setImageDrawable(miniIcons.getOrNull(index)) }
     }
+
+    // The apps in the large icons at the last bind: one that is new among them grows into its place.
+    private var shownLarge: List<LaunchableApp> = emptyList()
 
     // The card holds one app only, which then stands large in the middle.
     private var alone by Delegates.observable(false) { _, old, new -> if (old != new) requestLayout() }
