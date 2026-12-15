@@ -764,7 +764,7 @@ class LauncherActivity :
         drag = LiveDragController(binding, viewModel, host = this, drops = workspaceDrops)
         // Fork: an icon rested on another's middle opens the folder it goes into.
         com.supernova.launcher.fork.folders.DropFolderOpen
-            .attach(this, workspaceDrops, drag, viewModel, binding.workspacePager, ::showFolderPopup)
+            .attach(this, workspaceDrops, drag, viewModel, ::showFolderPopup)
         setupEditMode()
         observeState()
         maybeShowOnboarding()
@@ -4953,7 +4953,8 @@ class LauncherActivity :
             shadow = prefs.folderShadow,
             glass = com.supernova.launcher.data.GlassPrefs.folder(prefs),
             blurPercent = com.supernova.launcher.data.GlassPrefs.folderBlur(prefs),
-            animate = Animations.enabled(prefs),
+            // Fork: a card opened under a held drag (DropFolderOpen) appears at once, nothing flying.
+            animate = Animations.enabled(prefs) && !com.supernova.launcher.fork.folders.DropFolderOpen.opening,
             speed = Animations.factor(prefs),
             keepAboveScreenY = dockTopOnScreen(),
             onRename = { viewModel.renameFolder(folder.id, it) },
