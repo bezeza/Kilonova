@@ -177,7 +177,11 @@ class LayoutEditTest {
         val node = findNode(instrumentation.uiAutomation.rootInActiveWindow) { it.contentDescription == icon.label }
         assertNotNull("the icon has no accessibility node", node)
         val action = node!!.actionList.firstOrNull { it.label == context.getString(label) }
-        assertNotNull("the icon doesn't offer \"${context.getString(label)}\"", action)
+        assertNotNull(
+            "the icon doesn't offer \"${context.getString(label)}\"; nodes named \"${icon.label}\": " +
+                describeNodes(instrumentation.uiAutomation.rootInActiveWindow) { it.contentDescription == icon.label },
+            action
+        )
         assertTrue("the action wasn't taken", node.performAction(action!!.id))
 
         val moved = awaitItem(icon.id) { sitsOn(it, target.cellX, target.cellY) }
@@ -281,6 +285,26 @@ class LayoutEditTest {
             findNode(root.getChild(i), matches)?.let { return it }
         }
         return null
+    }
+
+    // Every matching node with its class, bounds and action labels, for a
+    // failure message: which node the lookup found, and what it offered.
+    private fun describeNodes(
+        root: AccessibilityNodeInfo?,
+        matches: (AccessibilityNodeInfo) -> Boolean
+    ): String {
+        val found = mutableListOf<String>()
+        fun walk(node: AccessibilityNodeInfo?) {
+            node ?: return
+            if (matches(node)) {
+                val bounds = android.graphics.Rect().also(node::getBoundsInScreen)
+                found += "${node.className} $bounds visible=${node.isVisibleToUser} " +
+                    "actions=${node.actionList.map { it.label ?: it.id }}"
+            }
+            for (i in 0 until node.childCount) walk(node.getChild(i))
+        }
+        walk(root)
+        return found.joinToString(" | ").ifEmpty { "none" }
     }
 
     private fun shows(viewId: String): Boolean =
