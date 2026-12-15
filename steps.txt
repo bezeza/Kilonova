@@ -1,0 +1,82 @@
+18:31:10 sdk 35
+18:31:11 install 1.5
+18:31:58 monkey old-1.5 seed 15
+Events injected: 800
+18:32:54 update to new
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 461 ms
+18:33:09 fresh start
+18:33:23 monkey phone-light seed 101
+Events injected: 2500
+18:35:26 monkey phone-dark seed 102
+Events injected: 2000
+18:36:55 monkey old-eyes seed 103
+Events injected: 2000
+18:38:48 monkey small seed 104
+Events injected: 2000
+18:40:18 monkey tablet-land seed 105
+Events injected: 2000
+18:41:48 monkey dont-keep-activities seed 200
+Events injected: 1500
+18:42:54 process death in Settings
+18:43:00 note: still running after am kill
+18:43:05 low memory
+18:43:08 tour
+18:43:12 tour uk-light
+Time: 150.191
+
+OK (1 test)
+
+
+18:45:45 tour ru-dark
+Time: 162.581
+
+OK (1 test)
+
+
+18:48:31 tour en-old-eyes
+Time: 166.948
+
+OK (1 test)
+
+
+18:51:22 tour uk-small
+Time: 137.652
+
+OK (1 test)
+
+
+18:53:44 tour uk-tablet-land
+Time: 176.063
+
+OK (1 test)
+
+
+18:56:45 tour pseudo-rtl
+Time: 167.249
+
+OK (1 test)
+
+
+18:59:36 tour power-uk
+Time: 143.277
+
+OK (1 test)
+
+
+19:02:03 tour power-small-dark
+Time: 110.964
+
+OK (1 test)
+
+
+19:03:58 tour power-tablet-land
+Time: 136.15
+
+OK (1 test)
+
+
+19:06:25 done
