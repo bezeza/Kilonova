@@ -32,10 +32,12 @@ internal object HomeSlots {
 
     // A tile that keeps the drawer's picture on a taller card. One and five is that picture or nothing: on a taller
     // card of a drawer size it stays three by three, centred. A strip of more icons than the tile has cells across
-    // keeps its row too, every icon smaller, as many as were chosen: the grid has room for one icon a cell.
+    // keeps its row too, every icon smaller, as many as were chosen: the grid has room for one icon a cell. A wide,
+    // tall or big tile with large icons chosen looks the same on the home screen as in the drawer.
     private fun keepsPicture(options: CategoryOptions, spanX: Int, own: Boolean): Boolean = when (options.size) {
         CategorySize.NORMAL -> !own && options.large == CategoryOptions.ONE_AND_FIVE
         CategorySize.STRIP -> CategoryOptions.stripCount(options.large) > spanX
+        CategorySize.WIDE, CategorySize.TALL, CategorySize.LARGE -> CategoryOptions.bigCount(options.large) > 0
         else -> false
     }
 
