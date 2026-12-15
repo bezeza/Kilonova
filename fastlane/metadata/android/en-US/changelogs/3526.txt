@@ -1,6 +1,7 @@
 Kilonova v0.3.5-fork.1.6
-• Feed: a long press on an empty spot opens a menu: add a widget, apps and shortcuts, Feed settings
-• The desktop slides away with the Feed like a home-screen page; "Desktop moves with the Feed" off brings the old fade back
-• Notification card in an app's menu: title only, 1, 2, 3 lines of text or the whole text
-• Settings name the notification badge plainly
-• Categories page: a notification badge goes out as soon as its notification is gone
+• Cube effect: the Feed and the desktop turn as faces of a cube; "Dock stays in the Feed" keeps the dock put
+• Feed: long press on an empty spot opens a menu (widget, apps, settings)
+• The desktop slides with the Feed; turn off "Desktop moves with the Feed" for the fade
+• App menu notification card: title only, 1–3 lines or all text
+• Drawer tabs: first row at one height in every tab
+• Badges: plainer names; categories page badge goes with its notification
