@@ -30,18 +30,27 @@ object SafeAlert {
     ): Dialog? {
         if (context is Activity && (context.isFinishing || context.isDestroyed)) return null
         val material = runCatching { MaterialAlertDialogBuilder(context) }.getOrNull()
-        if (material != null) {
-            return material.setTitle(title)
-                .setMessage(message)
-                .setPositiveButton(yes) { _, _ -> onYes() }
-                .setNegativeButton(no, null)
-                .create()
-        }
-        return android.app.AlertDialog.Builder(context)
-            .setTitle(title)
-            .setMessage(message)
-            .setPositiveButton(yes) { _, _ -> onYes() }
-            .setNegativeButton(no, null)
-            .create()
+        return material?.setTitle(title)
+            ?.setMessage(message)
+            ?.setPositiveButton(yes) { _, _ -> onYes() }
+            ?.setNegativeButton(no, null)
+            ?.create()
+            ?: platform(context, title, message, yes, no, onYes)
     }
+
+    // The one platform builder in the app, allowed in SourceRulesTest: it needs no theme of ours.
+    @Suppress("LongParameterList")
+    private fun platform(
+        context: Context,
+        @StringRes title: Int,
+        @StringRes message: Int,
+        @StringRes yes: Int,
+        @StringRes no: Int,
+        onYes: () -> Unit,
+    ): Dialog = android.app.AlertDialog.Builder(context)
+        .setTitle(title)
+        .setMessage(message)
+        .setPositiveButton(yes) { _, _ -> onYes() }
+        .setNegativeButton(no, null)
+        .create()
 }
