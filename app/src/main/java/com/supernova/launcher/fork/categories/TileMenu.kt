@@ -21,7 +21,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.TextViewCompat
 import com.supernova.launcher.R
-import com.supernova.launcher.fork.menus.ActionLabel
 
 // One of the sizes a tile can have, as an icon in the row on top of its menu.
 internal class SizeChoice(val size: CategorySize, @DrawableRes val icon: Int, val label: String)
@@ -338,8 +337,8 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         }
     }
 
-    // With "Action icons" on, the rows as icons, as the home screen's menus show them: a few to a line, each with
-    // its name under it (ActionLabel).
+    // With "Action icons" on, the rows as icons alone, as the home screen's menus show them: a few to a line, each
+    // named by its tooltip (held) and to a screen reader.
     private fun addActionIcons(content: LinearLayout, rows: List<MenuRow>) {
         if (rows.isEmpty()) return
         val lines = (rows.size + ACTION_ICONS_PER_ROW - 1) / ACTION_ICONS_PER_ROW
@@ -351,11 +350,10 @@ internal class TileMenu(private val context: Context, private val look: TileLook
                 gravity = Gravity.CENTER
             }
             line.forEach { row ->
-                val icon = iconButton(Pictogram(row.icon, row.label, false), button, {}) {
+                strip.addView(iconButton(Pictogram(row.icon, row.label, false), button, {}) {
                     dismiss()
                     row.onClick()
-                }
-                strip.addView(ActionLabel.wrap(icon, row.label, look.menuText))
+                })
             }
             content.addView(strip)
         }
