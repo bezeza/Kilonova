@@ -1,0 +1,52 @@
+--------- beginning of main
+12-15 20:58:55.484  6495  6547 I CatStack: launchable apps: 19
+12-15 20:58:55.620  6495  6547 I CatStack: wallpaper set to white
+12-15 20:58:55.620  6495  6547 I CatStack: planted 22 categories
+12-15 20:58:55.620  6495  6547 I CatStack: STEP layout: ok
+12-15 20:59:14.882  6495  6547 I CatStack: STEP ru-rows-page: ok
+12-15 20:59:43.853  6495  6547 I CatStack: STEP ru-rows-tile-menu: ok
+12-15 21:00:05.018  6495  6547 I CatStack: STEP ru-rows-strip-menu: ok
+12-15 21:00:30.673  6495  6547 I CatStack: STEP ru-rows-name-apps: FAILED IllegalStateException: no row (?i)(назва й застосунки|название и приложения|name and apps): Add to Home | Add to category… | Edit | Hide from drawer | App info | Uninstall | Other apps | desc:Category: Other apps | desc:Chrome | desc:Drive | desc:Gmail | +7 | desc:More apps: 7 | Месенджери › | desc:Category: Месенджери | desc:Calendar | desc:Camera | desc:Clock | desc:Contacts | Кіно і відео | desc:Category: Кіно і відео | desc:YT Music | desc:YouTube | desc:Voice Search | Ігри | desc:Category: Ігри | Соцмережі | desc:Category: Соцмережі | desc:Files | Фото і монтаж | desc:Category: Фото і монтаж | Медицина | desc:Category: Медицина | Держава і зв’язок | desc:Category: Держава і зв’язок | Системні | desc:Category: Системні | Навчання і читання | desc:Category: Навчання і читання
+12-15 21:01:10.205  6495  6547 I CatStack: STEP ru-rows-open: ok
+12-15 21:01:44.763  6495  6547 I CatStack: STEP ru-rows-app-in-category: ok
+12-15 21:01:47.585  6495  6547 I CatStack: home app: Supernova Settings
+12-15 21:01:54.575  6495  6547 I CatStack: STEP ru-rows-home-app: ok
+12-15 21:02:28.802  6495  6547 I CatStack: STEP ru-icons-page: ok
+12-15 21:02:57.116  6495  6547 I CatStack: STEP ru-icons-tile-menu: ok
+12-15 21:03:18.289  6495  6547 I CatStack: STEP ru-icons-strip-menu: ok
+12-15 21:03:43.726  6495  6547 I CatStack: STEP ru-icons-name-apps: FAILED IllegalStateException: no row (?i)(назва й застосунки|название и приложения|name and apps): desc:Add to Home | desc:Add to category… | desc:Edit | desc:Hide from drawer | desc:App info | desc:Uninstall | Other apps | desc:Category: Other apps | desc:Chrome | desc:Drive | desc:Gmail | +7 | desc:More apps: 7 | Месенджери › | desc:Category: Месенджери | desc:Calendar | desc:Camera | desc:Clock | desc:Contacts | Кіно і відео | desc:Category: Кіно і відео | desc:YT Music | desc:YouTube | desc:Voice Search | Ігри | desc:Category: Ігри | Соцмережі | desc:Category: Соцмережі | desc:Files | Фото і монтаж | desc:Category: Фото і монтаж | Медицина | desc:Category: Медицина | Держава і зв’язок | desc:Category: Держава і зв’язок | Системні | desc:Category: Системні | Навчання і читання | desc:Category: Навчання і читання
+12-15 21:04:23.634  6495  6547 I CatStack: STEP ru-icons-open: ok
+12-15 21:04:57.809  6495  6547 I CatStack: STEP ru-icons-app-in-category: ok
+12-15 21:05:00.620  6495  6547 I CatStack: home app: Supernova Settings
+12-15 21:05:07.774  6495  6547 I CatStack: STEP ru-icons-home-app: ok
+12-15 21:06:07.154  6495  6547 I CatStack: STEP ru-to-home: ok
+12-15 21:06:16.547  6495  6547 I CatStack: STEP ru-drawer: ok
+12-15 21:06:48.959  6495  6547 I CatStack: home app: Supernova Settings
+12-15 21:06:55.989  6495  6547 I CatStack: STEP ru-big-text: ok
+12-15 21:07:39.675  6495  6547 I CatStack: STEP ru-small: FAILED IllegalStateException: no tile Ігри: 
+12-15 21:07:45.014  8228  8249 I CatStack: launchable apps: 19
+12-15 21:07:45.076  8228  8249 I CatStack: wallpaper set to white
+12-15 21:07:45.076  8228  8249 I CatStack: planted 22 categories
+12-15 21:07:45.076  8228  8249 I CatStack: STEP layout: ok
+12-15 21:08:02.805  8228  8249 I CatStack: STEP uk-rows-page: ok
+12-15 21:08:31.218  8228  8249 I CatStack: STEP uk-rows-tile-menu: ok
+12-15 21:08:52.139  8228  8249 I CatStack: STEP uk-rows-strip-menu: ok
+12-15 21:09:17.346  8228  8249 I CatStack: STEP uk-rows-name-apps: FAILED IllegalStateException: no row (?i)(назва й застосунки|название и приложения|name and apps): Додати на головний екран | Додати в категорію… | Редагувати | Приховати з шухляди | Про застосунок | Видалити | Інші застосунки | desc:Категорія: Інші застосунки | desc:Годинник | desc:Chrome | desc:Gmail | +7 | desc:Ще застосунків: 7 | Месенджери › | desc:Категорія: Месенджери | desc:Голосовий пошук | desc:Диск | desc:Календар | desc:Камера | Кіно і відео | desc:Категорія: Кіно і відео | desc:TMoble | desc:YT Music | desc:YouTube | Ігри | desc:Категорія: Ігри | Соцмережі | desc:Категорія: Соцмережі | desc:Контакти | desc:Налаштування | Фото і монтаж | desc:Категорія: Фото і монтаж | Медицина | desc:Категорія: Медицина | Держава і зв’язок | desc:Категорія: Держава і зв’язок | Системні | desc:Категорія: Системні | Навчання і читання | desc:Категорія: Навчання і читання
+12-15 21:09:56.401  8228  8249 I CatStack: STEP uk-rows-open: ok
+12-15 21:10:30.593  8228  8249 I CatStack: STEP uk-rows-app-in-category: ok
+12-15 21:10:33.400  8228  8249 I CatStack: home app: Supernova Settings
+12-15 21:10:40.491  8228  8249 I CatStack: STEP uk-rows-home-app: ok
+12-15 21:11:15.365  8228  8249 I CatStack: STEP uk-icons-page: ok
+12-15 21:11:44.346  8228  8249 I CatStack: STEP uk-icons-tile-menu: ok
+12-15 21:12:06.004  8228  8249 I CatStack: STEP uk-icons-strip-menu: ok
+12-15 21:12:31.781  8228  8249 I CatStack: STEP uk-icons-name-apps: FAILED IllegalStateException: no row (?i)(назва й застосунки|название и приложения|name and apps): desc:Додати на головний екран | desc:Додати в категорію… | desc:Редагувати | desc:Приховати з шухляди | desc:Про застосунок | desc:Видалити | Інші застосунки | desc:Категорія: Інші застосунки | desc:Годинник | desc:Chrome | desc:Gmail | +7 | desc:Ще застосунків: 7 | Месенджери › | desc:Категорія: Месенджери | desc:Голосовий пошук | desc:Диск | desc:Календар | desc:Камера | Кіно і відео | desc:Категорія: Кіно і відео | desc:TMoble | desc:YT Music | desc:YouTube | Ігри | desc:Категорія: Ігри | Соцмережі | desc:Категорія: Соцмережі | desc:Контакти | desc:Налаштування | Фото і монтаж | desc:Категорія: Фото і монтаж | Медицина | desc:Категорія: Медицина | Держава і зв’язок | desc:Категорія: Держава і зв’язок | Системні | desc:Категорія: Системні | Навчання і читання | desc:Категорія: Навчання і читання
+12-15 21:13:11.602  8228  8249 I CatStack: STEP uk-icons-open: ok
+12-15 21:13:46.285  8228  8249 I CatStack: STEP uk-icons-app-in-category: ok
+12-15 21:13:49.087  8228  8249 I CatStack: home app: Supernova Settings
+12-15 21:13:56.129  8228  8249 I CatStack: STEP uk-icons-home-app: ok
+12-15 21:14:55.342  8228  8249 I CatStack: STEP uk-to-home: ok
+12-15 21:15:04.114  8228  8249 I CatStack: STEP uk-drawer: ok
+12-15 21:15:36.455  8228  8249 I CatStack: home app: Supernova Settings
+12-15 21:15:43.509  8228  8249 I CatStack: STEP uk-big-text: ok
+12-15 21:16:39.966  8228  8249 I CatStack: home app: Supernova Settings
+12-15 21:16:46.717  8228  8249 I CatStack: STEP uk-small: ok
