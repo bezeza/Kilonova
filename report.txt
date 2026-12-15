@@ -1,0 +1,120 @@
+--------- beginning of main
+12-15 23:15:24.672  2987  3353 I CatStack: launchable apps: 18
+12-15 23:15:26.730  2987  3353 I CatStack: wallpaper set to white
+12-15 23:15:26.734  2987  3353 I CatStack: planted 22 categories
+12-15 23:15:26.735  2987  3353 I CatStack: STEP layout: ok
+12-15 23:16:02.080  2987  3353 I CatStack: STEP x-rows-page: ok
+12-15 23:16:40.708  2987  3353 I CatStack: STEP x-rows-tile-menu: ok
+12-15 23:17:06.698  2987  3353 I CatStack: STEP x-rows-strip-menu: ok
+12-15 23:17:46.696  2987  3353 I CatStack: STEP x-rows-name-apps: ok
+12-15 23:18:28.553  2987  3353 I CatStack: STEP x-rows-open: ok
+12-15 23:19:08.941  2987  3353 I CatStack: STEP x-rows-app-in-category: ok
+12-15 23:19:11.765  2987  3353 I CatStack: home app: Supernova Settings
+12-15 23:19:19.225  2987  3353 I CatStack: STEP x-rows-home-app: ok
+12-15 23:19:57.402  2987  3353 I CatStack: STEP x-icons-page: ok
+12-15 23:20:30.241  2987  3353 I CatStack: STEP x-icons-tile-menu: ok
+12-15 23:20:55.319  2987  3353 I CatStack: STEP x-icons-strip-menu: ok
+12-15 23:21:33.496  2987  3353 I CatStack: STEP x-icons-name-apps: ok
+12-15 23:22:16.285  2987  3353 I CatStack: STEP x-icons-open: ok
+12-15 23:22:55.220  2987  3353 I CatStack: STEP x-icons-app-in-category: ok
+12-15 23:22:58.364  2987  3353 I CatStack: home app: Supernova Settings
+12-15 23:23:06.102  2987  3353 I CatStack: STEP x-icons-home-app: ok
+12-15 23:24:10.913  2987  3353 I CatStack: STEP x-to-home: ok
+12-15 23:24:41.553  2987  3353 I CatStack: STEP x-drawer: ok
+12-15 23:25:18.373  2987  3353 I CatStack: home app: Supernova Settings
+12-15 23:25:25.702  2987  3353 I CatStack: STEP x-big-text: ok
+12-15 23:26:23.873  2987  3353 I CatStack: home app: Supernova Settings
+12-15 23:26:31.010  2987  3353 I CatStack: STEP x-small: ok
+12-15 23:26:31.666  2987  3353 I CatStack: display 1080x2400
+12-15 23:26:31.856  2987  3353 I CatStack: launchable apps: 18
+12-15 23:26:32.761  2987  3353 I CatStack: wallpaper set to white
+12-15 23:26:32.761  2987  3353 I CatStack: planted 22 categories
+12-15 23:26:32.761  2987  3353 I CatStack: STEP layout: ok
+12-15 23:27:05.300  2987  3353 I CatStack: STEP home-page: ok
+12-15 23:27:22.939  2987  3353 I CatStack: tiles read as category: 4 ([Category: Frequent, Category: Месенджери, Category: Кіно і відео])
+12-15 23:27:22.939  2987  3353 I CatStack: tiles read as folder: 0
+12-15 23:27:22.939  2987  3353 I CatStack: CHECK talkback-category: PASS
+12-15 23:27:22.939  2987  3353 I CatStack: STEP talkback: ok
+12-15 23:28:05.085  2987  3353 I CatStack: +N labels: []; banks tile Rect(15, 1166 - 1065, 1409)
+12-15 23:28:05.445  2987  3353 I CatStack: CHECK more-count: FAIL
+12-15 23:28:05.445  2987  3353 I CatStack: STEP more-count: ok
+12-15 23:28:39.054  2987  3353 I CatStack: size labels shown: [2×2, 4×2, 1×1, 4×4, 2×4, 4×1, 2×1]
+12-15 23:28:39.054  2987  3353 I CatStack: CHECK size-labels: PASS
+12-15 23:28:42.181  2987  3353 I CatStack: STEP size-labels: ok
+12-15 23:29:15.868  2987  3353 I CatStack: CHECK screen-opens: PASS
+12-15 23:29:19.045  2987  3353 I CatStack: CHECK screen-closes: PASS
+12-15 23:29:19.045  2987  3353 I CatStack: STEP motion: ok
+12-15 23:29:57.629  2987  3353 I CatStack: picker hint: Choose large icon 1 of 5; screen: desc:Back | Соцмережі | Choose large icon 1 of 5 | Cancel | Calendar | desc:Calendar | Maps | desc:Maps | Messages | desc:Messages | Phone | desc:Phone | Photos | desc:Photos | Settings | desc:Settings | TMoble | desc:TMoble | Voice Search | desc:Voice Search | YouTube | desc:YouTube | YT Music | desc:YT Music
+12-15 23:29:57.629  2987  3353 I CatStack: CHECK picker-five-slots: PASS
+12-15 23:30:03.349  2987  3353 I CatStack: STEP picker-slots: ok
+12-15 23:30:28.259  2987  3353 I CatStack: CHECK make-large-row: FAIL
+12-15 23:30:30.264  2987  3353 I CatStack: messengers big after the menu: [] (picked Maps)
+12-15 23:30:30.264  2987  3353 I CatStack: CHECK make-large-saved: FAIL
+12-15 23:30:30.667  2987  3353 I CatStack: first app on the screen now: Calendar
+12-15 23:30:30.667  2987  3353 I CatStack: CHECK make-large-leads: FAIL
+12-15 23:30:33.677  2987  3353 I CatStack: CHECK make-small-row: FAIL
+12-15 23:30:57.519  2987  3353 I CatStack: STEP make-large: ok
+12-15 23:30:57.536  2987  3353 I CatStack: backup holds a big list: false
+12-15 23:30:57.595  2987  3353 I CatStack: import: ImportResult(restored=2, droppedMissingApps=0, widgetsNeedingRebind=0, leftOut=0); big before [], after []
+12-15 23:30:57.595  2987  3353 I CatStack: CHECK big-in-backup: FAIL
+12-15 23:30:57.595  2987  3353 I CatStack: STEP big-in-backup: ok
+12-15 23:31:32.886  2987  3353 I CatStack: CHECK animations-off: PASS
+12-15 23:31:32.898  2987  3353 I CatStack: STEP animations-off: ok
+12-15 23:31:50.771  2987  3353 I CatStack: CHECK open-button-not-on-full-row: PASS
+12-15 23:32:15.060  2987  3353 I CatStack: open buttons: [Rect(812, 1468 - 978, 1634)]; vpn tile Rect(15, 1416 - 1065, 1744)
+12-15 23:32:15.433  2987  3353 I CatStack: CHECK open-button-shown: PASS
+12-15 23:32:18.724  2987  3353 I CatStack: CHECK open-button-opens: PASS
+12-15 23:32:21.550  2987  3353 I CatStack: STEP open-button: ok
+12-15 23:33:04.810  2987  3353 I CatStack: strip menu: Соцмережі | desc:Category: Соцмережі | Фото і монтаж | desc:Category: Фото і монтаж | Медицина | desc:Category: Медицина | Держава і зв’язок | desc:Category: Держава і зв’язок | Системні | desc:Category: Системні | Навчання і читання | desc:Category: Навчання і читання | Транспорт | desc:Category: Транспорт | Покупки | desc:Category: Покупки | Теми і віджети | desc:Category: Теми і віджети | Розумний дім | desc:Category: Розумний дім | desc:Clock | desc:Contacts | desc:Drive | desc:Files | desc:Gmail | Інструменти | desc:Category: Інструменти | ШІ | desc:Category: ШІ | Годинники | desc:Category: Годинники | Музика і аудіо | desc:Category: Музика і аудіо | Робота і пошта | desc:Voice Search | desc:YT Music | desc:Category: Робота і пошта | desc:Debug Settings | desc:Kilonova Debug | desc:Leaks | Other apps | desc:Category: Other apps | desc:Calendar | desc:Camera | desc:Chrome | Банки й фінанси | desc:Category: Банки й фінанси | desc:Open category | Мережа і VPN › | desc:Category: Мережа і VPN | desc:Small | 1×1 | desc:Half | 2×1 | desc:Normal | 2×2 | desc:Strip | 4×1 | desc:Tall | 2×4
+12-15 23:33:07.756  2987  3353 I CatStack: options: Соцмережі | desc:Category: Соцмережі | Фото і монтаж | desc:Category: Фото і монтаж | Медицина | desc:Category: Медицина | Держава і зв’язок | desc:Category: Держава і зв’язок | Системні | desc:Category: Системні | Навчання і читання | desc:Category: Навчання і читання | Транспорт | desc:Category: Транспорт | Покупки | desc:Category: Покупки | Теми і віджети | desc:Category: Теми і віджети | Розумний дім | desc:Category: Розумний дім | desc:Clock | desc:Contacts | desc:Drive | desc:Files | desc:Gmail | Інструменти | desc:Category: Інструменти | ШІ | desc:Category: ШІ | Годинники | desc:Category: Годинники | Музика і аудіо | desc:Category: Музика і аудіо | Робота і пошта | desc:Voice Search | desc:YT Music | desc:Category: Робота і пошта | desc:Debug Settings | desc:Kilonova Debug | desc:Leaks | Other apps | desc:Category: Other apps | desc:Calendar | desc:Camera | desc:Chrome | Банки й фінанси | desc:Category: Банки й фінанси | desc:Open category | Мережа і VPN › | desc:Category: Мережа і VPN | desc:Small | 1×1 | desc:Half | 2×1 | desc:Normal | 2×2 | desc:Strip | 4×1 | desc:Tall | 2×4
+12-15 23:33:07.774  2987  3353 I CatStack: CHECK strip-six-offered: FAIL
+12-15 23:33:10.887  2987  3353 I CatStack: STEP strip-six: ok
+12-15 23:33:44.126  2987  3353 I CatStack: STEP tile-tint: FAILED IllegalStateException: no options row: Месенджери | desc:Category: Месенджери | desc:Calendar | desc:Camera | desc:Chrome | desc:Clock | desc:Contacts | Кіно і відео | desc:Category: Кіно і відео | desc:Files | desc:Gmail | desc:Google | desc:Maps | desc:Messages | Ігри | desc:Category: Ігри | desc:Phone | desc:Photos | Соцмережі | desc:Category: Соцмережі | Фото і монтаж | desc:Category: Фото і монтаж | Медицина | desc:Category: Медицина | Держава і зв’язок | desc:Category: Держава і зв’язок | Системні | desc:Category: Системні | Навчання і читання | desc:Category: Навчання і читання | Транспорт | desc:Category: Транспорт | Покупки | desc:Category: Покупки | Теми і віджети | desc:Category: Теми і віджети | Розумний дім | desc:Category: Розумний дім | desc:Drive | desc:Category: Інструменти | ШІ | desc:Category: ШІ | Годинники | desc:Category: Годинники | desc:Small | 1×1 | desc:Half | 2×1 | desc:Normal | 2×2 | desc:Strip | 4×1 | desc:Tall | 2×4 | desc:Wide | 4×2 | desc:Full width | 4×4 | Small · 1×1 | desc:Tile to Home
+12-15 23:34:21.702  2987  3353 I CatStack: new button: Rect(362, 1982 - 717, 2087) of width 1080
+12-15 23:34:21.702  2987  3353 I CatStack: CHECK new-button-narrow: PASS
+12-15 23:34:21.702  2987  3353 I CatStack: STEP new-button: ok
+12-15 23:34:51.574  2987  3353 I CatStack: NOTE empty category on the home page: no tile
+12-15 23:34:51.574  2987  3353 I CatStack: STEP empty-home: ok
+12-15 23:35:09.623  2987  3353 I CatStack: frequent tile: Rect(15, 414 - 1065, 742)
+12-15 23:35:09.940  2987  3353 I CatStack: CHECK frequent-one-row: PASS
+12-15 23:35:09.940  2987  3353 I CatStack: STEP frequent-row: ok
+12-15 23:35:52.742  2987  3353 I CatStack: big tile: Rect(15, 1744 - 1065, 2155)
+12-15 23:35:56.927  2987  3353 I CatStack: wide menu: desc:Category: Транспорт | desc:Category: Покупки | desc:Category: Теми і віджети | desc:Category: Розумний дім | desc:Clock | desc:Contacts | desc:Drive | desc:Files | desc:Gmail | Інструменти | desc:Category: Інструменти | ШІ | desc:Category: ШІ | Годинники | desc:Category: Годинники | Музика і аудіо | desc:Category: Музика і аудіо | Робота і пошта | desc:Voice Search | desc:YT Music | desc:Category: Робота і пошта | desc:Debug Settings | desc:Kilonova Debug | desc:Leaks | Other apps | desc:Category: Other apps | desc:Calendar | desc:Camera | desc:Chrome | Банки й фінанси | desc:Category: Банки й фінанси | desc:Open category | Мережа і VPN › | desc:Category: Мережа і VPN | desc:Category: Великі плитки | desc:Small | 1×1 | desc:Half | 2×1 | desc:Normal | 2×2 | desc:Strip | 4×1 | desc:Tall | 2×4 | desc:Wide | 4×2 | desc:Full width | 4×4 | Wide · 4×2 | desc:No large icons | desc:Large icons: 1 | desc:Large icons: 2 | desc:Tile to Home | desc:Name and apps | desc:Category settings | desc:Reorder tiles
+12-15 23:35:56.927  2987  3353 I CatStack: CHECK big-choice-offered: PASS
+12-15 23:36:00.402  2987  3353 I CatStack: wide tile large after the menu: 12
+12-15 23:36:00.402  2987  3353 I CatStack: CHECK big-choice-saved: PASS
+12-15 23:36:46.165  2987  3353 I CatStack: STEP big-choice: ok
+12-15 23:37:31.396  2987  3353 I CatStack: add row: false
+12-15 23:37:36.580  2987  3353 I CatStack: home strip: null
+12-15 23:37:36.580  2987  3353 I CatStack: home strip places: 0 []
+12-15 23:37:36.580  2987  3353 I CatStack: CHECK home-strip-six: FAIL
+12-15 23:37:36.580  2987  3353 I CatStack: STEP home-strip: ok
+12-15 23:38:16.847  2987  3353 I CatStack: empty tile in the drawer: null; note: null
+12-15 23:38:16.847  2987  3353 I CatStack: NOTE no empty tile in the drawer either
+12-15 23:38:19.724  2987  3353 I CatStack: STEP empty-drawer: ok
+12-15 23:38:22.696  7691  7712 I CatStack: launchable apps: 18
+12-15 23:38:23.009  7691  7712 I CatStack: wallpaper set to white
+12-15 23:38:23.009  7691  7712 I CatStack: planted 22 categories
+12-15 23:38:23.010  7691  7712 I CatStack: STEP layout: ok
+12-15 23:38:44.148  7691  7712 I CatStack: STEP uk-rows-page: ok
+12-15 23:39:16.407  7691  7712 I CatStack: STEP uk-rows-tile-menu: ok
+12-15 23:39:40.813  7691  7712 I CatStack: STEP uk-rows-strip-menu: ok
+12-15 23:40:18.433  7691  7712 I CatStack: STEP uk-rows-name-apps: ok
+12-15 23:41:00.577  7691  7712 I CatStack: STEP uk-rows-open: ok
+12-15 23:41:39.459  7691  7712 I CatStack: STEP uk-rows-app-in-category: ok
+12-15 23:41:42.265  7691  7712 I CatStack: home app: Supernova Settings
+12-15 23:41:49.646  7691  7712 I CatStack: STEP uk-rows-home-app: ok
+12-15 23:42:27.620  7691  7712 I CatStack: STEP uk-icons-page: ok
+12-15 23:42:59.785  7691  7712 I CatStack: STEP uk-icons-tile-menu: ok
+12-15 23:43:24.662  7691  7712 I CatStack: STEP uk-icons-strip-menu: ok
+12-15 23:44:01.780  7691  7712 I CatStack: STEP uk-icons-name-apps: ok
+12-15 23:44:44.607  7691  7712 I CatStack: STEP uk-icons-open: ok
+12-15 23:45:23.766  7691  7712 I CatStack: STEP uk-icons-app-in-category: ok
+12-15 23:45:26.624  7691  7712 I CatStack: home app: Supernova Settings
+12-15 23:45:34.185  7691  7712 I CatStack: STEP uk-icons-home-app: ok
+12-15 23:46:23.421  7691  7712 I CatStack: STEP uk-to-home: FAILED IllegalStateException: no tile Ігри: 
+12-15 23:46:55.365  7691  7712 I CatStack: STEP uk-drawer: ok
+12-15 23:47:32.041  7691  7712 I CatStack: home app: Supernova Settings
+12-15 23:47:39.373  7691  7712 I CatStack: STEP uk-big-text: ok
+12-15 23:48:37.308  7691  7712 I CatStack: home app: Supernova Settings
+12-15 23:48:44.425  7691  7712 I CatStack: STEP uk-small: ok
