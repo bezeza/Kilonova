@@ -79,7 +79,7 @@ class HomeSlotsTest {
         // A five-cell-wide tile, ten half cells across and thirteen down: forty apps, no large ones, take seven rows
         // of six rather than four rows of ten at the top.
         assertEquals(6 to 7, HomeSlots.fit(10 to 13, 5, 0, 40))
-        // Nine apps would fit three across, but an icon is at most a home cell: five across, so two rows.
+        // Nine apps would fit three across, but an icon is at most a home cell: five across, in the top two rows.
         assertEquals(5 to 6, HomeSlots.fit(10 to 13, 5, 0, 9))
         // More apps than the grid holds keep the grid, and the corner of small ones.
         assertEquals(10 to 13, HomeSlots.fit(10 to 13, 5, 0, 200))
