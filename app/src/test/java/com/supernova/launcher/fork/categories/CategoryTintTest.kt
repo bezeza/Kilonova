@@ -34,4 +34,11 @@ class CategoryTintTest {
         assertEquals(0x336699, color and 0xFFFFFF)
         assertEquals(CategoryTint.SOLID, (color ushr 24) and 0xFF)
     }
+
+    @Test
+    fun lightTextGetsADarkShadowAndDarkTextALightOne() {
+        assertEquals(0, CategoryTint.shadowColor(0xFFFFFFFF.toInt()) and 0xFFFFFF)
+        assertEquals(0xFFFFFF, CategoryTint.shadowColor(0xFF111111.toInt()) and 0xFFFFFF)
+        assertTrue(CategoryTint.shadowColor(0xFFFFFFFF.toInt()) ushr 24 > 0)
+    }
 }

@@ -279,6 +279,16 @@ internal class CategoriesAdapter(
             if (centred) gravity = Gravity.CENTER_HORIZONTAL
         }
 
+    // Text over the wallpaper gets a soft shadow; anywhere else none.
+    private fun shade(text: TextView) {
+        if (look.onWallpaper) {
+            val density = text.resources.displayMetrics.density
+            text.setShadowLayer(SHADOW_DP * density, 0f, SHADOW_DY_DP * density, CategoryTint.shadowColor(textColor))
+        } else {
+            text.setShadowLayer(0f, 0f, 0f, 0)
+        }
+    }
+
     private fun dp(context: Context, value: Float): Int =
         (value * context.resources.displayMetrics.density).toInt()
 
@@ -318,7 +328,7 @@ internal class CategoriesAdapter(
 
         fun bind(row: CategoryRow.Tile) {
             val entry = row.entry
-            card.setColors(TileTint.cardColor(row.options.tint, cardColor()), textColor)
+            card.setColors(TileTint.cardColor(row.options.tint, cardColor()), textColor, look.onWallpaper)
             // A row's icons launch apps and leave little room between them, so its name says it opens the category.
             title.text = if (TileSlots.isRow(row.slots)) {
                 view.context.getString(R.string.fork_category_name_opens, entry.group.name)
@@ -326,6 +336,7 @@ internal class CategoriesAdapter(
                 entry.group.name
             }
             title.setTextColor(textColor)
+            shade(title)
             showGlyph(title, entry.group.name)
             view.contentDescription = view.context.getString(R.string.fork_category_desc, entry.group.name)
             // While arranging, a tap on the tile is its menu's, not the category's.
@@ -436,6 +447,8 @@ internal class CategoriesAdapter(
             shape.setColor(cardColor())
             title.setTextColor(textColor)
             note.setTextColor(textColor)
+            shade(title)
+            shade(note)
             note.alpha = NOTE_ALPHA
             note.text = item.note
             note.visibility = if (item.note == null) View.GONE else View.VISIBLE
@@ -487,6 +500,7 @@ internal class CategoriesAdapter(
         fun bind(row: CategoryRow.Header) {
             text.text = row.text
             text.setTextColor(textColor)
+            shade(text)
         }
     }
 
@@ -517,6 +531,7 @@ internal class CategoriesAdapter(
             val app = row.app
             name.text = app.label
             name.setTextColor(textColor)
+            shade(name)
             name.visibility = if (app.hideLabel) View.GONE else View.VISIBLE
             itemView.contentDescription = app.label
             icons.bind(icon, app)
@@ -541,6 +556,7 @@ internal class CategoriesAdapter(
         fun bind(row: CategoryRow.Hidden) {
             text.text = text.context.getString(R.string.fork_hidden_categories, row.categories.size)
             text.setTextColor(textColor)
+            shade(text)
             text.setOnClickListener { onShowHidden(it.context, row.categories) }
         }
     }
@@ -590,6 +606,8 @@ internal class CategoriesAdapter(
         const val TYPE_HIDDEN = 4
         const val TYPE_NEW = 5
         const val NEW_SP = 14f
+        const val SHADOW_DP = 3f
+        const val SHADOW_DY_DP = 1f
         const val NEW_HEIGHT_DP = 48f
         const val PAYLOAD_EDIT = "edit"
         const val PAYLOAD_RELAYOUT = "relayout"
