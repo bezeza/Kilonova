@@ -307,7 +307,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
 
     companion object {
         private const val CORNER_DP = 24f
-        private const val SHADOW_DP = 2f
+        private const val SHADOW_DP = 4f
         private const val WALL_DISC_ALPHA = 0x66
         private const val ICON_FILL = 0.8f
         private const val EMPTY_SP = 11f
