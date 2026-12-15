@@ -1,0 +1,84 @@
+# Temporary, on the ci/audit-16 branch only: shots of the 1.6 test build for an audit through users' eyes.
+# Not for main.
+name: Audit shots 1.6
+
+on:
+  push:
+    branches: [ci/audit-16]
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Build the debug APKs
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
+
+      - name: Build the light APK (own package, minified, debug key)
+        run: |
+          sed -i 's/signingConfig = signingConfigs.findByName("release")/signingConfig = signingConfigs.getByName("debug")\n            applicationIdSuffix = ".stack"\n            versionNameSuffix = "-1.6-all"/' app/build.gradle.kts
+          ./gradlew --no-daemon assembleRelease
+          mkdir -p out
+          cp app/build/outputs/apk/release/*.apk out/stack.apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Walk on a phone-sized emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: false
+          script: |
+            mkdir -p shots
+            adb shell settings put global hide_error_dialogs 1
+            adb install -r -t out/stack.apk > shots/stack-install.txt 2>&1 || true
+            bash .github/audit/first-run.sh ru-RU || true
+            bash .github/audit/first-run.sh uk-UA || true
+            adb install -r -t $(find app/build/outputs/apk/debug -name '*.apk' | head -1)
+            adb install -r -t $(find app/build/outputs/apk/androidTest -name '*.apk' | head -1)
+            adb logcat -c || true
+            adb shell cmd locale set-app-locales io.github.bezeza.kilonova.debug --locales ru-RU || true
+            adb shell am instrument -w -e supernovaDisposable true -e tag ru -e class com.supernova.launcher.fork.CategoryStackCheck#audit $(adb shell pm list instrumentation | grep kilonova | head -1 | sed 's/instrumentation://; s/ .*//') > shots/instrument-ru.txt 2>&1 || true
+            adb shell pm clear io.github.bezeza.kilonova.debug || true
+            adb shell cmd locale set-app-locales io.github.bezeza.kilonova.debug --locales uk-UA || true
+            adb shell am instrument -w -e supernovaDisposable true -e tag uk -e class com.supernova.launcher.fork.CategoryStackCheck#audit $(adb shell pm list instrumentation | grep kilonova | head -1 | sed 's/instrumentation://; s/ .*//') > shots/instrument-uk.txt 2>&1 || true
+            adb pull /data/local/tmp/kilonova-shots shots/ || true
+            adb logcat -d -s CatStack:I > shots/report.txt || true
+            adb logcat -d -b crash > shots/crash.txt || true
+
+      - name: Push the shots to a throwaway branch
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p shots
+          cd shots
+          git init -q
+          git add .
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m "audit shots" --allow-empty
+          git push -f "https://x-access-token:${TOKEN}@github.com/${REPO}" "HEAD:refs/heads/ci/audit-16-shots"
