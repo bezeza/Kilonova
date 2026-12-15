@@ -279,6 +279,13 @@ class BugholovTour {
         } finally {
             shell("settings put global animator_duration_scale ${if (scale == "null") "1" else scale}")
         }
+        // With a single desktop page the turns back end on the Feed, the cube's other face;
+        // Back returns from it, as it does for a person.
+        repeat(2) {
+            if (device.hasObject(By.res(appId, "workspacePager"))) return@repeat
+            device.pressBack()
+            Thread.sleep(SWIPE_PAUSE_MS)
+        }
         shot("cube-back-on-first")
         check(
             device.hasObject(By.res(appId, "workspacePager")),
