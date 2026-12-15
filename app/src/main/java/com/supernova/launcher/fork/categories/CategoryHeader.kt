@@ -39,7 +39,6 @@ internal class CategoryHeader(context: Context) : LinearLayout(context) {
         maxLines = 1
         ellipsize = android.text.TextUtils.TruncateAt.END
         gravity = Gravity.CENTER
-        setShadowLayer(SHADOW_RADIUS, 0f, SHADOW_DY, SHADOW_COLOR)
     }
 
     // Room on each side as wide as the buttons the other side has more, so the name stands in the middle.
@@ -92,9 +91,11 @@ internal class CategoryHeader(context: Context) : LinearLayout(context) {
         textColor = color
         this.showIcon = showIcon
         title.setTextColor(color)
-        backButton.imageTintList = ColorStateList.valueOf(color)
-        moreButton.imageTintList = ColorStateList.valueOf(color)
-        addButton.imageTintList = ColorStateList.valueOf(color)
+        title.setShadowLayer(SHADOW_RADIUS * density, 0f, SHADOW_DY * density, CategoryTint.shadowColor(color))
+        listOf(backButton, moreButton, addButton).forEach {
+            it.imageTintList = ColorStateList.valueOf(color)
+            it.background = disc(color)
+        }
         render()
     }
 
@@ -119,6 +120,19 @@ internal class CategoryHeader(context: Context) : LinearLayout(context) {
         setOnClickListener { onClick() }
     }
 
+    // A soft disc of the shadow's colour under each button, so a white arrow or "⋮" shows on a light wallpaper; the
+    // ripple stays on top of it.
+    private fun disc(color: Int): android.graphics.drawable.Drawable {
+        val shade = (CategoryTint.shadowColor(color) and RGB_MASK) or (DISC_ALPHA shl ALPHA_SHIFT)
+        val oval = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(shade)
+        }
+        val inset = dp(DISC_INSET_DP)
+        val under = android.graphics.drawable.InsetDrawable(oval, inset)
+        return android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(RIPPLE), under, null)
+    }
+
     private fun ripple() = TypedValue().let { value ->
         context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, value, true)
         AppCompatResources.getDrawable(context, value.resourceId)
@@ -131,9 +145,13 @@ internal class CategoryHeader(context: Context) : LinearLayout(context) {
         const val SIDE_DP = 8f
         const val TOP_DP = 16f
         const val BOTTOM_DP = 12f
-        const val SHADOW_RADIUS = 6f
+        const val SHADOW_RADIUS = 5f
         const val SHADOW_DY = 1f
-        const val SHADOW_COLOR = 0x66000000
+        const val DISC_INSET_DP = 6f
+        const val DISC_ALPHA = 0x40
+        const val RGB_MASK = 0xFFFFFF
+        const val ALPHA_SHIFT = 24
+        const val RIPPLE = 0x33808080
         const val BUTTON_DP = 48f
         const val TITLE_GAP_DP = 4f
         const val GLYPH_DP = 22f
