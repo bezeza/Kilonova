@@ -84,7 +84,9 @@ object DropFolderOpen {
         val index = (grid?.adapter as? FolderMemberAdapter)?.members?.indexOfFirst { it.id == itemId } ?: -1
         if (grid == null || index < 0) return
         fun take(): Boolean = grid.findViewHolderForAdapterPosition(index)?.itemView?.let { tile ->
+            reorder.heldOver = true
             drag.continueInFolder(reorder, tile, DragPayload.ExistingItem(itemId), popup)
+            reorder.heldOver = false
             true
         } ?: false
         grid.doOnPreDraw {

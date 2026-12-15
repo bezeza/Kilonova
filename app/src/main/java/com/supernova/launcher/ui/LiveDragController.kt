@@ -1580,9 +1580,11 @@ class LiveDragController(
         dragTarget = DragTarget.None
         if (drops.onDropToWorkspace(payload, target.page, p[0].toInt(), p[1].toInt(), p[2], p[3], p[4], p[5])) {
             dropHaptic(landed = true)
+            // The home drag ends here and now, its picture left under the finger: nothing of it (the pointer
+            // let go, the source's restore) may land after the folder's drag has taken the finger. The picture
+            // goes when that drag starts (continueInFolder) or the hold ends (heldForFolder).
+            finishDrag(accepted = true)
             folderHoldPointerId = pointerId
-            val settleMs = Animations.duration(prefs, DRAG_SETTLE_MS)
-            dragLayer.consume(lastDragRawX, lastDragRawY, settleMs) { finishDrag(accepted = true) }
             onDropped(payload.itemId, pointerId)
         } else {
             cancel()
@@ -1607,6 +1609,8 @@ class LiveDragController(
         if (folderHoldPointerId < 0 || windowDrag != null) return false
         dragPointerId = folderHoldPointerId
         folderHoldPointerId = -1
+        // The home picture gives way to the folder's, at once and under the finger.
+        dragLayer.cancel()
         val at = IntArray(2)
         anchor.getLocationOnScreen(at)
         val grabX = at[0] + anchor.width / 2f
@@ -1626,18 +1630,28 @@ class LiveDragController(
                 MotionEvent.ACTION_MOVE -> ev.findPointerIndex(id).takeIf { it >= 0 }?.let { index ->
                     lastDragRawX = ev.getX(index) + (ev.rawX - ev.x)
                     lastDragRawY = ev.getY(index) + (ev.rawY - ev.y)
+                    dragLayer.moveTo(lastDragRawX, lastDragRawY)
                 }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_DOWN -> folderHoldPointerId = -1
-                MotionEvent.ACTION_POINTER_UP -> if (ev.getPointerId(ev.actionIndex) == id) folderHoldPointerId = -1
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_DOWN -> endFolderHold()
+                MotionEvent.ACTION_POINTER_UP -> if (ev.getPointerId(ev.actionIndex) == id) endFolderHold()
                 else -> Unit
             }
         }
         return held
     }
 
+    // The finger let go before the folder's drag took it: the icon is in the folder already, so its picture
+    // shrinks away where the finger was.
+    private fun endFolderHold() {
+        folderHoldPointerId = -1
+        val ms = Animations.duration(viewModel.state.value.prefs, DRAG_SETTLE_MS)
+        dragLayer.consume(lastDragRawX, lastDragRawY, ms) {}
+    }
+
     // Home button, an incoming call, onStop: the picture disappears and the
     // source comes back where it was.
     fun cancel() {
+        folderHoldPointerId = -1
         windowDrag?.let(::callOffWindowDrag)
         // A card the drag came from, invisible since the pickup, would stand
         // over everything, taking every touch.
