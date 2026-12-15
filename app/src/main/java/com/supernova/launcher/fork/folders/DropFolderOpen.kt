@@ -98,6 +98,7 @@ object DropFolderOpen {
 
     // Wires the rest to WorkspaceDrops: open is LauncherActivity's own folder card, at the folder's icon, or at the
     // pages while that icon isn't bound yet.
+    @Suppress("LongParameterList") // What it needs of LauncherActivity, each part used once.
     fun attach(
         owner: LifecycleOwner,
         drops: WorkspaceDrops,
