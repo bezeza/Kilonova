@@ -63,9 +63,9 @@ class CategoryStackCheck {
         step("new-button") { newButton() }
         step("empty-home") { emptyHome() }
         step("frequent-row") { frequentRow() }
-        step("empty-drawer") { emptyDrawer() }
         step("big-choice") { bigChoice() }
         step("home-strip") { homeStrip() }
+        step("empty-drawer") { emptyDrawer() }
         device.executeShellCommand("sh -c 'echo done > $DIR/done.txt'")
     }
 
@@ -426,7 +426,6 @@ class CategoryStackCheck {
 
     // A wide tile with one large icon offers none, one and two, and takes two from the menu.
     private fun bigChoice() {
-        runBlocking { graph.preferences.set(Pref.drawerStyle, DrawerStyle.VERTICAL_GRID) }
         categoriesPage()
         val tile = tileOf(BIG)
         log("big tile: ${tile.visibleBounds}")
@@ -456,7 +455,7 @@ class CategoryStackCheck {
         categoriesPage()
         tileOf(BANKS).longClick()
         settle()
-        val add = device.findObject(By.text(Pattern.compile("(?i)додати на головний екран|добавить на главный экран|add to home screen")))
+        val add = device.findObject(By.text(Pattern.compile("(?i)(додати на головний|добавить на главный|add to home).*")))
         log("add row: ${add != null}")
         add?.click()
         settle()
