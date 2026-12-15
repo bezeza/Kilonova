@@ -4191,6 +4191,7 @@ class LauncherActivity :
                     menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
                         removeItemWithUndo(item)
                     }
+                    com.supernova.launcher.fork.home.HomeUninstall.addRow(this, menu, viewModel, item) // Fork
                 }
                 if (item.itemType == ItemType.APP && !locked &&
                     item.packageName?.let { com.supernova.launcher.ui.WidgetPickerGroups.offersAny(this, it) } == true
