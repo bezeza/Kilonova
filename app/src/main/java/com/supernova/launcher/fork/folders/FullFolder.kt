@@ -25,6 +25,7 @@ internal object FullFolder {
     private const val TITLE_BOTTOM_DP = 24f
     private const val BLUR_PERCENT = 60
     private const val MAX_SCALE = 1.8f
+    private const val SIDES_DP = 48
     private const val SHADOW_RADIUS = 6f
     private const val SHADOW = 0x80000000.toInt()
     private val KEPT = com.supernova.launcher.R.id.fork_full_folder_kept
@@ -37,11 +38,13 @@ internal object FullFolder {
 
     fun blurPercent(): Int = BLUR_PERCENT
 
-    // The icons' scale that makes [columns] cells of [cellPx] each (at scale 1) fill [roomPx]; never smaller than
-    // the folder's own, nor so big that one icon takes the row.
-    fun iconScale(current: Float, roomPx: Int, columns: Int, cellPx: Int): Float {
+    // The icons' scale that makes [columns] cells of [cellPx] each (at scale 1) fill the screen's width, less the
+    // room FolderPopup keeps at the sides; never smaller than the folder's own, nor so big that one icon takes a row.
+    fun iconScale(context: android.content.Context, current: Float, columns: Int, cellPx: Int): Float {
         if (columns <= 0 || cellPx <= 0) return current
-        return maxOf(current, minOf(MAX_SCALE, roomPx.toFloat() / (columns * cellPx)))
+        val metrics = context.resources.displayMetrics
+        val room = metrics.widthPixels - SIDES_DP * metrics.density
+        return maxOf(current, minOf(MAX_SCALE, room / (columns * cellPx)))
     }
 
     // The card fills the window with nothing of its own behind the apps: the scrim and the blur are the backdrop.
