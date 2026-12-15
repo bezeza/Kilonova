@@ -82,6 +82,7 @@
     <string name="fork_menu_one_five">1 большой + 5 малых</string>
     <string name="fork_menu_strip_4">Значков в полосе: 4</string>
     <string name="fork_menu_strip_5">Значков в полосе: 5</string>
+    <string name="fork_menu_strip_6">Значков в полосе: 6</string>
     <string name="fork_about">О форке</string>
     <string name="fork_about_summary">Форк: bezeza · оригинал: tanujnotes</string>
     <string name="fork_about_author">Автор форка: bezeza</string>

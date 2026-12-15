@@ -47,7 +47,7 @@ internal object CategoryOptionsDialog {
                     Row.LARGE -> {
                         val strip = options.size == CategorySize.STRIP
                         val values = if (strip) CategoryOptions.STRIP_CHOICES else CategoryOptions.LARGE_CHOICES
-                        val now = if (strip) CategoryOptions.stripCount(options.large) else options.large
+                        val now = if (strip) CategoryOptions.stripValue(options.large) else options.large
                         val choice = Choice(values, now, ::largeLabel)
                         pick(context, name, choice, handlers.onLarge)
                     }
@@ -65,7 +65,7 @@ internal object CategoryOptionsDialog {
     private fun label(context: Context, row: Row, options: CategoryOptions): String = when (row) {
         Row.SORT -> context.getString(R.string.fork_sort_inside, sortLabel(context, options.sort))
         Row.SIZE -> context.getString(R.string.fork_tile_size, sizeLabel(context, options.size))
-        Row.LARGE -> context.getString(R.string.fork_large_icons, largeLabel(context, options.large))
+        Row.LARGE -> context.getString(R.string.fork_large_icons, largeLabel(context, shownLarge(options)))
         Row.TINT -> context.getString(R.string.fork_tile_tint, tintName(context, options.tint))
         Row.HIDE -> context.getString(R.string.fork_hide_category)
         Row.FOLDER -> context.getString(R.string.fork_folder_menu)
@@ -120,9 +120,15 @@ internal object CategoryOptionsDialog {
         }
     )
 
+    // The choice a tile shows as set: a strip's own one, or the layout a normal tile reads from the field.
+    private fun shownLarge(options: CategoryOptions): Int =
+        if (options.size == CategorySize.STRIP) CategoryOptions.stripValue(options.large)
+        else CategoryOptions.normalLayout(options.large)
+
     private fun largeLabel(context: Context, count: Int): String = when (count) {
         0 -> context.getString(R.string.fork_large_none)
         CategoryOptions.ONE_AND_FIVE -> context.getString(R.string.fork_large_one_five)
+        CategoryOptions.STRIP_SIX -> CategoryOptions.stripCount(count).toString()
         else -> count.toString()
     }
 

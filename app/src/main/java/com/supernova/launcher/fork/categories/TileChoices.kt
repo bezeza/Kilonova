@@ -10,11 +10,13 @@ internal object TileChoices {
     private val LARGE_ICONS = mapOf(
         0 to R.drawable.ic_fork_large_0, 1 to R.drawable.ic_fork_large_1, 2 to R.drawable.ic_fork_large_2,
         3 to R.drawable.ic_fork_large_3, 4 to R.drawable.ic_fork_strip_4, 5 to R.drawable.ic_fork_strip_5,
+        CategoryOptions.STRIP_SIX to R.drawable.ic_fork_strip_6,
         CategoryOptions.ONE_AND_FIVE to R.drawable.ic_fork_large_one_five
     )
     private val LARGE_LABELS = mapOf(
         0 to R.string.fork_menu_large_0, 1 to R.string.fork_menu_large_1, 2 to R.string.fork_menu_large_2,
         3 to R.string.fork_menu_large_3, 4 to R.string.fork_menu_strip_4, 5 to R.string.fork_menu_strip_5,
+        CategoryOptions.STRIP_SIX to R.string.fork_menu_strip_6,
         CategoryOptions.ONE_AND_FIVE to R.string.fork_menu_one_five
     )
 
@@ -30,7 +32,7 @@ internal object TileChoices {
     ).map { (size, icon, label) -> SizeChoice(size, icon, context.getString(label)) }
 
     // How a tile lays out its icons: how many of them are large. Only a normal tile (3, 2, 1, none,
-    // or one and five) and a strip (4 or 5 icons) have a choice; the other sizes have one layout.
+    // or one and five) and a strip (4, 5 or 6 icons) have a choice; the other sizes have one layout.
     fun layouts(context: Context, options: CategoryOptions, onPick: (Int) -> Unit): LayoutRow {
         val counts = when (options.size) {
             CategorySize.NORMAL -> CategoryOptions.LARGE_CHOICES.reversed()
@@ -38,7 +40,7 @@ internal object TileChoices {
             else -> emptyList()
         }
         val current = if (options.size == CategorySize.STRIP) {
-            CategoryOptions.stripCount(options.large)
+            CategoryOptions.stripValue(options.large)
         } else {
             CategoryOptions.normalLayout(options.large)
         }
