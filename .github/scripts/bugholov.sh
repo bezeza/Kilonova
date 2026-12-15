@@ -27,6 +27,14 @@ tap() {
   adb shell input tap $at; sleep 2
 }
 on_home() { dump | grep -q ":id/workspacePager"; }
+# Home with the drawer closed: on the home screen the Home key can open the drawer.
+settle_home() {
+  local i
+  for i in 1 2 3; do
+    dump | grep -q ":id/drawerSheet" || return 0
+    adb shell input keyevent KEYCODE_BACK; sleep 2
+  done
+}
 # Tap the first wanted node in an earlier dump ($1), without dumping again.
 tap_in() {
   local xml=$1 at; shift
@@ -102,14 +110,14 @@ home_is $PKG
 shot 01-old-first-start; texts 01-old-first-start
 first_run || problem "the last release's first run didn't reach the home screen"
 monkey $PKG 15 800 old-1.5
-adb shell input keyevent KEYCODE_HOME; sleep 2; adb shell input keyevent KEYCODE_HOME; sleep 2
+adb shell input keyevent KEYCODE_HOME; sleep 2; settle_home
 shot 02-old-home; texts 02-old-home
 log "update to new"
 adb install -r "$NEW" >"$OUT/install-new.txt" 2>&1; cat "$OUT/install-new.txt" >>"$OUT/steps.txt"
 grep -q Success "$OUT/install-new.txt" || problem "the new build didn't install over the last release"
 home_is $PKG; sleep 3
 tap text:Close >/dev/null 2>&1 # the "what's new" card
-adb shell input keyevent KEYCODE_HOME; sleep 2
+settle_home
 shot 03-after-update; texts 03-after-update
 alive $PKG || problem "not running after the update"
 grep -qx "Choose a language" "$OUT/03-after-update.txt" && problem "after the update the first run started again"
