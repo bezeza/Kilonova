@@ -64,6 +64,8 @@ class CategoryStackCheck {
         step("empty-home") { emptyHome() }
         step("frequent-row") { frequentRow() }
         step("empty-drawer") { emptyDrawer() }
+        step("big-choice") { bigChoice() }
+        step("home-strip") { homeStrip() }
         device.executeShellCommand("sh -c 'echo done > $DIR/done.txt'")
     }
 
@@ -111,7 +113,8 @@ class CategoryStackCheck {
             Plan(WORK, 2, o(m, CategorySize.SMALL, 1, 9), manual = true),
             Plan(BANKS, 35, o(d, CategorySize.STRIP, 0, 10, CategoryOptions.STRIP_SIX)),
             Plan(VPN, 2, o(d, CategorySize.STRIP, 0, 11)),
-            Plan(EMPTY, 0, o(d, CategorySize.NORMAL, 0, 12))
+            Plan(EMPTY, 0, o(d, CategorySize.NORMAL, 0, 12)),
+            Plan(BIG, 20, o(d, CategorySize.WIDE, 0, 14, CategoryOptions.BIG_BASE + 1))
         )
         val groups = plan.mapIndexed { i, p ->
             next = i * 3 // each category starts at another app, as real ones differ
@@ -421,6 +424,56 @@ class CategoryStackCheck {
         runBlocking { graph.preferences.set(Pref.drawerStyle, DrawerStyle.VERTICAL_GRID) }
     }
 
+    // A wide tile with one large icon offers none, one and two, and takes two from the menu.
+    private fun bigChoice() {
+        runBlocking { graph.preferences.set(Pref.drawerStyle, DrawerStyle.VERTICAL_GRID) }
+        categoriesPage()
+        val tile = tileOf(BIG)
+        log("big tile: ${tile.visibleBounds}")
+        shot("15-a-wide-one-large")
+        tile.longClick()
+        settle()
+        shot("15-b-wide-menu")
+        val pattern = Pattern.compile("(?i)(великих іконок|больших значков|large icons): 2")
+        val two = device.findObject(By.desc(pattern))
+        val none = device.hasObject(By.desc(Pattern.compile("(?i)без великих іконок|без больших значков|no large icons")))
+        log("wide menu: ${texts()}")
+        result("big-choice-offered", two != null && none)
+        two?.click()
+        settle()
+        val id = planIds.getValue(BIG)
+        val large = runBlocking { CategoryOptionsStore.decode(graph.preferences.snapshot().categoriesOptions)[id]?.large }
+        log("wide tile large after the menu: $large")
+        result("big-choice-saved", large == CategoryOptions.BIG_BASE + 2)
+        device.pressBack(); settle()
+        categoriesPage()
+        tileOf(BIG)
+        shot("15-c-wide-two-large")
+    }
+
+    // The strip of six put on the home screen shows six places there too, not four.
+    private fun homeStrip() {
+        categoriesPage()
+        tileOf(BANKS).longClick()
+        settle()
+        val add = device.findObject(By.text(Pattern.compile("(?i)додати на головний екран|добавить на главный экран|add to home screen")))
+        log("add row: ${add != null}")
+        add?.click()
+        settle()
+        check(launchHome(context, device, WAIT_MS)) { "the home screen didn't draw" }
+        settle()
+        shot("16-home-strip")
+        val tile = device.findObject(By.desc(Pattern.compile(".*" + Pattern.quote(BANKS) + ".*")))
+        val b = tile?.visibleBounds
+        log("home strip: $b")
+        val inside = if (b == null) emptyList() else device.findObjects(By.pkg(appId)).filter { o ->
+            val r = o.visibleBounds
+            o != tile && b.contains(r) && r.width() in 1 until b.width() / 3 && r.height() > b.height() / 4
+        }
+        log("home strip places: ${inside.size} ${inside.map { it.contentDescription ?: it.text }}")
+        result("home-strip-six", inside.size >= 6)
+    }
+
     private fun startPicking() {
         val more = device.findObject(By.desc(Pattern.compile("(?i)більше параметрів|больше параметров|more options")))
             ?: error("no ⋮ button: ${texts()}")
@@ -496,6 +549,7 @@ class CategoryStackCheck {
         const val WORK = "Робота і пошта"
         const val VPN = "Мережа і VPN"
         const val EMPTY = "Порожня"
+        const val BIG = "Великі плитки"
         const val WALL = 64
         val OPEN: Pattern = Pattern.compile("(?i)відкрити категорію|открыть категорию|open category")
         val MORE: Pattern = Pattern.compile("(?i)більше параметрів|больше параметров|more options")
