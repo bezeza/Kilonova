@@ -63,6 +63,9 @@ class WorkspaceDrops(
     // gently instead of moving linearly.
     private val reorderInterpolator = PathInterpolator(EASE_OUT_X, 0f, EASE_IN_X, 1f)
 
+    // Fork: what resting a drag on an icon's middle does, set by LauncherActivity (fork/folders/DropFolderOpen).
+    var onFolderRest: (() -> Unit)? = null
+
     private data class ReorderHoverKey(
         val canvas: ViewGroup,
         val page: Int,
@@ -415,6 +418,12 @@ class WorkspaceDrops(
         reorderCellH = cellHeight
         if (folder) {
             previewReorder(emptyMap())
+            // Fork: resting there drops the icon at once and opens the folder (fork/folders/DropFolderOpen).
+            onFolderRest?.let { rest ->
+                val run = Runnable { rest() }
+                pendingReorder = run
+                reorderHandler.postDelayed(run, com.supernova.launcher.fork.folders.DropFolderOpen.REST_MS)
+            }
             return
         }
         val run = Runnable {
