@@ -176,9 +176,8 @@ class FolderPopup(private val context: Context) {
         val metrics = context.resources.displayMetrics
         val columns = columnsFor(context, members.size, columnsUsed, immersive, adapter.iconScale)
         if (full) { // Fork: a full category's icons grow to fill its columns, as the phone's own folders have them
-            val room = metrics.widthPixels - context.dp(48)
             adapter.iconScale = com.supernova.launcher.fork.folders.FullFolder
-                .iconScale(adapter.iconScale, room, columns, context.dp(CELL_WIDTH_DP))
+                .iconScale(context, adapter.iconScale, columns, context.dp(CELL_WIDTH_DP))
         }
 
         // Cells are wide enough for a typical label at 12sp, and the grid
