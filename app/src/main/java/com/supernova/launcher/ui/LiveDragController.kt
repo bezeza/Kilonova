@@ -1566,10 +1566,7 @@ class LiveDragController(
     // once the drop is written. False when this drag can't (not a home icon picked up from the home screen itself,
     // or nothing to join there): it then goes on as it was.
     fun dropIntoFolderNow(onDropped: (itemId: String, pointerId: Int) -> Unit): Boolean {
-        val payload = activeDragPayload as? DragPayload.ExistingItem ?: return false
-        if (!dragLayer.isDragging || dragWindow != null || desktopLocked) return false
-        val target = findDragTarget(lastDragRawX, lastDragRawY) as? DragTarget.Workspace ?: return false
-        val point = dropPointOnCanvas(target.canvas, payload) ?: return false
+        val (payload, target, point) = folderDropSpot() ?: return false
         val prefs = viewModel.state.value.prefs
         val p = workspacePlacement(target.canvas, prefs, point.x, point.y)
         val pointerId = dragPointerId
@@ -1581,16 +1578,26 @@ class LiveDragController(
         showDockMerge(null)
         leaveDragTarget(dragTarget)
         dragTarget = DragTarget.None
-        if (!drops.onDropToWorkspace(payload, target.page, p[0].toInt(), p[1].toInt(), p[2], p[3], p[4], p[5])) {
+        if (drops.onDropToWorkspace(payload, target.page, p[0].toInt(), p[1].toInt(), p[2], p[3], p[4], p[5])) {
+            dropHaptic(landed = true)
+            folderHoldPointerId = pointerId
+            val settleMs = Animations.duration(prefs, DRAG_SETTLE_MS)
+            dragLayer.consume(lastDragRawX, lastDragRawY, settleMs) { finishDrag(accepted = true) }
+            onDropped(payload.itemId, pointerId)
+        } else {
             cancel()
-            return true
         }
-        dropHaptic(landed = true)
-        folderHoldPointerId = pointerId
-        val settleMs = Animations.duration(prefs, DRAG_SETTLE_MS)
-        dragLayer.consume(lastDragRawX, lastDragRawY, settleMs) { finishDrag(accepted = true) }
-        onDropped(payload.itemId, pointerId)
         return true
+    }
+
+    // Where such a drop would land: a home icon picked up from the home screen itself, over a page, the desktop
+    // not locked. Null otherwise.
+    private fun folderDropSpot(): Triple<DragPayload.ExistingItem, DragTarget.Workspace, PointF>? {
+        val payload = activeDragPayload as? DragPayload.ExistingItem
+        val target = findDragTarget(lastDragRawX, lastDragRawY) as? DragTarget.Workspace
+        val free = dragLayer.isDragging && dragWindow == null && !desktopLocked
+        if (payload == null || target == null || !free) return null
+        return dropPointOnCanvas(target.canvas, payload)?.let { Triple(payload, target, it) }
     }
 
     // The folder's card is up: its drag takes the finger from here, the picture lifted off anchor, the member's
@@ -1604,31 +1611,28 @@ class LiveDragController(
         anchor.getLocationOnScreen(at)
         val grabX = at[0] + anchor.width / 2f
         val grabY = at[1] + anchor.height / 2f
-        if (!drag.begin(anchor, grabX, grabY, lastDragRawX, lastDragRawY)) return false
-        windowDrag = WindowDragState(drag, anchor, payload, window, fromActivity = true)
-        return true
+        val begun = drag.begin(anchor, grabX, grabY, lastDragRawX, lastDragRawY)
+        if (begun) windowDrag = WindowDragState(drag, anchor, payload, window, fromActivity = true)
+        return begun
     }
 
     // The held finger's events between the drop and the folder's drag: kept from the home screen under it, and its
-    // lift ends the hold. True when the event was taken.
+    // lift ends the hold. True when the event was taken; a new press is not, and ends the hold too.
     private fun heldForFolder(ev: MotionEvent): Boolean {
         val id = folderHoldPointerId
-        if (id < 0) return false
-        val index = ev.findPointerIndex(id)
-        when (ev.actionMasked) {
-            MotionEvent.ACTION_MOVE -> if (index >= 0) {
-                lastDragRawX = ev.getX(index) + (ev.rawX - ev.x)
-                lastDragRawY = ev.getY(index) + (ev.rawY - ev.y)
+        val held = id >= 0 && ev.actionMasked != MotionEvent.ACTION_DOWN
+        if (id >= 0) {
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_MOVE -> ev.findPointerIndex(id).takeIf { it >= 0 }?.let { index ->
+                    lastDragRawX = ev.getX(index) + (ev.rawX - ev.x)
+                    lastDragRawY = ev.getY(index) + (ev.rawY - ev.y)
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_DOWN -> folderHoldPointerId = -1
+                MotionEvent.ACTION_POINTER_UP -> if (ev.getPointerId(ev.actionIndex) == id) folderHoldPointerId = -1
+                else -> Unit
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> folderHoldPointerId = -1
-            MotionEvent.ACTION_POINTER_UP -> if (ev.getPointerId(ev.actionIndex) == id) folderHoldPointerId = -1
-            MotionEvent.ACTION_DOWN -> {
-                folderHoldPointerId = -1
-                return false
-            }
-            else -> Unit
         }
-        return true
+        return held
     }
 
     // Home button, an incoming call, onStop: the picture disappears and the

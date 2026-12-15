@@ -762,12 +762,9 @@ class LauncherActivity :
         setupFeed()
         setupDock()
         drag = LiveDragController(binding, viewModel, host = this, drops = workspaceDrops)
-        // Fork: an icon rested on another's middle opens the folder it goes into (fork/folders/DropFolderOpen).
-        workspaceDrops.onFolderRest = {
-            com.supernova.launcher.fork.folders.DropFolderOpen.rest(this, drag, viewModel) { anchor, folder ->
-                showFolderPopup(anchor ?: binding.workspacePager, folder)
-            }
-        }
+        // Fork: an icon rested on another's middle opens the folder it goes into.
+        com.supernova.launcher.fork.folders.DropFolderOpen
+            .attach(this, workspaceDrops, drag, viewModel, binding.workspacePager, ::showFolderPopup)
         setupEditMode()
         observeState()
         maybeShowOnboarding()

@@ -15,6 +15,7 @@ import com.supernova.launcher.ui.FolderMemberAdapter
 import com.supernova.launcher.ui.FolderReorderDrag
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.LiveDragController
+import com.supernova.launcher.ui.WorkspaceDrops
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -73,15 +74,19 @@ object DropFolderOpen {
     fun shown(drag: LiveDragController, popup: PopupWindow?, reorder: FolderReorderDrag?) {
         val ticket = waiting ?: return
         waiting = null
-        if (popup == null || reorder == null || SystemClock.uptimeMillis() > ticket.until) return
-        val grid = popup.contentView?.findViewById<RecyclerView>(R.id.folderGrid) ?: return
-        val adapter = grid.adapter as? FolderMemberAdapter ?: return
-        val index = adapter.members.indexOfFirst { it.id == ticket.itemId }.takeIf { it >= 0 } ?: return
-        fun take(): Boolean {
-            val tile = grid.findViewHolderForAdapterPosition(index)?.itemView ?: return false
-            drag.continueInFolder(reorder, tile, DragPayload.ExistingItem(ticket.itemId), popup)
-            return true
+        if (popup != null && reorder != null && SystemClock.uptimeMillis() <= ticket.until) {
+            goOn(drag, popup, reorder, ticket.itemId)
         }
+    }
+
+    private fun goOn(drag: LiveDragController, popup: PopupWindow, reorder: FolderReorderDrag, itemId: String) {
+        val grid = popup.contentView?.findViewById<RecyclerView>(R.id.folderGrid)
+        val index = (grid?.adapter as? FolderMemberAdapter)?.members?.indexOfFirst { it.id == itemId } ?: -1
+        if (grid == null || index < 0) return
+        fun take(): Boolean = grid.findViewHolderForAdapterPosition(index)?.itemView?.let { tile ->
+            drag.continueInFolder(reorder, tile, DragPayload.ExistingItem(itemId), popup)
+            true
+        } ?: false
         grid.doOnPreDraw {
             if (!take()) {
                 // Past the card's first rows: brought into view, then taken.
@@ -89,5 +94,18 @@ object DropFolderOpen {
                 grid.post { take() }
             }
         }
+    }
+
+    // Wires the rest to WorkspaceDrops: open is LauncherActivity's own folder card, at the folder's icon, or at the
+    // pages while that icon isn't bound yet.
+    fun attach(
+        owner: LifecycleOwner,
+        drops: WorkspaceDrops,
+        drag: LiveDragController,
+        viewModel: LauncherViewModel,
+        pages: View,
+        open: (anchor: View, folder: LauncherItem) -> Unit
+    ) {
+        drops.onFolderRest = { rest(owner, drag, viewModel) { anchor, folder -> open(anchor ?: pages, folder) } }
     }
 }
