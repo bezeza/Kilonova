@@ -155,6 +155,8 @@ internal class HomeTileView(
         )
         shown = Shown(apps, open)
         gridShown?.let { slots = tall(it, apps.size) }
+        // A strip with more apps than places ends in a corner of small icons.
+        if (gridShown == null && options.size == CategorySize.STRIP) slots = TileSlots.of(options, apps.size)
         card.setSlots(slots)
         val icons = CategoryIcons(viewModel.appCatalog(), decorate)
         bindCard = { card.bind(CategoryLayout.tile(apps, slots), icons, taps, open, hold) }
