@@ -261,7 +261,7 @@ class CategoriesController(
                     GroupPage.open(context, tile.entry.group.id)
                 })
                 add(MenuRow(context.getString(R.string.fork_menu_options), R.drawable.ic_menu_edit) {
-                    showOptions(view, tile.entry.group, tile.entry.apps)
+                    showOptions(view, tile.entry.group)
                 })
             }
             if (!rows.editing) {
@@ -553,11 +553,11 @@ class CategoriesController(
         val folder = !FrequentTile.isFrequent(group.id) && group.id != OTHER_APPS_ID
         val slots = (options[group.id] ?: CategoryOptions()).bigSlots
         val pick = { screen.startPicking(slots) }.takeIf { folder && apps.size > 1 }
-        val settings = { showOptions(view, group, apps) }.takeIf { folder && !standalone }
+        val settings = { showOptions(view, group) }.takeIf { folder && !standalone }
         CategoryMenu.show(view.context, group.name, CategoryMenuActions(pick, settings))
     }
 
-    private fun showOptions(view: View, group: DrawerGroup, apps: List<LaunchableApp>) {
+    private fun showOptions(view: View, group: DrawerGroup) {
         val handlers = OptionsHandlers(
             onSort = { sort -> actions.edits.onOptions(group.id) { it.copy(sort = sort) } },
             onSize = { size -> actions.edits.onOptions(group.id) { it.copy(size = size) } },
