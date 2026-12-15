@@ -1,0 +1,90 @@
+# Temporary, on the ci/folder-video branch only: records the drag-onto-an-icon-and-hold gesture on an emulator so
+# what moves can be seen frame by frame. Not for main.
+name: Folder drag video
+
+on:
+  push:
+    branches: [ci/folder-video]
+
+permissions:
+  contents: write
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Build the debug APKs
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Record the gesture
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: false
+          script: |
+            mkdir -p shots
+            adb install -r -t $(find app/build/outputs/apk/debug -name '*.apk' | head -1)
+            adb install -r -t $(find app/build/outputs/apk/androidTest -name '*.apk' | head -1)
+            adb shell settings put global hide_error_dialogs 1
+            adb shell settings put global window_animation_scale 1
+            adb shell settings put global transition_animation_scale 1
+            adb shell settings put global animator_duration_scale 1
+            adb shell settings put system pointer_location 1
+            adb logcat -c || true
+            adb shell 'screenrecord --bit-rate 12000000 --time-limit 60 /sdcard/drag.mp4' > /dev/null 2>&1 &
+            sleep 2
+            adb shell am instrument -w -e supernovaDisposable true -e class com.supernova.launcher.fork.FolderDragVideo $(adb shell pm list instrumentation | grep kilonova | head -1 | sed 's/instrumentation://; s/ .*//') > shots/instrument.txt 2>&1 || true
+            sleep 3
+            adb shell pkill -INT screenrecord || true
+            sleep 4
+            adb pull /sdcard/drag.mp4 shots/drag.mp4 || true
+            adb logcat -d -s FolderVideo:I > shots/report.txt || true
+            adb logcat -d -b crash > shots/crash.txt || true
+
+      - name: Cut the video into frames
+        if: always()
+        run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null || true
+          cd shots
+          ffmpeg -loglevel error -i drag.mp4 -vf "fps=15,scale=270:-1" f_%04d.png || true
+          ls f_*.png 2>/dev/null | wc -l
+          ffmpeg -loglevel error -i drag.mp4 -vf "fps=15,scale=216:-1,tile=8x3" sheet_%03d.png || true
+          rm -f f_*.png
+          ls -l
+
+      - name: Push the results to a throwaway branch
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p shots
+          cd shots
+          git init -q
+          git add .
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m "folder drag video" --allow-empty
+          git push -f "https://x-access-token:${TOKEN}@github.com/${REPO}" "HEAD:refs/heads/ci/folder-video-shots"
