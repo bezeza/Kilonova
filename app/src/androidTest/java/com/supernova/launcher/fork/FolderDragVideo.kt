@@ -32,6 +32,9 @@ class FolderDragVideo {
         finishFirstRun(context)
         launchHome(context, device, WAIT_MS)
         device.waitForIdle()
+        addSomeIcons()
+        SystemClock.sleep(PAUSE_MS)
+        device.waitForIdle()
         val model = runBlocking { context.appGraph.repository.modelFlow.first() }
         val icons = model.items.filter {
             it.container == ContainerType.WORKSPACE && it.page == model.defaultPage &&
@@ -84,6 +87,31 @@ class FolderDragVideo {
         val after = runBlocking { context.appGraph.repository.modelFlow.first() }
         val folders = after.items.count { it.itemType == ItemType.FOLDER }
         android.util.Log.i(TAG, "folders after: $folders (before ${model.items.count { it.itemType == ItemType.FOLDER }})")
+    }
+
+    // A fresh install has one icon on its main page; the gesture needs two more to rest on.
+    private fun addSomeIcons() = runBlocking {
+        val graph = context.appGraph
+        val prefs = graph.preferences.snapshot()
+        val placed = graph.repository.modelFlow.first().items.map { it.packageName }.toSet()
+        val launcher = android.content.Intent(android.content.Intent.ACTION_MAIN)
+            .addCategory(android.content.Intent.CATEGORY_LAUNCHER)
+        val apps = context.packageManager.queryIntentActivities(launcher, 0)
+            .filter { it.activityInfo.packageName !in placed && it.activityInfo.packageName != context.packageName }
+            .take(3)
+        for (info in apps) {
+            val model = graph.repository.modelFlow.first()
+            val page = model.defaultPage
+            val cell = com.supernova.launcher.data.WorkspaceGeometry.findFreeCell(
+                model, page, 1, 1, prefs.gridCols, prefs.gridRows
+            ) ?: break
+            val app = com.supernova.launcher.data.LaunchableApp(
+                info.activityInfo.packageName, info.activityInfo.name,
+                info.loadLabel(context.packageManager).toString()
+            )
+            graph.repository.addAppToWorkspace(app, page, cell.first, cell.second, prefs.gridCols, prefs.gridRows)
+            android.util.Log.i(TAG, "added ${app.label} at $cell")
+        }
     }
 
     private companion object {
