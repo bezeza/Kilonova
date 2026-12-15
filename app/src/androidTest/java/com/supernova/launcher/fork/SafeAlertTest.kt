@@ -1,9 +1,11 @@
 package com.supernova.launcher.fork
 
+import android.content.Intent
 import android.view.ContextThemeWrapper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.supernova.launcher.R
+import com.supernova.launcher.SettingsActivity
 import com.supernova.launcher.fork.dialogs.SafeAlert
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -27,12 +29,18 @@ class SafeAlertTest {
         }
     }
 
+    // A real screen of the app keeps the Material look; the platform dialog is only the fallback.
     @Test
-    fun theAppThemeGetsTheMaterialDialog() {
-        val themed = ContextThemeWrapper(app, R.style.Theme_Supernova)
-        assertTrue(SafeAlert.canUseMaterial(themed))
-        instrumentation.runOnMainSync {
-            assertTrue(dialogOn(themed) is androidx.appcompat.app.AlertDialog)
+    fun aScreenOfTheAppGetsTheMaterialDialog() {
+        val intent = Intent(app, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val screen = instrumentation.startActivitySync(intent)
+        try {
+            assertTrue(SafeAlert.canUseMaterial(screen))
+            instrumentation.runOnMainSync {
+                assertTrue(dialogOn(screen) is androidx.appcompat.app.AlertDialog)
+            }
+        } finally {
+            screen.finish()
         }
     }
 
