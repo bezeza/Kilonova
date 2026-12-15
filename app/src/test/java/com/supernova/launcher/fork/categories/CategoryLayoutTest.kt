@@ -102,4 +102,23 @@ class CategoryLayoutTest {
         val normal = TileSlots.normal(3)
         assertEquals(-1, CategoryLayout.moreIndex(normal, CategoryLayout.tile((1..20).toList(), normal)))
     }
+
+    @Test
+    fun aStripWithRoomToSpareOpensFromItsLastPlace() {
+        val strip = TileSlots.strip(5)
+        assertEquals(4, CategoryLayout.openIndex(strip, CategoryLayout.tile((1..3).toList(), strip)))
+        assertEquals(4, CategoryLayout.openIndex(strip, CategoryLayout.tile((1..2).toList(), strip)))
+    }
+
+    @Test
+    fun aFullRowOrALoneAppHasNoOpenButton() {
+        val strip = TileSlots.strip(5)
+        assertEquals(-1, CategoryLayout.openIndex(strip, CategoryLayout.tile((1..5).toList(), strip)))
+        assertEquals(-1, CategoryLayout.openIndex(strip, CategoryLayout.tile((1..9).toList(), strip)))
+        assertEquals(-1, CategoryLayout.openIndex(strip, CategoryLayout.tile(listOf(1), strip)))
+        val half = TileSlots.half()
+        assertEquals(-1, CategoryLayout.openIndex(half, CategoryLayout.tile((1..2).toList(), half)))
+        val normal = TileSlots.normal(3)
+        assertEquals(-1, CategoryLayout.openIndex(normal, CategoryLayout.tile((1..2).toList(), normal)))
+    }
 }
