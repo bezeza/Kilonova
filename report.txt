@@ -1,0 +1,70 @@
+--------- beginning of main
+12-15 19:50:33.789  2989  3563 I CatStack: display 1080x2400
+12-15 19:50:34.524  2989  3563 I CatStack: launchable apps: 18
+12-15 19:50:36.841  2989  3563 I CatStack: wallpaper set to white
+12-15 19:50:36.842  2989  3563 I CatStack: planted 22 categories
+12-15 19:50:36.842  2989  3563 I CatStack: STEP layout: ok
+12-15 19:51:20.926  2989  3563 I CatStack: STEP home-page: ok
+12-15 19:51:39.701  2989  3563 I CatStack: tiles read as category: 5 ([Category: Frequent, Category: Other apps, Category: Месенджери])
+12-15 19:51:39.701  2989  3563 I CatStack: tiles read as folder: 0
+12-15 19:51:39.701  2989  3563 I CatStack: CHECK talkback-category: PASS
+12-15 19:51:39.701  2989  3563 I CatStack: STEP talkback: ok
+12-15 19:52:26.777  2989  3563 I CatStack: +N labels: [+13 at Rect(888, 1242 - 996, 1350)]; banks tile Rect(15, 1204 - 1065, 1447)
+12-15 19:52:29.159  2989  3563 I CatStack: CHECK more-count: PASS
+12-15 19:52:29.159  2989  3563 I CatStack: STEP more-count: ok
+12-15 19:53:04.844  2989  3563 I CatStack: size labels shown: [2×2, 4×2, 1×1, 4×4, 2×4, 4×1, 2×1]
+12-15 19:53:04.844  2989  3563 I CatStack: CHECK size-labels: PASS
+12-15 19:53:07.976  2989  3563 I CatStack: STEP size-labels: ok
+12-15 19:53:41.111  2989  3563 I CatStack: CHECK screen-opens: PASS
+12-15 19:53:44.329  2989  3563 I CatStack: CHECK screen-closes: PASS
+12-15 19:53:44.329  2989  3563 I CatStack: STEP motion: ok
+12-15 19:54:23.631  2989  3563 I CatStack: picker hint: Choose large icon 1 of 5; screen: desc:Back | Соцмережі | Choose large icon 1 of 5 | Cancel | Calendar | desc:Calendar | Camera | desc:Camera | Chrome | desc:Chrome | Contacts | desc:Contacts | Drive | desc:Drive | Files | desc:Files | Messages | desc:Messages | Phone | desc:Phone | Settings | desc:Settings | Voice Search | desc:Voice Search
+12-15 19:54:23.631  2989  3563 I CatStack: CHECK picker-five-slots: PASS
+12-15 19:54:29.075  2989  3563 I CatStack: STEP picker-slots: ok
+12-15 19:54:53.314  2989  3563 I CatStack: CHECK make-large-row: PASS
+12-15 19:54:55.405  2989  3563 I CatStack: messengers big after the menu: [0/com.google.android.apps.youtube.music/com.google.android.apps.youtube.music.activities.MusicActivity] (picked YT Music)
+12-15 19:54:55.405  2989  3563 I CatStack: CHECK make-large-saved: PASS
+12-15 19:54:55.815  2989  3563 I CatStack: first app on the screen now: YT Music
+12-15 19:54:55.815  2989  3563 I CatStack: CHECK make-large-leads: PASS
+12-15 19:54:59.923  2989  3563 I CatStack: CHECK make-small-row: PASS
+12-15 19:55:22.739  2989  3563 I CatStack: STEP make-large: ok
+12-15 19:55:22.762  2989  3563 I CatStack: backup holds a big list: true
+12-15 19:55:22.913  2989  3563 I CatStack: import: ImportResult(restored=1, droppedMissingApps=0, widgetsNeedingRebind=0, leftOut=0); big before [0/com.google.android.apps.youtube.music/com.google.android.apps.youtube.music.activities.MusicActivity], after [0/com.google.android.apps.youtube.music/com.google.android.apps.youtube.music.activities.MusicActivity]
+12-15 19:55:22.914  2989  3563 I CatStack: CHECK big-in-backup: PASS
+12-15 19:55:22.914  2989  3563 I CatStack: STEP big-in-backup: ok
+12-15 19:55:58.932  2989  3563 I CatStack: CHECK animations-off: PASS
+12-15 19:55:58.949  2989  3563 I CatStack: STEP animations-off: ok
+12-15 19:56:16.402  2989  3563 I CatStack: CHECK open-button-not-on-full-row: PASS
+12-15 19:56:40.933  2989  3563 I CatStack: open buttons: [Rect(812, 1518 - 978, 1684)]; vpn tile Rect(15, 1466 - 1065, 1794)
+12-15 19:56:41.287  2989  3563 I CatStack: CHECK open-button-shown: PASS
+12-15 19:56:44.643  2989  3563 I CatStack: CHECK open-button-opens: PASS
+12-15 19:56:47.740  2989  3563 I CatStack: STEP open-button: ok
+12-15 19:57:34.779  2989  3563 I CatStack: strip menu: Транспорт | desc:Category: Транспорт | Покупки | desc:Category: Покупки | Теми і віджети | desc:Category: Теми і віджети | Розумний дім | desc:Category: Розумний дім | desc:Photos | desc:Maps | desc:TMoble | desc:YT Music | desc:YouTube | Інструменти | desc:Category: Інструменти | ШІ | desc:Category: ШІ | Годинники | desc:Category: Годинники | Музика і аудіо | desc:Category: Музика і аудіо | Робота і пошта | desc:Messages | desc:Phone | desc:Category: Робота і пошта | desc:Calendar | desc:Camera | desc:Chrome | desc:Clock | desc:Contacts | +13 | desc:More apps: 13 | Банки й фінанси › | desc:Category: Банки й фінанси | desc:Open category | Мережа і VPN › | desc:Category: Мережа і VPN | desc:Category: Великі плитки | desc:Small | 1×1 | desc:Half | 2×1 | desc:Normal | 2×2 | desc:Strip | 4×1 | desc:Tall | 2×4 | desc:Wide | 4×2 | desc:Full width | 4×4 | Strip · 4×1 | desc:Icons in the strip: 4 | desc:Icons in the strip: 5 | desc:Icons in the strip: 6 | Add to Home | Name and apps | Category settings | Reorder tiles
+12-15 19:57:38.262  2989  3563 I CatStack: options: Банки й фінанси | Sort inside: As in the drawer | Tile size: Strip (4×1): one row of icons | Large icons: 6 | Tile colour: As the others | Hide category | Name and apps
+12-15 19:57:38.266  2989  3563 I CatStack: CHECK strip-six-offered: PASS
+12-15 19:57:41.531  2989  3563 I CatStack: STEP strip-six: ok
+12-15 19:58:18.117  2989  3563 I CatStack: tint row: Tile colour: Blue
+12-15 19:58:18.118  2989  3563 I CatStack: CHECK tint-row: PASS
+12-15 19:58:51.335  2989  3563 I CatStack: STEP tile-tint: ok
+12-15 19:59:26.015  2989  3563 I CatStack: new button: Rect(362, 1982 - 717, 2087) of width 1080
+12-15 19:59:26.015  2989  3563 I CatStack: CHECK new-button-narrow: PASS
+12-15 19:59:26.015  2989  3563 I CatStack: STEP new-button: ok
+12-15 19:59:55.744  2989  3563 I CatStack: NOTE empty category on the home page: no tile
+12-15 19:59:55.744  2989  3563 I CatStack: STEP empty-home: ok
+12-15 20:00:13.868  2989  3563 I CatStack: frequent tile: Rect(15, 414 - 1065, 742)
+12-15 20:00:14.197  2989  3563 I CatStack: CHECK frequent-one-row: PASS
+12-15 20:00:14.197  2989  3563 I CatStack: STEP frequent-row: ok
+12-15 20:00:55.984  2989  3563 I CatStack: big tile: Rect(15, 1794 - 1065, 2155)
+12-15 20:01:01.045  2989  3563 I CatStack: wide menu: Транспорт | desc:Category: Транспорт | Покупки | desc:Category: Покупки | Теми і віджети | desc:Category: Теми і віджети | Розумний дім | desc:Category: Розумний дім | desc:Photos | desc:Maps | desc:TMoble | desc:YT Music | desc:YouTube | Інструменти | desc:Category: Інструменти | ШІ | desc:Category: ШІ | Годинники | desc:Category: Годинники | Музика і аудіо | desc:Category: Музика і аудіо | Робота і пошта | desc:Messages | desc:Phone | desc:Category: Робота і пошта | desc:Calendar | desc:Camera | desc:Chrome | desc:Clock | desc:Contacts | +13 | desc:More apps: 13 | Банки й фінанси › | desc:Category: Банки й фінанси | desc:Open category | Мережа і VPN › | desc:Category: Мережа і VPN | desc:Category: Великі плитки | desc:Small | 1×1 | desc:Half | 2×1 | desc:Normal | 2×2 | desc:Strip | 4×1 | desc:Tall | 2×4 | desc:Wide | 4×2 | desc:Full width | 4×4 | Wide · 4×2 | desc:No large icons | desc:Large icons: 1 | desc:Large icons: 2 | Add to Home | Name and apps | Category settings | Reorder tiles
+12-15 20:01:01.045  2989  3563 I CatStack: CHECK big-choice-offered: PASS
+12-15 20:01:03.994  2989  3563 I CatStack: wide tile large after the menu: 12
+12-15 20:01:03.994  2989  3563 I CatStack: CHECK big-choice-saved: PASS
+12-15 20:01:49.935  2989  3563 I CatStack: STEP big-choice: ok
+12-15 20:02:36.194  2989  3563 I CatStack: add row: true
+12-15 20:02:41.509  2989  3563 I CatStack: home strip: Rect(216, 159 - 648, 813)
+12-15 20:02:41.650  2989  3563 I CatStack: home strip places: 0 []
+12-15 20:02:41.650  2989  3563 I CatStack: CHECK home-strip-six: FAIL
+12-15 20:02:41.650  2989  3563 I CatStack: STEP home-strip: ok
+12-15 20:03:20.175  2989  3563 I CatStack: empty tile in the drawer: null; note: null
+12-15 20:03:20.175  2989  3563 I CatStack: NOTE no empty tile in the drawer either
+12-15 20:03:23.144  2989  3563 I CatStack: STEP empty-drawer: ok

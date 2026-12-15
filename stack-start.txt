@@ -1,0 +1,7 @@
+Starting: Intent { cmp=io.github.bezeza.kilonova.stack/com.supernova.launcher.LauncherActivity }
+Status: ok
+LaunchState: COLD
+Activity: io.github.bezeza.kilonova.stack/com.supernova.launcher.LauncherActivity
+TotalTime: 2176
+WaitTime: 2198
+Complete

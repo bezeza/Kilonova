@@ -1,0 +1,8 @@
+
+com.supernova.launcher.fork.CategoryStackCheck:.
+
+Time: 772.634
+
+OK (1 test)
+
+
