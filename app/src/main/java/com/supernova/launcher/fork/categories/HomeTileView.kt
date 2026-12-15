@@ -189,8 +189,12 @@ internal class HomeTileView(
         super.onDetachedFromWindow()
     }
 
-    private fun tall(grid: Pair<Int, Int>, apps: Int) =
-        HomeSlots.of(grid.first, grid.second, HomeSlots.largeAsked(options), apps)
+    // The grid shrinks to the apps there are, so few apps on a big tile get big icons rather than its top rows.
+    private fun tall(grid: Pair<Int, Int>, apps: Int): List<TileSlots.Slot> {
+        val large = HomeSlots.largeAsked(options)
+        val (cols, rows) = HomeSlots.fit(grid, span, large, apps)
+        return HomeSlots.of(cols, rows, large, apps)
+    }
 
     // The card of [width] by [height]: taller than its size's shape, it takes as many rows as it holds, and what it
     // shows is given again.
