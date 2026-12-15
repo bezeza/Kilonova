@@ -762,6 +762,12 @@ class LauncherActivity :
         setupFeed()
         setupDock()
         drag = LiveDragController(binding, viewModel, host = this, drops = workspaceDrops)
+        // Fork: an icon rested on another's middle opens the folder it goes into (fork/folders/DropFolderOpen).
+        workspaceDrops.onFolderRest = {
+            com.supernova.launcher.fork.folders.DropFolderOpen.rest(this, drag, viewModel) { anchor, folder ->
+                showFolderPopup(anchor ?: binding.workspacePager, folder)
+            }
+        }
         setupEditMode()
         observeState()
         maybeShowOnboarding()
@@ -5022,6 +5028,7 @@ class LauncherActivity :
         }
         activeFolderPopup = popup
         activeFolderAdapter = adapter
+        com.supernova.launcher.fork.folders.DropFolderOpen.shown(drag, popup, reorder) // Fork
     }
 
     // The folder-popup Edit checklist: every visible app, checked = member.

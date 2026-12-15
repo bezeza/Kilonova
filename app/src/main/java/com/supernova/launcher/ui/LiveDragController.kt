@@ -278,8 +278,13 @@ class LiveDragController(
         val drag: WindowDrag,
         val anchor: View,
         val payload: DragPayload,
-        val window: PopupWindow
-    )
+        val window: PopupWindow,
+        // Fork: a drag that went into a folder opened under the finger (continueInFolder): its touches still come
+        // through the activity's own window, not the card's.
+        val fromActivity: Boolean = false
+    ) {
+        val eventWindow: PopupWindow? get() = window.takeUnless { fromActivity }
+    }
     private var windowDrag: WindowDragState? = null
     private var windowDragEvent: MotionEvent? = null
     private var windowExitPending = false
@@ -343,7 +348,7 @@ class LiveDragController(
         // item is held or dragged: that window's gesture keeps its press point.
         val otherWindowsGesture = (pendingDrag != null && pendingDragWindow !== window) ||
             (dragLayer.isDragging && dragWindow !== window) ||
-            (windowDrag != null && windowDrag?.window !== window)
+            (windowDrag != null && windowDrag?.eventWindow !== window) // Fork: eventWindow
         // Where the press that is about to open a menu landed. Item menus are
         // opened from a long-press callback that is handed the view but not
         // the touch, and a drawer row in list style is as wide as the screen,
@@ -369,9 +374,11 @@ class LiveDragController(
         if (window == null && corner.route(dragLayer.rootView, ev)) return true
         // A drag still inside its own window owns the stream the same way.
         windowDrag?.let { state ->
-            if (state.window === window) routeWindowDrag(state, ev)
+            if (state.eventWindow === window) routeWindowDrag(state, ev) // Fork: eventWindow
             return true
         }
+        // Fork: the finger that rested an icon on another's middle, while the folder that made opens under it.
+        if (window == null && heldForFolder(ev)) return true
         // A live drag owns the whole stream: the picture follows the finger
         // and nothing underneath sees the gesture (the hierarchy was sent a
         // cancel when the drag began).
@@ -580,11 +587,14 @@ class LiveDragController(
         endWindowDrag()
         if (event == null) return state.drag.cancel()
         val seen = state.drag.pictureRect()
-        if (beginLiveDrag(state.anchor, state.payload, event, state.window, seen)) {
+        if (beginLiveDrag(state.anchor, state.payload, event, state.eventWindow, seen)) { // Fork: eventWindow
             state.drag.handOff()
         } else {
             state.drag.cancel()
         }
+        // Fork: a folder opened under the finger closes as the icon is taken back out of it, as one the drag
+        // came from does (releaseDragWindow).
+        if (state.fromActivity) state.window.dismiss()
         if (ev == null) event.recycle()
     }
 
@@ -1544,6 +1554,81 @@ class LiveDragController(
         val left = rect.exactCenterX() - box / 2f
         val top = rect.top + host.dockIconTopInsetPx().toFloat()
         return RectF(left, top, left + box, top + box)
+    }
+
+    // --- Fork: a home icon rested on another's middle (fork/folders/DropFolderOpen). It drops there at once, making
+    // the folder or joining it, and the finger, still down, goes on with it inside that folder once its card is up.
+
+    // The finger of such a drop, from the drop until it lifts or the folder's drag takes it; -1 when there is none.
+    private var folderHoldPointerId = -1
+
+    // Drops the icon under the finger now, as a lift would there. onDropped: the item's id and the finger's pointer,
+    // once the drop is written. False when this drag can't (not a home icon picked up from the home screen itself,
+    // or nothing to join there): it then goes on as it was.
+    fun dropIntoFolderNow(onDropped: (itemId: String, pointerId: Int) -> Unit): Boolean {
+        val payload = activeDragPayload as? DragPayload.ExistingItem ?: return false
+        if (!dragLayer.isDragging || dragWindow != null || desktopLocked) return false
+        val target = findDragTarget(lastDragRawX, lastDragRawY) as? DragTarget.Workspace ?: return false
+        val point = dropPointOnCanvas(target.canvas, payload) ?: return false
+        val prefs = viewModel.state.value.prefs
+        val p = workspacePlacement(target.canvas, prefs, point.x, point.y)
+        val pointerId = dragPointerId
+        cancelEdgeFlip()
+        watchDragPage(false)
+        hideDropTargetBar()
+        dragGrid.hide(animate = true)
+        stopIconWiggle()
+        showDockMerge(null)
+        leaveDragTarget(dragTarget)
+        dragTarget = DragTarget.None
+        if (!drops.onDropToWorkspace(payload, target.page, p[0].toInt(), p[1].toInt(), p[2], p[3], p[4], p[5])) {
+            cancel()
+            return true
+        }
+        dropHaptic(landed = true)
+        folderHoldPointerId = pointerId
+        val settleMs = Animations.duration(prefs, DRAG_SETTLE_MS)
+        dragLayer.consume(lastDragRawX, lastDragRawY, settleMs) { finishDrag(accepted = true) }
+        onDropped(payload.itemId, pointerId)
+        return true
+    }
+
+    // The folder's card is up: its drag takes the finger from here, the picture lifted off anchor, the member's
+    // tile. False when the finger has already lifted.
+    fun continueInFolder(drag: WindowDrag, anchor: View, payload: DragPayload, window: PopupWindow): Boolean {
+        // The drop's picture may still be settling into the folder; it ends on its own.
+        if (folderHoldPointerId < 0 || windowDrag != null) return false
+        dragPointerId = folderHoldPointerId
+        folderHoldPointerId = -1
+        val at = IntArray(2)
+        anchor.getLocationOnScreen(at)
+        val grabX = at[0] + anchor.width / 2f
+        val grabY = at[1] + anchor.height / 2f
+        if (!drag.begin(anchor, grabX, grabY, lastDragRawX, lastDragRawY)) return false
+        windowDrag = WindowDragState(drag, anchor, payload, window, fromActivity = true)
+        return true
+    }
+
+    // The held finger's events between the drop and the folder's drag: kept from the home screen under it, and its
+    // lift ends the hold. True when the event was taken.
+    private fun heldForFolder(ev: MotionEvent): Boolean {
+        val id = folderHoldPointerId
+        if (id < 0) return false
+        val index = ev.findPointerIndex(id)
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_MOVE -> if (index >= 0) {
+                lastDragRawX = ev.getX(index) + (ev.rawX - ev.x)
+                lastDragRawY = ev.getY(index) + (ev.rawY - ev.y)
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> folderHoldPointerId = -1
+            MotionEvent.ACTION_POINTER_UP -> if (ev.getPointerId(ev.actionIndex) == id) folderHoldPointerId = -1
+            MotionEvent.ACTION_DOWN -> {
+                folderHoldPointerId = -1
+                return false
+            }
+            else -> Unit
+        }
+        return true
     }
 
     // Home button, an incoming call, onStop: the picture disappears and the
