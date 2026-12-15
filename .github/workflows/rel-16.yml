@@ -1,0 +1,83 @@
+# Temporary, on the ci/rel-16 branch only: one light test APK of 1.6 without the categories stack
+# (main + #250 #252 #262 #249 #251 #241 #255) and a start check on an emulator. Not for main.
+name: Release 1.6 test APK
+
+on:
+  push:
+    branches: [ci/rel-16]
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Build the light APK (own package, minified, debug key)
+        run: |
+          sed -i 's/signingConfig = signingConfigs.findByName("release")/signingConfig = signingConfigs.getByName("debug")\n            applicationIdSuffix = ".stack"\n            versionNameSuffix = "-1.6-test"/' app/build.gradle.kts
+          grep -n 'stack' app/build.gradle.kts
+          ./gradlew --no-daemon assembleRelease
+          mkdir -p out
+          cp app/build/outputs/apk/release/*.apk out/kilonova-1.6-test.apk
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kilonova-1.6-test
+          path: out/kilonova-1.6-test.apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install and start on a phone-sized emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: false
+          script: |
+            mkdir -p shots
+            adb shell settings put global hide_error_dialogs 1
+            adb logcat -c || true
+            adb install -r out/kilonova-1.6-test.apk > shots/install.txt 2>&1 || true
+            adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME io.github.bezeza.kilonova.stack > shots/home.txt 2>&1 || true
+            adb shell am start -W -n $(tail -1 shots/home.txt | tr -d '\r') > shots/start.txt 2>&1 || true
+            sleep 10
+            adb shell screencap -p /data/local/tmp/start.png || true
+            adb pull /data/local/tmp/start.png shots/ || true
+            adb shell pidof io.github.bezeza.kilonova.stack > shots/pid.txt 2>&1 || true
+            adb logcat -d -b crash > shots/crash.txt || true
+
+      - name: Push the results and the APK to a throwaway branch
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p shots && cp out/*.apk shots/ 2>/dev/null || true
+          cd shots
+          git init -q
+          git add .
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m "1.6 test APK" --allow-empty
+          git push -f "https://x-access-token:${TOKEN}@github.com/${REPO}" "HEAD:refs/heads/ci/rel-16-shots"
