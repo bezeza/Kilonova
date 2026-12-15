@@ -1,0 +1,10 @@
+--------- beginning of main
+12-15 23:25:17.952  3007  3345 I FolderVideo: added Camera at (1, 0)
+12-15 23:25:18.437  3007  3345 I FolderVideo: added Chrome at (2, 0)
+12-15 23:25:18.946  3007  3345 I FolderVideo: added Settings at (3, 0)
+12-15 23:25:20.757  3007  3345 I FolderVideo: icons on the main page: 4
+12-15 23:25:22.258  3007  3345 I FolderVideo: drag from Point(108, 323) onto Point(324, 323)
+12-15 23:25:33.569  3007  3345 I FolderVideo: resting at 11311 ms
+12-15 23:25:36.139  3007  3345 I FolderVideo: moving inside at 13881 ms
+12-15 23:25:44.464  3007  3345 I FolderVideo: let go at 22206 ms
+12-15 23:25:45.981  3007  3345 I FolderVideo: folders after: 1 (before 0)
