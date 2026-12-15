@@ -208,4 +208,6 @@
     <string name="fork_tint_pink">Рожевий</string>
     <string name="fork_tint_gray">Сірий</string>
     <string name="fork_empty_short">Порожньо</string>
+    <string name="fork_feed_dock_stays">Док у стрічці</string>
+    <string name="fork_feed_dock_stays_summary">Лише для ефекту «Куб». Увімкнено: док стоїть на місці, і у відкритій стрічці теж. Вимкнено: він гасне, коли стрічка відкривається, і вона займає весь екран</string>
 </resources>
