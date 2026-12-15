@@ -150,7 +150,7 @@
     <string name="fork_recent_empty">Newly installed apps will show up here</string>
     <string name="fork_recent_exclude">Hide from this row</string>
     <string name="fork_recent_reset_message">The apps you took off this row can show up here again.</string>
-    <string name="fork_menu_to_home">Add to Home</string>
+    <string name="fork_menu_to_home">Tile to Home</string>
     <string name="fork_home_tile_added">The category tile is on the home screen</string>
     <string name="fork_home_tile_empty">Empty</string>
     <string name="fork_home_tile_not_in_dock">A category tile stays on the home screen pages</string>

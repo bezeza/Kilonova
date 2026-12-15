@@ -146,7 +146,7 @@
     <string name="fork_recent_empty">Здесь будут появляться только что установленные приложения</string>
     <string name="fork_recent_exclude">Убрать из этой строки</string>
     <string name="fork_recent_reset_message">Приложения, которые вы убрали из этого ряда, снова смогут здесь появляться.</string>
-    <string name="fork_menu_to_home">Добавить на главный экран</string>
+    <string name="fork_menu_to_home">Плиткой на главный экран</string>
     <string name="fork_home_tile_added">Плитка категории на рабочем столе</string>
     <string name="fork_home_tile_empty">Пусто</string>
     <string name="fork_home_tile_not_in_dock">Плитка категории остаётся на страницах рабочего стола</string>

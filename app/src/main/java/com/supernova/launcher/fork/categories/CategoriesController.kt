@@ -258,7 +258,7 @@ class CategoriesController(
                 })
             } else {
                 add(MenuRow(context.getString(R.string.fork_folder_menu), R.drawable.ic_menu_move_to_folder) {
-                    actions.onCategoryLongPress(view, tile.entry.group, tile.entry.apps)
+                    GroupPage.open(context, tile.entry.group.id)
                 })
                 add(MenuRow(context.getString(R.string.fork_menu_options), R.drawable.ic_menu_edit) {
                     showOptions(view, tile.entry.group, tile.entry.apps)
@@ -563,7 +563,7 @@ class CategoriesController(
             onSize = { size -> actions.edits.onOptions(group.id) { it.copy(size = size) } },
             onLarge = { count -> actions.edits.onOptions(group.id) { it.copy(large = count) } },
             onHide = { actions.edits.onOptions(group.id) { it.copy(hidden = true) } },
-            onFolderMenu = { actions.onCategoryLongPress(view, group, apps) },
+            onFolderMenu = { GroupPage.open(view.context, group.id) },
             onTint = { tint -> actions.edits.onOptions(group.id) { it.copy(tint = tint) } }
         )
         CategoryOptionsDialog.show(view.context, group.name, options[group.id] ?: CategoryOptions(), handlers)
