@@ -112,7 +112,9 @@ object PermissionPrompts {
     // the service does and doesn't do, and an explicit Agree. Every way into
     // the accessibility settings goes through here while the service is off.
     fun explainAccessibility(activity: Activity) {
-        MaterialAlertDialogBuilder(activity)
+        // Fork: a theme without AppCompat's colours made the builder throw (Android 9).
+        val context = com.supernova.launcher.fork.dialogs.DialogContext.of(activity) ?: return
+        MaterialAlertDialogBuilder(context)
             .setTitle(R.string.accessibility_needed_title)
             .setMessage(R.string.accessibility_needed_message)
             .setPositiveButton(R.string.accessibility_agree) { _, _ -> openAccessibilitySettings(activity) }
