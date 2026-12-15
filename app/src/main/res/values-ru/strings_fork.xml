@@ -24,6 +24,7 @@
     <string name="fork_make_big">Сделать большой</string>
     <string name="fork_make_small">Сделать маленькой</string>
     <string name="fork_more_apps">Ещё приложений: %1$d</string>
+    <string name="fork_category_desc">Категория: %1$s</string>
     <string name="fork_tap_large_icon">Тап по большой иконке</string>
     <string name="fork_tap_large_icon_summary">Включено: запускает приложение, как в iOS. Выключено: любое касание плитки открывает категорию</string>
     <string name="fork_sort_inside">Сортировка внутри: %1$s</string>

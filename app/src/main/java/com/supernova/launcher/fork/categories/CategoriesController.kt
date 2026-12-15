@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
@@ -441,6 +442,9 @@ class CategoriesController(
         val top = at[1] - base[1]
         return Rect(left, top, left + card.width, top + card.height)
     }
+
+    // The tiles are scrolled away from the top (a page that fades its top edge does so only then).
+    val isScrolledDown: Boolean get() = recycler.isVisible && recycler.canScrollVertically(-1)
 
     // A tile opened: the category's apps on a screen of their own.
     fun openScreen(group: DrawerGroup, apps: List<LaunchableApp>, look: ScreenLook, standalone: Boolean = false) {

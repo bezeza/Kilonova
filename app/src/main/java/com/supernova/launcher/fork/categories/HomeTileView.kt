@@ -163,7 +163,7 @@ internal class HomeTileView(
             view.setOnClickListener(open)
             view.setOnLongClickListener { actions.onHold(); true }
         }
-        contentDescription = context.getString(R.string.folder_desc, title)
+        contentDescription = context.getString(R.string.fork_category_desc, title)
     }
 
     // Notification badges are followed while the tile is on the screen; the first value covers what moved while it
