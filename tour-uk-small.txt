@@ -1,0 +1,8 @@
+
+com.supernova.launcher.fork.BugholovTour:.
+
+Time: 153,603
+
+OK (1 test)
+
+

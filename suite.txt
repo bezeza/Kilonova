@@ -1,0 +1,19 @@
+
+com.supernova.launcher.BackupFilesTest:......
+com.supernova.launcher.IconSizeTableTest:......
+com.supernova.launcher.ImportBudgetTest:..
+com.supernova.launcher.LauncherSystemTest:..
+com.supernova.launcher.LayoutEditTest:....
+com.supernova.launcher.PackPlateSizeTest:.
+com.supernova.launcher.SmokeTest:....
+com.supernova.launcher.fork.BackupFolderTest:....
+com.supernova.launcher.fork.HomeBadgeTest:..
+com.supernova.launcher.fork.HomeCategoriesBadgeTest:.
+com.supernova.launcher.fork.NotificationStackTest:.
+com.supernova.launcher.fork.StepperLeakTest:..
+
+Time: 56.129
+
+OK (35 tests)
+
+

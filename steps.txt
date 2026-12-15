@@ -1,0 +1,95 @@
+18:31:32 sdk 28
+18:31:32 install 1.5
+18:32:43 monkey old-1.5 seed 15
+Events injected: 800
+18:33:28 update to new
+Performing Streamed Install
+Success
+18:33:43 fresh start
+18:33:58 monkey phone-light seed 101
+Events injected: 2500
+18:35:29 monkey phone-dark seed 102
+Events injected: 2000
+18:36:43 monkey old-eyes seed 103
+Events injected: 2000
+18:38:05 monkey small seed 104
+Events injected: 2000
+18:39:16 monkey tablet-land seed 105
+Events injected: 2000
+18:40:33 monkey dont-keep-activities seed 200
+Events injected: 1500
+18:41:22 process death in Settings
+18:41:28 note: still running after am kill
+18:41:32 low memory
+18:41:37 tour
+18:41:41 tour uk-light
+Time: 175.964
+
+OK (1 test)
+
+
+18:44:41 tour ru-dark
+Time: 154.808
+
+OK (1 test)
+
+
+18:47:20 tour en-old-eyes
+Time: 150.363
+
+OK (1 test)
+
+
+18:49:56 tour uk-small
+Time: 153,603
+
+OK (1 test)
+
+
+18:52:34 tour uk-tablet-land
+Time: 162.923
+
+OK (1 test)
+
+
+18:55:22 tour pseudo-rtl
+Time: 158.992
+
+OK (1 test)
+
+
+18:58:05 tour power-uk
+Time: 136.421
+
+OK (1 test)
+
+
+19:00:26 tour power-small-dark
+Time: 129.86
+
+OK (1 test)
+
+
+19:02:41 tour power-tablet-land
+Time: 128.629
+
+OK (1 test)
+
+
+19:04:54 instrumented suite
+com.supernova.launcher.LauncherSystemTest:..
+com.supernova.launcher.LayoutEditTest:....
+com.supernova.launcher.PackPlateSizeTest:.
+com.supernova.launcher.SmokeTest:....
+com.supernova.launcher.fork.BackupFolderTest:....
+com.supernova.launcher.fork.HomeBadgeTest:..
+com.supernova.launcher.fork.HomeCategoriesBadgeTest:.
+com.supernova.launcher.fork.NotificationStackTest:.
+com.supernova.launcher.fork.StepperLeakTest:..
+
+Time: 56.129
+
+OK (35 tests)
+
+
+19:05:56 done

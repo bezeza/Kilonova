@@ -1,0 +1,64 @@
+Applications Graphics Acceleration Info:
+Uptime: 670039 Realtime: 670039
+
+** Graphics info for pid 6063 [io.github.bezeza.kilonova] **
+
+Stats since: 199619579820ns
+Total frames rendered: 3982
+Janky frames: 3838 (96.38%)
+50th percentile: 97ms
+90th percentile: 200ms
+95th percentile: 250ms
+99th percentile: 300ms
+Number Missed Vsync: 2282
+Number High input latency: 207
+Number Slow UI thread: 2143
+Number Slow bitmap uploads: 592
+Number Slow issue draw commands: 3583
+Number Frame deadline missed: 3646
+HISTOGRAM: 5ms=12 6ms=1 7ms=9 8ms=7 9ms=13 10ms=13 11ms=19 12ms=14 13ms=17 14ms=21 15ms=10 16ms=12 17ms=9 18ms=17 19ms=5 20ms=2 21ms=9 22ms=5 23ms=10 24ms=10 25ms=7 26ms=6 27ms=7 28ms=4 29ms=7 30ms=8 31ms=9 32ms=13 34ms=18 36ms=17 38ms=31 40ms=31 42ms=39 44ms=31 46ms=41 48ms=94 53ms=106 57ms=128 61ms=118 65ms=113 69ms=134 73ms=116 77ms=129 81ms=120 85ms=137 89ms=138 93ms=113 97ms=102 101ms=116 105ms=90 109ms=97 113ms=87 117ms=84 121ms=75 125ms=76 129ms=79 133ms=61 150ms=703 200ms=279 250ms=111 300ms=54 350ms=21 400ms=8 450ms=4 500ms=3 550ms=0 600ms=0 650ms=1 700ms=0 750ms=0 800ms=0 850ms=1 900ms=0 950ms=0 1000ms=0 1050ms=0 1100ms=0 1150ms=0 1200ms=0 1250ms=0 1300ms=0 1350ms=0 1400ms=0 1450ms=0 1500ms=0 1550ms=0 1600ms=0 1650ms=0 1700ms=0 1750ms=0 1800ms=0 1850ms=0 1900ms=0 1950ms=0 2000ms=0 2050ms=0 2100ms=0 2150ms=0 2200ms=0 2250ms=0 2300ms=0 2350ms=0 2400ms=0 2450ms=0 2500ms=0 2550ms=0 2600ms=0 2650ms=0 2700ms=0 2750ms=0 2800ms=0 2850ms=0 2900ms=0 2950ms=0 3000ms=0 3050ms=0 3100ms=0 3150ms=0 3200ms=0 3250ms=0 3300ms=0 3350ms=0 3400ms=0 3450ms=0 3500ms=0 3550ms=0 3600ms=0 3650ms=0 3700ms=0 3750ms=0 3800ms=0 3850ms=0 3900ms=0 3950ms=0 4000ms=0 4050ms=0 4100ms=0 4150ms=0 4200ms=0 4250ms=0 4300ms=0 4350ms=0 4400ms=0 4450ms=0 4500ms=0 4550ms=0 4600ms=0 4650ms=0 4700ms=0 4750ms=0 4800ms=0 4850ms=0 4900ms=0 4950ms=0
+Font Cache (CPU):
+  Size: 677.92 kB 
+  Glyph Count: 168 
+CPU Caches:
+  Shadows: 134.54 KB (26 entries)
+GPU Caches:
+  Other:
+    Buffer Object: 63.00 KB (2 entries)
+    Stencil: 6.43 MB (2 entries)
+  Image:
+    Texture: 4.04 MB (33 entries)
+  Scratch:
+    Buffer Object: 96.00 KB (3 entries)
+    Texture: 1.38 MB (5 entries)
+    RenderTarget: 23.22 MB (42 entries)
+Other Caches:
+                         Current / Maximum
+  VectorDrawableAtlas    0.00 kB /   0.00 KB (entries = 0)
+  Layers Total           0.00 KB (numLayers = 0)
+Total GPU memory usage:
+  36934540 bytes, 35.22 MB (30.46 MB is purgeable)
+
+
+Pipeline=Skia (OpenGL)
+
+Layout Cache Info:
+  Usage: 1015/5000 entries
+  Hit ratio: 34805/35820 (0.971664)
+Profile data in ms:
+
+	io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity/android.view.ViewRootImpl@d8fbfd3 (visibility=0)
+	io.github.bezeza.kilonova/com.supernova.launcher.SettingsLauncherAlias/android.view.ViewRootImpl@2d92710 (visibility=8)
+View hierarchy:
+
+  io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity/android.view.ViewRootImpl@d8fbfd3
+  217 views, 232.80 kB of display lists
+
+  io.github.bezeza.kilonova/com.supernova.launcher.SettingsLauncherAlias/android.view.ViewRootImpl@2d92710
+  146 views, 151.70 kB of display lists
+
+
+Total ViewRootImpl: 2
+Total Views:        363
+Total DisplayList:  384.51 kB
+
