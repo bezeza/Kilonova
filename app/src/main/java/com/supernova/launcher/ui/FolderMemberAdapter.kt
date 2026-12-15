@@ -22,7 +22,7 @@ class FolderMemberAdapter(
     private val labelPrefs: LauncherPrefs? = null,
     // folderIconScale (or iconScale when folderMatchDesktop), resolved by the
     // caller like the drawer's scale. FolderPopup widens its cells with it.
-    val iconScale: Float = 1f,
+    var iconScale: Float = 1f, // Fork: a category opened full raises it before the first tile (FullFolder)
     private val onClick: (LauncherItem) -> Unit,
     private val onLongPress: (View, LauncherItem) -> Unit
 ) : RecyclerView.Adapter<FolderMemberAdapter.MemberViewHolder>() {

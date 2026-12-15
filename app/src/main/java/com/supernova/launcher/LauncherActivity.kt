@@ -4112,7 +4112,7 @@ class LauncherActivity :
             null -> if (!locked) {
                 com.supernova.launcher.fork.categories.HomeTileHome.addSizes(menu, anchor, viewModel, item)
                 com.supernova.launcher.fork.categories.HomeTileHome
-                    .addActions(menu, anchor, viewModel, item, ::showDrawerFolderMenu) // Fork
+                    .addActions(menu, anchor, viewModel, item) // Fork
                 menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item) { removeItemWithUndo(item) }
             }
             ItemType.FOLDER -> {

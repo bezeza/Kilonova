@@ -122,6 +122,8 @@ internal class CategoryPage(
         stopPicking()
         shownApps = apps
         header.virtual = com.supernova.launcher.fork.frequent.FrequentTile.isFrequent(group.id)
+        // The Frequent category and "Other apps" are no folders: nothing of theirs to change, so no "⋮".
+        header.hasMenu = !header.virtual && group.id != OTHER_APPS_ID
         header.show(group.name)
         applyLook(look)
         cells.submit(apps, emptyList(), true, AppDrawerAdapter.Order.UNSORTED, replace = true)

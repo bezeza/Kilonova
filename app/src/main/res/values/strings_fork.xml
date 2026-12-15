@@ -151,7 +151,7 @@
     <string name="fork_recent_empty">Newly installed apps will show up here</string>
     <string name="fork_recent_exclude">Hide from this row</string>
     <string name="fork_recent_reset_message">The apps you took off this row can show up here again.</string>
-    <string name="fork_menu_to_home">Add to Home</string>
+    <string name="fork_menu_to_home">Tile to Home</string>
     <string name="fork_home_tile_added">The category tile is on the home screen</string>
     <string name="fork_home_tile_empty">Empty</string>
     <string name="fork_home_tile_not_in_dock">A category tile stays on the home screen pages</string>
@@ -174,8 +174,6 @@
     <string name="fork_drawer_height_half">Half of the screen</string>
     <string name="fork_category_menu">More options</string>
     <string name="fork_category_settings">Category settings</string>
-    <string name="fork_columns_all">Columns (all categories)</string>
-    <string name="fork_columns_all_now">Columns (all categories): %1$s</string>
     <string name="fork_drawer_private_space">Show private space</string>
     <string name="fork_folder_spacing">Folder spacing</string>
     <string name="fork_folder_spacing_tight">Tight</string>

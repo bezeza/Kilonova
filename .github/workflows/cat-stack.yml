@@ -1,10 +1,10 @@
-# Temporary, on the ci/all-16 branch only: one light test APK of everything for 1.6 and an emulator check.
+# Temporary, on the ci/all-17 branch only: one light test APK of everything for 1.6 and an emulator check.
 # Not for main.
 name: Categories stack check
 
 on:
   push:
-    branches: [ci/all-16]
+    branches: [ci/all-17]
 
 permissions:
   contents: write
@@ -33,17 +33,17 @@ jobs:
 
       - name: Build the light APK (own package, minified, debug key)
         run: |
-          sed -i 's/signingConfig = signingConfigs.findByName("release")/signingConfig = signingConfigs.getByName("debug")\n            applicationIdSuffix = ".stack"\n            versionNameSuffix = "-1.6-all"/' app/build.gradle.kts
+          sed -i 's/signingConfig = signingConfigs.findByName("release")/signingConfig = signingConfigs.getByName("debug")\n            applicationIdSuffix = ".stack"\n            versionNameSuffix = "-1.6-all-2"/' app/build.gradle.kts
           grep -n 'stack' app/build.gradle.kts
           ./gradlew --no-daemon assembleRelease
           mkdir -p out
-          cp app/build/outputs/apk/release/*.apk out/kilonova-stack-237-248.apk
+          cp app/build/outputs/apk/release/*.apk out/kilonova-1.6-all-test-2.apk
           ls -l out
 
       - uses: actions/upload-artifact@v4
         with:
-          name: kilonova-stack-237-248
-          path: out/kilonova-stack-237-248.apk
+          name: kilonova-1.6-all-test-2
+          path: out/kilonova-1.6-all-test-2.apk
 
       - name: Enable KVM
         run: |
@@ -67,11 +67,14 @@ jobs:
             adb shell cmd locale set-app-locales io.github.bezeza.kilonova.debug --locales uk-UA || true
             adb logcat -c || true
             adb shell am instrument -w -e supernovaDisposable true -e class com.supernova.launcher.fork.CategoryStackCheck $(adb shell pm list instrumentation | grep kilonova | head -1 | sed 's/instrumentation://; s/ .*//') > shots/instrument.txt 2>&1 || true
+            adb shell pm clear io.github.bezeza.kilonova.debug || true
+            adb shell cmd locale set-app-locales io.github.bezeza.kilonova.debug --locales uk-UA || true
+            adb shell am instrument -w -e supernovaDisposable true -e tag uk -e class com.supernova.launcher.fork.CategoryStackCheck#audit $(adb shell pm list instrumentation | grep kilonova | head -1 | sed 's/instrumentation://; s/ .*//') > shots/instrument-audit.txt 2>&1 || true
             adb pull /data/local/tmp/kilonova-shots shots/ || true
             adb logcat -d -s CatStack:I > shots/report.txt || true
             adb logcat -d -b crash > shots/crash-debug.txt || true
             adb logcat -c || true
-            adb install -r out/kilonova-stack-237-248.apk > shots/stack-install.txt 2>&1 || true
+            adb install -r out/kilonova-1.6-all-test-2.apk > shots/stack-install.txt 2>&1 || true
             adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME io.github.bezeza.kilonova.stack > shots/stack-home.txt 2>&1 || true
             adb shell am start -W -n $(tail -1 shots/stack-home.txt | tr -d '\r') >> shots/stack-start.txt 2>&1 || true
             sleep 8
@@ -91,4 +94,4 @@ jobs:
           git init -q
           git add .
           git -c user.name=ci -c user.email=ci@localhost commit -q -m "categories stack check" --allow-empty
-          git push -f "https://x-access-token:${TOKEN}@github.com/${REPO}" "HEAD:refs/heads/ci/all-16-shots"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${REPO}" "HEAD:refs/heads/ci/all-17-shots"

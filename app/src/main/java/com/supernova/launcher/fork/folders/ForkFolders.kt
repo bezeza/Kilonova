@@ -13,6 +13,21 @@ object ForkFolders {
     private const val ALPHA_MAX = 255
     private var pending: PendingFolder? = null
 
+    // When a category's tile last asked for its folder to open full ([FullFolder]); 0 when none is waiting.
+    private var fullAt = 0L
+
+    // A category's tile opens: the next folder window fills the screen.
+    fun openingFull() {
+        fullAt = SystemClock.uptimeMillis()
+    }
+
+    // Whether the window being built is a category's full one, once.
+    fun takeFull(): Boolean {
+        val asked = fullAt != 0L && SystemClock.uptimeMillis() - fullAt in 0..PendingFolder.VALID_MS
+        fullAt = 0L
+        return asked
+    }
+
     // [key] is a placed folder's item id or a drawer folder's group id.
     fun opening(viewModel: LauncherViewModel, key: String) {
         pending = PendingFolder(options(viewModel.state.value.prefs, key), SystemClock.uptimeMillis())

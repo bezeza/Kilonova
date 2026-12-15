@@ -66,7 +66,7 @@ internal class DrawerCategories(
                 edits::placeCategoryLarge, edits::changeCategoryOptions, edits::addAppsToCategory,
                 edits::changeCategoryOrder, edits::changeCategoryTiles, edits.resetFrequentExcluded,
                 edits::newCategory, ::holdRecentApp, edits.resetRecentExcluded, edits::addCategoryToHome,
-                ::placeRecentApp, columns = edits.categoryColumns()
+                ::placeRecentApp
             )
         ),
         categoryAdapter
@@ -250,7 +250,7 @@ internal class DrawerCategories(
                     edits::placeCategoryLarge, edits::changeCategoryOptions, edits::addAppsToCategory,
                     edits::changeCategoryOrder, edits::changeCategoryTiles, edits.resetFrequentExcluded,
                     edits::newCategory, ::holdRecentApp, edits.resetRecentExcluded, edits::addCategoryToHome,
-                    ::placeRecentApp, columns = edits.categoryColumns() // Fork
+                    ::placeRecentApp // Fork
                 )
             ),
             cells

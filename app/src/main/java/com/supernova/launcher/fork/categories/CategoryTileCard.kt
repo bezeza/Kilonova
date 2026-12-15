@@ -201,7 +201,10 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
                 view.contentDescription = app.label
                 if (launchFromIcons) {
                     view.setOnClickListener { actions.onApp(it, app) }
-                    view.setOnLongClickListener { actions.onAppLongPress(it, app); true }
+                    // A hold anywhere on the tile is the tile's menu, its icons too: the finger nearly always lands
+                    // on one, and the app's menu there put the app on the home screen where the tile was meant.
+                    // The app's own menu is in the open category.
+                    view.setOnLongClickListener { openLongPress(it); true }
                 } else {
                     // Not tappable themselves: a tap anywhere on the tile opens
                     // the category, and apps launch from its screen.
@@ -304,7 +307,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
 
     companion object {
         private const val CORNER_DP = 24f
-        private const val SHADOW_DP = 2f
+        private const val SHADOW_DP = 4f
         private const val WALL_DISC_ALPHA = 0x66
         private const val ICON_FILL = 0.8f
         private const val EMPTY_SP = 11f

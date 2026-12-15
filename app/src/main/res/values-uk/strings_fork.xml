@@ -147,7 +147,7 @@
     <string name="fork_recent_empty">Тут з\'являтимуться щойно встановлені застосунки</string>
     <string name="fork_recent_exclude">Прибрати з цього рядка</string>
     <string name="fork_recent_reset_message">Застосунки, які ви прибрали з цього ряду, знову зможуть тут з\'являтися.</string>
-    <string name="fork_menu_to_home">Додати на головний екран</string>
+    <string name="fork_menu_to_home">Плиткою на головний екран</string>
     <string name="fork_home_tile_added">Плитка категорії на робочому столі</string>
     <string name="fork_home_tile_empty">Порожньо</string>
     <string name="fork_home_tile_not_in_dock">Плитка категорії лишається на сторінках робочого столу</string>
@@ -169,8 +169,6 @@
     <string name="fork_drawer_height_half">Пів екрана</string>
     <string name="fork_category_menu">Більше параметрів</string>
     <string name="fork_category_settings">Налаштування категорії</string>
-    <string name="fork_columns_all">Колонки (в усіх категоріях)</string>
-    <string name="fork_columns_all_now">Колонки (в усіх категоріях): %1$s</string>
     <string name="fork_drawer_private_space">Показувати приватний простір</string>
     <string name="fork_folder_spacing">Відступи в папці</string>
     <string name="fork_folder_spacing_tight">Щільно</string>

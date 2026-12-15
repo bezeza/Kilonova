@@ -100,13 +100,16 @@ class FolderPopup(private val context: Context) {
 
         // Fork: the folder's own options, when its opener named it.
         val own = ForkFolders.take()
-        val columnsUsed = own?.columns?.takeIf { it > 0 } ?: columnsOverride
+        val full = ForkFolders.takeFull() // Fork: a category's tile opens as the system's folders do (FullFolder)
+        val columnsUsed = own?.columns?.takeIf { it > 0 }
+            ?: (if (full) com.supernova.launcher.fork.folders.FullFolder.columns(members.size) else columnsOverride)
         val surfaceBase = surfaceColor ?: context.getColor(com.supernova.launcher.R.color.drawerBackground)
         val surfaceUsed = if (own?.tint != null) ForkFolders.surface(own, surfaceBase) else surfaceColor
         val titleShown = showTitle && own?.hideTitle != true
 
         parts.stop()
         val binding = parts.takeCard()
+        com.supernova.launcher.fork.folders.FullFolder.restore(binding) // Fork
         adapter.newTile = parts::takeTile
         binding.folderTitle.setText(title)
 
@@ -169,9 +172,13 @@ class FolderPopup(private val context: Context) {
             }
         }
 
-        val immersive = mode == FolderMode.IMMERSIVE
+        val immersive = mode == FolderMode.IMMERSIVE || full // Fork
         val metrics = context.resources.displayMetrics
         val columns = columnsFor(context, members.size, columnsUsed, immersive, adapter.iconScale)
+        if (full) { // Fork: a full category's icons grow to fill its columns, as the phone's own folders have them
+            adapter.iconScale = com.supernova.launcher.fork.folders.FullFolder
+                .iconScale(context, adapter.iconScale, columns, context.dp(CELL_WIDTH_DP))
+        }
 
         // Cells are wide enough for a typical label at 12sp, and the grid
         // width is fixed so GridLayoutManager centres each tile in its span
@@ -222,6 +229,7 @@ class FolderPopup(private val context: Context) {
         }
 
         if (!shadow || glass != null) binding.folderCard.elevation = 0f
+        if (full) com.supernova.launcher.fork.folders.FullFolder.apply(binding) // Fork
 
         binding.folderGrid.adapter = adapter
         adapter.submit(members)
@@ -278,9 +286,14 @@ class FolderPopup(private val context: Context) {
         // Under the glass, in a window of its own (FolderBlur); null where
         // there's no glass, no blur asked for, or the phone doesn't blur.
         val cornerPx = context.dp((cornerRadiiDp?.min() ?: DEFAULT_WINDOW_RADIUS_DP.toFloat()).coerceAtLeast(0f))
-        val blurAsked = if (glass != null && WindowBlur.isSupported(context)) blurPercent else 0
+        val blurAsked = when { // Fork: a full category blurs the whole screen behind it
+            !WindowBlur.isSupported(context) -> 0
+            full -> com.supernova.launcher.fork.folders.FullFolder.blurPercent()
+            glass != null -> blurPercent
+            else -> 0
+        }
         val blur = if (blurAsked > 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            FolderBlur(context, blurPercent, cornerPx)
+            FolderBlur(context, blurAsked, if (full) 0f else cornerPx)
         } else {
             null
         }
@@ -294,6 +307,12 @@ class FolderPopup(private val context: Context) {
         ).apply { if (immersive) setMargins(context.dp(24), context.dp(24), context.dp(24), context.dp(24)) }
         // The card swallows taps; only true outside taps reach the scrim.
         binding.folderCard.isClickable = true
+        if (full) { // Fork: the whole screen is the card, over a lighter scrim where the phone blurs behind it
+            val fullFolder = com.supernova.launcher.fork.folders.FullFolder
+            val scrim = if (blur != null) fullFolder.SCRIM_BLURRED else fullFolder.SCRIM_PLAIN
+            binding.folderScrim.setBackgroundColor(scrim)
+            binding.folderCard.layoutParams = fullFolder.layoutParams()
+        }
 
         // Where the card rests once positioned: over its icon in WINDOW mode,
         // centred in IMMERSIVE.
@@ -340,6 +359,8 @@ class FolderPopup(private val context: Context) {
         }
         if (animate) popup.exitTransition = PopupExit(anchor, ::collapse)
         binding.folderScrim.setOnClickListener { popup.dismiss() }
+        // Fork: a full category's card is the whole screen; a tap off its apps closes it, as on the scrim.
+        if (full) binding.folderCard.setOnClickListener { popup.dismiss() }
 
         // Renaming in the title brings up the keyboard, which covered a card
         // opened low on the screen, title and all. While it is up the card

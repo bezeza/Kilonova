@@ -77,6 +77,26 @@ internal object HomeSlots {
         CategorySize.LARGE -> FIFTEEN
     }
 
+    // The grid a tile of [grid] (half a home cell to a column) gives [apps] apps with up to [large] large ones: the
+    // fewest columns, so the biggest icons, whose rows, at the card's own proportion, still hold them all; never
+    // fewer than [spanX], so a single icon is at most a home cell across. No apps (the Frequent tile before it
+    // counts them) keeps the grid as it is.
+    fun fit(grid: Pair<Int, Int>, spanX: Int, large: Int, apps: Int): Pair<Int, Int> {
+        val (cols, rows) = grid
+        if (apps <= 0 || cols <= 0) return grid
+        val shape = rows.toFloat() / cols
+        val least = maxOf(BIG, minOf(spanX, cols))
+        return (least..cols).asSequence()
+            .map { c -> c to maxOf(1, (c * shape + SLACK).toInt()) }
+            .firstOrNull { (c, r) -> holds(c, r, large, apps) } ?: grid
+    }
+
+    // Whether a [cols] by [rows] grid has a place for each of [apps] apps, its large ones taking four cells.
+    private fun holds(cols: Int, rows: Int, large: Int, apps: Int): Boolean {
+        val fitting = minOf(large, apps, (cols / BIG) * (rows / BIG))
+        return cols * rows - fitting * (BIG * BIG - 1) >= apps
+    }
+
     // The slots of a [cols] by [rows] grid with up to [large] large icons, for [apps] apps: the large ones first,
     // then the other cells row by row, then the small corner's.
     fun of(cols: Int, rows: Int, large: Int, apps: Int): List<TileSlots.Slot> {

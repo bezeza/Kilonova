@@ -69,6 +69,97 @@ class CategoryStackCheck {
         device.executeShellCommand("sh -c 'echo done > $DIR/done.txt'")
     }
 
+    // Temporary audit walk: the same layout, then each screen a new user meets, in the app's language, shot for
+    // people to look at. Shots are named with the tag the run is given (ru / uk).
+    @Test
+    fun audit() {
+        val tag = InstrumentationRegistry.getArguments().getString("tag") ?: "x"
+        device.executeShellCommand("mkdir -p $DIR")
+        step("layout") { plantLayout() }
+        for (icons in listOf(false, true)) {
+            val t = "$tag-" + (if (icons) "icons" else "rows")
+            runBlocking { graph.preferences.set(Pref.popupActionIcons, icons) }
+            step("$t-page") { categoriesPage(); shot("$t-01-page") }
+            step("$t-tile-menu") { categoriesPage(); tileOf(GAMES).longClick(); settle(); shot("$t-02-tile-menu"); device.pressBack(); settle() }
+            step("$t-strip-menu") { categoriesPage(); tileOf(MESSENGERS).longClick(); settle(); shot("$t-03-strip-menu"); device.pressBack(); settle() }
+            step("$t-name-apps") { categoriesPage(); tileOf(GAMES).longClick(); settle(); tapRow(NAME_APPS); shot("$t-04-name-apps"); device.pressBack(); settle(); device.pressBack(); settle() }
+            step("$t-open") {
+                categoriesPage(); nameOf(GAMES).click(); settle(); shot("$t-05-open")
+                device.findObject(By.desc(MORE))?.click(); settle(); shot("$t-06-more")
+                tapRow(OPTIONS); shot("$t-07-options"); device.pressBack(); settle(); device.pressBack(); settle()
+            }
+            step("$t-app-in-category") {
+                categoriesPage(); nameOf(GAMES).click(); settle()
+                appLabels(GAMES).firstOrNull()?.let { device.findObject(By.text(it))?.longClick() }; settle()
+                shot("$t-08-app-in-category"); device.pressBack(); settle(); device.pressBack(); settle()
+            }
+            step("$t-home-app") { homeApp("$t-09-home-app") }
+        }
+        step("$tag-to-home") {
+            categoriesPage(); tileOf(GAMES).longClick(); settle(); tapRow(TO_HOME)
+            check(launchHome(context, device, WAIT_MS)) { "no home" }; settle(); shot("$tag-10-home-after-add")
+            val w = device.displayWidth; val y = device.displayHeight / 2
+            device.swipe(w / 5, y, w * 4 / 5, y, SWIPE_STEPS); settle(); shot("$tag-11-home-page-left")
+            device.findObject(By.desc(Pattern.compile(".*" + Pattern.quote(GAMES) + ".*")))?.longClick(); settle()
+            shot("$tag-12-home-tile-menu"); device.pressBack(); settle()
+        }
+        step("$tag-drawer") {
+            check(launchHome(context, device, WAIT_MS)) { "no home" }; settle()
+            val w = device.displayWidth; val h = device.displayHeight
+            device.swipe(w / 2, h * 9 / 10, w / 2, h / 5, SWIPE_STEPS); settle(); shot("$tag-13-drawer")
+            device.pressBack(); settle()
+        }
+        // Big text, as an older user has it.
+        device.executeShellCommand("settings put system font_scale 1.3")
+        try {
+            step("$tag-big-text") {
+                categoriesPage(); shot("$tag-14-big-text-page")
+                tileOf(GAMES).longClick(); settle(); shot("$tag-15-big-text-tile-menu"); device.pressBack(); settle()
+                homeApp("$tag-16-big-text-home-app")
+            }
+        } finally {
+            device.executeShellCommand("settings put system font_scale 1.0")
+        }
+        // A small phone.
+        device.executeShellCommand("wm size 720x1280")
+        device.executeShellCommand("wm density 300")
+        try {
+            step("$tag-small") {
+                SystemClock.sleep(3_000)
+                categoriesPage(); shot("$tag-17-small-page")
+                tileOf(GAMES).longClick(); settle(); shot("$tag-18-small-tile-menu"); device.pressBack(); settle()
+                homeApp("$tag-19-small-home-app")
+            }
+        } finally {
+            device.executeShellCommand("wm size reset")
+            device.executeShellCommand("wm density reset")
+        }
+        device.executeShellCommand("sh -c 'echo done > $DIR/done-$tag.txt'")
+    }
+
+    // An app on the home screen, long-pressed.
+    private fun homeApp(name: String) {
+        check(launchHome(context, device, WAIT_MS)) { "no home" }
+        settle()
+        val pager = device.findObject(By.res(appId, "workspacePager")) ?: error("no pager")
+        val label = pager.findObjects(By.clazz("android.widget.TextView")).firstOrNull { !it.text.isNullOrBlank() }
+            ?: error("no app on home: ${texts()}")
+        log("home app: ${label.text}")
+        label.longClick()
+        settle()
+        shot(name)
+        device.pressBack()
+        settle()
+    }
+
+    // A menu row by its words, or by its icon's description when the menu shows icons only.
+    private fun tapRow(pattern: Pattern) {
+        val row = device.findObject(By.text(pattern)) ?: device.findObject(By.desc(pattern))
+            ?: error("no row $pattern: ${texts()}")
+        row.click()
+        settle()
+    }
+
     // Size, sort, cell and large count of each category as on the phone this copies; members are stock apps.
     private class Plan(val name: String, val count: Int, val options: CategoryOptions, val manual: Boolean = false)
 
@@ -549,6 +640,10 @@ class CategoryStackCheck {
         const val VPN = "Мережа і VPN"
         const val EMPTY = "Порожня"
         const val BIG = "Великі плитки"
+        const val GAMES = "Ігри"
+        val NAME_APPS: Pattern = Pattern.compile("(?i)(назва й застосунки|название и приложения|name and apps)")
+        val OPTIONS: Pattern = Pattern.compile("(?i)(налаштування категорії|настройки категории|category settings)")
+        val TO_HOME: Pattern = Pattern.compile("(?i)(додати на головний|добавить на главный|add to home).*")
         const val WALL = 64
         val OPEN: Pattern = Pattern.compile("(?i)відкрити категорію|открыть категорию|open category")
         val MORE: Pattern = Pattern.compile("(?i)більше параметрів|больше параметров|more options")
