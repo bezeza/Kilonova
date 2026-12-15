@@ -195,6 +195,17 @@
     <string name="fork_feed_desk_slides">Стол едет вместе с лентой</string>
     <string name="fork_feed_desk_slides_summary">Как страница главного экрана. Выключено: лента выезжает поверх стола, а он тускнеет</string>
     <string name="fork_open_category">Открыть категорию</string>
+    <string name="fork_tile_tint">Цвет плитки: %1$s</string>
+    <string name="fork_tint_none">Как у всех</string>
+    <string name="fork_tint_red">Красный</string>
+    <string name="fork_tint_orange">Оранжевый</string>
+    <string name="fork_tint_amber">Янтарный</string>
+    <string name="fork_tint_green">Зелёный</string>
+    <string name="fork_tint_teal">Бирюзовый</string>
+    <string name="fork_tint_blue">Синий</string>
+    <string name="fork_tint_purple">Фиолетовый</string>
+    <string name="fork_tint_pink">Розовый</string>
+    <string name="fork_tint_gray">Серый</string>
     <string name="fork_feed_dock_stays">Док в ленте</string>
     <string name="fork_feed_dock_stays_summary">Только для эффекта «Куб». Включено: док стоит на месте, и в открытой ленте тоже. Выключено: он гаснет, когда лента открывается, и она занимает весь экран</string>
 </resources>

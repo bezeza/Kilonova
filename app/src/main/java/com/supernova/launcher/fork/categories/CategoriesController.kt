@@ -560,7 +560,8 @@ class CategoriesController(
             onSize = { size -> actions.edits.onOptions(group.id) { it.copy(size = size) } },
             onLarge = { count -> actions.edits.onOptions(group.id) { it.copy(large = count) } },
             onHide = { actions.edits.onOptions(group.id) { it.copy(hidden = true) } },
-            onFolderMenu = { actions.onCategoryLongPress(view, group, apps) }
+            onFolderMenu = { actions.onCategoryLongPress(view, group, apps) },
+            onTint = { tint -> actions.edits.onOptions(group.id) { it.copy(tint = tint) } }
         )
         CategoryOptionsDialog.show(view.context, group.name, options[group.id] ?: CategoryOptions(), handlers)
     }
