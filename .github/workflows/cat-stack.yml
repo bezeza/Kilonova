@@ -33,7 +33,7 @@ jobs:
 
       - name: Build the light APK (own package, minified, debug key)
         run: |
-          sed -i 's/signingConfig = signingConfigs.findByName("release")/signingConfig = signingConfigs.getByName("debug")\n            applicationIdSuffix = ".stack"\n            versionNameSuffix = "-stack-237-248"/' app/build.gradle.kts
+          sed -i 's/signingConfig = signingConfigs.findByName("release")/signingConfig = signingConfigs.getByName("debug")\n            applicationIdSuffix = ".stack"\n            versionNameSuffix = "-stack-237-248-main"/' app/build.gradle.kts
           grep -n 'stack' app/build.gradle.kts
           ./gradlew --no-daemon assembleRelease
           mkdir -p out
