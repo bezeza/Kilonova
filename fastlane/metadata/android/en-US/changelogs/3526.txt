@@ -1,7 +1,8 @@
 Kilonova v0.3.5-fork.1.6
-• Cube effect: the Feed and the desktop turn as faces of a cube; "Dock stays in the Feed" keeps the dock put
-• Feed: long press on an empty spot opens a menu (widget, apps, settings)
-• The desktop slides with the Feed; turn off "Desktop moves with the Feed" for the fade
-• App menu notification card: title only, 1–3 lines or all text
-• Drawer tabs: first row at one height in every tab
+• Cube effect: the Feed and desktop turn as faces of a cube; "Dock stays in the Feed" keeps the dock put
+• Feed: long press on an empty spot opens a menu
+• Desktop slides with the Feed (can be turned off)
+• Notification card in app menu: title only, 1–3 lines or all text
+• Drawer tabs: first row at one height
 • Badges: plainer names; categories page badge goes with its notification
+• Android 9: a swipe to Recent apps no longer closes Kilonova
