@@ -84,4 +84,11 @@ class HomeSlotsTest {
         val four = CategoryOptions(size = CategorySize.STRIP, large = 4)
         assertEquals(8 to 3, HomeSlots.grid(four, 4, 800, 300))
     }
+
+    @Test
+    fun aBigTileWithLargeIconsKeepsTheDrawersPicture() {
+        val wide = CategoryOptions(size = CategorySize.WIDE, large = CategoryOptions.BIG_BASE + 1)
+        assertNull(HomeSlots.grid(wide, 4, 800, 600))
+        assertEquals(8 to 6, HomeSlots.grid(CategoryOptions(size = CategorySize.WIDE), 4, 800, 600))
+    }
 }

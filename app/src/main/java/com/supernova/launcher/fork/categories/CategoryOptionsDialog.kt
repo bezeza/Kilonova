@@ -27,9 +27,10 @@ internal object CategoryOptionsDialog {
     private enum class Row { SORT, SIZE, LARGE, TINT, HIDE, FOLDER }
 
     fun show(context: Context, name: String, options: CategoryOptions, handlers: OptionsHandlers) {
-        // The number of large icons is a normal tile's: a wide one is a row, a small one all small icons.
+        // The number of large icons is a normal tile's, a strip's and a big one's: a half tile is a row, a small one
+        // all small icons.
         val rows = Row.entries.filter {
-            it != Row.LARGE || options.size == CategorySize.NORMAL || options.size == CategorySize.STRIP
+            it != Row.LARGE || options.size != CategorySize.HALF && options.size != CategorySize.SMALL
         }
         val labels = rows.map { label(context, it, options) }.toTypedArray()
         MaterialAlertDialogBuilder(context)
@@ -45,10 +46,12 @@ internal object CategoryOptionsDialog {
                         pick(context, name, choice, handlers.onSize)
                     }
                     Row.LARGE -> {
-                        val strip = options.size == CategorySize.STRIP
-                        val values = if (strip) CategoryOptions.STRIP_CHOICES else CategoryOptions.LARGE_CHOICES
-                        val now = if (strip) CategoryOptions.stripValue(options.large) else options.large
-                        val choice = Choice(values, now, ::largeLabel)
+                        val values = when (options.size) {
+                            CategorySize.STRIP -> CategoryOptions.STRIP_CHOICES
+                            CategorySize.NORMAL -> CategoryOptions.LARGE_CHOICES
+                            else -> CategoryOptions.bigChoices(options.size)
+                        }
+                        val choice = Choice(values, shownLarge(options), ::largeLabel)
                         pick(context, name, choice, handlers.onLarge)
                     }
                     Row.TINT -> {
@@ -121,12 +124,16 @@ internal object CategoryOptionsDialog {
     )
 
     // The choice a tile shows as set: a strip's own one, or the layout a normal tile reads from the field.
-    private fun shownLarge(options: CategoryOptions): Int =
-        if (options.size == CategorySize.STRIP) CategoryOptions.stripValue(options.large)
-        else CategoryOptions.normalLayout(options.large)
+    private fun shownLarge(options: CategoryOptions): Int = when (options.size) {
+        CategorySize.STRIP -> CategoryOptions.stripValue(options.large)
+        CategorySize.WIDE, CategorySize.TALL, CategorySize.LARGE ->
+            CategoryOptions.bigShown(options.size, options.large)
+        else -> CategoryOptions.normalLayout(options.large)
+    }
 
     private fun largeLabel(context: Context, count: Int): String = when (count) {
-        0 -> context.getString(R.string.fork_large_none)
+        0, CategoryOptions.BIG_BASE -> context.getString(R.string.fork_large_none)
+        in CategoryOptions.BIG_BASE..Int.MAX_VALUE -> CategoryOptions.bigCount(count).toString()
         CategoryOptions.ONE_AND_FIVE -> context.getString(R.string.fork_large_one_five)
         CategoryOptions.STRIP_SIX -> CategoryOptions.stripCount(count).toString()
         else -> count.toString()
