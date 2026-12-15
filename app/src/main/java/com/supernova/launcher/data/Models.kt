@@ -636,6 +636,7 @@ data class LauncherPrefs(
     val feedEnabled: Boolean = true,
     val feedEdgeSwipe: Boolean = true,
     val feedDeskSlides: Boolean = true, // Fork: the desktop slides away with the page, or fades under it
+    val feedDockStays: Boolean = true, // Fork: the dock stays in the open Feed under the Cube effect
     val feedShowSearch: Boolean = true,
     // The wallpaper's blur behind the feed page, as drawerBgBlur is the
     // drawer's; 0 is off, the default.
