@@ -1404,6 +1404,14 @@ object SettingsCatalogue {
                         set = { viewModel.set(Pref.feedDeskSlides, it) }
                     ).waitsOn(R.string.feed_enabled, feedOff)
                 )
+                add( // Fork
+                    SettingItem.Toggle(
+                        R.string.fork_feed_dock_stays,
+                        subtitle = R.string.fork_feed_dock_stays_summary,
+                        get = { it.feedDockStays },
+                        set = { viewModel.set(Pref.feedDockStays, it) }
+                    ).waitsOn(R.string.feed_enabled, feedOff)
+                )
                 add(
                     SettingItem.Toggle(
                         R.string.feed_show_search,
