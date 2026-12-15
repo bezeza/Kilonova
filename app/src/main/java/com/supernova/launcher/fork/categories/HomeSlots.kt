@@ -25,12 +25,17 @@ internal object HomeSlots {
     fun grid(options: CategoryOptions, spanX: Int, width: Int, height: Int, own: Boolean = false): Pair<Int, Int>? {
         // One and five is that picture or nothing: on a taller card of a drawer size it stays three by three, centred.
         val fixed = !own && options.size == CategorySize.NORMAL && options.large == CategoryOptions.ONE_AND_FIVE
-        if (options.size == CategorySize.SMALL || width <= 0 || fixed) return null
+        if (options.size == CategorySize.SMALL || width <= 0 || fixed || stripOverCells(options, spanX)) return null
         val taller = own || height.toFloat() / width > ownShape(options) * TALLER
         val cols = spanX * PER_CELL
         val rows = (cols * height.toFloat() / width + SLACK).toInt()
         return (cols to maxOf(rows, if (own) 1 else 0)).takeIf { taller && it.second >= 1 }
     }
+
+    // A strip of more icons than the tile has cells across: the grid has room for one icon a cell, so it keeps the
+    // drawer's row, every icon smaller, as many as were chosen.
+    private fun stripOverCells(options: CategoryOptions, spanX: Int): Boolean =
+        options.size == CategorySize.STRIP && CategoryOptions.stripCount(options.large) > spanX
 
     // A 1x1 tile on a tall cell: the name's strip, as high as in a square card, and under it as many rows of two
     // miniatures as the height holds. Null where that is no more than the square card's two.

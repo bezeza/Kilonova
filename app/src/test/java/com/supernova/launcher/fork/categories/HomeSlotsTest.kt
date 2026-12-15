@@ -73,4 +73,15 @@ class HomeSlotsTest {
         assertEquals(0, TileSlots.largeCount(slots))
         assertEquals(1f, slots.last().y + slots.last().size, 0.001f)
     }
+
+    @Test
+    fun aStripOfMoreIconsThanCellsKeepsItsRowOfThatMany() {
+        val six = CategoryOptions(size = CategorySize.STRIP, large = CategoryOptions.STRIP_SIX)
+        assertNull("six icons on four cells", HomeSlots.grid(six, 4, 800, 300))
+        assertEquals(6, TileSlots.largeCount(TileSlots.of(six)))
+        val five = CategoryOptions(size = CategorySize.STRIP, large = 5)
+        assertNull(HomeSlots.grid(five, 4, 800, 300))
+        val four = CategoryOptions(size = CategorySize.STRIP, large = 4)
+        assertEquals(8 to 3, HomeSlots.grid(four, 4, 800, 300))
+    }
 }
