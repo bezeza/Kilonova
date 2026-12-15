@@ -27,7 +27,9 @@ data class TileLook(
     val accent: Int = 0xFF4C8DF6.toInt(),
     // The tiles lie straight on the wallpaper (the home screen's page): their text gets a shadow, as a desktop label
     // has, so it reads over a light wallpaper too.
-    val onWallpaper: Boolean = false
+    val onWallpaper: Boolean = false,
+    // "Action icons" (popupActionIcons): the rows of a tile's menu as a strip of icons, as the home screen's menus.
+    val actionIcons: Boolean = false
 )
 
 // What the drawer hands over to draw: the categories in the folders' order,

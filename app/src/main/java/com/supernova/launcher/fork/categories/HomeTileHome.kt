@@ -15,6 +15,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
+import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.fork.frequent.FrequentTile
 import com.supernova.launcher.ui.DesktopLock
@@ -73,6 +74,61 @@ internal object HomeTileHome {
         if (item.spanX to item.spanY != whole) {
             menu.addRow(context.getString(R.string.fork_tile_fill), R.drawable.ic_fork_size_large) { resize(whole) }
         }
+    }
+
+    // Under the sizes, the same things to do with the category as its tile's menu in Categories has: its name and
+    // apps, its settings, or for Frequent the apps taken off it back. "Add to home screen" and "Arrange tiles" are
+    // about the Categories page, so they stay there; "Remove" follows (LauncherActivity). [folderMenu] is the drawer's
+    // own menu of the folder.
+    fun addActions(
+        menu: SupernovaPopupMenu,
+        tile: View,
+        viewModel: LauncherViewModel,
+        item: LauncherItem,
+        folderMenu: (View, DrawerGroup, List<LaunchableApp>) -> Unit
+    ) {
+        val context = tile.context
+        if (FrequentTile.isFrequent(item.categoryId)) {
+            menu.addRow(context.getString(R.string.fork_frequent_reset), R.drawable.ic_menu_show) {
+                MaterialAlertDialogBuilder(context)
+                    .setTitle(R.string.fork_frequent_reset)
+                    .setMessage(R.string.fork_frequent_reset_message)
+                    .setPositiveButton(R.string.fork_frequent_reset_ok) { _, _ ->
+                        DrawerCategoryEdits(context, viewModel).resetFrequentExcluded()
+                    }
+                    .setNegativeButton(R.string.cancel, null)
+                    .show()
+            }
+            return
+        }
+        val group = viewModel.drawerGroups().firstOrNull { it.id == item.categoryId } ?: return
+        menu.addRow(context.getString(R.string.fork_folder_menu), R.drawable.ic_menu_move_to_folder) {
+            folderMenu(tile, group, viewModel.drawerFolderApps(group))
+        }
+        menu.addRow(context.getString(R.string.fork_menu_options), R.drawable.ic_menu_edit) {
+            options(tile, viewModel, group, folderMenu)
+        }
+    }
+
+    // The category's own settings, as Categories shows them.
+    private fun options(
+        tile: View,
+        viewModel: LauncherViewModel,
+        group: DrawerGroup,
+        folderMenu: (View, DrawerGroup, List<LaunchableApp>) -> Unit
+    ) {
+        val edits = DrawerCategoryEdits(tile.context, viewModel)
+        fun change(edit: (CategoryOptions) -> CategoryOptions) = edits.changeCategoryOptions(group.id, edit)
+        val handlers = OptionsHandlers(
+            onSort = { sort -> change { it.copy(sort = sort) } },
+            onSize = { size -> change { it.copy(size = size) } },
+            onLarge = { count -> change { it.copy(large = count) } },
+            onHide = { change { it.copy(hidden = true) } },
+            onFolderMenu = { folderMenu(tile, group, viewModel.drawerFolderApps(group)) },
+            onTint = { tint -> change { it.copy(tint = tint) } }
+        )
+        val stored = CategoryOptionsStore.decode(viewModel.state.value.prefs.categoriesOptions)
+        CategoryOptionsDialog.show(tile.context, group.name, stored[group.id] ?: CategoryOptions(), handlers)
     }
 
     // A "Category" button beside Wallpapers and Settings. [leave] ends the editing before the choice is shown.

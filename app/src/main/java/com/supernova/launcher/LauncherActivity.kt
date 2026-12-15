@@ -4104,10 +4104,12 @@ class LauncherActivity :
             addNotificationRows(menu, item.packageName, item.userSerial)
         }
 
-        // Fork: a category's tile (null here) only comes off or changes size; its category is edited in the drawer.
+        // Fork: a category's tile (null here): its size, its category's menu as in Categories, and Remove.
         when (item.itemType.takeUnless { item.isCategoryTile }) {
             null -> if (!locked) {
                 com.supernova.launcher.fork.categories.HomeTileHome.addSizes(menu, anchor, viewModel, item)
+                com.supernova.launcher.fork.categories.HomeTileHome
+                    .addActions(menu, anchor, viewModel, item, ::showDrawerFolderMenu) // Fork
                 menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item) { removeItemWithUndo(item) }
             }
             ItemType.FOLDER -> {
