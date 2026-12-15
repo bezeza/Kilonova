@@ -554,7 +554,7 @@ class CategoriesController(
         val slots = (options[group.id] ?: CategoryOptions()).bigSlots
         val pick = { screen.startPicking(slots) }.takeIf { folder && apps.size > 1 }
         val settings = { showOptions(view, group, apps) }.takeIf { folder && !standalone }
-        CategoryMenu.show(view.context, group.name, actions.edits.columns, CategoryMenuActions(pick, settings))
+        CategoryMenu.show(view.context, group.name, CategoryMenuActions(pick, settings))
     }
 
     private fun showOptions(view: View, group: DrawerGroup, apps: List<LaunchableApp>) {

@@ -168,8 +168,6 @@
     <string name="fork_drawer_height_half">Пол-экрана</string>
     <string name="fork_category_menu">Ещё</string>
     <string name="fork_category_settings">Настройки категории</string>
-    <string name="fork_columns_all">Колонки (во всех категориях)</string>
-    <string name="fork_columns_all_now">Колонки (во всех категориях): %1$s</string>
     <string name="fork_drawer_private_space">Показывать частное пространство</string>
     <string name="fork_folder_spacing">Отступы в папке</string>
     <string name="fork_folder_spacing_tight">Плотно</string>
