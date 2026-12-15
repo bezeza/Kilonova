@@ -5,11 +5,10 @@ import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.core.widget.TextViewCompat
 
 // "Action icons" with their names under them. The audit of the 1.6 test build found the icons alone unread: an older
-// user, a busy doctor and every newcomer could not tell what each did. The name is small and takes up to two lines;
-// the tap, the ripple and what a screen reader says move to the whole of it.
+// user, a busy doctor and every newcomer could not tell what each did. The name is small, up to two lines, and never
+// breaks inside a word; the tap, the ripple and what a screen reader says move to the whole of it.
 internal object ActionLabel {
 
     fun wrap(button: View, label: CharSequence, color: Int): View {
@@ -22,11 +21,10 @@ internal object ActionLabel {
             setTextColor(color)
             gravity = Gravity.CENTER_HORIZONTAL
             maxLines = 2
+            ellipsize = android.text.TextUtils.TruncateAt.END
             includeFontPadding = false
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
-                this, MIN_SP, MAX_SP, 1, TypedValue.COMPLEX_UNIT_SP
-            )
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, fitting(this, label, width))
             layoutParams = LinearLayout.LayoutParams(width, (LABEL_HEIGHT_DP * density).toInt())
         }
         return LinearLayout(context).apply {
@@ -46,6 +44,18 @@ internal object ActionLabel {
         }
     }
 
+    // The biggest size, from [MAX_SP] down to [MIN_SP], at which the longest word of [label] fits the width whole:
+    // the phone's own sizing broke words in two («Редагуват / и») to keep to two lines.
+    private fun fitting(view: TextView, label: CharSequence, width: Int): Float {
+        val longest = label.split(' ').maxByOrNull { it.length }.orEmpty()
+        val paint = android.text.TextPaint(view.paint)
+        val metrics = view.resources.displayMetrics
+        return (MAX_SP downTo MIN_SP).firstOrNull { sp ->
+            paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp.toFloat(), metrics)
+            paint.measureText(longest) <= width
+        }?.toFloat() ?: MIN_SP.toFloat()
+    }
+
     private fun ripple(context: android.content.Context): android.graphics.drawable.Drawable? {
         val attrs = context.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackgroundBorderless))
         return try {
@@ -56,7 +66,7 @@ internal object ActionLabel {
     }
 
     private const val FALLBACK_DP = 48f
-    private const val MIN_WIDTH_DP = 58f
+    private const val MIN_WIDTH_DP = 62f
     private const val LABEL_HEIGHT_DP = 26f
     private const val BOTTOM_DP = 4f
     private const val MIN_SP = 8
