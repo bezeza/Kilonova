@@ -1,10 +1,10 @@
-# Temporary, on the ci/cat-stack branch only: a light test APK of PRs #237–#248 and an emulator check of them.
+# Temporary, on the ci/all-16 branch only: one light test APK of everything for 1.6 and an emulator check.
 # Not for main.
 name: Categories stack check
 
 on:
   push:
-    branches: [ci/cat-stack]
+    branches: [ci/all-16]
 
 permissions:
   contents: write
@@ -33,7 +33,7 @@ jobs:
 
       - name: Build the light APK (own package, minified, debug key)
         run: |
-          sed -i 's/signingConfig = signingConfigs.findByName("release")/signingConfig = signingConfigs.getByName("debug")\n            applicationIdSuffix = ".stack"\n            versionNameSuffix = "-stack-237-254"/' app/build.gradle.kts
+          sed -i 's/signingConfig = signingConfigs.findByName("release")/signingConfig = signingConfigs.getByName("debug")\n            applicationIdSuffix = ".stack"\n            versionNameSuffix = "-1.6-all"/' app/build.gradle.kts
           grep -n 'stack' app/build.gradle.kts
           ./gradlew --no-daemon assembleRelease
           mkdir -p out
@@ -91,4 +91,4 @@ jobs:
           git init -q
           git add .
           git -c user.name=ci -c user.email=ci@localhost commit -q -m "categories stack check" --allow-empty
-          git push -f "https://x-access-token:${TOKEN}@github.com/${REPO}" "HEAD:refs/heads/ci/cat-stack-shots"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${REPO}" "HEAD:refs/heads/ci/all-16-shots"
