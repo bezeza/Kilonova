@@ -201,4 +201,6 @@
     <string name="fork_feed_desk_slides_summary">Like a page of the home screen. Off: the Feed slides over the desktop, which fades</string>
     <string name="fork_open_category">Open category</string>
     <string name="fork_category_name_opens" translatable="false">%1$s ›</string>
+    <string name="fork_feed_dock_stays">Dock stays in the Feed</string>
+    <string name="fork_feed_dock_stays_summary">Cube effect only. On: the dock stays put, also in the open Feed. Off: it fades as the Feed opens and the Feed fills the screen</string>
 </resources>
