@@ -206,6 +206,7 @@
     <string name="fork_tint_purple">Фиолетовый</string>
     <string name="fork_tint_pink">Розовый</string>
     <string name="fork_tint_gray">Серый</string>
+    <string name="fork_empty_short">Пусто</string>
     <string name="fork_feed_dock_stays">Док в ленте</string>
     <string name="fork_feed_dock_stays_summary">Только для эффекта «Куб». Включено: док стоит на месте, и в открытой ленте тоже. Выключено: он гаснет, когда лента открывается, и она занимает весь экран</string>
 </resources>

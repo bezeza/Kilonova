@@ -529,7 +529,10 @@ class CategoriesController(
             list.add(CategoryRow.Recent(recent, slots, recentSize, note, unplaced))
         }
         recentHidden = data.settings.recentHidden
-        data.categories.mapTo(list) { CategoryRow.Tile(it, data.settings.options[it.group.id] ?: CategoryOptions()) }
+        data.categories.mapTo(list) { entry ->
+            val own = data.settings.options[entry.group.id] ?: CategoryOptions()
+            CategoryRow.Tile(entry, own.shownFor(empty = entry.apps.isEmpty(), note = entry.note != null))
+        }
         list.add(CategoryRow.NewCategory())
         if (data.loose.isNotEmpty()) {
             if (data.categories.isNotEmpty()) {
