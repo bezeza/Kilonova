@@ -152,8 +152,13 @@ val copyLocalizedChangelogs = tasks.register<Sync>("copyLocalizedChangelogs") {
     from(rootProject.file("fastlane/metadata/android/ru-RU/changelogs")) { into("ru") }
     into(localizedChangelogs)
 }
+// The assets are read by merge*Assets, by lint's model and by others: those that make the folder wait for the copy
+// (dependsOn), and all the rest only run after it, so Gradle finds no task reading it unordered.
 tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }
     .configureEach { dependsOn(copyLocalizedChangelogs) }
+tasks.configureEach {
+    if (name != "copyLocalizedChangelogs") mustRunAfter(copyLocalizedChangelogs)
+}
 
 // Settings > About > What's new shows the release notes the store listing
 // carries, so they ship in the app as assets (<versionCode>.txt each).
