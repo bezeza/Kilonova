@@ -132,11 +132,8 @@ internal class HomeTileView(
         }
         card.styleLabel = styleLabel
         labelPx = if (viewModel.state.value.prefs.showLabels) {
-            TextView(context).also(styleLabel).let { probe ->
-                probe.text = "Ag"
-                probe.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
-                probe.measuredHeight
-            }
+            // One line of a name, as styled: its height with the view's own padding.
+            TextView(context).also(styleLabel).let { probe -> probe.lineHeight + probe.paddingTop + probe.paddingBottom }
         } else {
             0
         }
