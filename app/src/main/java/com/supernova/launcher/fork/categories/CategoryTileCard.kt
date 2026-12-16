@@ -107,6 +107,35 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
     // True: a tap on a large icon launches the app, as in iOS. False: every tap opens the category.
     var launchFromIcons = true
 
+    // The names under the large icons of a big home tile (HomeSpread): as wide as this fraction of the card's
+    // height, each made to look as the home screen's by [styleLabel]. Null: no names.
+    private var labelWidth: Float? = null
+    private val labels = mutableListOf<TextView>()
+    var styleLabel: (TextView) -> Unit = {}
+
+    fun setLabels(width: Float?) {
+        if (width == labelWidth) return
+        labelWidth = width
+        ensureLabels()
+        if (width == null) labels.forEach { it.visibility = GONE }
+        requestLayout()
+    }
+
+    private fun ensureLabels() {
+        while (labelWidth != null && labels.size < large.size) {
+            val label = TextView(context).apply {
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                gravity = Gravity.CENTER_HORIZONTAL
+                importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+                visibility = GONE
+            }
+            styleLabel(label)
+            labels.add(label)
+            addView(label)
+        }
+    }
+
     // The layout of the icons; a bind follows it.
     fun setSlots(layout: List<TileSlots.Slot>) {
         if (layout === slots) return
@@ -116,6 +145,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
             large.add(view)
             addView(view, indexOfChild(corner))
         }
+        ensureLabels()
         val named = TileSlots.nameShare(layout) > 0f
         name.visibility = if (named) VISIBLE else GONE
         requestLayout()
@@ -189,6 +219,10 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         }
         large.forEachIndexed { index, view ->
             val app = tile.large.getOrNull(index)?.takeIf { index != moreAt }
+            labels.getOrNull(index)?.let { label ->
+                label.text = app?.label
+                label.visibility = if (app != null && labelWidth != null && !alone) VISIBLE else GONE
+            }
             view.visibility = if (app == null) INVISIBLE else VISIBLE
             if (app == null) {
                 icons.clear(view)
@@ -252,6 +286,13 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
             view.measure(spec, spec)
         }
         large.forEachIndexed { index, view -> measureIcon(view, largeSlots.getOrNull(index)) }
+        val named = labelWidth?.let { (it * ref).toInt() } ?: 0
+        labels.forEach {
+            it.measure(
+                MeasureSpec.makeMeasureSpec(named, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+            )
+        }
         measureIcon(more, largeSlots.lastOrNull().takeIf { more.isVisible })
         measureIcon(openButton, largeSlots.getOrNull(openAt).takeIf { openButton.isVisible })
         mini.forEachIndexed { index, view -> measureIcon(view, miniSlots.getOrNull(index)) }
@@ -289,6 +330,17 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
             centre(view, geometry.slotLeft(slot, width, height, ICON_FILL), y0 + (slot.y * ref).toInt(), size, size)
         }
         large.forEachIndexed { index, view -> placeAt(view, largeSlots.getOrNull(index)) }
+        // A name right under its icon, centred on it.
+        labels.forEachIndexed { index, label ->
+            val slot = largeSlots.getOrNull(index)
+            val icon = large.getOrNull(index)
+            if (slot == null || icon == null || label.visibility != VISIBLE) {
+                label.layout(0, 0, 0, 0)
+            } else {
+                val x = (icon.left + icon.right - label.measuredWidth) / 2
+                label.layout(x, icon.bottom, x + label.measuredWidth, icon.bottom + label.measuredHeight)
+            }
+        }
         mini.forEachIndexed { index, view -> placeAt(view, miniSlots.getOrNull(index)) }
         placeAt(more, largeSlots.lastOrNull().takeIf { more.isVisible })
         placeAt(openButton, largeSlots.getOrNull(openAt).takeIf { openButton.isVisible })

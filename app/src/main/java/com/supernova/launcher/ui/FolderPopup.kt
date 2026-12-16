@@ -111,6 +111,7 @@ class FolderPopup(private val context: Context) {
         val binding = parts.takeCard()
         com.supernova.launcher.fork.folders.FullFolder.restore(binding) // Fork
         adapter.newTile = parts::takeTile
+        adapter.wallpaperLabels = full // Fork
         binding.folderTitle.setText(title)
 
         if (cornerRadiiDp != null) {
@@ -229,7 +230,7 @@ class FolderPopup(private val context: Context) {
         }
 
         if (!shadow || glass != null) binding.folderCard.elevation = 0f
-        if (full) com.supernova.launcher.fork.folders.FullFolder.apply(binding) // Fork
+        if (full) com.supernova.launcher.fork.folders.FullFolder.apply(binding, anchor) // Fork
 
         binding.folderGrid.adapter = adapter
         adapter.submit(members)

@@ -2,7 +2,10 @@ package com.supernova.launcher.fork.categories
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Typeface
 import android.graphics.drawable.Drawable
+import android.text.TextUtils
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -109,6 +112,10 @@ internal class HomeTileView(
     // What the card was last given, to give it again to a layout of another shape.
     private var shown: Shown? = null
     private var gridShown: Pair<Int, Int>? = null
+
+    // The card's inside the grid was spread over (HomeSpread), and a name's line under its icons.
+    private var insideShown: Pair<Int, Int>? = null
+    private val labelPx: Int
     private var frequentState: FrequentState? = null
 
     private class Shown(val apps: List<LaunchableApp>, val open: (View) -> Unit)
@@ -118,8 +125,24 @@ internal class HomeTileView(
 
     init {
         LabelStyler.apply(name, viewModel.state.value.prefs, onWallpaper = true, context = LabelContext.DESKTOP)
+        // The names under a big tile's icons look as the home screen's own.
+        val styleLabel = { label: TextView ->
+            LabelStyler.apply(label, viewModel.state.value.prefs, onWallpaper = true, context = LabelContext.DESKTOP)
+            label.maxLines = 1
+        }
+        card.styleLabel = styleLabel
+        labelPx = if (viewModel.state.value.prefs.showLabels) {
+            TextView(context).also(styleLabel).let { probe ->
+                probe.text = "Ag"
+                probe.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
+                probe.measuredHeight
+            }
+        } else {
+            0
+        }
         name.maxLines = 1
         name.gravity = Gravity.CENTER
+        emphasiseName(name, textColor)
         val plate = !viewModel.state.value.prefs.tilesNoPlate
         card.setColors(if (plate) CategoryTint.cardColor(textColor, 0f) else 0, textColor)
         card.setSlots(slots)
@@ -189,9 +212,18 @@ internal class HomeTileView(
         super.onDetachedFromWindow()
     }
 
-    // The grid shrinks to the apps there are, so few apps on a big tile get big icons rather than its top rows.
+    // The apps spread over the whole card, the biggest icons it has room for both across and down, names under
+    // them where the rows leave room (HomeSpread). The Frequent tile before it counts its apps fills the grid.
     private fun tall(grid: Pair<Int, Int>, apps: Int): List<TileSlots.Slot> {
         val large = HomeSlots.largeAsked(options)
+        val inside = insideShown
+        val density = resources.displayMetrics.density
+        val spread = inside?.let { (width, height) ->
+            val least = maxOf(2, minOf(span, grid.first))
+            HomeSpread.of(apps, large, width, height, (MIN_CELL_DP * density).toInt(), width / least, labelPx)
+        }
+        card.setLabels(spread?.labelWidth)
+        if (spread != null) return spread.slots
         val (cols, rows) = HomeSlots.fit(grid, span, large, apps)
         return HomeSlots.of(cols, rows, large, apps)
     }
@@ -202,9 +234,14 @@ internal class HomeTileView(
         val padding = CardGeometry({ slots }, { 0 }).padding(width, height)
         if (small) return fitSmall(width - 2 * padding, height - 2 * padding)
         val grid = HomeSlots.grid(options, span, width - 2 * padding, height - 2 * padding, ownCells)
-        if (grid == gridShown) return
+        val inside = (width - 2 * padding) to (height - 2 * padding)
+        if (grid == gridShown && (grid == null || inside == insideShown)) return
         gridShown = grid
-        if (grid == null) slots = TileSlots.of(options)
+        insideShown = inside
+        if (grid == null) {
+            slots = TileSlots.of(options)
+            card.setLabels(null)
+        }
         val state = frequentState
         if (frequent && state != null) {
             // As many Frequent apps as the new layout has places.
@@ -272,5 +309,26 @@ internal class HomeTileView(
 
     private companion object {
         const val INSET_DP = 6f
+
+        // The smallest cell of a big tile: an icon of about 44 dp, as the folders' smallest.
+        const val MIN_CELL_DP = 55f
     }
 }
+
+// A home tile's name reads as a heading over its icons: a third larger than the home screen's names (at least 14 sp),
+// semi-bold, with the soft shadow of the category page's title so it shows on any wallpaper.
+private fun emphasiseName(view: TextView, textColor: Int) {
+    val metrics = view.resources.displayMetrics
+    val least = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, NAME_MIN_SP, metrics)
+    view.setTextSize(TypedValue.COMPLEX_UNIT_PX, maxOf(view.textSize * NAME_SCALE, least))
+    view.typeface = Typeface.create(view.typeface, NAME_WEIGHT, false)
+    view.ellipsize = TextUtils.TruncateAt.END
+    val shadow = CategoryTint.shadowColor(textColor)
+    view.setShadowLayer(NAME_SHADOW_RADIUS * metrics.density, 0f, NAME_SHADOW_DY * metrics.density, shadow)
+}
+
+private const val NAME_SCALE = 1.35f
+private const val NAME_MIN_SP = 14f
+private const val NAME_WEIGHT = 600
+private const val NAME_SHADOW_RADIUS = 5f
+private const val NAME_SHADOW_DY = 1f

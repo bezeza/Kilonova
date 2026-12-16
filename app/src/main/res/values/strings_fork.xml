@@ -155,6 +155,8 @@
     <string name="fork_home_tile_added">The category tile is on the home screen</string>
     <string name="fork_home_tile_empty">Empty</string>
     <string name="fork_home_tile_not_in_dock">A category tile stays on the home screen pages</string>
+    <string name="fork_home_tile_drop_add">Add to “%1$s”</string>
+    <string name="fork_home_tile_drop_added">%1$s added to “%2$s”</string>
     <string name="fork_edit_chip_category">Category</string>
     <string name="fork_pick_category">Which category to add?</string>
     <string name="fork_where_title">Where to put %1$s?</string>

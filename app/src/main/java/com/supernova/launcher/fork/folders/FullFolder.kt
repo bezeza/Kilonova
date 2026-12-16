@@ -10,7 +10,10 @@ import android.widget.LinearLayout
 import com.supernova.launcher.databinding.PopupFolderBinding
 
 // A category opened from its tile on the home screen, as the system launcher opens a folder: the tile grows into the
-// whole screen over a blurred wallpaper, the name large and centred on top, the apps under it three or four to a row.
+// whole screen over a blurred wallpaper, the name large and centred on top, the apps under it three or four to a row,
+// as far down as the screen goes, scrolling past it. The home screen itself (the tile, its icons, the dock) fades
+// out while it is open, so that only the wallpaper is behind: a phone that doesn't blur showed it all through the
+// scrim, the tile's own icons under the opened ones.
 // FolderPopup draws it; this holds what is different from its own Full screen mode. Its cards are reused, so what
 // [apply] changes [restore] puts back for the next folder.
 internal object FullFolder {
@@ -30,8 +33,10 @@ internal object FullFolder {
     private const val SHADOW = 0x80000000.toInt()
     private val KEPT = com.supernova.launcher.R.id.fork_full_folder_kept
 
-    // Black over the blurred wallpaper, lighter where the phone blurs.
-    const val SCRIM_BLURRED = 0x59000000
+    private const val FADE_MS = 150L
+
+    // Black over the wallpaper: 40 % where the phone blurs it, 70 % where it shows sharp.
+    const val SCRIM_BLURRED = 0x66000000
     const val SCRIM_PLAIN = -0x4D000000
 
     fun columns(apps: Int): Int = if (apps <= THREE_MAX) THREE else FOUR
@@ -54,7 +59,10 @@ internal object FullFolder {
         Gravity.CENTER
     )
 
-    fun apply(binding: PopupFolderBinding) {
+    fun apply(binding: PopupFolderBinding, anchor: View) {
+        hideBehind(anchor, binding.root)
+        // The grid takes what the card leaves it, down to the screen's foot, and scrolls there.
+        binding.folderGrid.maxHeight = com.supernova.launcher.ui.BoundedRecyclerView.NO_CAP
         val card = binding.folderCard
         val density = card.resources.displayMetrics.density
         if (card.getTag(KEPT) == null) {
@@ -102,6 +110,23 @@ internal object FullFolder {
             setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(com.supernova.launcher.R.dimen.text_body))
             setShadowLayer(0f, 0f, 0f, 0)
         }
+    }
+
+    // The screen the tile is on fades out once the card shows, and back when the card's window goes, however it goes.
+    private fun hideBehind(anchor: View, cardRoot: View) {
+        val behind = anchor.rootView.findViewById<View>(android.R.id.content) ?: return
+        cardRoot.addOnAttachStateChangeListener(
+            object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(view: View) {
+                    behind.animate().alpha(0f).setDuration(FADE_MS).start()
+                }
+
+                override fun onViewDetachedFromWindow(view: View) {
+                    view.removeOnAttachStateChangeListener(this)
+                    behind.animate().alpha(1f).setDuration(FADE_MS).start()
+                }
+            }
+        )
     }
 
     private fun titleRow(binding: PopupFolderBinding): View = binding.folderTitle.parent as View
