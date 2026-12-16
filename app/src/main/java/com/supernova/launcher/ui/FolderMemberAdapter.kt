@@ -35,6 +35,7 @@ class FolderMemberAdapter(
 
     // Fork: names drawn as the home screen's, on the wallpaper: a category opened full (FullFolder).
     var wallpaperLabels = false
+    private val labelContext get() = if (wallpaperLabels) LabelContext.DESKTOP else LabelContext.FOLDER
 
     // The host's notification badge, as on the home screen and in the
     // drawer; set before the first bind.
@@ -127,11 +128,7 @@ class FolderMemberAdapter(
             binding.root.alpha = if (item.id == hiddenItemId) 0f else 1f
             bindName(item)
             labelPrefs?.let {
-                if (wallpaperLabels) { // Fork
-                    LabelStyler.apply(binding.label, it, onWallpaper = true, context = LabelContext.DESKTOP)
-                } else {
-                    LabelStyler.apply(binding.label, it, onWallpaper = false, context = LabelContext.FOLDER)
-                }
+                LabelStyler.apply(binding.label, it, onWallpaper = wallpaperLabels, context = labelContext) // Fork
             }
             binding.label.visibility =
                 if (showLabels && ownEdit(item)?.hideLabel != true) View.VISIBLE else View.GONE
