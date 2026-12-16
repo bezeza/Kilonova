@@ -180,6 +180,7 @@
     <string name="fork_popup_notification_card_summary">По одному: змахніть сповіщення, і з’явиться наступне</string>
     <string name="fork_popup_notifications_header">Сповіщення</string>
     <string name="fork_popup_notifications_count">%1$d</string>
+    <string name="fork_popup_notifications_clear">Очистити</string>
     <string name="fork_popup_notifications_clear_all">Очистити всі</string>
     <string name="fork_popup_notifications_clear_cd">Очистити сповіщення</string>
     <string name="fork_popup_notifications_show_all">Показати всі сповіщення</string>
