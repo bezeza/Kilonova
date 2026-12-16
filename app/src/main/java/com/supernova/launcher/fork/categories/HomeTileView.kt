@@ -222,7 +222,7 @@ internal class HomeTileView(
             val least = maxOf(2, minOf(span, grid.first))
             HomeSpread.of(apps, large, width, height, (MIN_CELL_DP * density).toInt(), width / least, labelPx)
         }
-        card.setLabels(spread?.labelWidth)
+        card.labelWidth = spread?.labelWidth
         if (spread != null) return spread.slots
         val (cols, rows) = HomeSlots.fit(grid, span, large, apps)
         return HomeSlots.of(cols, rows, large, apps)
@@ -240,7 +240,7 @@ internal class HomeTileView(
         insideShown = inside
         if (grid == null) {
             slots = TileSlots.of(options)
-            card.setLabels(null)
+            card.labelWidth = null
         }
         val state = frequentState
         if (frequent && state != null) {
