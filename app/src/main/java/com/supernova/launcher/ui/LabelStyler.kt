@@ -95,7 +95,11 @@ object LabelStyler {
         // on the view so single-line can be undone on a recycled bind.
         val surfaceMax = view.getTag(R.id.tag_default_max_lines) as? Int
             ?: view.maxLines.also { view.setTag(R.id.tag_default_max_lines, it) }
-        val targetMax = if (singleLineFor(context, prefs)) 1 else surfaceMax
+        // Fork: at a large system font a one-line label is cut to a few letters, so the default
+        // one line gives way to the surface's own lines; an explicit per-surface choice and the dock stay.
+        val bigFont = view.resources.configuration.fontScale > BIG_FONT_SCALE &&
+            context != LabelContext.DOCK && LabelConfig.decode(prefs.labelConfig).of(context).singleLine == null
+        val targetMax = if (singleLineFor(context, prefs) && !bigFont) 1 else surfaceMax
         if (view.maxLines != targetMax) view.maxLines = targetMax
         reserveLines(view, if (inGrid && evenRows(context, prefs)) targetMax else 0)
     }
@@ -156,4 +160,6 @@ object LabelStyler {
 
     fun parseColor(raw: String, fallback: Int = Color.WHITE): Int =
         if (raw.isEmpty()) fallback else runCatching { Color.parseColor(raw) }.getOrDefault(fallback)
+
+    private const val BIG_FONT_SCALE = 1.3f
 }
