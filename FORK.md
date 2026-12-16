@@ -802,3 +802,7 @@ CI (`.github/workflows/ci.yml`): upstream v0.3.3 не пускає `connectedDeb
 ## Довгі нотатки «Що нового» (2026-12-16)
 
 Магазин тримає нотатки до 500 знаків (`fastlane/.../changelogs/<код>.txt`), тому для застосунку є довший текст версії в `release-notes/<en|uk|ru>/<код>.txt` (за темами). Gradle копіює його в `assets/full/`, `ReleaseHistory` читає його першим, а за браком — короткий. Для версії без довгого тексту нічого не змінюється.
+
+## README і скріни під 1.7 (2026-12-16)
+
+Перезняті англійською `1-mosaic`, `2-tile-menu`, `3-open-category`, `5-home-tiles`, `6-home-tile-menu` і афіша `hero.png` (`tools/make_hero.py`). Знято на емуляторі з debug-збіркою `main` і з вільними застосунками з F-Droid (Fossify, Thunderbird, Tasks, NewPipe, AntennaPod, Aegis, Breezy Weather, Amaze), тому іконки живі й без чужих торгових марок. Набір: JSON-копія в `files/auto_backups`, відновлення через «Резервна копія → Автоматичні копії». `4-pick-large-icons` і картинки fastlane не перезняті (потрібні кадри 1080×2400).
