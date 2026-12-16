@@ -926,7 +926,7 @@
     <string name="action_open_feed">Сторінка стрічки</string>
     <string name="action_voice_search">Голосовий пошук</string>
     <string name="action_private_space">Приватний простір</string>
-    <string name="settings_launcher_label">Налаштування Kilonova</string>
+    <string name="settings_launcher_label">Kilonova: налаштування</string>
     <string name="lock_method">Спосіб блокування екрана</string>
     <string name="lock_method_accessibility">Служба спеціальних можливостей</string>
     <string name="lock_method_device_admin">Адміністратор пристрою</string>
@@ -1065,7 +1065,7 @@
     <string name="onboarding_look_classic">Класика</string>
     <string name="onboarding_look_glass">Скло</string>
     <string name="onboarding_look_quiet">Спокій</string>
-    <string name="onboarding_look_bold">Сміливість</string>
+    <string name="onboarding_look_bold">Сміливий</string>
     <string name="onboarding_shuffle">Створити вигляд, якого ні в кого немає</string>
     <string name="onboarding_color_title">Виберіть свій колір</string>
     <string name="onboarding_color_summary">Він підфарбовує пошук, меню та тоновані іконки.</string>
