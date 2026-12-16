@@ -9,17 +9,10 @@ Categories
 
 Menus
 • Six action icons to a line, names never break inside a word
-• «Uninstall from the system» beside «Remove» for apps on the home screen
 • A switch for the app's own chats and quick actions in its menu, next to «Notifications in menu»
-• Icon onto icon: the folder opens under your finger and you keep dragging inside it
+• Notifications in an app menu: a bigger count button, and the word opens the list too
 
 Settings
 • «System and animations» is a section of its own; the scroll effect stays with Pages
 • «What's new» lists every version, in your language
 • The Settings icon says «Kilonova» first; the «Bold» chip fits; the tile hint goes away by itself
-
-Fixes
-• Android 9: swiping to Recent apps no longer closes Kilonova
-• Drawer tabs: the first row at one height
-• Badges: plainer names; a categories badge goes out with its notification
-• Notifications in an app menu: a bigger count button, and the word opens the list too
