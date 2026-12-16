@@ -66,7 +66,7 @@ internal class DrawerCategories(
                 edits::placeCategoryLarge, edits::changeCategoryOptions, edits::addAppsToCategory,
                 edits::changeCategoryOrder, edits::changeCategoryTiles, edits.resetFrequentExcluded,
                 edits::newCategory, ::holdRecentApp, edits.resetRecentExcluded, edits::addCategoryToHome,
-                ::placeRecentApp, columns = edits.categoryColumns()
+                ::placeRecentApp
             )
         ),
         categoryAdapter
@@ -114,9 +114,10 @@ internal class DrawerCategories(
         return CategoriesData(
             unplaced = WhereToPut.unplaced(viewModel, recent),
             categories = shownFolders.map { (group, folderApps) ->
-                val sort = options[group.id]?.sort ?: CategorySort.DRAWER
+                val own = options[group.id] ?: CategoryOptions()
                 val note = frequentTile?.note?.takeIf { FrequentTile.isFrequent(group.id) }
-                CategoryEntry(group, CategoryOrder.apply(folderApps, sort, group.members.toList(), orderings), note)
+                val ordered = CategoryOrder.apply(folderApps, own.sort, group.members.toList(), orderings, own.big)
+                CategoryEntry(group, ordered, note)
             },
             settings = CategorySettings(
                 options,
@@ -128,14 +129,17 @@ internal class DrawerCategories(
             recent = recent,
             look = TileLook(
                 textColor = Styles.resolve(context, prefs).of(surface).text,
+                // The home screen's page has no background of its own: the wallpaper is all behind the tiles.
                 backdrop = StyleConfig.decode(prefs.styleConfig)
-                    .styleFor(surface).alpha ?: prefs.drawerBgOpacity,
+                    .styleFor(surface).alpha ?: if (surface == SurfaceId.HOME) 0f else prefs.drawerBgOpacity,
                 showIcons = prefs.categoriesShowIcons,
                 plate = !prefs.tilesNoPlate, // Fork
                 launchFromIcons = prefs.categoriesLaunchLarge,
                 menuSurface = Styles.resolve(context, prefs).of(SurfaceId.POPUP).surface,
                 menuText = Styles.resolve(context, prefs).of(SurfaceId.POPUP).text,
-                accent = ThemeEngine.accentColor(context, prefs.accentColor)
+                accent = ThemeEngine.accentColor(context, prefs.accentColor),
+                onWallpaper = surface == SurfaceId.HOME,
+                actionIcons = prefs.popupActionIcons
             )
         )
     }
@@ -215,6 +219,9 @@ internal class DrawerCategories(
     private fun placeRecentApp(view: View, app: LaunchableApp) =
         WhereToPut.show(view.context, viewModel, app)
 
+    // Fork: the category whose screen is open, in the drawer or on the home screen's categories page; null if none.
+    fun openCategoryId(): String? = list.openId ?: homeCategories.firstNotNullOfOrNull { it.openId }
+
     // Fork: the screen of the Frequent category is open (the app menu then offers to take an app off it).
     fun isFrequentScreenOpen(): Boolean =
         list.openId == FrequentTile.ID || homeCategories.any { it.openId == FrequentTile.ID }
@@ -229,8 +236,9 @@ internal class DrawerCategories(
         bottomClearance: () -> Int,
         onScreenChanged: (Boolean) -> Unit
     ): View {
-        val page = FrameLayout(context)
         lateinit var controller: CategoriesController
+        // The tiles fade out at the page's ends rather than stop on a hard line.
+        val page = SoftEdgeFrame(context, { !controller.isScreenOpen }) { controller.isScrolledDown }
         val cells = host.newCellAdapter { view, app -> controller.onScreenAppClick({ onAppClick(view, app) }, app) }
         controller = ForkHooks.categories(
             page, viewModel.appCatalog(), decorateIcon,
@@ -242,7 +250,7 @@ internal class DrawerCategories(
                     edits::placeCategoryLarge, edits::changeCategoryOptions, edits::addAppsToCategory,
                     edits::changeCategoryOrder, edits::changeCategoryTiles, edits.resetFrequentExcluded,
                     edits::newCategory, ::holdRecentApp, edits.resetRecentExcluded, edits::addCategoryToHome,
-                    ::placeRecentApp, columns = edits.categoryColumns() // Fork
+                    ::placeRecentApp // Fork
                 )
             ),
             cells

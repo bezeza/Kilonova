@@ -50,11 +50,36 @@ data class CategoryOptions(
     // The cell the tile was put in, the top left one of its footprint; null while it was never put anywhere, and
     // the tile then stands where the order of the folders puts it.
     val col: Int? = null,
-    val row: Int? = null
+    val row: Int? = null,
+    // The apps chosen as the large icons, by key, in the order chosen. They lead the category whatever its sort, so
+    // a sort by name or by launches keeps them; an app no longer in the category is passed over.
+    val big: List<String> = emptyList(),
+    // The tile's own colour, by its name in [TileTint]; empty for the usual tint.
+    val tint: String = TileTint.NONE
 ) {
     val isDefault: Boolean
         get() = sort == CategorySort.DRAWER && !hidden && size == CategorySize.NORMAL && large == LARGE_DEFAULT &&
-            col == null && row == null
+            col == null && row == null && big.isEmpty() && tint == TileTint.NONE
+
+    // How many large icons the tile shows; a tile of small icons alone (SMALL, or a normal one with none) is
+    // still given the usual three to choose, which it shows once it is made bigger.
+    val bigSlots: Int
+        get() = TileSlots.largeCount(TileSlots.of(this)).takeIf { it > 0 } ?: CategoryLayout.LARGE_SLOTS
+
+    // [key] made a large icon: the first, the others moving down and the last of them going small if the tile has
+    // no room for one more.
+    fun withBig(key: String): CategoryOptions = copy(big = (listOf(key) + (big - key)).take(bigSlots))
+
+    fun withoutBig(key: String): CategoryOptions = copy(big = big - key)
+
+    // As the tile is shown: a category with no app takes one cell, not its own size, so it does not hold a whole
+    // square of the page empty; one with a note instead of apps (Frequent while it collects launches) takes one row,
+    // which the note fits. Only the showing changes: the stored size comes back with the first app.
+    fun shownFor(empty: Boolean, note: Boolean = false): CategoryOptions = when {
+        !empty -> this
+        note -> copy(size = CategorySize.STRIP)
+        else -> copy(size = CategorySize.SMALL)
+    }
 
     companion object {
         const val LARGE_DEFAULT = 3
@@ -63,21 +88,29 @@ data class CategoryOptions(
         // of the field, so an older build reads it as the default.
         const val ONE_AND_FIVE = 6
 
-        // What a normal tile has: 3, 2, 1 or no large icons, or one and five. A strip has 4 or 5 (STRIP_CHOICES), kept
-        // in the same field: a normal tile reads 4 and 5 as 3, a strip reads anything but 5 as 4.
+        // What a normal tile has: 3, 2, 1 or no large icons, or one and five. A strip has 4, 5 or 6 (STRIP_CHOICES),
+        // kept in the same field: a normal tile reads them as 3, a strip reads anything else as 4.
         val LARGE_CHOICES = listOf(ONE_AND_FIVE, 3, 2, 1, 0)
-        val STRIP_CHOICES = listOf(4, 5)
-        private const val MOST = ONE_AND_FIVE
+        val STRIP_CHOICES = listOf(4, 5, STRIP_SIX)
+
+        // A strip of six icons. Not 6, which a normal tile reads as one and five: the next free number, so a normal
+        // tile reads it as three large icons and an older build as the default (a strip of four).
+        const val STRIP_SIX = 7
+        private const val SIX = 6
+        private const val MOST = STRIP_SIX
 
         // The layout a normal tile has for the stored [value].
         fun normalLayout(value: Int): Int =
             if (value == ONE_AND_FIVE) value else minOf(value, CategoryLayout.LARGE_SLOTS)
 
-        // Anything but 0 to 6 is the default.
+        // Anything but 0 to 7 is the default.
         fun largeOrDefault(value: Int): Int = if (value in 0..MOST) value else LARGE_DEFAULT
 
-        // The large icons a strip has: five if five were chosen, else four.
-        fun stripCount(value: Int): Int = if (value == STRIP_CHOICES.last()) value else STRIP_CHOICES.first()
+        // The stored value of a strip's choice: one of [STRIP_CHOICES], or four.
+        fun stripValue(value: Int): Int = if (value in STRIP_CHOICES) value else STRIP_CHOICES.first()
+
+        // The large icons a strip has: six or five if so chosen, else four.
+        fun stripCount(value: Int): Int = stripValue(value).let { if (it == STRIP_SIX) SIX else it }
     }
 }
 
@@ -85,6 +118,7 @@ data class CategoryOptions(
 class TileChange(val size: CategorySize?, val col: Int, val row: Int)
 
 @Serializable
+@Suppress("LongParameterList") // One field for each option a category stores.
 internal class StoredOptions(
     val sort: String = "",
     val hidden: Boolean = false,
@@ -92,7 +126,11 @@ internal class StoredOptions(
     val large: Int = CategoryOptions.LARGE_DEFAULT,
     // -1: no cell. Written only for a tile that has one; an older build leaves these keys alone.
     val col: Int = NO_CELL,
-    val row: Int = NO_CELL
+    val row: Int = NO_CELL,
+    // Written only when some are chosen; an older build ignores the key.
+    val big: List<String> = emptyList(),
+    // Written only for a tile with a colour of its own; an older build ignores the key.
+    val tint: String = ""
 )
 
 private const val NO_CELL = -1
@@ -116,7 +154,7 @@ object CategoryOptionsStore {
             val placed = v.col >= 0 && v.row >= 0
             CategoryOptions(
                 CategorySort.fromName(v.sort), v.hidden, CategorySize.fromName(v.size), large,
-                v.col.takeIf { placed }, v.row.takeIf { placed }
+                v.col.takeIf { placed }, v.row.takeIf { placed }, v.big.distinct(), TileTint.read(v.tint)
             )
         } ?: emptyMap()
     }
@@ -130,7 +168,9 @@ object CategoryOptionsStore {
         // sizes are not a category's.
         val stored = options.filter { (id, v) -> !v.isDefault || id in KEPT_KEYS }
             .mapValues { (_, v) ->
-                StoredOptions(v.sort.name, v.hidden, v.size.name, v.large, v.col ?: NO_CELL, v.row ?: NO_CELL)
+                StoredOptions(
+                    v.sort.name, v.hidden, v.size.name, v.large, v.col ?: NO_CELL, v.row ?: NO_CELL, v.big, v.tint
+                )
             }
         return if (stored.isEmpty()) "" else json.encodeToString(stored)
     }

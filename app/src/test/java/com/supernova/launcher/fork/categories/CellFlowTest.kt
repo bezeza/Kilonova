@@ -53,11 +53,46 @@ class CellFlowTest {
     }
 
     @Test
-    fun aTallTileMakesItsRowTallSoTheNextRowStartsBelowIt() {
+    fun aTileAfterATallOneFillsTheRoomBesideIt() {
         val entries = listOf(e("t", CategorySize.TALL), e("n", CategorySize.NORMAL), e("z", CategorySize.NORMAL))
         val out = CellFlow.legacy(entries, 4)
         assertEquals(2 to 0, at(out, "n"))
-        assertEquals(0 to 4, at(out, "z"))
+        assertEquals(2 to 2, at(out, "z"))
+    }
+
+    @Test
+    fun onAWideScreenStripsFillTheRoomBesideABigTile() {
+        // Eight columns, as a tablet has: a big tile of four by four, then strips of four by one.
+        val entries = listOf(
+            e("big", CategorySize.LARGE), e("s1", CategorySize.STRIP), e("s2", CategorySize.STRIP),
+            e("h", CategorySize.HALF), e("n", CategorySize.NORMAL)
+        )
+        val out = CellFlow.legacy(entries, 8)
+        assertEquals(4 to 0, at(out, "s1"))
+        assertEquals(4 to 1, at(out, "s2"))
+        assertEquals(4 to 2, at(out, "h"))
+        assertEquals(6 to 2, at(out, "n"))
+        assertNoHoles(out, 8, 3)
+    }
+
+    @Test
+    fun aLaterSmallTileFillsAOneCellHole() {
+        // A half tile leaves one row of two cells beside a normal tile.
+        val entries = listOf(e("n", CategorySize.NORMAL), e("h", CategorySize.HALF), e("w", CategorySize.WIDE),
+            e("s", CategorySize.SMALL))
+        val out = CellFlow.legacy(entries, 4)
+        assertEquals(2 to 1, at(out, "s"))
+        assertEquals(0 to 2, at(out, "w"))
+    }
+
+    // Every cell of the first [rows] rows of [columns] is covered by some tile.
+    private fun assertNoHoles(out: List<Placed>, columns: Int, rows: Int) {
+        for (row in 0 until rows) {
+            for (col in 0 until columns) {
+                val covered = out.any { col in it.col until it.right && row in it.row until it.bottom }
+                assertEquals("cell $col,$row", true, covered)
+            }
+        }
     }
 
     @Test

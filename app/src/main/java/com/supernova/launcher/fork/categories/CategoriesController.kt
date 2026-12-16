@@ -2,6 +2,7 @@ package com.supernova.launcher.fork.categories
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.view.Gravity
 import android.view.MotionEvent
@@ -10,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
@@ -27,7 +29,7 @@ import com.supernova.launcher.SettingsActivity
 // shows it through [setVisible]; nothing else of the drawer is replaced.
 @Suppress("TooManyFunctions") // A controller is many small entry points for the drawer.
 class CategoriesController(
-    container: FrameLayout,
+    private val container: FrameLayout,
     catalog: AppCatalog,
     decorateIcon: (Drawable?, LaunchableApp) -> Drawable?,
     private val actions: CategoriesActions,
@@ -44,7 +46,11 @@ class CategoriesController(
 
     // A long press on a tile opens its menu, and a move of the finger from there takes the tile off to be dragged.
     private val rowActions: CategoriesActions = CategoriesActions(
-        actions.onApp, actions.onAppLongPress, actions.onCategory,
+        actions.onApp, actions.onAppLongPress,
+        { view, group, apps ->
+            tileOrigin = originOf(view)
+            actions.onCategory(view, group, apps)
+        },
         { view, group, _ -> if (!state.isOpen) holdTile(view, group.id) },
         actions.edits
     )
@@ -252,10 +258,10 @@ class CategoriesController(
                 })
             } else {
                 add(MenuRow(context.getString(R.string.fork_folder_menu), R.drawable.ic_menu_move_to_folder) {
-                    actions.onCategoryLongPress(view, tile.entry.group, tile.entry.apps)
+                    GroupPage.open(context, tile.entry.group.id)
                 })
                 add(MenuRow(context.getString(R.string.fork_menu_options), R.drawable.ic_menu_edit) {
-                    showOptions(view, tile.entry.group, tile.entry.apps)
+                    showOptions(view, tile.entry.group)
                 })
             }
             if (!rows.editing) {
@@ -420,13 +426,35 @@ class CategoriesController(
     private fun updateHint() =
         hint.update(state.tilesShown(wanted), rows.placed().isNotEmpty(), arranger.isOn)
 
+    // The tile just tapped, where its screen grows from and goes back into; null for a screen opened otherwise.
+    private var tileOrigin: Rect? = null
+    private var screenOrigin: Rect? = null
+
+    // The card of the tile [view] is part of, as a rect in the container (which the screen fills).
+    private fun originOf(view: View): Rect? {
+        var card: View = view
+        while (card !is CategoryTileCard) card = card.parent as? View ?: return null
+        val at = IntArray(2)
+        val base = IntArray(2)
+        card.getLocationInWindow(at)
+        container.getLocationInWindow(base)
+        val left = at[0] - base[0]
+        val top = at[1] - base[1]
+        return Rect(left, top, left + card.width, top + card.height)
+    }
+
+    // The tiles are scrolled away from the top (a page that fades its top edge does so only then).
+    val isScrolledDown: Boolean get() = recycler.isVisible && recycler.canScrollVertically(-1)
+
     // A tile opened: the category's apps on a screen of their own.
     fun openScreen(group: DrawerGroup, apps: List<LaunchableApp>, look: ScreenLook, standalone: Boolean = false) {
         this.standalone = standalone
         state.open(group.id)
         openGroup = group
         showTiles()
-        screen.show(group, apps, look)
+        screenOrigin = tileOrigin.takeUnless { standalone }
+        tileOrigin = null
+        screen.show(group, apps, look, screenOrigin)
         onScreenChanged?.invoke()
     }
 
@@ -458,8 +486,18 @@ class CategoriesController(
         standalone = false
         showTiles()
         if (wasOpen) onScreenChanged?.invoke()
-        screen.hide()
-        if (animate && wasOpen && state.tilesShown(wanted)) Jelly.arrive(recycler)
+        val tilesBack = animate && wasOpen && state.tilesShown(wanted)
+        val into = screenOrigin.takeIf { tilesBack && Jelly.enabled(recycler.context) }
+        screenOrigin = null
+        if (into != null) {
+            // Not seen until the screen is back in its tile, then they come in as they always did.
+            recycler.animate().cancel()
+            recycler.alpha = 0f
+            screen.hide(into) { Jelly.arrive(recycler) }
+        } else {
+            screen.hide()
+            if (tilesBack) Jelly.arrive(recycler) else CategoryMotion.reset(recycler)
+        }
         return wasOpen
     }
 
@@ -470,7 +508,8 @@ class CategoriesController(
         if (menuOwner?.isShowing != true) menuOwner = null
         doneBar.setLook(data.look.textColor, CategoryTint.cardColor(data.look.textColor, data.look.backdrop))
         options = data.settings.options
-        screen.setLook(data.look.textColor, data.look.showIcons, data.look.accent)
+        // On its dark backdrop (ScreenBackdrop) the open screen's name, buttons and labels are white.
+        screen.setLook(android.graphics.Color.WHITE, data.look.showIcons, data.look.accent)
         if (state.isOpen) {
             val open = data.categories.firstOrNull { it.group.id == state.openId }
             if (open != null && state.sync(data.categories.map { it.group.id })) screen.update(open.apps)
@@ -491,7 +530,10 @@ class CategoriesController(
             list.add(CategoryRow.Recent(recent, slots, recentSize, note, unplaced))
         }
         recentHidden = data.settings.recentHidden
-        data.categories.mapTo(list) { CategoryRow.Tile(it, data.settings.options[it.group.id] ?: CategoryOptions()) }
+        data.categories.mapTo(list) { entry ->
+            val own = data.settings.options[entry.group.id] ?: CategoryOptions()
+            CategoryRow.Tile(entry, own.shownFor(empty = entry.apps.isEmpty(), note = entry.note != null))
+        }
         list.add(CategoryRow.NewCategory())
         if (data.loose.isNotEmpty()) {
             if (data.categories.isNotEmpty()) {
@@ -510,18 +552,20 @@ class CategoriesController(
     private fun showScreenMenu(view: View, apps: List<LaunchableApp>) {
         val group = openGroup ?: return
         val folder = !FrequentTile.isFrequent(group.id) && group.id != OTHER_APPS_ID
-        val pick = { screen.startPicking() }.takeIf { folder && apps.size > 1 }
-        val settings = { showOptions(view, group, apps) }.takeIf { folder && !standalone }
-        CategoryMenu.show(view.context, group.name, actions.edits.columns, CategoryMenuActions(pick, settings))
+        val slots = (options[group.id] ?: CategoryOptions()).bigSlots
+        val pick = { screen.startPicking(slots) }.takeIf { folder && apps.size > 1 }
+        val settings = { showOptions(view, group) }.takeIf { folder && !standalone }
+        CategoryMenu.show(view.context, group.name, CategoryMenuActions(pick, settings))
     }
 
-    private fun showOptions(view: View, group: DrawerGroup, apps: List<LaunchableApp>) {
+    private fun showOptions(view: View, group: DrawerGroup) {
         val handlers = OptionsHandlers(
             onSort = { sort -> actions.edits.onOptions(group.id) { it.copy(sort = sort) } },
             onSize = { size -> actions.edits.onOptions(group.id) { it.copy(size = size) } },
             onLarge = { count -> actions.edits.onOptions(group.id) { it.copy(large = count) } },
             onHide = { actions.edits.onOptions(group.id) { it.copy(hidden = true) } },
-            onFolderMenu = { actions.onCategoryLongPress(view, group, apps) }
+            onFolderMenu = { GroupPage.open(view.context, group.id) },
+            onTint = { tint -> actions.edits.onOptions(group.id) { it.copy(tint = tint) } }
         )
         CategoryOptionsDialog.show(view.context, group.name, options[group.id] ?: CategoryOptions(), handlers)
     }

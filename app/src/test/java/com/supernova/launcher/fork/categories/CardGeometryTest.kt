@@ -123,4 +123,39 @@ class CardGeometryTest {
         assertTrue(ref <= height)
         assertTrue(geometry.left(normal, height) >= 0)
     }
+
+    @Test
+    fun aStripsIconsHaveTheSameRoomAtTheEndsAsBetweenThem() {
+        // A strip of five across a phone's width, icons drawn at 0.8 of their slots.
+        for (count in listOf(2, 4, 5)) {
+            val slots = TileSlots.strip(count)
+            val geometry = CardGeometry({ slots }, { gap })
+            val width = 1087
+            val height = geometry.height(width)
+            val ref = geometry.reference(width, height)
+            val icon = ref * FILL
+            val lefts = slots.map { geometry.slotLeft(it, width, height, FILL) + (ref - icon) / 2 }
+            val first = lefts.first()
+            val last = width - (lefts.last() + icon)
+            val between = lefts[1] - (lefts[0] + icon)
+            assertTrue("ends even ($count)", kotlin.math.abs(first - last) <= 2)
+            assertTrue("ends as gaps ($count)", kotlin.math.abs(first - between) <= 2)
+        }
+    }
+
+    @Test
+    fun aSquareTilesSlotsStayWhereTheyWere() {
+        val slots = TileSlots.normal(3)
+        val geometry = CardGeometry({ slots }, { gap })
+        val height = geometry.height(normal)
+        val ref = geometry.reference(normal, height)
+        slots.forEach { slot ->
+            assertEquals(geometry.left(normal, height) + (slot.x * ref).toInt(),
+                geometry.slotLeft(slot, normal, height, FILL))
+        }
+    }
+
+    private companion object {
+        const val FILL = 0.8f
+    }
 }

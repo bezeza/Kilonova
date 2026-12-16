@@ -39,7 +39,8 @@ internal class CategoryPage(
     private var look: ScreenLook? = null
     private var shownApps: List<LaunchableApp> = emptyList()
 
-    private val bar = PickBar(context) { cancelPicking() }.apply { visibility = View.GONE }
+    // Cancel until an app is chosen, then Done: a tile with many large icons need not have all of them chosen.
+    private val bar = PickBar(context) { picker?.let { advance(it, done = true) } }.apply { visibility = View.GONE }
     private val notes = PageNotes(context)
 
     // The apps chosen so far, by their place in the grid, wear their numbers while choosing.
@@ -121,6 +122,8 @@ internal class CategoryPage(
         stopPicking()
         shownApps = apps
         header.virtual = com.supernova.launcher.fork.frequent.FrequentTile.isFrequent(group.id)
+        // The Frequent category and "Other apps" are no folders: nothing of theirs to change, so no "⋮".
+        header.hasMenu = !header.virtual && group.id != OTHER_APPS_ID
         header.show(group.name)
         applyLook(look)
         cells.submit(apps, emptyList(), true, AppDrawerAdapter.Order.UNSORTED, replace = true)
@@ -164,21 +167,28 @@ internal class CategoryPage(
         val current = picker ?: return false
         // A tap on an app already chosen takes it back; any other is the next large icon.
         if (!current.unpick(app)) current.pick(app)
-        if (current.isComplete) {
-            val chosen = current.picked
-            stopPicking()
-            onPicked(chosen)
-            notes.announceChosen()
-        } else {
-            showProgress(current)
-        }
+        advance(current)
         return true
     }
 
-    // The bar says which large icon is next, and the apps chosen so far wear their numbers.
-    private fun showProgress(current: LargePicker<LaunchableApp>) {
-        bar.setMessage(appContext.getString(R.string.fork_pick_large_hint, current.next, current.slots))
-        grid.invalidate()
+    // Where the choosing stands: the last large icon picked, or the bar's Done ([done]) after the first, ends it and
+    // keeps the choice; Done before any reads Cancel and only stops it. Otherwise the bar says which large icon is
+    // next, and the apps chosen so far wear their numbers.
+    private fun advance(current: LargePicker<LaunchableApp>, done: Boolean = false) {
+        val chosen = current.picked
+        when {
+            done && chosen.isEmpty() -> cancelPicking()
+            done || current.isComplete -> {
+                stopPicking()
+                onPicked(chosen)
+                notes.announceChosen()
+            }
+            else -> {
+                bar.setMessage(appContext.getString(R.string.fork_pick_large_hint, current.next, current.slots))
+                bar.setButtonText(if (chosen.isEmpty()) R.string.cancel else R.string.fork_edit_done)
+                grid.invalidate()
+            }
+        }
     }
 
     // Back or the bar's button while choosing stops the choosing and leaves the screen open.
@@ -195,15 +205,16 @@ internal class CategoryPage(
         grid.invalidate()
     }
 
-    fun startPicking() {
-        val slots = minOf(CategoryLayout.LARGE_SLOTS, shownApps.size)
+    // [tileSlots]: as many large icons as the category's tile shows, or fewer if it has fewer apps.
+    fun startPicking(tileSlots: Int = CategoryLayout.LARGE_SLOTS) {
+        val slots = minOf(tileSlots, shownApps.size)
         if (slots < 1) return
         val current = LargePicker<LaunchableApp>(slots)
         picker = current
         notes.hide()
         bar.visibility = View.VISIBLE
         header.setPicking(true)
-        showProgress(current)
+        advance(current)
     }
 
     private companion object {

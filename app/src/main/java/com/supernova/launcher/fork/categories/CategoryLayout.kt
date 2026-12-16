@@ -27,6 +27,27 @@ object CategoryLayout {
         return Tile(large, mini, (apps.size - largeSlots - miniSlots).coerceAtLeast(0))
     }
 
+    // The large icon of a row (a strip) that shows "+N" for the apps the row has no room for, in place of its own
+    // app; -1 when there is none: the row has room for all, or is too short (a half tile) to give an icon up.
+    internal fun moreIndex(slots: List<TileSlots.Slot>, tile: Tile<*>): Int {
+        val count = TileSlots.largeCount(slots)
+        val full = tile.large.size == count && tile.hidden > 0
+        return if (full && TileSlots.isRow(slots) && count >= MORE_MIN_ICONS) count - 1 else -1
+    }
+
+    private const val MORE_MIN_ICONS = 4
+
+    // The large icon of a row that stands empty and shows the button that opens the category: the row's last place,
+    // when the row has two apps or more and room to spare. -1 when there is none: the row is full (its "+N" or its
+    // name opens it), or holds one app, which then stands alone in the middle.
+    internal fun openIndex(slots: List<TileSlots.Slot>, tile: Tile<*>): Int {
+        val count = TileSlots.largeCount(slots)
+        val spare = tile.large.size in OPEN_MIN_APPS until count && tile.hidden == 0
+        return if (spare && TileSlots.isRow(slots)) count - 1 else -1
+    }
+
+    private const val OPEN_MIN_APPS = 2
+
     // The newest installs for the full-width row over the tiles. An app with
     // no known install time is left out rather than ranked last.
     fun <T> recentlyInstalled(apps: List<T>, limit: Int, installTime: (T) -> Long): List<T> =

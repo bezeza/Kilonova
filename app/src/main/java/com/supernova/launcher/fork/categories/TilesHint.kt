@@ -14,6 +14,8 @@ internal class TilesHint(context: Context, private val onChanged: () -> Unit) {
         setMessage(context.getString(R.string.fork_hint_tile_menu))
     }
 
+    private val autoHide = Runnable { seen() }
+
     val view: View get() = bar
 
     // The height it takes at the bottom of the list, 0 while it is not there.
@@ -25,14 +27,21 @@ internal class TilesHint(context: Context, private val onChanged: () -> Unit) {
         val due = flags.tileMenuDue(tilesShown, hasTiles, arranging)
         if (bar.isVisible == due) return
         bar.isVisible = due
+        // Left alone it goes by itself: a plate that stays over the apps is in the way.
+        if (due) bar.postDelayed(autoHide, AUTO_HIDE_MS) else bar.removeCallbacks(autoHide)
         onChanged()
     }
 
     // "Got it", or a tile's menu opened: either way it is not told again.
     fun seen() {
+        bar.removeCallbacks(autoHide)
         flags.markSeen(Hint.TILE_MENU)
         if (!bar.isVisible) return
         bar.isVisible = false
         onChanged()
+    }
+
+    private companion object {
+        const val AUTO_HIDE_MS = 10_000L
     }
 }

@@ -66,6 +66,10 @@ internal class PickBar(
         button.visibility = if (shown) VISIBLE else GONE
     }
 
+    fun setButtonText(@StringRes textRes: Int) {
+        button.setText(textRes)
+    }
+
     fun setMessage(message: String) {
         text.text = message
     }

@@ -2,4 +2,7 @@
 <resources>
     <!-- The window's home tile corner: the arc offered and the drag of it (fork/categories/HomeTileCorner). -->
     <item name="fork_tag_tile_corner" type="id" />
+    <item name="fork_full_folder_kept" type="id" />
+    <item name="fork_full_folder_header" type="id" />
+    <item name="fork_full_folder_edit_kept" type="id" />
 </resources>

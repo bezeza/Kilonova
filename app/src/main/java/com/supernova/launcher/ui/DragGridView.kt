@@ -50,6 +50,15 @@ class DragGridView @JvmOverloads constructor(
         setShadowLayer(shadowRadius, 0f, 0f, Color.argb(SHADOW_ALPHA.toInt(), 0, 0, 0))
     }
 
+    // Fork: the cells a category's tile can't be put on, outlined in red (the tile flies back if let go there).
+    var blocked = false
+        set(value) {
+            if (field == value) return
+            field = value
+            outlinePaint.color = if (value) BLOCKED else Color.WHITE
+            invalidate()
+        }
+
     private var cols = 0
     private var rows = 0
     // The page's cell area, in this view's coordinates.
@@ -211,6 +220,8 @@ class DragGridView @JvmOverloads constructor(
     )
 
     private companion object {
+        // Fork: a red that reads on any wallpaper.
+        const val BLOCKED = -0xadae // 0xFFFF5252
         // gridLayer's enum values (res/values/attrs.xml).
         const val LAYER_SPARKLES = 0
         const val LAYER_OUTLINE = 1

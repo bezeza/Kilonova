@@ -1,5 +1,6 @@
 package com.supernova.launcher.fork.categories
 
+import android.graphics.Rect
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -27,9 +28,10 @@ class ScreenLook(
 
 // One category on a screen of its own, over the tiles, like a folder in App
 // Library or a category in HyperOS. The content is a [CategoryPage]; this puts
-// it over the tiles' list in the drawer's container: it comes in by
-// [Jelly.arrive] and goes at once. Back, the arrow and a swipe to the right all
-// return to the tiles.
+// it over the tiles' list in the drawer's container: it grows out of the tile
+// that was tapped and goes back into it ([CategoryMotion]), or comes in by
+// [Jelly.arrive] and goes at once where there is no tile. Back, the arrow and a
+// swipe to the right all return to the tiles.
 internal class CategoryScreen(
     container: FrameLayout,
     cells: AppDrawerAdapter,
@@ -45,10 +47,14 @@ internal class CategoryScreen(
     private val page = CategoryPage(container.context, cells, onBack, onPicked, onAdd, onMore)
     private val root = page.view.apply { visibility = View.GONE }
 
+    // A dark backdrop of its own, the dock faded, the labels as the home screen's: as one opened from its home tile.
+    private val backdrop = ScreenBackdrop(root)
+
     // The apps' grid; the controller hangs the drawer's tab swipe on it.
     val grid: RecyclerView get() = page.grid
 
     init {
+        cells.desktopLabels = true
         // Above the tiles' list, which sits at index 1.
         container.addView(
             root,
@@ -59,20 +65,27 @@ internal class CategoryScreen(
 
     val isShown: Boolean get() = root.isVisible
 
-    fun show(group: DrawerGroup, apps: List<LaunchableApp>, look: ScreenLook) {
+    // [from]: the tile it was opened from, in the container's coordinates, if any.
+    fun show(group: DrawerGroup, apps: List<LaunchableApp>, look: ScreenLook, from: Rect? = null) {
         page.bind(group, apps, look)
         root.visibility = View.VISIBLE
-        Jelly.arrive(root)
+        backdrop.opened()
+        CategoryMotion.open(root, from)
+        CategoryMotion.wave(page.grid)
     }
 
     // New apps for the open category: the grid diffs against what it had.
     fun update(apps: List<LaunchableApp>) = page.update(apps)
 
-    // Gone at once: it has no backdrop of its own, so fading it over the returning tiles showed both together.
-    fun hide() {
+    // Back into [into], its tile, and then [end] (the tiles come back only then: the two must not be seen through
+    // each other as the backdrop shrinks). Without a tile, gone at once.
+    fun hide(into: Rect? = null, end: () -> Unit = {}) {
         page.release()
-        root.animate().cancel()
-        root.visibility = View.GONE
+        backdrop.closed()
+        CategoryMotion.close(root, into) {
+            root.visibility = View.GONE
+            end()
+        }
     }
 
     fun rebind() = page.rebind()
@@ -82,7 +95,7 @@ internal class CategoryScreen(
     // True while choosing, whatever the tap was: it is the choosing's, not a launch.
     fun handleTap(app: LaunchableApp): Boolean = page.handleTap(app)
 
-    fun startPicking() = page.startPicking()
+    fun startPicking(slots: Int) = page.startPicking(slots)
 
     // Back while choosing stops the choosing and leaves the screen open.
     fun cancelPicking(): Boolean = page.cancelPicking()
