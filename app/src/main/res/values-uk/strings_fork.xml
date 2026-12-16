@@ -194,4 +194,5 @@
     <string name="fork_feed_dock_stays_summary">Лише для ефекту «Куб». Увімкнено: док стоїть на місці, і у відкритій стрічці теж. Вимкнено: він гасне, коли стрічка відкривається, і вона займає весь екран</string>
     <string name="fork_settings_section_system">Система й анімації</string>
     <string name="fork_section_system_subtitle">Рядок стану, панель навігації, орієнтація й анімації</string>
+    <string name="fork_needs_animations_on">Вимкнено перемикачем «Вимкнути анімації» в розділі «Система й анімації»</string>
 </resources>

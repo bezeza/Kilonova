@@ -506,6 +506,14 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.autoAddApps, it) }
                 ),
                 SettingItem.Header(R.string.group_pages),
+                // Fork: the switch it waits on is in System and animations now, so
+                // the row says so (blockedWhen) instead of waiting on a row here.
+                motionRows.choice(
+                    R.string.scroll_effect, ChoicePreview.PageEffect,
+                    { it.scrollEffect }, { EnumLabels.of(it) }
+                ) { viewModel.setScrollEffect(it) }.blockedWhen {
+                    R.string.fork_needs_animations_on.takeIf { _ -> noAnimations(it) }
+                },
                 rows.choice(
                     R.string.page_indicator, IndicatorStyle.entries,
                     { it.pageIndicatorStyle }, { EnumLabels.of(it) }
@@ -617,10 +625,6 @@ object SettingsCatalogue {
                     { it.animationSpeed }, { EnumLabels.of(it) }
                 ) { viewModel.set(Pref.animationSpeed, it) }.waitsOn(R.string.disable_animations, noAnimations)
                     .blockedWhen(phoneAnimationsOff),
-                motionRows.choice(
-                    R.string.scroll_effect, ChoicePreview.PageEffect,
-                    { it.scrollEffect }, { EnumLabels.of(it) }
-                ) { viewModel.setScrollEffect(it) }.waitsOn(R.string.disable_animations, noAnimations),
                 motionRows.choice(
                     R.string.launch_animation, ChoicePreview.Launch,
                     { it.launchAnimation }, { EnumLabels.of(it) }

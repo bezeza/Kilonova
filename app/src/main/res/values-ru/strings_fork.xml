@@ -194,4 +194,5 @@
     <string name="fork_feed_dock_stays_summary">Только для эффекта «Куб». Включено: док стоит на месте, и в открытой ленте тоже. Выключено: он гаснет, когда лента открывается, и она занимает весь экран</string>
     <string name="fork_settings_section_system">Система и анимации</string>
     <string name="fork_section_system_subtitle">Строка состояния, панель навигации, ориентация и анимации</string>
+    <string name="fork_needs_animations_on">Отключено переключателем «Отключить анимации» в разделе «Система и анимации»</string>
 </resources>
