@@ -7,9 +7,17 @@ mkdir -p "$OUT"
 adb wait-for-device
 adb root >/dev/null 2>&1; sleep 3
 adb shell wm size 720x1600; adb shell wm density 320
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell pm clear $PKG >/dev/null
-adb shell cmd package set-home-activity $PKG/com.supernova.launcher.LauncherActivity >/dev/null
+LOG="$OUT/log.txt"
+{
+  ls -la app/build/outputs/apk/debug/ || true
+  adb install -r app/build/outputs/apk/debug/app-debug.apk
+  adb shell pm clear $PKG
+  adb shell pm list packages | grep -i kilonova
+  adb shell cmd package set-home-activity $PKG/com.supernova.launcher.LauncherActivity
+  adb shell am start -n $PKG/com.supernova.launcher.LauncherActivity
+  sleep 5
+  adb shell dumpsys window | grep mCurrentFocus
+} > "$LOG" 2>&1
 
 shot() { sleep 2; adb exec-out screencap -p > "$OUT/$1.png"; }
 texts() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml; }
