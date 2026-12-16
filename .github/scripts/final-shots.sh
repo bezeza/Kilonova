@@ -55,37 +55,40 @@ else:
 P
 }
 
-# 1. a new user, in Ukrainian
+# 1. a new user, in English (the wizard's texts are unknown, so log every screen)
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 adb shell input keyevent KEYCODE_HOME; sleep 4
 shot 01-language
-tap "Українська"; tap "Next"; shot 02-welcome
-tap "Оформити"; shot 03-look
-tap "Далі"; tap "Далі"; tap "Далі"; tap "Далі"; tap "Далі"; shot 04-final
-tap "Зробити"; sleep 3; shot 05-home
-tap "Закрити"; sleep 1; shot 06-home-after-news
+tap "Next"; sleep 1; shot 02-welcome
+tap "Design my home screen"; sleep 2; shot 03-look
+for i in 1 2 3 4 5 6 7 8; do
+  texts | python3 -I -c "import re,sys; print(' | '.join(re.findall(r'text=\"([^\"]+)\"', sys.stdin.read())))" >> "$OUT/wizard.txt"
+  for w in "Next" "Continue" "Done" "Finish" "Start" "Skip"; do tap "$w" | grep -q '^tap' && break; done
+  sleep 2; shot "04-wizard-$i"
+done
+sleep 3; shot 05-home
+for w in "Close" "Got it" "OK"; do tap "$w" >/dev/null; done; sleep 1; shot 06-home-after-news
 
 # 2. the drawer, a tile, the two menus
 adb shell input swipe 360 1500 360 300 700; sleep 3
 shot 07-drawer
-tap "Зрозуміло"; sleep 1
-hold "Диск"; shot 08-app-menu-on-tile-icon
-adb shell input keyevent KEYCODE_BACK; sleep 1
-adb shell input swipe 330 1000 330 1000 1000; shot 09-tile-menu-on-background
+hold "Drive"; shot 08-app-menu-on-icon
 adb shell input keyevent KEYCODE_BACK; sleep 1
 adb shell input keyevent KEYCODE_HOME
 
 # 3. settings
 adb shell am start -n $PKG/com.supernova.launcher.SettingsActivity >/dev/null; sleep 3
 shot 10-settings-root
-tap "Система й анімації"; shot 11-system-section
+tap "System and animations"; shot 11-system-section
 adb shell input keyevent KEYCODE_BACK; sleep 1
-tap "Іконки й підписи"; sleep 1
+texts | grep -o 'text="[^"]*"' > "$OUT/settings-root.txt"
+tap "Icons and labels"; sleep 1
 for i in 1 2 3 4 5; do adb shell input swipe 360 1400 360 300 300; sleep 1; done
 shot 12-popup-menu-page
 adb shell input keyevent KEYCODE_BACK; sleep 1
 for i in 1 2 3 4; do adb shell input swipe 360 1400 360 300 300; sleep 1; done
-tap "Про лаунчер"; sleep 1; shot 13-about
-tap "Що нового"; shot 14-whats-new
+tap "About"; sleep 1; shot 13-about
+tap "What's new"; shot 14-whats-new
 
 # 4. large font, the home screen and the drawer
 adb shell settings put system font_scale 1.6
