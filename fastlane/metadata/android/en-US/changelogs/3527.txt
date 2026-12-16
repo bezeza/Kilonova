@@ -1,0 +1,8 @@
+Kilonova v0.3.5-fork.1.7
+• A category opens the same way from the home screen and from Categories: full screen, a dark blurred backdrop, ←, + and ⋮ buttons
+• Hold anywhere on a tile for its menu, with labels
+• Icons in big tiles grow to fill the tile; large icons are kept in a backup
+• A full strip ends in a 2×2 corner instead of «+N»
+• A bigger tile name; a «Names on category tiles» setting
+• An app dropped on a tile joins its category
+• Tiles keep their place on the home screen
