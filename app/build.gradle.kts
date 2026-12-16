@@ -150,6 +150,7 @@ val localizedChangelogs = layout.buildDirectory.dir("generated/localizedChangelo
 val copyLocalizedChangelogs = tasks.register<Sync>("copyLocalizedChangelogs") {
     from(rootProject.file("fastlane/metadata/android/uk/changelogs")) { into("uk") }
     from(rootProject.file("fastlane/metadata/android/ru-RU/changelogs")) { into("ru") }
+    from(rootProject.file("release-notes")) { into("full") }
     into(localizedChangelogs)
 }
 // The assets are read by merge*Assets, by lint's model and by others: those that make the folder wait for the copy
