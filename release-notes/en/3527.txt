@@ -22,3 +22,4 @@ Fixes
 • Android 9: swiping to Recent apps no longer closes Kilonova
 • Drawer tabs: the first row at one height
 • Badges: plainer names; a categories badge goes out with its notification
+• Notifications in an app menu: a bigger count button, and the word opens the list too
