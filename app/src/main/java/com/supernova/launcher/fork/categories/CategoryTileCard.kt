@@ -109,17 +109,16 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
 
     // The names under the large icons of a big home tile (HomeSpread): as wide as this fraction of the card's
     // height, each made to look as the home screen's by [styleLabel]. Null: no names.
-    private var labelWidth: Float? = null
     private val labels = mutableListOf<TextView>()
     var styleLabel: (TextView) -> Unit = {}
-
-    fun setLabels(width: Float?) {
-        if (width == labelWidth) return
-        labelWidth = width
-        ensureLabels()
-        if (width == null) labels.forEach { it.visibility = GONE }
-        requestLayout()
-    }
+    var labelWidth: Float? = null
+        set(width) {
+            if (width == field) return
+            field = width
+            ensureLabels()
+            if (width == null) labels.forEach { it.visibility = GONE }
+            requestLayout()
+        }
 
     private fun ensureLabels() {
         while (labelWidth != null && labels.size < large.size) {
