@@ -225,4 +225,6 @@
     <string name="fork_settings_section_system">System and animations</string>
     <string name="fork_section_system_subtitle">Status bar, navigation bar, orientation and animations</string>
     <string name="fork_needs_animations_on">Turned off by «Disable animations» in System and animations</string>
+    <string name="fork_popup_shortcuts">Chats and quick actions in the menu</string>
+    <string name="fork_popup_shortcuts_summary">What an app offers in its menu, such as chats or «New chat»</string>
 </resources>

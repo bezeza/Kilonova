@@ -219,4 +219,6 @@
     <string name="fork_settings_section_system">Система и анимации</string>
     <string name="fork_section_system_subtitle">Строка состояния, панель навигации, ориентация и анимации</string>
     <string name="fork_needs_animations_on">Отключено переключателем «Отключить анимации» в разделе «Система и анимации»</string>
+    <string name="fork_popup_shortcuts">Чаты и быстрые действия в меню</string>
+    <string name="fork_popup_shortcuts_summary">То, что приложение предлагает в меню: чаты, «Новый чат»</string>
 </resources>

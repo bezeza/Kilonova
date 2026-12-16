@@ -219,4 +219,6 @@
     <string name="fork_settings_section_system">Система й анімації</string>
     <string name="fork_section_system_subtitle">Рядок стану, панель навігації, орієнтація й анімації</string>
     <string name="fork_needs_animations_on">Вимкнено перемикачем «Вимкнути анімації» в розділі «Система й анімації»</string>
+    <string name="fork_popup_shortcuts">Чати й швидкі дії в меню</string>
+    <string name="fork_popup_shortcuts_summary">Те, що застосунок пропонує в меню: чати, «Нова розмова»</string>
 </resources>

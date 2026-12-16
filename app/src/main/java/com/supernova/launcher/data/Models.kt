@@ -590,6 +590,8 @@ data class LauncherPrefs(
     val searchBarConfig: String = "",
     // Notification title/text lines at the top of the item popup menu.
     val popupNotifications: Boolean = true,
+    // Fork: an app's own shortcuts (a messenger's chats and «New chat») in its menu.
+    val popupShortcuts: Boolean = true,
     // App-shortcut rows render inside a rounded inner card (C3). On by
     // default.
     val popupCardBg: Boolean = true,
