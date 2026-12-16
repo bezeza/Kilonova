@@ -19,6 +19,7 @@ import com.supernova.launcher.data.NestedFolders
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.fork.categories.TileDrop
+import com.supernova.launcher.fork.categories.isCategoryTile
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -124,7 +125,10 @@ class WorkspaceDrops(
                 val moves = WorkspaceGeometry.solveReorder(
                     model, page, target, prefs.gridCols, prefs.gridRows, setOf(movingItem.id)
                 )
-                if (moves == null && !pageHasRoom(model, page, target, spanX, spanY, setOf(movingItem.id))) {
+                // Fork: a tile with no room where it was let go flies back, as its red outline warned.
+                if (moves == null &&
+                    (movingItem.isCategoryTile || !pageHasRoom(model, page, target, spanX, spanY, setOf(movingItem.id)))
+                ) {
                     Toast.makeText(context, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()
                     return false
                 }

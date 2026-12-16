@@ -38,6 +38,7 @@ import com.supernova.launcher.data.SystemApps
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.databinding.ActivityLauncherBinding
+import com.supernova.launcher.fork.categories.TileDockDim
 import com.supernova.launcher.fork.categories.isCategoryTile
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.widget.WidgetResizeFrame
@@ -303,6 +304,7 @@ class LiveDragController(
     // The drag grid on the hovered page: sparkles on the cell corners around
     // the finger, and an outline on the cells the drop would take.
     private val dragGrid = DragGridOverlay { viewModel.state.value.prefs }
+    private val tileDockDim by lazy { TileDockDim(binding.dockBar) } // Fork
     // The finger's last position, and where the hovered page sat on screen
     // when it was last hovered (see dragPageWatch).
     private var lastDragRawX = 0f
@@ -984,6 +986,10 @@ class LiveDragController(
         }
         if (target is DragTarget.Workspace) hoverWorkspace(target, rawX, rawY)
         showDockMerge(if (target is DragTarget.Dock && dockMerge(target)) target.slot else null)
+        // Fork: the dock dims under a tile, which it doesn't take.
+        val tileOverDock = activeDragPayload?.let(::isCategoryTilePayload) == true &&
+            aimedAtDock(rawX.toInt(), rawY.toInt())
+        tileDockDim.show(tileOverDock, viewModel.state.value.prefs)
         trackEdgeFlip(rawX, rawY)
     }
 
@@ -1167,9 +1173,12 @@ class LiveDragController(
         target.canvas.getLocationOnScreen(hoveredPageLocation)
         val prefs = viewModel.state.value.prefs
         val p = workspacePlacement(target.canvas, prefs, point.x, point.y)
-        dragGrid.show(
-            target.canvas, drops.hoverTargetRect(payload, p[0].toInt(), p[1].toInt(), p[4], p[5])?.first, rawX, rawY
-        )
+        val hover = drops.hoverTargetRect(payload, p[0].toInt(), p[1].toInt(), p[4], p[5])
+        // Fork: a tile's outline is red where it has no room, as the drop would fly it back.
+        val blocked = hover != null && isCategoryTilePayload(payload) && WorkspaceGeometry.solveReorder(
+            viewModel.state.value.model, target.page, hover.first, prefs.gridCols, prefs.gridRows, hover.second
+        ) == null
+        dragGrid.show(target.canvas, hover?.first, rawX, rawY, blocked)
         drops.onDragOverWorkspace(
             payload, target.page, target.canvas,
             max(1, target.canvas.width / max(1, prefs.gridCols)),
@@ -1280,6 +1289,7 @@ class LiveDragController(
         val settleMs = Animations.duration(prefs, DRAG_SETTLE_MS)
         val merge = target is DragTarget.Dock && dockMerge(target)
         showDockMerge(null)
+        tileDockDim.show(false, viewModel.state.value.prefs) // Fork
         // Leaving a workspace target here would wipe the reorder preview the
         // drop is about to commit; onDropToWorkspace clears it itself.
         if (dragTarget is DragTarget.Zone) leaveDragTarget(dragTarget)
@@ -1554,6 +1564,7 @@ class LiveDragController(
         // over everything, taking every touch.
         releaseDragWindow()
         showDockMerge(null)
+        tileDockDim.show(false, viewModel.state.value.prefs) // Fork
         cancelEdgeFlip()
         watchDragPage(false)
         hideDropTargetBar()

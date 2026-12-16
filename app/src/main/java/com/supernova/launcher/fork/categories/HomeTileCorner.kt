@@ -143,11 +143,12 @@ internal object HomeTileCorner {
             prefs.gridRows
         )
         if (span == drag.span) return
-        drag.span = span
         val shown = WorkspaceGeometry.fitted(handle.viewModel.state.value.model, prefs.gridCols, prefs.gridRows)
         val from = shown.items.firstOrNull { it.id == handle.item.id }
-        val to = HomeTiles.resizedTo(shown, handle.item.id, span, prefs.gridCols, prefs.gridRows)
-            ?.items?.firstOrNull { it.id == handle.item.id }
+        // Grown into a widget or another tile, the outline stays at the last size that fits.
+        val to = HomeTiles.resizedInPlace(shown, handle.item.id, span, prefs.gridCols, prefs.gridRows)
+            ?.items?.firstOrNull { it.id == handle.item.id } ?: return
+        drag.span = span
         handle.canvas.overlay.remove(drag.outline)
         if (from != null && to != null) {
             paint(drag, ThemeEngine.accentColor(handle.tile.context, prefs.accentColor))
