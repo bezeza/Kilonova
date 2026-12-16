@@ -755,7 +755,7 @@ action_desktop_previews|Обзор страниц главного экрана
 action_open_feed|Страница ленты
 action_voice_search|Голосовой поиск
 action_private_space|Частное пространство
-settings_launcher_label|Настройки Kilonova
+settings_launcher_label|Kilonova: настройки
 lock_method|Способ блокировки экрана
 lock_method_accessibility|Служба специальных возможностей
 lock_method_device_admin|Администратор устройства
