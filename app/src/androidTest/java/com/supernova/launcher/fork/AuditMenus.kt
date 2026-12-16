@@ -68,7 +68,7 @@ class AuditMenus {
         return model.items.filter {
             it.container == ContainerType.WORKSPACE && it.page == model.defaultPage && it.label.isNotBlank() &&
                 it.itemType == ItemType.APP
-        }.sortedBy { it.y * 100 + it.x }.mapNotNull { item ->
+        }.sortedBy { it.cellY * 100 + it.cellX }.mapNotNull { item ->
             device.wait(Until.findObject(By.desc(item.label)), WAIT_MS)?.visibleCenter?.let { item.label to it }
         }
     }
