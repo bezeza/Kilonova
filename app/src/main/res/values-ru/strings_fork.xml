@@ -192,4 +192,6 @@
     <string name="fork_feed_desk_slides_summary">Как страница главного экрана. Выключено: лента выезжает поверх стола, а он тускнеет</string>
     <string name="fork_feed_dock_stays">Док в ленте</string>
     <string name="fork_feed_dock_stays_summary">Только для эффекта «Куб». Включено: док стоит на месте, и в открытой ленте тоже. Выключено: он гаснет, когда лента открывается, и она занимает весь экран</string>
+    <string name="fork_popup_shortcuts">Ярлыки приложения в меню</string>
+    <string name="fork_popup_shortcuts_summary">Чаты и быстрые действия, которые предлагает приложение, например «Новый чат»</string>
 </resources>

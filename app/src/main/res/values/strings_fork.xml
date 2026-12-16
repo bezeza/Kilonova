@@ -195,4 +195,6 @@
     <string name="fork_feed_desk_slides_summary">Like a page of the home screen. Off: the Feed slides over the desktop, which fades</string>
     <string name="fork_feed_dock_stays">Dock stays in the Feed</string>
     <string name="fork_feed_dock_stays_summary">Cube effect only. On: the dock stays put, also in the open Feed. Off: it fades as the Feed opens and the Feed fills the screen</string>
+    <string name="fork_popup_shortcuts">App shortcuts in the menu</string>
+    <string name="fork_popup_shortcuts_summary">Chats and quick actions an app offers, such as «New chat»</string>
 </resources>
