@@ -6,3 +6,7 @@ Kilonova v0.3.5-fork.1.7
 • A bigger tile name; a «Names on category tiles» setting
 • An app dropped on a tile joins its category
 • Tiles keep their place on the home screen
+• Settings: «System and animations» in a section of its own; the scroll effect stays in Pages
+• App menu: a switch for chats and quick actions; hold an icon in a tile for the app's menu
+• A «What's new» page with every version, in your language
+• Six menu icons to a line; the Settings icon says «Kilonova» first; the tile hint goes by itself
