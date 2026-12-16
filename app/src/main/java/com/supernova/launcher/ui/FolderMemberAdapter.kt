@@ -33,6 +33,9 @@ class FolderMemberAdapter(
     // first tile is made.
     var spacing: FolderSpacing = FolderSpacing.NORMAL
 
+    // Fork: names drawn as the home screen's, on the wallpaper: a category opened full (FullFolder).
+    var wallpaperLabels = false
+
     // The host's notification badge, as on the home screen and in the
     // drawer; set before the first bind.
     var decorateIcon: (Drawable?, LauncherItem) -> Drawable? = { icon, _ -> icon }
@@ -123,7 +126,13 @@ class FolderMemberAdapter(
         fun bind(item: LauncherItem) {
             binding.root.alpha = if (item.id == hiddenItemId) 0f else 1f
             bindName(item)
-            labelPrefs?.let { LabelStyler.apply(binding.label, it, onWallpaper = false, context = LabelContext.FOLDER) }
+            labelPrefs?.let {
+                if (wallpaperLabels) { // Fork
+                    LabelStyler.apply(binding.label, it, onWallpaper = true, context = LabelContext.DESKTOP)
+                } else {
+                    LabelStyler.apply(binding.label, it, onWallpaper = false, context = LabelContext.FOLDER)
+                }
+            }
             binding.label.visibility =
                 if (showLabels && ownEdit(item)?.hideLabel != true) View.VISIBLE else View.GONE
             binding.icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
