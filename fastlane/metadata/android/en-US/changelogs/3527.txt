@@ -1,12 +1,8 @@
 Kilonova v0.3.5-fork.1.7
-• A category opens the same way from the home screen and from Categories: full screen, a dark blurred backdrop, ←, + and ⋮ buttons
-• Hold anywhere on a tile for its menu, with labels
-• Icons in big tiles grow to fill the tile; large icons are kept in a backup
-• A full strip ends in a 2×2 corner instead of «+N»
-• A bigger tile name; a «Names on category tiles» setting
-• An app dropped on a tile joins its category
-• Tiles keep their place on the home screen
-• Settings: «System and animations» in a section of its own; the scroll effect stays in Pages
-• App menu: a switch for chats and quick actions; hold an icon in a tile for the app's menu
-• A «What's new» page with every version, in your language
-• Six menu icons to a line; the Settings icon says «Kilonova» first; the tile hint goes by itself
+• A category opens the same everywhere: full screen, blurred backdrop, ←, + and ⋮
+• Hold a tile for its menu; hold an icon in it for the app's menu
+• Big tiles fill with big icons; full strips end in a 2×2 corner
+• Bigger tile names; an app dropped on a tile joins it; tiles keep their place
+• Settings: «System and animations» section
+• Menu switch for chats and quick actions
+• «What's new» lists every version
