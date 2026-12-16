@@ -809,3 +809,7 @@ CI (`.github/workflows/ci.yml`): upstream v0.3.3 не пускає `connectedDeb
 ## README і скріни під 1.7 (2026-12-16)
 
 Перезняті англійською `1-mosaic`, `2-tile-menu`, `3-open-category`, `5-home-tiles`, `6-home-tile-menu` і афіша `hero.png` (`tools/make_hero.py`). Знято на емуляторі з debug-збіркою `main` і з вільними застосунками з F-Droid (Fossify, Thunderbird, Tasks, NewPipe, AntennaPod, Aegis, Breezy Weather, Amaze), тому іконки живі й без чужих торгових марок. Набір: JSON-копія в `files/auto_backups`, відновлення через «Резервна копія → Автоматичні копії». `4-pick-large-icons` і картинки fastlane не перезняті (потрібні кадри 1080×2400).
+
+## Лічильник сповіщень у меню (2026-12-16)
+
+Цифра в шапці «Сповіщення» була завузькою для пальця (22 dp). Тепер кнопки-таблетки по 30 dp, а саме слово «Сповіщення» теж торкається: дотик по ньому або по цифрі розкриває чи згортає список, «×» як було. Лише `NotificationCard`.

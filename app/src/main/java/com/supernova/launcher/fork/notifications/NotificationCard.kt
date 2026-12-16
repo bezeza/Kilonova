@@ -73,6 +73,10 @@ internal class NotificationCard(
                 setTextColor(textColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, HEADER_SP)
                 typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                // The word is a target as well as the small count: a tap on either opens or closes the list.
+                minHeight = context.dp(TARGET_DP)
+                gravity = Gravity.CENTER_VERTICAL
+                setOnClickListener { setExpanded(!expanded) }
             },
             LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
         )
@@ -255,7 +259,8 @@ internal class NotificationCard(
         const val PAD_DP = 16
         const val GAP_DP = 6
         const val ICON_DP = 32
-        const val CHIP_DP = 22
+        const val CHIP_DP = 30
+        const val TARGET_DP = 44
         const val COUNT_PAD_DP = 7
         const val HEADER_SP = 14f
         const val COUNT_SP = 12f
