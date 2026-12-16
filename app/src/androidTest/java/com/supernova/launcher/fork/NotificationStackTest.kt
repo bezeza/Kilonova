@@ -35,7 +35,10 @@ class NotificationStackTest {
     fun ongoingOnesAreLeftOutAndClearingTheRestPutsTheBadgeOut() {
         assumeTrue("emulator only", Build.HARDWARE in setOf("ranchu", "goldfish"))
         assumeTrue("needs the launcher's notification access", SupernovaNotificationListener.isEnabled(context))
-        instrumentation.uiAutomation.grantRuntimePermission(appId, Manifest.permission.POST_NOTIFICATIONS)
+        // Android 13 brought the permission; before it, posting needs none.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            instrumentation.uiAutomation.grantRuntimePermission(appId, Manifest.permission.POST_NOTIFICATIONS)
+        }
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel(CHANNEL, "Stack test", NotificationManager.IMPORTANCE_LOW))
         val keep = InstrumentationRegistry.getArguments().getString("keep") == "true"
