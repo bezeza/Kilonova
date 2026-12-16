@@ -372,6 +372,7 @@ object Pref {
     val homeReturnToDefaultPage = bool("home_return_to_default_page")
     val searchBarConfig = text("search_bar_config")
     val popupNotifications = bool("popup_notifications")
+    val popupShortcuts = bool("popup_shortcuts") // Fork
     val popupCardBg = bool("popup_card_bg")
     val popupGroupShortcuts = bool("popup_group_shortcuts")
     val popupActionIcons = bool("popup_action_icons")
