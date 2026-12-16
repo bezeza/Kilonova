@@ -21,6 +21,12 @@
     <string name="fork_pick_large">Choose large icons</string>
     <string name="fork_pick_large_hint">Choose large icon %1$d of %2$d</string>
     <string name="fork_pick_large_done">Large icons chosen</string>
+    <string name="fork_make_big">Make large</string>
+    <string name="fork_make_small">Make small</string>
+    <string name="fork_more_count" translatable="false">+%1$d</string>
+    <string name="fork_more_apps">More apps: %1$d</string>
+    <string name="fork_category_desc">Category: %1$s</string>
+    <string name="fork_size_cells" translatable="false">%1$d×%2$d</string>
     <string name="fork_tap_large_icon">Tap on a large icon</string>
     <string name="fork_tap_large_icon_summary">On: launches the app, as in iOS. Off: any tap on the tile opens the category</string>
     <string name="fork_sort_inside">Sort inside: %1$s</string>
@@ -79,14 +85,15 @@
     <string name="fork_menu_one_five">1 large + 5 small</string>
     <string name="fork_menu_strip_4">Icons in the strip: 4</string>
     <string name="fork_menu_strip_5">Icons in the strip: 5</string>
+    <string name="fork_menu_strip_6">Icons in the strip: 6</string>
     <string name="fork_about">About the fork</string>
     <string name="fork_about_summary">Fork by bezeza · original by tanujnotes</string>
     <string name="fork_about_author">Fork by: bezeza</string>
     <string name="fork_about_github">bezeza on GitHub</string>
     <string name="fork_about_telegram">Telegram @Bezeza</string>
     <string name="fork_about_original">Original: tanujnotes/Supernova</string>
-    <string name="fork_whats_new">What\'s new in the fork</string>
-    <string name="fork_whats_new_summary">Changes against the original</string>
+    <string name="fork_whats_new">What\'s new</string>
+    <string name="fork_whats_new_summary">Every version, newest first</string>
     <string name="fork_changes">• Category tiles on the home screen: any size from 1×1 to the whole screen, drag the corner\n• New tile layout: 1 large + 5 small\n• Drag a tile onto one of the same size to swap them\n• New category right from the home screen, with ready ones\n• Long-press an app → Add to category…\n• Frequent: a tile with the apps you open most\n• Based on Supernova v0.3.5</string>
     <string name="fork_hint_tile_menu">Hold a tile: its sizes and menu</string>
     <string name="fork_hint_ok">Got it</string>
@@ -143,10 +150,12 @@
     <string name="fork_recent_empty">Newly installed apps will show up here</string>
     <string name="fork_recent_exclude">Hide from this row</string>
     <string name="fork_recent_reset_message">The apps you took off this row can show up here again.</string>
-    <string name="fork_menu_to_home">Add to Home</string>
+    <string name="fork_menu_to_home">Tile to Home</string>
     <string name="fork_home_tile_added">The category tile is on the home screen</string>
     <string name="fork_home_tile_empty">Empty</string>
     <string name="fork_home_tile_not_in_dock">A category tile stays on the home screen pages</string>
+    <string name="fork_home_tile_drop_add">Add to “%1$s”</string>
+    <string name="fork_home_tile_drop_added">%1$s added to “%2$s”</string>
     <string name="fork_edit_chip_category">Category</string>
     <string name="fork_pick_category">Which category to add?</string>
     <string name="fork_where_title">Where to put %1$s?</string>
@@ -166,8 +175,6 @@
     <string name="fork_drawer_height_half">Half of the screen</string>
     <string name="fork_category_menu">More options</string>
     <string name="fork_category_settings">Category settings</string>
-    <string name="fork_columns_all">Columns (all categories)</string>
-    <string name="fork_columns_all_now">Columns (all categories): %1$s</string>
     <string name="fork_drawer_private_space">Show private space</string>
     <string name="fork_folder_spacing">Folder spacing</string>
     <string name="fork_folder_spacing_tight">Tight</string>
@@ -193,6 +200,31 @@
     <string name="fork_popup_notification_lines_full">Whole text (up to 12 lines)</string>
     <string name="fork_feed_desk_slides">Desktop moves with the Feed</string>
     <string name="fork_feed_desk_slides_summary">Like a page of the home screen. Off: the Feed slides over the desktop, which fades</string>
+    <string name="fork_open_category">Open category</string>
+    <string name="fork_category_name_opens" translatable="false">%1$s ›</string>
+    <string name="fork_tile_tint">Tile colour: %1$s</string>
+    <string name="fork_tint_none">As the others</string>
+    <string name="fork_tint_red">Red</string>
+    <string name="fork_tint_orange">Orange</string>
+    <string name="fork_tint_amber">Amber</string>
+    <string name="fork_tint_green">Green</string>
+    <string name="fork_tint_teal">Teal</string>
+    <string name="fork_tint_blue">Blue</string>
+    <string name="fork_tint_purple">Purple</string>
+    <string name="fork_tint_pink">Pink</string>
+    <string name="fork_tint_gray">Grey</string>
+    <string name="fork_empty_short">Empty</string>
     <string name="fork_feed_dock_stays">Dock stays in the Feed</string>
     <string name="fork_feed_dock_stays_summary">Cube effect only. On: the dock stays put, also in the open Feed. Off: it fades as the Feed opens and the Feed fills the screen</string>
+    <string name="fork_category_blur">Blur behind an open category</string>
+    <string name="fork_category_blur_summary">Where the phone can, what is behind an open category is blurred as well as darkened.</string>
+    <string name="fork_tile_names">Names on category tiles</string>
+    <string name="fork_tile_names_normal">Normal</string>
+    <string name="fork_tile_names_large">Large</string>
+    <string name="fork_tile_names_hidden">Hidden</string>
+    <string name="fork_settings_section_system">System and animations</string>
+    <string name="fork_section_system_subtitle">Status bar, navigation bar, orientation and animations</string>
+    <string name="fork_needs_animations_on">Turned off by «Disable animations» in System and animations</string>
+    <string name="fork_popup_shortcuts">Chats and quick actions in the menu</string>
+    <string name="fork_popup_shortcuts_summary">What an app offers in its menu, such as chats or «New chat»</string>
 </resources>

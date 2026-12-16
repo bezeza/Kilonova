@@ -261,4 +261,37 @@ class HomeTilesTest {
         assertTrue(thin.isLargeIcon)
         assertFalse(app("a").copy(spanY = 3).isLargeIcon)
     }
+
+    private fun widget(id: String, x: Int, y: Int) =
+        LauncherItem(id = id, itemType = ItemType.WIDGET, cellX = x, cellY = y, spanX = 2, spanY = 2)
+
+    @Test
+    fun aCornerPushesIconsAsideButStopsAtAWidget() {
+        val grown = HomeTiles.resizedInPlace(LauncherModel(items = listOf(tile(), app("a", 2, 0))), "t", 3 to 2, 4, 4)!!
+        assertEquals(3 to 2, grown.item("t").let { it.spanX to it.spanY })
+        assertEquals("in its place", 0 to 0, grown.item("t").let { it.cellX to it.cellY })
+        assertTrue("the app is out of the way", grown.item("a").cellX >= 3 || grown.item("a").cellY >= 2)
+        val walled = LauncherModel(items = listOf(tile(), widget("w", 2, 0)))
+        assertNull(HomeTiles.resizedInPlace(walled, "t", 3 to 2, 4, 4))
+        assertNull(HomeTiles.resizedInPlace(LauncherModel(items = listOf(tile(), tile("u").copy(cellX = 2))), "t",
+            3 to 2, 4, 4))
+    }
+
+    @Test
+    fun anIconGoesAroundATileRatherThanPushIt() {
+        val model = LauncherModel(items = listOf(tile(), app("a", 3, 3), app("b", 2, 0)))
+        assertNull(WorkspaceGeometry.solveReorder(model, 0, WorkspaceGeometry.cellRect(1, 1, 1, 1), 4, 4, setOf("a")))
+        val moves = WorkspaceGeometry.solveReorder(model, 0, WorkspaceGeometry.cellRect(2, 0, 1, 1), 4, 4, setOf("a"))!!
+        assertTrue("the icon in the way moves", moves.any { it.itemId == "b" })
+        assertTrue("the tile stays", moves.none { it.itemId == "t" })
+    }
+
+    @Test
+    fun aTileOnTheMovePushesIconsButNotAWidget() {
+        val icons = LauncherModel(items = listOf(tile(), app("a", 2, 2)))
+        assertTrue(WorkspaceGeometry.solveReorder(icons, 0, WorkspaceGeometry.cellRect(2, 2, 2, 2), 4, 4, setOf("t"))!!
+            .any { it.itemId == "a" })
+        val widgets = LauncherModel(items = listOf(tile(), widget("w", 2, 2)))
+        assertNull(WorkspaceGeometry.solveReorder(widgets, 0, WorkspaceGeometry.cellRect(1, 2, 2, 2), 4, 4, setOf("t")))
+    }
 }

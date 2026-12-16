@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The button that opens a category from a row of its icons: a faint round plate and four small squares. Tinted
+     with the tiles' text colour; the plate keeps its own low alpha under the tint. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#2EFFFFFF"
+        android:pathData="M12,0a12,12 0 1 1 0,24a12,12 0 1 1 0,-24z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M8.8,7.8h1.6a1,1 0 0 1 1,1v1.6a1,1 0 0 1 -1,1h-1.6a1,1 0 0 1 -1,-1v-1.6a1,1 0 0 1 1,-1zM13.6,7.8h1.6a1,1 0 0 1 1,1v1.6a1,1 0 0 1 -1,1h-1.6a1,1 0 0 1 -1,-1v-1.6a1,1 0 0 1 1,-1zM8.8,12.6h1.6a1,1 0 0 1 1,1v1.6a1,1 0 0 1 -1,1h-1.6a1,1 0 0 1 -1,-1v-1.6a1,1 0 0 1 1,-1zM13.6,12.6h1.6a1,1 0 0 1 1,1v1.6a1,1 0 0 1 -1,1h-1.6a1,1 0 0 1 -1,-1v-1.6a1,1 0 0 1 1,-1z" />
+</vector>

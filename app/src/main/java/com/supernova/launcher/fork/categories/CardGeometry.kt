@@ -33,6 +33,22 @@ internal class CardGeometry(private val slots: () -> List<TileSlots.Slot>, priva
 
     fun top(width: Int, height: Int): Int = (height - reference(width, height)) / 2
 
+    // A row of icons (a strip, a half tile) only: the icons, drawn at [fill] of their slots, spread over the whole
+    // width with the same room before, between and after them, so the card's ends are not wider than the gaps.
+    fun isRow(): Boolean = TileSlots.isRow(slots())
+
+    // Where [slot]'s square starts across. In a row the icons are spread evenly (see [isRow]); anywhere else, and for
+    // the lone app of a card, its run of slots is centred as [left] says.
+    fun slotLeft(slot: TileSlots.Slot, width: Int, height: Int, fill: Float): Int {
+        val ref = reference(width, height)
+        val all = slots()
+        val index = all.indexOf(slot)
+        if (!isRow() || index < 0) return left(width, height) + (slot.x * ref).toInt()
+        val icon = ref * fill
+        val room = (width - all.size * icon) / (all.size + 1)
+        return (room + index * (icon + room) - (ref - icon) / 2).toInt()
+    }
+
     // The corner of small icons has a target of its own where three or more large icons stand beside it
     // (the usual tile, the double, the tall and the big one); in the others a tap off an icon is the card's.
     fun cornerTarget(width: Int, height: Int): TileGeometry.Rect? {

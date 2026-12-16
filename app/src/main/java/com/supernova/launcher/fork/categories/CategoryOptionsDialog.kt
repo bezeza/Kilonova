@@ -1,6 +1,9 @@
 package com.supernova.launcher.fork.categories
 
 import android.content.Context
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
 
@@ -13,14 +16,15 @@ internal class OptionsHandlers(
     val onSize: (CategorySize) -> Unit,
     val onLarge: (Int) -> Unit,
     val onHide: () -> Unit,
-    val onFolderMenu: () -> Unit
+    val onFolderMenu: () -> Unit,
+    val onTint: (String) -> Unit = {}
 )
 
 // The sheet a long press on a tile opens: the category's own settings, and
 // the folder's usual menu one row away.
 internal object CategoryOptionsDialog {
 
-    private enum class Row { SORT, SIZE, LARGE, HIDE, FOLDER }
+    private enum class Row { SORT, SIZE, LARGE, TINT, HIDE, FOLDER }
 
     fun show(context: Context, name: String, options: CategoryOptions, handlers: OptionsHandlers) {
         // The number of large icons is a normal tile's: a wide one is a row, a small one all small icons.
@@ -43,9 +47,13 @@ internal object CategoryOptionsDialog {
                     Row.LARGE -> {
                         val strip = options.size == CategorySize.STRIP
                         val values = if (strip) CategoryOptions.STRIP_CHOICES else CategoryOptions.LARGE_CHOICES
-                        val now = if (strip) CategoryOptions.stripCount(options.large) else options.large
+                        val now = if (strip) CategoryOptions.stripValue(options.large) else options.large
                         val choice = Choice(values, now, ::largeLabel)
                         pick(context, name, choice, handlers.onLarge)
+                    }
+                    Row.TINT -> {
+                        val keys = listOf(TileTint.NONE) + TileTint.all.map { it.key }
+                        pick(context, name, Choice(keys, options.tint, ::tintLabel), handlers.onTint)
                     }
                     Row.HIDE -> handlers.onHide()
                     Row.FOLDER -> handlers.onFolderMenu()
@@ -57,10 +65,25 @@ internal object CategoryOptionsDialog {
     private fun label(context: Context, row: Row, options: CategoryOptions): String = when (row) {
         Row.SORT -> context.getString(R.string.fork_sort_inside, sortLabel(context, options.sort))
         Row.SIZE -> context.getString(R.string.fork_tile_size, sizeLabel(context, options.size))
-        Row.LARGE -> context.getString(R.string.fork_large_icons, largeLabel(context, options.large))
+        Row.LARGE -> context.getString(R.string.fork_large_icons, largeLabel(context, shownLarge(options)))
+        Row.TINT -> context.getString(R.string.fork_tile_tint, tintName(context, options.tint))
         Row.HIDE -> context.getString(R.string.fork_hide_category)
         Row.FOLDER -> context.getString(R.string.fork_folder_menu)
     }
+
+    private fun tintName(context: Context, key: String): String =
+        context.getString(TileTint.of(key)?.label ?: R.string.fork_tint_none)
+
+    // The colour's name after a dot of that colour, so the list shows them.
+    private fun tintLabel(context: Context, key: String): CharSequence {
+        val tint = TileTint.of(key) ?: return context.getString(R.string.fork_tint_none)
+        return SpannableString(DOT + context.getString(tint.label)).apply {
+            setSpan(ForegroundColorSpan(tint.rgb or OPAQUE), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+    }
+
+    private const val DOT = "●  "
+    private const val OPAQUE = 0xFF shl 24
 
     fun showHidden(context: Context, hidden: List<HiddenCategory>, onShow: (String) -> Unit) {
         MaterialAlertDialogBuilder(context)
@@ -71,10 +94,10 @@ internal object CategoryOptionsDialog {
     }
 
     // What a single-choice dialog offers: the values, the one now chosen and their labels.
-    private class Choice<T>(val values: List<T>, val current: T, val labelOf: (Context, T) -> String)
+    private class Choice<T>(val values: List<T>, val current: T, val labelOf: (Context, T) -> CharSequence)
 
     private fun <T> pick(context: Context, name: String, choice: Choice<T>, onPick: (T) -> Unit) {
-        val labels = choice.values.map { choice.labelOf(context, it) }.toTypedArray()
+        val labels: Array<CharSequence> = choice.values.map { choice.labelOf(context, it) }.toTypedArray()
         MaterialAlertDialogBuilder(context)
             .setTitle(name)
             .setSingleChoiceItems(labels, choice.values.indexOf(choice.current)) { dialog, which ->
@@ -97,9 +120,15 @@ internal object CategoryOptionsDialog {
         }
     )
 
+    // The choice a tile shows as set: a strip's own one, or the layout a normal tile reads from the field.
+    private fun shownLarge(options: CategoryOptions): Int =
+        if (options.size == CategorySize.STRIP) CategoryOptions.stripValue(options.large)
+        else CategoryOptions.normalLayout(options.large)
+
     private fun largeLabel(context: Context, count: Int): String = when (count) {
         0 -> context.getString(R.string.fork_large_none)
         CategoryOptions.ONE_AND_FIVE -> context.getString(R.string.fork_large_one_five)
+        CategoryOptions.STRIP_SIX -> CategoryOptions.stripCount(count).toString()
         else -> count.toString()
     }
 

@@ -19,6 +19,7 @@ import androidx.appcompat.widget.TooltipCompat
 import androidx.core.content.withStyledAttributes
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.TextViewCompat
 import com.supernova.launcher.R
 
 // One of the sizes a tile can have, as an icon in the row on top of its menu.
@@ -96,7 +97,7 @@ internal class TileMenu(private val context: Context, private val look: TileLook
             dismiss()
             onSize(size)
         }, ::dismiss, layoutNamed = false)
-        rows.forEach { content.addView(rowView(it)) }
+        if (look.actionIcons) addActionIcons(content, rows) else rows.forEach { content.addView(rowView(it)) }
         val window = PopupWindow(content, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         // Not focusable: the touches outside it reach the list, where the corner arc of the tile is.
         window.isFocusable = false
@@ -241,9 +242,31 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         val own = caption?.text
         sizes.forEach { choice ->
             val picture = Pictogram(choice.icon, choice.label, choice.size == current)
-            row.addView(iconButton(picture, button, preview(caption, sizeText(choice), own)) { onSize(choice.size) })
+            // Each size icon has its cells ("4×2") under it, so the sizes read apart without pressing each one.
+            val cell = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+            }
+            cell.addView(iconButton(picture, button, preview(caption, sizeText(choice), own)) { onSize(choice.size) })
+            cell.addView(footprintLabel(choice, button, picture.active))
+            row.addView(cell)
         }
         return row
+    }
+
+    // "4×2" in small type, as wide as the icon over it; the marked size's in the accent colour.
+    private fun footprintLabel(choice: SizeChoice, button: Int, active: Boolean): TextView = TextView(context).apply {
+        val footprint = CellFlow.footprint(choice.size)
+        text = context.getString(R.string.fork_size_cells, footprint.w, footprint.h)
+        gravity = Gravity.CENTER
+        maxLines = 1
+        setTextColor(if (active) look.accent else look.menuText)
+        // Read with the icon's own name already, so a screen reader does not say it twice.
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+            this, LABEL_MIN_SP, LABEL_SP, 1, TypedValue.COMPLEX_UNIT_SP
+        )
+        layoutParams = LinearLayout.LayoutParams(button, dp(LABEL_HEIGHT_DP))
     }
 
     private fun layoutRow(layouts: LayoutRow, onPicked: () -> Unit, caption: TextView?): View {
@@ -314,6 +337,28 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         }
     }
 
+    // With "Action icons" on, the rows as icons alone, as the home screen's menus show them: a few to a line, each
+    // named by its tooltip (held) and to a screen reader.
+    private fun addActionIcons(content: LinearLayout, rows: List<MenuRow>) {
+        if (rows.isEmpty()) return
+        val lines = (rows.size + ACTION_ICONS_PER_ROW - 1) / ACTION_ICONS_PER_ROW
+        val perLine = (rows.size + lines - 1) / lines
+        val button = buttonSide(context, perLine)
+        rows.chunked(perLine).forEach { line ->
+            val strip = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+            }
+            line.forEach { row ->
+                strip.addView(iconButton(Pictogram(row.icon, row.label, false), button, {}) {
+                    dismiss()
+                    row.onClick()
+                })
+            }
+            content.addView(strip)
+        }
+    }
+
     private fun rowView(row: MenuRow): View {
         val view = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -356,6 +401,9 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         const val PAD_DIVISOR = 6
         const val CAPTION_SP = 13f
         const val CAPTION_TOP_DP = 2f
+        const val LABEL_SP = 10
+        const val LABEL_MIN_SP = 7
+        const val LABEL_HEIGHT_DP = 14f
         const val ROW_HEIGHT_DP = 44f
         const val ROW_SIDE_DP = 12f
         const val ROW_ICON_DP = 22f
@@ -363,6 +411,8 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         const val ROW_TEXT_SP = 16f
         const val DIVIDER_ALPHA = 0x33
         const val DIVIDER_GAP_DP = 4f
+        // As many as the home screen's menus put in one line of action icons.
+        const val ACTION_ICONS_PER_ROW = 5
     }
 }
 

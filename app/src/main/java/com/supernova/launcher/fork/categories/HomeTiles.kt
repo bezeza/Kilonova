@@ -58,7 +58,37 @@ internal object HomeTiles {
             ?.let { placed(current, it, span, cols, rows) }
     }
 
+    // The tile [itemId] given [span] cells where it stands, with the icons in the way pushed aside. Null where a
+    // widget or another tile is in the way (neither is pushed by a tile), so that a corner dragged into them stops.
+    fun resizedInPlace(
+        current: LauncherModel,
+        itemId: String,
+        span: Pair<Int, Int>,
+        cols: Int,
+        rows: Int
+    ): LauncherModel? {
+        val item = current.items.firstOrNull { it.id == itemId && it.isCategoryTile }
+        return item?.takeIf { span.first in 1..cols && span.second in 1..rows }
+            ?.let { inPlace(current, it, span, cols, rows) }
+    }
+
     private fun placed(
+        current: LauncherModel,
+        item: LauncherItem,
+        span: Pair<Int, Int>,
+        cols: Int,
+        rows: Int
+    ): LauncherModel? = inPlace(current, item, span, cols, rows) ?: run {
+        val (spanX, spanY) = span
+        val x = item.cellX.coerceIn(0, cols - spanX)
+        val y = item.cellY.coerceIn(0, rows - spanY)
+        WorkspaceGeometry.nearestFreeCell(
+            current, item.page, x + spanX / 2f, y + spanY / 2f, spanX, spanY, cols, rows, setOf(item.id)
+        )?.let { cell -> moved(current, item.id, cell, span, cols to rows) }
+    }
+
+    // In its own place, kept inside the grid: free there, or free once the icons in the way are pushed aside.
+    private fun inPlace(
         current: LauncherModel,
         item: LauncherItem,
         span: Pair<Int, Int>,
@@ -70,36 +100,36 @@ internal object HomeTiles {
         val y = item.cellY.coerceIn(0, rows - spanY)
         val exclude = setOf(item.id)
         val area = WorkspaceGeometry.cellRect(x, y, spanX, spanY)
-        val free = WorkspaceGeometry.isAreaFree(current, item.page, area, cols, rows, exclude)
-        val pushed = if (free) {
-            null
+        val model = if (WorkspaceGeometry.isAreaFree(current, item.page, area, cols, rows, exclude)) {
+            current
         } else {
             WorkspaceGeometry.solveReorder(current, item.page, area, cols, rows, exclude)
                 ?.let { moves -> LauncherRepository.applyDisplacement(current, moves, item.id, cols, rows) }
         }
-        val spot = if (free || pushed != null) {
-            x to y
-        } else {
-            WorkspaceGeometry.nearestFreeCell(
-                current, item.page, x + spanX / 2f, y + spanY / 2f, spanX, spanY, cols, rows, exclude
-            )
-        }
-        val model = pushed ?: current
-        return spot?.let { (cellX, cellY) ->
-            val (wx, wy) = WorkspaceGeometry.cellCenteredPosition(cellX, cellY, cols, rows, span)
-            model.copy(
-                items = model.items.map {
-                    if (it.id != item.id) {
-                        it
-                    } else {
-                        it.copy(
-                            cellX = cellX, cellY = cellY, spanX = spanX, spanY = spanY,
-                            workspaceX = wx, workspaceY = wy
-                        )
-                    }
+        return model?.let { moved(it, item.id, x to y, span, cols to rows) }
+    }
+
+    private fun moved(
+        model: LauncherModel,
+        itemId: String,
+        cell: Pair<Int, Int>,
+        span: Pair<Int, Int>,
+        grid: Pair<Int, Int>
+    ): LauncherModel {
+        val (cellX, cellY) = cell
+        val (wx, wy) = WorkspaceGeometry.cellCenteredPosition(cellX, cellY, grid.first, grid.second, span)
+        return model.copy(
+            items = model.items.map {
+                if (it.id != itemId) {
+                    it
+                } else {
+                    it.copy(
+                        cellX = cellX, cellY = cellY, spanX = span.first, spanY = span.second,
+                        workspaceX = wx, workspaceY = wy
+                    )
                 }
-            )
-        }
+            }
+        )
     }
 
     // The width a tile has on a grid of [cols] columns: one too wide for it takes them all.

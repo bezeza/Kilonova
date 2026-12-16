@@ -18,6 +18,8 @@ import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.NestedFolders
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.isLargeIcon
+import com.supernova.launcher.fork.categories.TileDrop
+import com.supernova.launcher.fork.categories.isCategoryTile
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -59,9 +61,19 @@ class WorkspaceDrops(
     private var reorderCellW = 1
     private var reorderCellH = 1
 
+    // Fork: an app let go on a category tile's middle joins its category.
+    private val tileDrop = TileDrop(context, viewModel) { id ->
+        val views = mutableListOf<View>()
+        host.forEachWorkspaceIcon { _, view -> if (view.getTag(R.id.tag_item_id) == id) views += view }
+        views
+    }
+
     // Material fast-out-slow-in: preview slides accelerate away and settle
     // gently instead of moving linearly.
     private val reorderInterpolator = PathInterpolator(EASE_OUT_X, 0f, EASE_IN_X, 1f)
+
+    // Fork: what resting a drag on an icon's middle does, set by LauncherActivity (fork/folders/DropFolderOpen).
+    var onFolderRest: (() -> Unit)? = null
 
     private data class ReorderHoverKey(
         val canvas: ViewGroup,
@@ -85,6 +97,7 @@ class WorkspaceDrops(
     ): Boolean {
         cancelReorderPreview(animate = false)
         if (viewModel.state.value.prefs.desktopLocked) return false
+        if (tileDrop.drop(payload, page, rawCellX, rawCellY)) return true // Fork
         val model = viewModel.state.value.model
         val prefs = viewModel.state.value.prefs
         when (payload) {
@@ -115,7 +128,10 @@ class WorkspaceDrops(
                 val moves = WorkspaceGeometry.solveReorder(
                     model, page, target, prefs.gridCols, prefs.gridRows, setOf(movingItem.id)
                 )
-                if (moves == null && !pageHasRoom(model, page, target, spanX, spanY, setOf(movingItem.id))) {
+                // Fork: a tile with no room where it was let go flies back, as its red outline warned.
+                if (moves == null &&
+                    (movingItem.isCategoryTile || !pageHasRoom(model, page, target, spanX, spanY, setOf(movingItem.id)))
+                ) {
                     Toast.makeText(context, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()
                     return false
                 }
@@ -402,6 +418,13 @@ class WorkspaceDrops(
         rawCellY: Float
     ) {
         if (viewModel.state.value.prefs.desktopLocked) return
+        if (tileDrop.hover(payload, page, rawCellX, rawCellY)) { // Fork: the tile, lit, stays where it is
+            pendingReorder?.let(reorderHandler::removeCallbacks)
+            pendingReorder = null
+            reorderHoverKey = null
+            previewReorder(emptyMap())
+            return
+        }
         val (target, exclude) = hoverTargetRect(payload, cellX, cellY, rawCellX, rawCellY) ?: return
         val folder = folderHover(payload, page, rawCellX, rawCellY)
         val key = ReorderHoverKey(canvas, page, target.left, target.top, folder)
@@ -415,6 +438,12 @@ class WorkspaceDrops(
         reorderCellH = cellHeight
         if (folder) {
             previewReorder(emptyMap())
+            // Fork: resting there drops the icon at once and opens the folder (fork/folders/DropFolderOpen).
+            onFolderRest?.let { rest ->
+                val run = Runnable { rest() }
+                pendingReorder = run
+                reorderHandler.postDelayed(run, com.supernova.launcher.fork.folders.DropFolderOpen.REST_MS)
+            }
             return
         }
         val run = Runnable {
@@ -429,6 +458,7 @@ class WorkspaceDrops(
     }
 
     override fun cancelReorderPreview(animate: Boolean) {
+        tileDrop.clear() // Fork
         pendingReorder?.let(reorderHandler::removeCallbacks)
         pendingReorder = null
         reorderHoverKey = null

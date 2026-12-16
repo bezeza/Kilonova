@@ -39,26 +39,18 @@ internal object CellFlow {
         return out
     }
 
-    // The tiles in [entries] placed across [columns] columns, a row of units at a time: a unit that does not fit
-    // beside the one before it starts the next row, which begins under the tallest of the row above.
+    // The tiles in [entries] placed across [columns] columns, in their order, each unit in the first free place that
+    // fits it, row after row and left to right: a unit too wide for what is left of a row starts the next one, and a
+    // later, smaller unit fills the room a tall one left beside it, so the mosaic has no holes.
     fun legacy(entries: List<Entry>, columns: Int): List<Placed> {
         val out = ArrayList<Placed>(entries.size)
-        var col = 0
-        var rowTop = 0
-        var rowHeight = 0
         for (unit in units(entries)) {
             val width = minOf(unit.w, columns)
-            if (col + width > columns) {
-                rowTop += rowHeight
-                col = 0
-                rowHeight = 0
-            }
+            val (col, row) = CellGrid.firstFree(out, Footprint(width, unit.h), columns)
             unit.parts.forEachIndexed { index, part ->
                 val f = footprint(part.size)
-                out.add(Placed(part.id, col, rowTop + index * f.h, minOf(f.w, columns), f.h))
+                out.add(Placed(part.id, col, row + index * f.h, minOf(f.w, columns), f.h))
             }
-            col += width
-            rowHeight = maxOf(rowHeight, unit.h)
         }
         return out
     }
