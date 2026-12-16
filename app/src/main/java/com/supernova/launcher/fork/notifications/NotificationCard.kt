@@ -23,7 +23,7 @@ import com.supernova.launcher.ui.dp
 // and how many, the newest on top with the edges of the next two under it. A sideways swipe takes the top one away
 // (NotificationQueue) and the next comes up, so all of them can be gone through; a tap on it opens it. A tap on the
 // edges or on the count opens the stack into a list of all of them (scrolling), each row swiped away on its own. The
-// "×" in the header asks to "Clear all": a second tap does it, and the button goes back to "×" after a moment.
+// "Clear" in the header asks to "Clear all": a second tap does it, and the button goes back to "Clear" after a moment.
 @SuppressLint("ViewConstructor")
 @Suppress("TooManyFunctions") // Small views of one card.
 internal class NotificationCard(
@@ -118,7 +118,9 @@ internal class NotificationCard(
 
     private fun setArmed(on: Boolean) {
         armed = on
-        clearButton.text = if (on) context.getString(R.string.fork_popup_notifications_clear_all) else CROSS
+        clearButton.setText(
+            if (on) R.string.fork_popup_notifications_clear_all else R.string.fork_popup_notifications_clear
+        )
     }
 
     private fun setExpanded(on: Boolean) {
@@ -141,7 +143,7 @@ internal class NotificationCard(
         count.text = context.getString(R.string.fork_popup_notifications_count, queue.size)
         count.visibility = if (queue.size > 1) VISIBLE else GONE
         clearButton.visibility = if (queue.all.any { it.clearKey != null }) VISIBLE else GONE
-        if (!armed) clearButton.text = CROSS
+        if (!armed) clearButton.setText(R.string.fork_popup_notifications_clear)
         val content = if (expanded) list() else stack()
         holder.addView(content, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         post { onResized() }
@@ -278,6 +280,5 @@ internal class NotificationCard(
         const val SUB_ALPHA = 0xB3
         const val ALPHA_SHIFT = 24
         const val RGB = 0xFFFFFF
-        const val CROSS = "×"
     }
 }

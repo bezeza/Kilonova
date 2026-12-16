@@ -11,6 +11,7 @@ Menus
 • Six action icons to a line, names never break inside a word
 • A switch for the app's own chats and quick actions in its menu, next to «Notifications in menu»
 • Notifications in an app menu: a bigger count button, and the word opens the list too
+• The Notifications card in an app menu says "Clear" instead of ×, then "Clear all" on the second tap
 
 Settings
 • «System and animations» is a section of its own; the scroll effect stays with Pages
