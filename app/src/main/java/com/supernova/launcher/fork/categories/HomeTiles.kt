@@ -84,7 +84,7 @@ internal object HomeTiles {
         val y = item.cellY.coerceIn(0, rows - spanY)
         WorkspaceGeometry.nearestFreeCell(
             current, item.page, x + spanX / 2f, y + spanY / 2f, spanX, spanY, cols, rows, setOf(item.id)
-        )?.let { (cellX, cellY) -> moved(current, item.id, cellX to cellY, span, cols, rows) }
+        )?.let { cell -> moved(current, item.id, cell, span, cols to rows) }
     }
 
     // In its own place, kept inside the grid: free there, or free once the icons in the way are pushed aside.
@@ -106,7 +106,7 @@ internal object HomeTiles {
             WorkspaceGeometry.solveReorder(current, item.page, area, cols, rows, exclude)
                 ?.let { moves -> LauncherRepository.applyDisplacement(current, moves, item.id, cols, rows) }
         }
-        return model?.let { moved(it, item.id, x to y, span, cols, rows) }
+        return model?.let { moved(it, item.id, x to y, span, cols to rows) }
     }
 
     private fun moved(
@@ -114,11 +114,10 @@ internal object HomeTiles {
         itemId: String,
         cell: Pair<Int, Int>,
         span: Pair<Int, Int>,
-        cols: Int,
-        rows: Int
+        grid: Pair<Int, Int>
     ): LauncherModel {
         val (cellX, cellY) = cell
-        val (wx, wy) = WorkspaceGeometry.cellCenteredPosition(cellX, cellY, cols, rows, span)
+        val (wx, wy) = WorkspaceGeometry.cellCenteredPosition(cellX, cellY, grid.first, grid.second, span)
         return model.copy(
             items = model.items.map {
                 if (it.id != itemId) {
