@@ -61,9 +61,9 @@ adb shell input keyevent KEYCODE_HOME; sleep 4
 shot 01-language
 tap "Next"; sleep 1; shot 02-welcome
 tap "Design my home screen"; sleep 2; shot 03-look
-for i in 1 2 3 4 5 6 7 8; do
+for i in 1 2 3 4 5 6 7; do
   texts | python3 -I -c "import re,sys; print(' | '.join(re.findall(r'text=\"([^\"]+)\"', sys.stdin.read())))" >> "$OUT/wizard.txt"
-  for w in "Next" "Continue" "Done" "Finish" "Start" "Skip"; do tap "$w" | grep -q '^tap' && break; done
+  for w in "Set as my home screen" "Next"; do tap "$w" | grep -q '^tap' && break; done
   sleep 2; shot "04-wizard-$i"
 done
 sleep 3; shot 05-home
