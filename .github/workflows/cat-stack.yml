@@ -1,10 +1,10 @@
-# Temporary, on the ci/all-17 branch only: one light test APK of everything for 1.6 and an emulator check.
+# Temporary, on the ci/all-18 branch only: one light test APK of the 1.7 categories and an emulator check.
 # Not for main.
 name: Categories stack check
 
 on:
   push:
-    branches: [ci/all-17]
+    branches: [ci/all-18]
 
 permissions:
   contents: write
@@ -37,13 +37,13 @@ jobs:
           grep -n 'stack' app/build.gradle.kts
           ./gradlew --no-daemon assembleRelease
           mkdir -p out
-          cp app/build/outputs/apk/release/*.apk out/kilonova-1.6-all-test-2.apk
+          cp app/build/outputs/apk/release/*.apk out/kilonova-1.7-categories-test-2.apk
           ls -l out
 
       - uses: actions/upload-artifact@v4
         with:
-          name: kilonova-1.6-all-test-2
-          path: out/kilonova-1.6-all-test-2.apk
+          name: kilonova-1.7-categories-test-2
+          path: out/kilonova-1.7-categories-test-2.apk
 
       - name: Enable KVM
         run: |
@@ -74,7 +74,7 @@ jobs:
             adb logcat -d -s CatStack:I > shots/report.txt || true
             adb logcat -d -b crash > shots/crash-debug.txt || true
             adb logcat -c || true
-            adb install -r out/kilonova-1.6-all-test-2.apk > shots/stack-install.txt 2>&1 || true
+            adb install -r out/kilonova-1.7-categories-test-2.apk > shots/stack-install.txt 2>&1 || true
             adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME io.github.bezeza.kilonova.stack > shots/stack-home.txt 2>&1 || true
             adb shell am start -W -n $(tail -1 shots/stack-home.txt | tr -d '\r') >> shots/stack-start.txt 2>&1 || true
             sleep 8
@@ -94,4 +94,4 @@ jobs:
           git init -q
           git add .
           git -c user.name=ci -c user.email=ci@localhost commit -q -m "categories stack check" --allow-empty
-          git push -f "https://x-access-token:${TOKEN}@github.com/${REPO}" "HEAD:refs/heads/ci/all-17-shots"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${REPO}" "HEAD:refs/heads/ci/all-18-shots"
