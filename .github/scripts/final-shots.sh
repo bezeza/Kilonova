@@ -55,6 +55,17 @@ else:
 P
 }
 
+# stap "$1": scroll the page down until the text shows, then tap it
+stap() {
+  for n in 1 2 3 4 5 6 7 8 9 10; do
+    if tap "$1" | grep -q '^tap'; then return 0; fi
+    adb shell input swipe 360 1300 360 500 400; sleep 1
+  done
+  echo "NOT FOUND after scrolling: $1"
+}
+# back to the top of a scrolled page
+totop() { for n in 1 2 3 4 5 6 7 8; do adb shell input swipe 360 400 360 1400 200; done; sleep 1; }
+
 # 1. a new user, in English (the wizard's texts are unknown, so log every screen)
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 adb shell input keyevent KEYCODE_HOME; sleep 4
@@ -79,20 +90,19 @@ adb shell input keyevent KEYCODE_HOME
 # 3. settings
 adb shell am start -n $PKG/com.supernova.launcher.SettingsActivity >/dev/null; sleep 3
 shot 10-settings-root
-tap "System and animations"; shot 11-system-section
-adb shell input keyevent KEYCODE_BACK; sleep 1
-texts | grep -o 'text="[^"]*"' > "$OUT/settings-root.txt"
-tap "Icons and labels"; sleep 1
-for i in 1 2 3 4 5; do adb shell input swipe 360 1400 360 300 300; sleep 1; done
-shot 12-popup-menu-page
-adb shell input keyevent KEYCODE_BACK; sleep 1
-for i in 1 2 3 4; do adb shell input swipe 360 1400 360 300 300; sleep 1; done
-tap "About"; sleep 1; shot 13-about
-tap "What's new"; shot 14-whats-new
+stap "System and animations"; sleep 1; shot 11-system-section
+adb shell input keyevent KEYCODE_BACK; sleep 1; totop
+stap "Icons and labels"; sleep 1; stap "menu"; sleep 1; shot 12-popup-menu-page
+adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 1; totop
+stap "About"; sleep 1; shot 13-about
+stap "What's new"; sleep 1; shot 14-whats-new
+adb shell input swipe 360 1200 360 400 300; sleep 1; shot 14b-whats-new-scrolled
 
 # 4. large font, the home screen and the drawer
 adb shell settings put system font_scale 1.6
 adb shell input keyevent KEYCODE_HOME; sleep 3; shot 15-large-font-home
 adb shell input swipe 360 1500 360 300 700; sleep 3; shot 16-large-font-drawer
+adb shell input keyevent KEYCODE_HOME; sleep 2
+adb shell input swipe 360 1500 360 300 700; sleep 3; adb shell input swipe 360 1000 360 400 300; sleep 1; shot 17-large-font-drawer-scrolled
 adb shell settings put system font_scale 1.0
 exit 0
