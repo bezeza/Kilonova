@@ -78,30 +78,40 @@ internal class NotificationCard(
                 gravity = Gravity.CENTER_VERTICAL
                 setOnClickListener { setExpanded(!expanded) }
             },
-            LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
+            LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
         )
         chip(count)
         count.contentDescription = context.getString(R.string.fork_popup_notifications_show_all)
         count.setOnClickListener { setExpanded(!expanded) }
-        addView(count, LayoutParams(LayoutParams.WRAP_CONTENT, context.dp(CHIP_DP)))
-        chip(clearButton)
-        clearButton.contentDescription = context.getString(R.string.fork_popup_notifications_clear_cd)
-        clearButton.setOnClickListener { clearTapped() }
         addView(
-            clearButton,
-            LayoutParams(LayoutParams.WRAP_CONTENT, context.dp(CHIP_DP)).apply { marginStart = context.dp(GAP_DP) }
+            count,
+            LayoutParams(LayoutParams.WRAP_CONTENT, context.dp(CHIP_DP)).apply { marginStart = context.dp(GAP_DP * 2) }
         )
+        addView(View(context), LayoutParams(0, 0, 1f))
+        // "Clear" stays apart at the far edge as plain text, so it is not taken for part of the count.
+        clearButton.apply {
+            setTextColor(textColor)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, HEADER_SP)
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            gravity = Gravity.CENTER
+            minHeight = context.dp(TARGET_DP)
+            setPadding(context.dp(GAP_DP * 2), 0, 0, 0)
+            contentDescription = context.getString(R.string.fork_popup_notifications_clear_cd)
+            setOnClickListener { clearTapped() }
+        }
+        addView(clearButton, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
     }
 
     private fun chip(view: TextView) = view.apply {
         setTextColor(textColor)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, COUNT_SP)
+        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         gravity = Gravity.CENTER
         minWidth = context.dp(CHIP_DP)
         setPadding(context.dp(COUNT_PAD_DP), 0, context.dp(COUNT_PAD_DP), 0)
         background = GradientDrawable().apply {
             cornerRadius = context.dp(CHIP_DP).toFloat()
-            setColor((CHIP_ALPHA shl ALPHA_SHIFT) or (textColor and RGB))
+            setColor((COUNT_ALPHA shl ALPHA_SHIFT) or (textColor and RGB))
         }
     }
 
@@ -261,11 +271,11 @@ internal class NotificationCard(
         const val PAD_DP = 16
         const val GAP_DP = 6
         const val ICON_DP = 32
-        const val CHIP_DP = 30
+        const val CHIP_DP = 34
         const val TARGET_DP = 44
-        const val COUNT_PAD_DP = 7
+        const val COUNT_PAD_DP = 10
         const val HEADER_SP = 14f
-        const val COUNT_SP = 12f
+        const val COUNT_SP = 15f
         const val TITLE_SP = 15f
         const val TEXT_SP = 14f
         const val FADE_MS = 150L
@@ -277,6 +287,7 @@ internal class NotificationCard(
         const val EDGE_FADE = 0x0A
         const val LIST_MAX_DP = 260
         const val CHIP_ALPHA = 0x26
+        const val COUNT_ALPHA = 0x4D
         const val SUB_ALPHA = 0xB3
         const val ALPHA_SHIFT = 24
         const val RGB = 0xFFFFFF
