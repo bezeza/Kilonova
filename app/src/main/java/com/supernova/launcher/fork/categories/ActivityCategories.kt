@@ -8,6 +8,7 @@ import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.fork.folders.ForkFolders
+import com.supernova.launcher.fork.folders.FullFolder
 import com.supernova.launcher.fork.frequent.FrequentTile
 import com.supernova.launcher.ui.GroupChecklist
 import com.supernova.launcher.ui.ItemIcons
@@ -51,8 +52,11 @@ internal class ActivityCategories(
     }
 
     // A category opens over the whole screen, its title on top, as the phone's own folders do.
+    // Its "+" adds apps to it as the Categories page's does, through the list of apps with ticks.
     private fun openFull(anchor: View, group: DrawerGroup, apps: List<LaunchableApp>) {
         ForkFolders.openingFull()
+        FullFolder.blur = viewModel.state.value.prefs.categoriesBlur
+        FullFolder.onAdd = { GroupChecklist(context, viewModel, itemIcons).show(group, viewModel.visibleApps()) }
         showPopup(anchor, group, apps)
     }
 

@@ -216,4 +216,10 @@
     <string name="fork_empty_short">Empty</string>
     <string name="fork_feed_dock_stays">Dock stays in the Feed</string>
     <string name="fork_feed_dock_stays_summary">Cube effect only. On: the dock stays put, also in the open Feed. Off: it fades as the Feed opens and the Feed fills the screen</string>
+    <string name="fork_category_blur">Blur behind an open category</string>
+    <string name="fork_category_blur_summary">Where the phone can, what is behind an open category is blurred as well as darkened.</string>
+    <string name="fork_tile_names">Names on category tiles</string>
+    <string name="fork_tile_names_normal">Normal</string>
+    <string name="fork_tile_names_large">Large</string>
+    <string name="fork_tile_names_hidden">Hidden</string>
 </resources>

@@ -22,15 +22,13 @@ internal object FullFolder {
     private const val THREE_MAX = 9
     private const val THREE = 3
     private const val FOUR = 4
-    private const val TITLE_SP = 28f
+    private const val TITLE_SP = 26f
     private const val TOP_DP = 72f
     private const val SIDE_DP = 16f
     private const val TITLE_BOTTOM_DP = 24f
     private const val BLUR_PERCENT = 60
     private const val MAX_SCALE = 1.8f
     private const val SIDES_DP = 48
-    private const val SHADOW_RADIUS = 6f
-    private const val SHADOW = 0x80000000.toInt()
     private val KEPT = com.supernova.launcher.R.id.fork_full_folder_kept
 
     private const val FADE_MS = 150L
@@ -41,7 +39,12 @@ internal object FullFolder {
 
     fun columns(apps: Int): Int = if (apps <= THREE_MAX) THREE else FOUR
 
-    fun blurPercent(): Int = BLUR_PERCENT
+    // Set by the tile that opens it, from the settings: whether what is behind is blurred (where the phone blurs),
+    // and what its "+" does (null: no "+").
+    var blur = true
+    var onAdd: (() -> Unit)? = null
+
+    fun blurPercent(): Int = if (blur) BLUR_PERCENT else 0
 
     // The icons' scale that makes [columns] cells of [cellPx] each (at scale 1) fill the screen's width, less the
     // room FolderPopup keeps at the sides; never smaller than the folder's own, nor so big that one icon takes a row.
@@ -83,14 +86,16 @@ internal object FullFolder {
             gravity = Gravity.CENTER
             setTextSize(TypedValue.COMPLEX_UNIT_SP, TITLE_SP)
             setTextColor(Color.WHITE)
-            setShadowLayer(SHADOW_RADIUS * density, 0f, 0f, SHADOW)
         }
         binding.folderEditButton.imageTintList = android.content.res.ColorStateList.valueOf(Color.WHITE)
+        FullFolderHeader.attach(binding, onAdd)
+        onAdd = null
     }
 
     // A folder opened the usual way after a full one: its card as the layout has it.
     fun restore(binding: PopupFolderBinding) {
         val card = binding.folderCard
+        FullFolderHeader.detach(binding)
         val kept = card.getTag(KEPT) as? Kept ?: return
         card.setTag(KEPT, null)
         card.background = kept.background

@@ -210,4 +210,10 @@
     <string name="fork_empty_short">Пусто</string>
     <string name="fork_feed_dock_stays">Док в ленте</string>
     <string name="fork_feed_dock_stays_summary">Только для эффекта «Куб». Включено: док стоит на месте, и в открытой ленте тоже. Выключено: он гаснет, когда лента открывается, и она занимает весь экран</string>
+    <string name="fork_category_blur">Размытие за категорией</string>
+    <string name="fork_category_blur_summary">Где телефон умеет, всё за открытой категорией не только темнеет, но и размывается.</string>
+    <string name="fork_tile_names">Названия плиток</string>
+    <string name="fork_tile_names_normal">Обычные</string>
+    <string name="fork_tile_names_large">Крупные</string>
+    <string name="fork_tile_names_hidden">Скрытые</string>
 </resources>

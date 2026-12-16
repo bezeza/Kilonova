@@ -63,6 +63,11 @@ internal fun homeTileContent(
 // What a page compares to know that a tile must be drawn again: the category, its apps and its own order.
 internal fun homeTileSignature(state: LauncherUiState, item: LauncherItem): String = when {
     !item.isCategoryTile -> ""
+    // How the name shows is drawn once, when the view is made: another choice makes it again.
+    else -> "|names:${state.prefs.categoriesTileNames}" + contentSignature(state, item)
+}
+
+private fun contentSignature(state: LauncherUiState, item: LauncherItem): String = when {
     // Its apps change in a store of their own, which the view follows itself.
     FrequentTile.isFrequent(item.categoryId) ->
         "|tile:${state.prefs.frequentExcluded.hashCode()},${state.apps.size},${state.prefs.hiddenApps.hashCode()}," +
@@ -141,7 +146,7 @@ internal class HomeTileView(
         }
         name.maxLines = 1
         name.gravity = Gravity.CENTER
-        emphasiseName(name, textColor)
+        showName(name, textColor, viewModel.state.value.prefs.categoriesTileNames)
         val plate = !viewModel.state.value.prefs.tilesNoPlate
         card.setColors(if (plate) CategoryTint.cardColor(textColor, 0f) else 0, textColor)
         card.setSlots(slots)
@@ -316,6 +321,16 @@ internal class HomeTileView(
 
 // A home tile's name reads as a heading over its icons: a third larger than the home screen's names (at least 14 sp),
 // semi-bold, with the soft shadow of the category page's title so it shows on any wallpaper.
+// The name as the setting has it: the home screen's label as it is, larger and semi-bold, or out of sight. Hidden it
+// keeps its place and its taps (it opens the category), only see-through.
+private fun showName(view: TextView, textColor: Int, names: TileNames) {
+    when (names) {
+        TileNames.NORMAL -> view.ellipsize = TextUtils.TruncateAt.END
+        TileNames.LARGE -> emphasiseName(view, textColor)
+        TileNames.HIDDEN -> view.alpha = 0f
+    }
+}
+
 private fun emphasiseName(view: TextView, textColor: Int) {
     val metrics = view.resources.displayMetrics
     val least = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, NAME_MIN_SP, metrics)

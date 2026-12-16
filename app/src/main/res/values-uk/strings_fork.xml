@@ -210,4 +210,10 @@
     <string name="fork_empty_short">Порожньо</string>
     <string name="fork_feed_dock_stays">Док у стрічці</string>
     <string name="fork_feed_dock_stays_summary">Лише для ефекту «Куб». Увімкнено: док стоїть на місці, і у відкритій стрічці теж. Вимкнено: він гасне, коли стрічка відкривається, і вона займає весь екран</string>
+    <string name="fork_category_blur">Розмиття за категорією</string>
+    <string name="fork_category_blur_summary">Де телефон уміє, все за відкритою категорією не лише темніє, а й розмивається.</string>
+    <string name="fork_tile_names">Назви плиток</string>
+    <string name="fork_tile_names_normal">Звичайні</string>
+    <string name="fork_tile_names_large">Великі</string>
+    <string name="fork_tile_names_hidden">Сховані</string>
 </resources>
