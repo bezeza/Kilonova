@@ -1,0 +1,7 @@
+Skip | Debug Settings | Gmail | Photos | Pick a starting point | One tap restyles the whole screen. Refine it on the next steps. | Classic | Glass | Quiet | Bold | Shuffle a look nobody else has | Next
+Skip | Gmail | Photos | Choose your color | It tints search, menus and tinted icons. | Wallpaper | Next
+Skip | Gmail | Photos | Shape your icons | System default | Next
+Skip | Gmail | Photos | Pick a finish | Glass lets your wallpaper show through. | Original | Tinted | Glass | Next
+Skip | Debug Settings | Gmail | Photos | How much fits on a page? | Fewer, bigger icons or more, smaller ones. | 5 × 4 | Roomy | 6 × 5 | Balanced | 7 × 6 | Packed | Next
+Skip | Debug Settings | Gmail | Photos | Name your apps | Pick a lettering, or hide the names. | Aa | Standard | Aa | Narrow | Aa | Serif | Aa | Mono | Aa | Hidden | Next
+Debug Settings | Gmail | Photos | That's your home. | System default · Original · Wallpaper · Roomy | Change any of it later in Settings, under Quick start. | Set as my home screen

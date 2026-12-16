@@ -1,0 +1,12 @@
+total 27712
+drwxr-xr-x 2 runner runner     4096 Dec 16 17:44 .
+drwxr-xr-x 3 runner runner     4096 Dec 16 17:44 ..
+-rw-r--r-- 1 runner runner 28363445 Dec 16 17:44 app-debug.apk
+-rw-r--r-- 1 runner runner      428 Dec 16 17:44 output-metadata.json
+Performing Streamed Install
+Success
+Success
+package:io.github.bezeza.kilonova.debug
+Success
+Starting: Intent { cmp=io.github.bezeza.kilonova.debug/com.supernova.launcher.LauncherActivity }
+  mCurrentFocus=Window{edf812d u0 io.github.bezeza.kilonova.debug/com.supernova.launcher.fork.welcome.ForkLanguageActivity}
