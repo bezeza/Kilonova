@@ -806,3 +806,6 @@ CI (`.github/workflows/ci.yml`): upstream v0.3.3 не пускає `connectedDeb
 ## Версія v0.3.5-fork.1.7 (2026-12-16)
 
 `versionCode` 3527, `versionName` `v0.3.5-fork.1.7`. Нотатки: `fastlane/.../changelogs/3527.txt` (магазин, до 500 знаків) і `release-notes/<en|uk|ru>/3527.txt` (довгі, лише в застосунку). Після оновлення картка «Що нового» покаже їх. APK підписує власник, публікація лише з його ок.
+## README і скріни під 1.7 (2026-12-16)
+
+Перезняті англійською `1-mosaic`, `2-tile-menu`, `3-open-category`, `5-home-tiles`, `6-home-tile-menu` і афіша `hero.png` (`tools/make_hero.py`). Знято на емуляторі з debug-збіркою `main` і з вільними застосунками з F-Droid (Fossify, Thunderbird, Tasks, NewPipe, AntennaPod, Aegis, Breezy Weather, Amaze), тому іконки живі й без чужих торгових марок. Набір: JSON-копія в `files/auto_backups`, відновлення через «Резервна копія → Автоматичні копії». `4-pick-large-icons` і картинки fastlane не перезняті (потрібні кадри 1080×2400).
