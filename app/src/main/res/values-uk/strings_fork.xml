@@ -150,6 +150,8 @@
     <string name="fork_home_tile_added">Плитка категорії на робочому столі</string>
     <string name="fork_home_tile_empty">Порожньо</string>
     <string name="fork_home_tile_not_in_dock">Плитка категорії лишається на сторінках робочого столу</string>
+    <string name="fork_home_tile_drop_add">Додати в «%1$s»</string>
+    <string name="fork_home_tile_drop_added">%1$s додано в «%2$s»</string>
     <string name="fork_edit_chip_category">Категорія</string>
     <string name="fork_pick_category">Яку категорію додати?</string>
     <string name="fork_where_title">Куди покласти %1$s?</string>
