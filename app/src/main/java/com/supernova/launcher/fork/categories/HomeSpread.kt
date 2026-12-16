@@ -24,7 +24,7 @@ internal object HomeSpread {
     // never wider than a home cell. [labelPx] is a name's line; 0 shows none. Null for no apps or no room.
     @Suppress("LongParameterList") // The card's measure, its bounds and its apps: each one asked for.
     fun of(apps: Int, big: Int, width: Int, height: Int, minCell: Int, maxCell: Int, labelPx: Int): Layout? {
-        if (apps <= 0 || width <= 0 || height <= 0 || minCell <= 0) return null
+        if (minOf(apps, width, height, minCell) <= 0) return null
         val maxCols = maxOf(1, width / minCell)
         val maxRows = maxOf(1, height / minCell)
         val best = (1..maxCols).mapNotNull { cols ->
