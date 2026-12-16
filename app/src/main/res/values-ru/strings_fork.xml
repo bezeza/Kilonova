@@ -216,4 +216,7 @@
     <string name="fork_tile_names_normal">Обычные</string>
     <string name="fork_tile_names_large">Крупные</string>
     <string name="fork_tile_names_hidden">Скрытые</string>
+    <string name="fork_settings_section_system">Система и анимации</string>
+    <string name="fork_section_system_subtitle">Строка состояния, панель навигации, ориентация и анимации</string>
+    <string name="fork_needs_animations_on">Отключено переключателем «Отключить анимации» в разделе «Система и анимации»</string>
 </resources>
