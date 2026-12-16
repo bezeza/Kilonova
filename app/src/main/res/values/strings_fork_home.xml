@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings of the fork's home-screen additions, in a file of their own so they don't collide with strings_fork.xml. -->
+<resources>
+    <string name="fork_uninstall_from_system">Uninstall from the system</string>
+</resources>
