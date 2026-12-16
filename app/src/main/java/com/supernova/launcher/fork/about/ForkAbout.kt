@@ -65,7 +65,7 @@ object ForkAbout {
     private fun showChanges(context: Context) {
         MaterialAlertDialogBuilder(context)
             .setTitle(R.string.fork_whats_new)
-            .setMessage(R.string.fork_changes)
+            .setMessage(ReleaseHistory.all(context) ?: context.getString(R.string.fork_changes))
             .setPositiveButton(R.string.ok, null)
             .show()
     }
