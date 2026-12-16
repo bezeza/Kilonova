@@ -234,10 +234,9 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
                 view.contentDescription = app.label
                 if (launchFromIcons) {
                     view.setOnClickListener { actions.onApp(it, app) }
-                    // A hold anywhere on the tile is the tile's menu, its icons too: the finger nearly always lands
-                    // on one, and the app's menu there put the app on the home screen where the tile was meant.
-                    // The app's own menu is in the open category.
-                    view.setOnLongClickListener { openLongPress(it); true }
+                    // A hold on an icon is the app's own menu (notifications, uninstall, ...), as it was; a hold on
+                    // the rest of the tile (plate, name, free places) is the tile's menu.
+                    view.setOnLongClickListener { actions.onAppLongPress(it, app); true }
                 } else {
                     // Not tappable themselves: a tap anywhere on the tile opens
                     // the category, and apps launch from its screen.
