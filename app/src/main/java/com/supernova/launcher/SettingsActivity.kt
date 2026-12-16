@@ -1077,7 +1077,8 @@ class SettingsActivity : AppCompatActivity() {
                 R.string.settings_section_folders, R.string.settings_section_feed
             ),
             R.string.settings_group_customize to listOf(
-                R.string.settings_section_icons, R.string.gestures, R.string.settings_section_search
+                R.string.settings_section_icons, R.string.gestures, R.string.settings_section_search,
+                R.string.fork_settings_section_system // Fork
             ),
             R.string.settings_group_app to listOf(
                 R.string.about, R.string.settings_section_backup, R.string.permissions, R.string.labs
@@ -2727,7 +2728,9 @@ class SettingsActivity : AppCompatActivity() {
             R.string.settings_section_backup to (R.drawable.ic_settings_backup to R.string.section_backup_subtitle),
             R.string.about to (R.drawable.ic_settings_about to R.string.section_about_subtitle),
             R.string.labs to (R.drawable.ic_settings_labs to R.string.section_labs_subtitle),
-            R.string.permissions to (R.drawable.ic_settings_permissions to R.string.section_permissions_subtitle)
+            R.string.permissions to (R.drawable.ic_settings_permissions to R.string.section_permissions_subtitle),
+            R.string.fork_settings_section_system to // Fork
+                (R.drawable.ic_settings_system to R.string.fork_section_system_subtitle)
         )
 
         private const val STATE_TAB = "settings_tab"

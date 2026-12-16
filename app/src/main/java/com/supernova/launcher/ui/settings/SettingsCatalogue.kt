@@ -505,73 +505,15 @@ object SettingsCatalogue {
                     get = { it.autoAddApps },
                     set = { viewModel.set(Pref.autoAddApps, it) }
                 ),
-                SettingItem.Header(R.string.group_animations),
-                // The switch first, with what it turns off right under it:
-                // none of the three does anything while animations are off.
-                // With the phone's animations off, the scroll effect still
-                // plays under the finger (Animations.pageEffects); the
-                // speed and the app animation do nothing, and say so.
-                SettingItem.Toggle(
-                    R.string.disable_animations,
-                    get = { it.disableAnimations },
-                    set = { viewModel.set(Pref.disableAnimations, it) }
-                ),
-                rows.choice(
-                    R.string.animation_speed, com.supernova.launcher.ui.AnimationSpeed.entries,
-                    { it.animationSpeed }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.animationSpeed, it) }.waitsOn(R.string.disable_animations, noAnimations)
-                    .blockedWhen(phoneAnimationsOff),
+                SettingItem.Header(R.string.group_pages),
+                // Fork: the switch it waits on is in System and animations now, so
+                // the row says so (blockedWhen) instead of waiting on a row here.
                 motionRows.choice(
                     R.string.scroll_effect, ChoicePreview.PageEffect,
                     { it.scrollEffect }, { EnumLabels.of(it) }
-                ) { viewModel.setScrollEffect(it) }.waitsOn(R.string.disable_animations, noAnimations),
-                motionRows.choice(
-                    R.string.launch_animation, ChoicePreview.Launch,
-                    { it.launchAnimation }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.launchAnimation, it) }.waitsOn(R.string.disable_animations, noAnimations)
-                    .blockedWhen(phoneAnimationsOff),
-                SettingItem.Header(R.string.group_system),
-                // Notification bar / system chrome group (Part E).
-                SettingItem.Toggle(
-                    R.string.hide_status_bar,
-                    get = { it.hideStatusBar },
-                    set = { viewModel.set(Pref.hideStatusBar, it) }
-                ),
-                rows.choice(
-                    R.string.status_bar_icons, StatusBarIcons.entries,
-                    { it.darkStatusIcons }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.darkStatusIcons, it) }.waitsOn(R.string.hide_status_bar) {
-                    // The navigation buttons can take this color too.
-                    statusBarOff(it) && it.navBarButtons != NavBarButtons.STATUS_BAR
+                ) { viewModel.setScrollEffect(it) }.blockedWhen {
+                    R.string.fork_needs_animations_on.takeIf { _ -> noAnimations(it) }
                 },
-                rows.choice(
-                    R.string.nav_bar_buttons, NavBarButtons.entries,
-                    { it.navBarButtons }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.navBarButtons, it) },
-                SettingItem.Toggle(
-                    R.string.transparent_status,
-                    get = { it.transparentStatus },
-                    set = { viewModel.set(Pref.transparentStatus, it) }
-                ).waitsOn(R.string.hide_status_bar, statusBarOff),
-                SettingItem.Toggle(
-                    R.string.transparent_nav,
-                    get = { it.transparentNav },
-                    set = { viewModel.set(Pref.transparentNav, it) }
-                ),
-                rows.choice(
-                    R.string.home_orientation, com.supernova.launcher.ui.HomeOrientation.entries,
-                    { com.supernova.launcher.ui.HomeOrientation.fromPrefs(it) },
-                    // Default is portrait on a phone and rotates on a tablet.
-                    { EnumLabels.of(it, com.supernova.launcher.data.DeviceProfile.isWide(context)) }
-                ) { viewModel.set(Pref.homeOrientation, it.name) }.blockedWhen {
-                    // Android 16 turns a large screen with the system's
-                    // rotation and ignores what an app asks for.
-                    R.string.orientation_system_owned.takeIf { _ ->
-                        android.os.Build.VERSION.SDK_INT >= ANDROID_16 &&
-                            com.supernova.launcher.data.DeviceProfile.isWide(context)
-                    }
-                }.searchableBy(R.string.home_orientation_keywords),
-                SettingItem.Header(R.string.group_pages),
                 rows.choice(
                     R.string.page_indicator, IndicatorStyle.entries,
                     { it.pageIndicatorStyle }, { EnumLabels.of(it) }
@@ -660,6 +602,75 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.widgetCornerRadius, it) },
                     display = { context.getString(R.string.padding_dp_value, it) }
                 )
+            )
+        ),
+        // Fork: the two groups Home used to hold, moved whole so the rows that
+        // wait on a switch (Disable animations, Hide status bar) stay with it.
+        SettingsSection(
+            R.string.fork_settings_section_system,
+            listOfNotNull(
+                SettingItem.Header(R.string.group_animations),
+                // The switch first, with what it turns off right under it:
+                // none of the three does anything while animations are off.
+                // With the phone's animations off, the scroll effect still
+                // plays under the finger (Animations.pageEffects); the
+                // speed and the app animation do nothing, and say so.
+                SettingItem.Toggle(
+                    R.string.disable_animations,
+                    get = { it.disableAnimations },
+                    set = { viewModel.set(Pref.disableAnimations, it) }
+                ),
+                rows.choice(
+                    R.string.animation_speed, com.supernova.launcher.ui.AnimationSpeed.entries,
+                    { it.animationSpeed }, { EnumLabels.of(it) }
+                ) { viewModel.set(Pref.animationSpeed, it) }.waitsOn(R.string.disable_animations, noAnimations)
+                    .blockedWhen(phoneAnimationsOff),
+                motionRows.choice(
+                    R.string.launch_animation, ChoicePreview.Launch,
+                    { it.launchAnimation }, { EnumLabels.of(it) }
+                ) { viewModel.set(Pref.launchAnimation, it) }.waitsOn(R.string.disable_animations, noAnimations)
+                    .blockedWhen(phoneAnimationsOff),
+                SettingItem.Header(R.string.group_system),
+                // Notification bar / system chrome group (Part E).
+                SettingItem.Toggle(
+                    R.string.hide_status_bar,
+                    get = { it.hideStatusBar },
+                    set = { viewModel.set(Pref.hideStatusBar, it) }
+                ),
+                rows.choice(
+                    R.string.status_bar_icons, StatusBarIcons.entries,
+                    { it.darkStatusIcons }, { EnumLabels.of(it) }
+                ) { viewModel.set(Pref.darkStatusIcons, it) }.waitsOn(R.string.hide_status_bar) {
+                    // The navigation buttons can take this color too.
+                    statusBarOff(it) && it.navBarButtons != NavBarButtons.STATUS_BAR
+                },
+                rows.choice(
+                    R.string.nav_bar_buttons, NavBarButtons.entries,
+                    { it.navBarButtons }, { EnumLabels.of(it) }
+                ) { viewModel.set(Pref.navBarButtons, it) },
+                SettingItem.Toggle(
+                    R.string.transparent_status,
+                    get = { it.transparentStatus },
+                    set = { viewModel.set(Pref.transparentStatus, it) }
+                ).waitsOn(R.string.hide_status_bar, statusBarOff),
+                SettingItem.Toggle(
+                    R.string.transparent_nav,
+                    get = { it.transparentNav },
+                    set = { viewModel.set(Pref.transparentNav, it) }
+                ),
+                rows.choice(
+                    R.string.home_orientation, com.supernova.launcher.ui.HomeOrientation.entries,
+                    { com.supernova.launcher.ui.HomeOrientation.fromPrefs(it) },
+                    // Default is portrait on a phone and rotates on a tablet.
+                    { EnumLabels.of(it, com.supernova.launcher.data.DeviceProfile.isWide(context)) }
+                ) { viewModel.set(Pref.homeOrientation, it.name) }.blockedWhen {
+                    // Android 16 turns a large screen with the system's
+                    // rotation and ignores what an app asks for.
+                    R.string.orientation_system_owned.takeIf { _ ->
+                        android.os.Build.VERSION.SDK_INT >= ANDROID_16 &&
+                            com.supernova.launcher.data.DeviceProfile.isWide(context)
+                    }
+                }.searchableBy(R.string.home_orientation_keywords)
             )
         ),
         SettingsSection(

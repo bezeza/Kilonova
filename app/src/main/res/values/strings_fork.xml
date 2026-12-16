@@ -222,4 +222,7 @@
     <string name="fork_tile_names_normal">Normal</string>
     <string name="fork_tile_names_large">Large</string>
     <string name="fork_tile_names_hidden">Hidden</string>
+    <string name="fork_settings_section_system">System and animations</string>
+    <string name="fork_section_system_subtitle">Status bar, navigation bar, orientation and animations</string>
+    <string name="fork_needs_animations_on">Turned off by «Disable animations» in System and animations</string>
 </resources>
