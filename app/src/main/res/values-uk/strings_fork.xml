@@ -192,6 +192,6 @@
     <string name="fork_feed_desk_slides_summary">Як сторінка головного екрана. Вимкнено: стрічка виїжджає поверх столу, а він тьмяніє</string>
     <string name="fork_feed_dock_stays">Док у стрічці</string>
     <string name="fork_feed_dock_stays_summary">Лише для ефекту «Куб». Увімкнено: док стоїть на місці, і у відкритій стрічці теж. Вимкнено: він гасне, коли стрічка відкривається, і вона займає весь екран</string>
-    <string name="fork_popup_shortcuts">Ярлики застосунку в меню</string>
-    <string name="fork_popup_shortcuts_summary">Чати й швидкі дії, які пропонує застосунок, як-от «Нова розмова»</string>
+    <string name="fork_popup_shortcuts">Чати й швидкі дії в меню</string>
+    <string name="fork_popup_shortcuts_summary">Те, що застосунок пропонує в меню: чати, «Нова розмова»</string>
 </resources>

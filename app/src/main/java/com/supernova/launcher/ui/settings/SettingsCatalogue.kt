@@ -1916,6 +1916,13 @@ object SettingsCatalogue {
                     set = { viewModel.setPopupActionIcons(it) },
                     subtitle = R.string.popup_action_icons_summary
                 ),
+                // Fork: the app's own shortcuts (chats, "New chat") in its menu, next to the notifications.
+                SettingItem.Toggle(
+                    R.string.fork_popup_shortcuts,
+                    subtitle = R.string.fork_popup_shortcuts_summary,
+                    get = { it.popupShortcuts },
+                    set = { viewModel.set(Pref.popupShortcuts, it) }
+                ),
                 SettingItem.Toggle(
                     R.string.popup_notifications,
                     get = { it.popupNotifications },
@@ -1925,13 +1932,6 @@ object SettingsCatalogue {
                     }
                 ),
                 rows.needsNotificationAccess(R.string.popup_needs_access_summary) { it.popupNotifications },
-                // Fork: the app's own shortcuts (chats, "New chat") in its menu.
-                SettingItem.Toggle(
-                    R.string.fork_popup_shortcuts,
-                    subtitle = R.string.fork_popup_shortcuts_summary,
-                    get = { it.popupShortcuts },
-                    set = { viewModel.set(Pref.popupShortcuts, it) }
-                ),
                 rows.choice(
                     R.string.popup_style, com.supernova.launcher.ui.PopupMenuStyle.entries,
                     { it.popupStyle }, { EnumLabels.of(it) },
