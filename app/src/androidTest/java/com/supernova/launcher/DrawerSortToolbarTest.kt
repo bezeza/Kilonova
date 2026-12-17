@@ -43,7 +43,11 @@ class DrawerSortToolbarTest {
         // This test deliberately changes settings. The disposable runner also checks emulator hardware.
         assumeTrue(InstrumentationRegistry.getArguments().getString("supernovaDisposable") == "true")
         finishFirstRun(context)
-        hideErrorDialogs(device)
+        // Starting the debug launcher seeds its first-run Categories style.
+        // Launch before configuring the fixture so that seed cannot overwrite the grid under test.
+        val home = launchHome(context, device, WAIT_MS)
+        assertTrue("Could not open launcher: ${if (home) "" else describeScreen(device)}", home)
+        instrumentation.waitForIdleSync()
         val original = runBlocking { prefs.snapshot() }
         val all = DrawerTabLabels.all(context, original)
         val apps = graph.catalog.listLaunchableApps()
