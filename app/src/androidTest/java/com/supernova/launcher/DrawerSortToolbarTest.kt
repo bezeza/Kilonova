@@ -2,6 +2,8 @@ package com.supernova.launcher
 
 import android.graphics.Rect
 import android.os.SystemClock
+import android.view.View
+import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -212,7 +214,40 @@ class DrawerSortToolbarTest {
             if (condition()) return
             SystemClock.sleep(POLL_MS)
         } while (SystemClock.uptimeMillis() < deadline)
-        error("$message; visible drawer cells: ${cellLabels()}")
+        error("$message; visible drawer cells: ${cellLabels()}; ${drawerState()}")
+    }
+
+    private fun drawerState(): String {
+        var state = "no resumed LauncherActivity"
+        instrumentation.runOnMainSync {
+            val home = ActivityLifecycleMonitorRegistry.getInstance()
+                .getActivitiesInStage(Stage.RESUMED)
+                .filterIsInstance<LauncherActivity>()
+                .firstOrNull() ?: return@runOnMainSync
+            val sheet = home.findViewById<ViewGroup>(R.id.drawerSheet)
+            val recycler = home.findViewById<RecyclerView>(R.id.drawerRecycler)
+            val pager = home.findViewById<View>(R.id.drawerPager)
+            fun summary(view: View): String {
+                val bounds = Rect()
+                val visible = view.getGlobalVisibleRect(bounds)
+                return "${view.javaClass.simpleName} ${view.width}x${view.height} " +
+                    "visibility=${view.visibility} shown=${view.isShown} global=$visible:$bounds"
+            }
+            val rows = recycler?.let { list ->
+                (0 until list.childCount).take(6).joinToString { index ->
+                    val child = list.getChildAt(index)
+                    "${summary(child)} desc=${child.contentDescription} " +
+                        "label=${child.findViewById<TextView>(R.id.appLabel)?.text}"
+                }
+            }
+            val layout = sheet?.let { view ->
+                (0 until view.childCount).joinToString { summary(view.getChildAt(it)) }
+            }
+            state = "sheet=${sheet?.let(::summary)}; children=[$layout]; " +
+                "list=${recycler?.let(::summary)} items=${recycler?.adapter?.itemCount} " +
+                "attached=${recycler?.childCount} rows=[$rows]; pager=${pager?.let(::summary)}"
+        }
+        return state
     }
 
     private data class Cell(val label: String, val bounds: Rect)
