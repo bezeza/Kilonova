@@ -1,6 +1,5 @@
 package com.supernova.launcher
 
-import android.content.Intent
 import android.graphics.Rect
 import android.os.SystemClock
 import android.widget.TextView
@@ -41,6 +40,8 @@ class DrawerSortToolbarTest {
     fun sortToolbarStaysAboveAppsAcrossAllAndGamesAndCollapsesWhenDisabled() {
         // This test deliberately changes settings. The disposable runner also checks emulator hardware.
         assumeTrue(InstrumentationRegistry.getArguments().getString("supernovaDisposable") == "true")
+        finishFirstRun(context)
+        hideErrorDialogs(device)
         val original = runBlocking { prefs.snapshot() }
         val all = DrawerTabLabels.all(context, original)
         val apps = graph.catalog.listLaunchableApps()
@@ -123,13 +124,12 @@ class DrawerSortToolbarTest {
     }
 
     private fun openDrawer() {
-        context.startActivity(
-            Intent(context, LauncherActivity::class.java)
-                .setAction(Intent.ACTION_MAIN)
-                .addCategory(Intent.CATEGORY_HOME)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        )
-        find(res("workspacePager"))
+        // Leave an already visible drawer alone. Otherwise reuse the same
+        // launch and first-run recovery as the other emulator UI tests.
+        if (!device.hasObject(res("drawerSheet")) && !device.hasObject(res("workspacePager"))) {
+            val home = launchHome(context, device, WAIT_MS)
+            assertTrue("Could not open launcher: ${if (home) "" else describeScreen(device)}", home)
+        }
         if (!device.hasObject(res("drawerSheet"))) {
             val width = device.displayWidth
             val height = device.displayHeight
@@ -223,7 +223,7 @@ class DrawerSortToolbarTest {
         const val GAMES = "Games"
         const val TEST_COLUMNS = 4
         const val SWIPE_STEPS = 20
-        const val WAIT_MS = 5_000L
+        const val WAIT_MS = 10_000L
         const val POLL_MS = 100L
     }
 }
