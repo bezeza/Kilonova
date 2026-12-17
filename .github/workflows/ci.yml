@@ -102,7 +102,20 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
-          script: ./gradlew --no-daemon connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.supernovaDisposable=true
+          script: |
+            ./gradlew --no-daemon connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.supernovaDisposable=true -Pandroid.testInstrumentationRunnerArguments.drawerScreenshots=true
+            mkdir -p build/drawer-ui-screenshots
+            adb pull /data/local/tmp/drawer-all-sort-on.png build/drawer-ui-screenshots/
+            adb pull /data/local/tmp/drawer-games-sort-on.png build/drawer-ui-screenshots/
+            adb pull /data/local/tmp/drawer-games-sort-off.png build/drawer-ui-screenshots/
+
+      - name: Upload drawer screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: drawer-ui-screenshots
+          path: build/drawer-ui-screenshots/*.png
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Upload test reports
         if: ${{ !cancelled() }}

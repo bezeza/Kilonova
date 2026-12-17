@@ -112,6 +112,9 @@ class DrawerSortToolbarTest {
             selectTab(all)
             await("All did not return with sorting controls off") { cells().isNotEmpty() }
             assertToolbarCollapsed(allOn.firstRowGap)
+            if (InstrumentationRegistry.getArguments().getString("drawerScreenshots") == "true") {
+                captureBottomTabs(all, before.reversed())
+            }
         } finally {
             if (device.hasObject(res("drawerSheet"))) device.pressBack()
             runBlocking {
@@ -127,6 +130,54 @@ class DrawerSortToolbarTest {
                 prefs.set(Pref.drawerSortButtons, original.drawerSortButtons)
             }
         }
+    }
+
+    private fun captureBottomTabs(all: String, games: List<String>) {
+        closeDrawer()
+        runBlocking {
+            prefs.set(Pref.drawerTabBar, DrawerTabBar.BOTTOM)
+            prefs.set(Pref.drawerSortButtons, true)
+        }
+        openDrawer()
+        selectTab(all)
+        await("The All tab must show icons above the bottom tabs") {
+            val tabs = device.findObject(res("drawerTabs"))?.visibleBounds ?: return@await false
+            val rows = cells()
+            rows.isNotEmpty() && rows.first().bounds.bottom <= tabs.top
+        }
+        captureWithSort("all-sort-on")
+
+        selectTab(GAMES)
+        await("Games must preserve the chosen sort order with bottom tabs") { cellLabels() == games }
+        captureWithSort("games-sort-on")
+        closeDrawer()
+
+        runBlocking { prefs.set(Pref.drawerSortButtons, false) }
+        openDrawer()
+        selectTab(GAMES)
+        await("Games should keep its order after hiding the control") {
+            cellLabels() == games && DrawerSort.entries.none { device.hasObject(sortButton(it)) }
+        }
+        saveScreenshot("games-sort-off")
+    }
+
+    private fun captureWithSort(name: String) {
+        val button = find(sortButton(DrawerSort.ALPHA_REVERSE)).visibleBounds
+        val firstRowTop = cells().minOf { it.bounds.top }
+        assertTrue("The sort control must not overlap the first app row", button.bottom <= firstRowTop)
+        saveScreenshot(name)
+    }
+
+    private fun saveScreenshot(name: String) {
+        val filename = "drawer-$name.png"
+        val file = java.io.File(context.filesDir, filename)
+        check(device.takeScreenshot(file)) { "Could not capture $filename" }
+        // The connected test task uninstalls the APK before the runner can pull app files.
+        val result = device.executeShellCommand(
+            "run-as $appId cat files/$filename > /data/local/tmp/$filename && " +
+                "test -s /data/local/tmp/$filename && echo copied"
+        )
+        check(result.trim() == "copied") { "Could not preserve $filename: $result" }
     }
 
     private fun openDrawer() {
