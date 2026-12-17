@@ -19,7 +19,9 @@ class PageTransformersContractTest {
         for (effect in ScrollEffect.entries.filterNot { it == ScrollEffect.NONE }) {
             val page = View(context)
             page.layout(0, 0, PAGE_WIDTH, PAGE_HEIGHT)
-            val defaultCameraDistance = page.cameraDistance
+            // Compare against a fresh View so the assertion documents the
+            // platform default, not any state left by a previous effect.
+            val defaultCameraDistance = View(context).cameraDistance
 
             PageTransformers.forEffect(effect)!!.transformPage(page, POSITION)
             PageTransformers.resetTransforms(page)
