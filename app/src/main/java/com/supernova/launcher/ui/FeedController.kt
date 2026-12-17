@@ -137,6 +137,7 @@ class FeedController(
     private var dragging = false
     // translationX at the drag's start (0 open, -width closed).
     private var dragOrigin = 0f
+    private var dragStartedOpen = false
     private var downX = 0f
     private var downY = 0f
     private var velocityTracker: VelocityTracker? = null
@@ -389,16 +390,16 @@ class FeedController(
     }
 
     private fun startDrag(currentX: Float) {
+        transitionAnimator?.cancel()
         dragging = true
         edgeTracking = false
         pullTracking = false
         closeTracking = false
         val pane = ensureInflated().root
         pane.animate().cancel()
-        if (isOpen) {
-            dragOrigin = pane.translationX
-        } else {
-            dragOrigin = -paneWidth().toFloat()
+        dragOrigin = pane.translationX
+        dragStartedOpen = isOpen || homeShown >= 0.5f
+        if (!isOpen) {
             beginShown()
             pane.visibility = View.VISIBLE
         }
@@ -426,7 +427,7 @@ class FeedController(
         val width = paneWidth().toFloat()
         val shouldOpen = when {
             // A cancelled stream leaves things as they were.
-            cancelled -> dragOrigin == 0f
+            cancelled -> dragStartedOpen
             xVelocity > minFlingVelocity -> true
             xVelocity < -minFlingVelocity -> false
             else -> pane.translationX > -width / 2f
