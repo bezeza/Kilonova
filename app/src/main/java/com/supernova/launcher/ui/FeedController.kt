@@ -290,21 +290,6 @@ class FeedController(
         wallpaperBlur?.setProgress(progress)
     }
 
-    private fun animateHomeFade(shown: Float, duration: Long, interpolator: android.view.animation.Interpolator) {
-        homeAnimator?.cancel()
-        if (duration == 0L) {
-            applyHomeFade(shown)
-            return
-        }
-        val from = homeShown
-        homeAnimator = android.animation.ValueAnimator.ofFloat(from, shown).apply {
-            this.duration = duration
-            this.interpolator = interpolator
-            addUpdateListener { animator -> drawShown(animator.animatedValue as Float) }
-            start()
-        }
-    }
-
     // ---- Left-edge swipe (fed by LauncherActivity.dispatchTouchEvent) ----
 
     // True while a swipe that began on the workspace may still become a
@@ -411,7 +396,7 @@ class FeedController(
         val pane = ensureInflated().root
         pane.animate().cancel()
         if (isOpen) {
-            dragOrigin = 0f
+            dragOrigin = pane.translationX
         } else {
             dragOrigin = -paneWidth().toFloat()
             beginShown()
@@ -662,7 +647,7 @@ class FeedController(
                     if (homeShown > 0f) applyCardReveal(homeShown)
                 }
                 override fun onChildViewDetachedFromWindow(view: View) {
-                    cardBaseAlpha.remove(view)
+                    cardBaseAlpha.remove(view)?.let { view.alpha = it }
                 }
             }
         )
