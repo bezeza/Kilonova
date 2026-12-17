@@ -267,8 +267,9 @@ class FeedController(
         homeShown = progress
         val prefs = viewModel.state.value.prefs
         val slides = prefs.feedDeskSlides
-        // The cube turns the pager and the page like faces; the dock and the rest stand still, as under the pager's.
-        val cube = slides && prefs.scrollEffect == ScrollEffect.CUBE
+        // Quantum Feed owns its own cube transition. It must not depend on the workspace page-scroll effect:
+        // changing "Эффект прокрутки" changes workspace pages, not the Feed's edge-panel animation.
+        val cube = slides
         val slide = if (slides) progress * paneWidth() else 0f
         val alpha = if (slides) (if (progress >= 1f) 0f else 1f) else 1f - progress
         for (view in homeViews) {
