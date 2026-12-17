@@ -55,7 +55,15 @@ class DrawerSortBars(
         // as tall as lines a tab's first row up with the All tab's (TabHeader.align).
         val bare = gapPx > 0 && !(topRow || buttons)
         val gap = bare && list
-        listBar.minimumHeight = if (gap) gapPx else 0
+        // Keep the sort control in a stable, full-height strip on every tab.
+        // Without an explicit reservation, headers measured through different
+        // RecyclerView paths can let the first app row creep into the button's
+        // touch area while switching tabs.
+        listBar.minimumHeight = when {
+            gap -> gapPx
+            list && buttons -> context.dp(SORT_STRIP_HEIGHT_DP)
+            else -> 0
+        }
         val strip = topRow || (list && buttons)
         listBar.visibility = if (gap || strip) View.VISIBLE else View.GONE
     }
@@ -100,6 +108,7 @@ class DrawerSortBars(
         const val ICON_ALPHA = 0xB3
         const val RIPPLE_ALPHA = 0x33
         const val BUTTON_DP = 48
+        const val SORT_STRIP_HEIGHT_DP = 48
         const val RIPPLE_RADIUS_DP = 20
         // The glyph's bars end 3dp inside its 24dp box, so with the 12dp
         // padding they end 16dp from the edge, in line with the search bar.
