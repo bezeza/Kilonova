@@ -181,8 +181,13 @@ internal class FeedCube {
             val drawable = plate ?: GradientDrawable().also {
                 plate = it
                 was = view.background
-                it.setColor(Color.argb(PLATE_FILL, WHITE, WHITE, WHITE))
-                it.setStroke(density.toInt().coerceAtLeast(1), Color.argb(PLATE_RIM, WHITE, WHITE, WHITE))
+                it.orientation = GradientDrawable.Orientation.LEFT_RIGHT
+                it.colors = intArrayOf(
+                    Color.argb(PLATE_FILL / 2, WHITE, WHITE, WHITE),
+                    Color.argb(PLATE_FILL, WHITE, WHITE, WHITE),
+                    Color.argb(PLATE_FILL / 3, WHITE, WHITE, WHITE)
+                )
+                it.setStroke(density.toInt().coerceAtLeast(1), Color.TRANSPARENT)
                 val stack = LayerDrawable(arrayOf(was ?: Color.TRANSPARENT.toDrawable(), it))
                 layers = stack
                 view.background = stack
@@ -196,7 +201,13 @@ internal class FeedCube {
             }
             layers?.setLayerInset(1, face.left, face.top, view.width - face.right, view.height - face.bottom)
             drawable.bounds = face
-            drawable.alpha = (OPAQUE * shown).toInt()
+            // The highlight follows the turn: a restrained centre glow and a rim that peaks mid-rotation.
+            val glow = shown.coerceIn(0f, 1f)
+            drawable.setStroke(
+                (density * RIM_WIDTH_DP).toInt().coerceAtLeast(1),
+                Color.argb((PLATE_RIM * glow).toInt(), WHITE, WHITE, WHITE)
+            )
+            drawable.alpha = (OPAQUE * glow).toInt()
         }
 
         // Puts the view's own background back, unless something has replaced the glass meanwhile.
@@ -218,8 +229,9 @@ internal class FeedCube {
         private const val DEPTH_SCALE = 0.014f
         private const val RELEASE_FROM = 0.85f
         private const val PLATE_RADIUS_DP = 28f
-        private const val PLATE_FILL = 42
-        private const val PLATE_RIM = 112
+        private const val PLATE_FILL = 34
+        private const val PLATE_RIM = 124
+        private const val RIM_WIDTH_DP = 1.25f
         private const val WHITE = 255
         private const val NO_MARGIN = Int.MIN_VALUE
         private const val OPAQUE = 255
