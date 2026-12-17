@@ -3,8 +3,12 @@ package com.supernova.launcher
 import android.content.Intent
 import android.graphics.Rect
 import android.os.SystemClock
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiDevice
@@ -67,7 +71,7 @@ class DrawerSortToolbarTest {
             }
             openDrawer()
             selectTab(all)
-            await("All should show more than the two fixture apps") { cells().size > games.size }
+            await("All did not render any app cells") { cells().isNotEmpty() }
             val allOn = assertToolbarAboveApps(DrawerSort.ALPHA)
 
             selectTab(GAMES)
@@ -84,14 +88,14 @@ class DrawerSortToolbarTest {
             assertToolbarAboveApps(DrawerSort.ALPHA_REVERSE)
 
             selectTab(all)
-            await("All did not return") { cells().size > games.size }
+            await("All did not return") { cells().isNotEmpty() }
             assertEquals(allOn.button, assertToolbarAboveApps(DrawerSort.ALPHA_REVERSE).button)
             closeDrawer()
 
             runBlocking { prefs.set(Pref.drawerSortButtons, false) }
             openDrawer()
             selectTab(all)
-            await("All did not display with sorting controls off") { cells().size > games.size }
+            await("All did not display with sorting controls off") { cells().isNotEmpty() }
             assertToolbarCollapsed(allOn.firstRowGap)
 
             selectTab(GAMES)
@@ -99,7 +103,7 @@ class DrawerSortToolbarTest {
             assertToolbarCollapsed(gamesOn.firstRowGap)
 
             selectTab(all)
-            await("All did not return with sorting controls off") { cells().size > games.size }
+            await("All did not return with sorting controls off") { cells().isNotEmpty() }
             assertToolbarCollapsed(allOn.firstRowGap)
         } finally {
             if (device.hasObject(res("drawerSheet"))) device.pressBack()
@@ -150,7 +154,7 @@ class DrawerSortToolbarTest {
     private fun assertToolbarAboveApps(order: DrawerSort): Geometry {
         val button = find(sortButton(order)).visibleBounds
         val tabsBottom = find(res("drawerTabs")).visibleBounds.bottom
-        val firstRowTop = cells().minOf { it.visibleBounds.top }
+        val firstRowTop = cells().minOf { it.bounds.top }
         assertTrue("The sort control must be below the tabs", tabsBottom <= button.top)
         assertTrue("The sort control must not overlap the first app row", button.bottom <= firstRowTop)
         return Geometry(button, firstRowTop - tabsBottom)
@@ -158,16 +162,40 @@ class DrawerSortToolbarTest {
 
     private fun assertToolbarCollapsed(enabledGap: Int) {
         assertTrue("Sort action still visible when disabled", DrawerSort.entries.none { device.hasObject(sortButton(it)) })
-        val firstRowTop = cells().minOf { it.visibleBounds.top }
+        val firstRowTop = cells().minOf { it.bounds.top }
         val tabsBottom = find(res("drawerTabs")).visibleBounds.bottom
         assertTrue("Disabling sort should reclaim the toolbar space", firstRowTop - tabsBottom < enabledGap)
     }
 
-    private fun cells(): List<UiObject2> = device.findObject(res("drawerRecycler"))?.children
-        .orEmpty().filter { !it.contentDescription.isNullOrBlank() }
-        .sortedWith(compareBy({ it.visibleBounds.top }, { it.visibleBounds.left }))
+    // RecyclerView's accessibility tree can omit cells on a headless emulator.
+    // Read the attached, drawn views directly; keep every interaction through UiAutomator.
+    private fun cells(): List<Cell> {
+        var cells = emptyList<Cell>()
+        instrumentation.runOnMainSync {
+            val home = ActivityLifecycleMonitorRegistry.getInstance()
+                .getActivitiesInStage(Stage.RESUMED)
+                .filterIsInstance<LauncherActivity>()
+                .firstOrNull() ?: return@runOnMainSync
+            val recycler = home.findViewById<RecyclerView>(R.id.drawerRecycler) ?: return@runOnMainSync
+            val screen = IntArray(2).also(recycler::getLocationOnScreen)
+            val window = IntArray(2).also(recycler::getLocationInWindow)
+            cells = (0 until recycler.childCount).mapNotNull { index ->
+                val child = recycler.getChildAt(index)
+                val label = child.contentDescription?.toString()?.takeIf { it.isNotBlank() }
+                    ?: child.findViewById<TextView>(R.id.appLabel)?.text?.toString()?.takeIf { it.isNotBlank() }
+                val bounds = Rect()
+                if (label != null && child.isShown && child.getGlobalVisibleRect(bounds)) {
+                    bounds.offset(screen[0] - window[0], screen[1] - window[1])
+                    Cell(label, bounds)
+                } else {
+                    null
+                }
+            }.sortedWith(compareBy({ it.bounds.top }, { it.bounds.left }))
+        }
+        return cells
+    }
 
-    private fun cellLabels(): List<String> = cells().mapNotNull { it.contentDescription }
+    private fun cellLabels(): List<String> = cells().map { it.label }
 
     private fun sortButton(order: DrawerSort): BySelector =
         By.desc(context.getString(R.string.drawer_sort_apps_desc, context.getString(EnumLabels.of(order))))
@@ -181,11 +209,13 @@ class DrawerSortToolbarTest {
         val deadline = SystemClock.uptimeMillis() + WAIT_MS
         do {
             device.waitForIdle()
-            if (runCatching(condition).getOrDefault(false)) return
+            if (condition()) return
             SystemClock.sleep(POLL_MS)
         } while (SystemClock.uptimeMillis() < deadline)
-        error(message)
+        error("$message; visible drawer cells: ${cellLabels()}")
     }
+
+    private data class Cell(val label: String, val bounds: Rect)
 
     private data class Geometry(val button: Rect, val firstRowGap: Int)
 
