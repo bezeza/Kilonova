@@ -214,11 +214,6 @@ class FeedController(
     private var homeShown = 0f
     private val feedCube = com.supernova.launcher.fork.feed.FeedCube() // Fork
 
-    private fun applyHomeFade(shown: Float) {
-        transitionAnimator?.cancel()
-        setTransitionProgress(shown)
-    }
-
     private fun setTransitionProgress(shown: Float) {
         val progress = shown.coerceIn(0f, 1f)
         val pane = ui?.root
@@ -398,7 +393,7 @@ class FeedController(
         val pane = ensureInflated().root
         pane.animate().cancel()
         dragOrigin = pane.translationX
-        dragStartedOpen = isOpen || homeShown >= 0.5f
+        dragStartedOpen = isOpen || homeShown >= OPEN_STATE_THRESHOLD
         if (!isOpen) {
             beginShown()
             pane.visibility = View.VISIBLE
@@ -874,6 +869,7 @@ class FeedController(
         const val CLOSE_MS = 180L
         const val CARD_STAGGER = 0.055f
         const val CARD_REVEAL_SPAN = 0.42f
+        const val OPEN_STATE_THRESHOLD = 0.5f
         // Pane text darker than this can't be read on a dark shade, and a
         // shade lighter than this needs dark text.
         const val DARK_TEXT_LUMINANCE = 0.5
