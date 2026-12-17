@@ -108,7 +108,7 @@ class DrawerSortBars(
         const val ICON_ALPHA = 0xB3
         const val RIPPLE_ALPHA = 0x33
         const val BUTTON_DP = 48
-        const val SORT_STRIP_HEIGHT_DP = 48
+        const val SORT_STRIP_HEIGHT_DP = 56
         const val RIPPLE_RADIUS_DP = 20
         // The glyph's bars end 3dp inside its 24dp box, so with the 12dp
         // padding they end 16dp from the edge, in line with the search bar.
