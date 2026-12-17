@@ -93,6 +93,9 @@ object PageTransformers {
         page.rotationX = 0f
         page.rotationY = 0f
         page.alpha = 1f
+        // Return to Android's density-scaled default; FLIP, TABLET and other
+        // perspective effects set a custom camera distance.
+        page.cameraDistance = DEFAULT_CAMERA_DISTANCE_DP * page.resources.displayMetrics.density
         // Back to the automatic centre, which follows the page's size. Set
         // by hand, a page bound before its first layout (width 0) kept its
         // pivot at the corner, and the scaling effects shrank pages into
@@ -278,6 +281,7 @@ object PageTransformers {
         }
     }
 
+    private const val DEFAULT_CAMERA_DISTANCE_DP = 1280f
     private const val MIN_SCALE = 0.72f
     private const val MIN_ALPHA = 0.35f
     private const val FLIP_CAMERA_DISTANCE = 12000f
