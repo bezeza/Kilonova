@@ -1645,6 +1645,12 @@ class LauncherActivity :
             addOnChildAttachStateChangeListener(object :
                 androidx.recyclerview.widget.RecyclerView.OnChildAttachStateChangeListener {
                 override fun onChildViewAttachedToWindow(view: View) {
+                    // Pages attached during a swipe must use the same layer
+                    // policy as the pages already in the pager.
+                    view.setLayerType(
+                        if (pageHardwareLayers) View.LAYER_TYPE_HARDWARE else View.LAYER_TYPE_NONE,
+                        null
+                    )
                     if (appliedScrollEffect == ScrollEffect.NONE) PageTransformers.resetTransforms(view)
                 }
 
@@ -1711,9 +1717,9 @@ class LauncherActivity :
     private var pageHardwareLayers = false
 
     private fun setPageHardwareLayers(on: Boolean) {
+        val recycler = binding.workspacePager.getChildAt(0) as? androidx.recyclerview.widget.RecyclerView ?: return
         if (on == pageHardwareLayers) return
         pageHardwareLayers = on
-        val recycler = binding.workspacePager.getChildAt(0) as? androidx.recyclerview.widget.RecyclerView ?: return
         val type = if (on) View.LAYER_TYPE_HARDWARE else View.LAYER_TYPE_NONE
         for (index in 0 until recycler.childCount) {
             recycler.getChildAt(index).setLayerType(type, null)
