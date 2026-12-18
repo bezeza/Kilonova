@@ -1077,7 +1077,10 @@ class DrawerController(
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             )
         }
-        binding.drawerTabs.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> placeSortButton() } // Fork
+        // Fork: after the layout pass, not in it: a layout request made inside one is dropped.
+        binding.drawerTabs.addOnLayoutChangeListener { tabs, _, _, _, _, _, _, _, _ ->
+            tabs.post { placeSortButton() } // Fork
+        }
         binding.drawerRecycler.clipToPadding = false
         // Park once laid out: the first layout measures the sheet (column
         // counts read its width), then it waits expanded-and-GONE for the
