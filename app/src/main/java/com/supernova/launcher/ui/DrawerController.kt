@@ -983,8 +983,10 @@ class DrawerController(
         sortBars.placeInTabBar(if (inBar) tabs.height else 0)
         (tabs.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
             val end = if (inBar) sortBars.tabBarButtonWidth else 0
-            if (lp.marginEnd != end) {
-                lp.marginEnd = end
+            // The plain side margin, as the vertical ones are set: a relative one was not honoured here.
+            val rtl = tabs.layoutDirection == View.LAYOUT_DIRECTION_RTL
+            if ((if (rtl) lp.leftMargin else lp.rightMargin) != end) {
+                if (rtl) lp.leftMargin = end else lp.rightMargin = end
                 tabs.layoutParams = lp
             }
         }
