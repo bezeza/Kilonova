@@ -767,6 +767,9 @@
     <string name="effect_wipe">Wipe</string>
     <string name="effect_zoom_fade">Zoom fade</string>
     <string name="effect_throw">Throw</string>
+    <string name="effect_cylinder">Cylinder</string>
+    <string name="effect_book">Book</string>
+    <string name="effect_train">Train</string>
 
     <string name="stepper_decrease">Decrease</string>
     <string name="stepper_increase">Increase</string>

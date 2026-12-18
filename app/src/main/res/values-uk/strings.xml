@@ -730,6 +730,9 @@
     <string name="effect_wipe">Витирання</string>
     <string name="effect_zoom_fade">Масштаб із згасанням</string>
     <string name="effect_throw">Кидок</string>
+    <string name="effect_cylinder">Циліндр</string>
+    <string name="effect_book">Книга</string>
+    <string name="effect_train">Потяг</string>
     <string name="stepper_decrease">Зменшити</string>
     <string name="stepper_increase">Збільшити</string>
     <string name="ok">OK</string>

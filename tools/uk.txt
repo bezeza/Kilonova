@@ -581,6 +581,9 @@ effect_glass|Скло
 effect_wipe|Витирання
 effect_zoom_fade|Масштаб із згасанням
 effect_throw|Кидок
+effect_cylinder|Циліндр
+effect_book|Книга
+effect_train|Потяг
 stepper_decrease|Зменшити
 stepper_increase|Збільшити
 ok|OK
