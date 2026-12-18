@@ -44,7 +44,8 @@ class DrawerSortBars(
         val height = if (inBar) barHeight else LinearLayout.LayoutParams.WRAP_CONTENT
         val top = if (inBar) -barHeight else 0
         val gravity = if (inBar) Gravity.END else Gravity.NO_GRAVITY
-        if (lp.width == width && lp.height == height && lp.topMargin == top && lp.gravity == gravity) return
+        val sameSize = lp.width == width && lp.height == height
+        if (sameSize && lp.topMargin == top && lp.gravity == gravity) return
         lp.width = width
         lp.height = height
         lp.topMargin = top
