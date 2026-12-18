@@ -851,6 +851,7 @@ class DrawerController(
             tabsHiddenForSearch = false
             binding.drawerTabs.visibility = View.VISIBLE
         }
+        placeSortButton() // Fork
         updatePrivateBar()
         updateWorkViews()
     }
@@ -968,6 +969,25 @@ class DrawerController(
         )
         val tabsAtBottom = sheet.indexOfChild(binding.drawerTabs) == sheet.childCount - 1
         binding.drawerTabs.setPadding(0, 0, 0, if (tabsAtBottom) barInsets.bottom else 0)
+        placeSortButton() // Fork
+    }
+
+    // Fork: the sort button rides at the end of the tab bar when the bar is above the list, and the bar
+    // stops short of it; else (no bar, the bar below, a search) the button keeps its row.
+    private fun placeSortButton() {
+        val tabs = binding.drawerTabs
+        val sheet = binding.drawerSheet
+        val inBar = tabs.visibility == View.VISIBLE && tabs.height > 0 &&
+            sortBars.toolbar.visibility == View.VISIBLE &&
+            sheet.indexOfChild(tabs) < sheet.indexOfChild(binding.drawerListContainer)
+        sortBars.placeInTabBar(if (inBar) tabs.height else 0)
+        (tabs.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
+            val end = if (inBar) sortBars.tabBarButtonWidth else 0
+            if (lp.marginEnd != end) {
+                lp.marginEnd = end
+                tabs.layoutParams = lp
+            }
+        }
     }
 
     // A tab bar at either end moves in with the apps (#353): the vertical
@@ -1049,8 +1069,13 @@ class DrawerController(
         // RecyclerView header so category changes cannot overlap app cells.
         val sortToolbarIndex = binding.drawerSheet.indexOfChild(binding.drawerPrivateBar)
         if (sortToolbarIndex >= 0) {
-            binding.drawerSheet.addView(sortBars.toolbar, sortToolbarIndex)
+            binding.drawerSheet.addView(
+                sortBars.toolbar,
+                sortToolbarIndex,
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            )
         }
+        binding.drawerTabs.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> placeSortButton() } // Fork
         binding.drawerRecycler.clipToPadding = false
         // Park once laid out: the first layout measures the sheet (column
         // counts read its width), then it waits expanded-and-GONE for the
@@ -2571,6 +2596,7 @@ class DrawerController(
     private fun setFrequentRowVisible(prefs: LauncherPrefs, visible: Boolean, list: Boolean) {
         binding.drawerFrequentRow.visibility = if (visible) View.VISIBLE else View.GONE
         sortBars.show(prefs, topRow = visible, list = list, gapPx = tabAlign(prefs).gapPx) // Fork
+        placeSortButton() // Fork
         if (visible) spaceTopRow(underTopTabs(prefs)) // Fork: its margin follows the grid's rows (TabHeader.align)
         headerVisible = visible || sortBars.listBar.visibility == View.VISIBLE
         placeListHeader()

@@ -207,18 +207,19 @@ class DrawerSortToolbarTest {
 
     private fun assertToolbarAboveApps(order: DrawerSort): Geometry {
         val button = find(sortButton(order)).visibleBounds
-        val tabsBottom = find(res("drawerTabs")).visibleBounds.bottom
+        val tabs = find(res("drawerTabs")).visibleBounds
         val firstRowTop = cells().minOf { it.bounds.top }
-        assertTrue("The sort control must be below the tabs", tabsBottom <= button.top)
+        assertTrue("The sort control must sit at the end of the tab bar", tabs.right <= button.left + 1)
+        assertTrue("The sort control must be level with the tabs", button.centerY() in tabs.top..tabs.bottom)
         assertTrue("The sort control must not overlap the first app row", button.bottom <= firstRowTop)
-        return Geometry(button, firstRowTop - tabsBottom)
+        return Geometry(button, firstRowTop - tabs.bottom)
     }
 
     private fun assertToolbarCollapsed(enabledGap: Int) {
         assertTrue("Sort action still visible when disabled", DrawerSort.entries.none { device.hasObject(sortButton(it)) })
         val firstRowTop = cells().minOf { it.bounds.top }
         val tabsBottom = find(res("drawerTabs")).visibleBounds.bottom
-        assertTrue("Disabling sort should reclaim the toolbar space", firstRowTop - tabsBottom < enabledGap)
+        assertTrue("Disabling sort must not leave a row behind", firstRowTop - tabsBottom <= enabledGap)
     }
 
     // RecyclerView's accessibility tree can omit cells on a headless emulator.

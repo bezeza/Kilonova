@@ -7,6 +7,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.LinearLayout
 import androidx.core.content.ContextCompat
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
@@ -29,6 +30,26 @@ class DrawerSortBars(
         minimumHeight = context.dp(TOOLBAR_HEIGHT_DP)
         addView(listButton, buttonParams())
         visibility = View.GONE
+    }
+
+    // Fork: width of the button's column when it rides at the end of the tab bar.
+    val tabBarButtonWidth: Int get() = context.dp(BUTTON_DP + BUTTON_MARGIN_END_DP)
+
+    // Fork: with the tab bar above the list the button rides at the bar's end instead of in a row of its own: as wide
+    // as the button, pulled up over the bar, so it adds no height. barHeight 0: the row of its own, as it was.
+    fun placeInTabBar(barHeight: Int) {
+        val lp = toolbar.layoutParams as? LinearLayout.LayoutParams ?: return
+        val inBar = barHeight > 0
+        val width = if (inBar) tabBarButtonWidth else LinearLayout.LayoutParams.MATCH_PARENT
+        val height = if (inBar) barHeight else LinearLayout.LayoutParams.WRAP_CONTENT
+        val top = if (inBar) -barHeight else 0
+        val gravity = if (inBar) Gravity.END else Gravity.NO_GRAVITY
+        if (lp.width == width && lp.height == height && lp.topMargin == top && lp.gravity == gravity) return
+        lp.width = width
+        lp.height = height
+        lp.topMargin = top
+        lp.gravity = gravity
+        toolbar.layoutParams = lp
     }
 
     // The hairline stays attached to the app-list header and scrolls with it.
