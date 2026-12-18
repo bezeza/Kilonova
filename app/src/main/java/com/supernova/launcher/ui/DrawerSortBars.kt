@@ -15,10 +15,8 @@ import com.supernova.launcher.ui.settings.EnumLabels
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 
-// The drawer's in-place sort picker: a sort icon at the end of the strip
-// over the app list, which also carries the hairline under the top row. It
-// opens the order menu and writes the same setting the App drawer page
-// shows.
+// The drawer sort picker lives in a fixed toolbar below the tabs. The
+// divider remains with the scrolling app header, independently of the picker.
 class DrawerSortBars(
     private val context: Context,
     private val divider: View,
@@ -26,14 +24,20 @@ class DrawerSortBars(
 ) {
     private val listButton = button()
 
-    // Over the app list: the hairline centred, the button at the end.
+    // Fixed control row directly below the tabs; it never overlays app cells.
+    val toolbar: FrameLayout = FrameLayout(context).apply {
+        minimumHeight = context.dp(TOOLBAR_HEIGHT_DP)
+        addView(listButton, buttonParams())
+        visibility = View.GONE
+    }
+
+    // The hairline stays attached to the app-list header and scrolls with it.
     val listBar: FrameLayout = FrameLayout(context).apply {
         (divider.parent as? android.view.ViewGroup)?.removeView(divider)
         val rule = FrameLayout.LayoutParams(context.dp(DIVIDER_WIDTH_DP), context.dp(DIVIDER_HEIGHT_DP), Gravity.CENTER)
         rule.topMargin = context.dp(DIVIDER_MARGIN_DP)
         rule.bottomMargin = context.dp(DIVIDER_MARGIN_DP)
         addView(divider, rule)
-        addView(listButton, buttonParams())
         visibility = View.GONE
     }
 
@@ -51,13 +55,14 @@ class DrawerSortBars(
         )
         divider.visibility = if (topRow) View.VISIBLE else View.GONE
         listButton.visibility = if (list && buttons) View.VISIBLE else View.GONE
-        // Fork: under a tab bar the bare strip stays as a gap between the tabs and the icons,
-        // as tall as lines a tab's first row up with the All tab's (TabHeader.align).
+        toolbar.visibility = if (list && buttons) View.VISIBLE else View.GONE
+        // Preserve the tab-to-grid alignment spacer when no top row or sort
+        // control occupies that space. The sort control itself is now fixed
+        // above the list, never in the first app row.
         val bare = gapPx > 0 && !(topRow || buttons)
         val gap = bare && list
         listBar.minimumHeight = if (gap) gapPx else 0
-        val strip = topRow || (list && buttons)
-        listBar.visibility = if (gap || strip) View.VISIBLE else View.GONE
+        listBar.visibility = if (gap || topRow) View.VISIBLE else View.GONE
     }
 
     // The drawer's text colour, a step down as the unselected tabs are.
@@ -100,6 +105,7 @@ class DrawerSortBars(
         const val ICON_ALPHA = 0xB3
         const val RIPPLE_ALPHA = 0x33
         const val BUTTON_DP = 48
+        const val TOOLBAR_HEIGHT_DP = 48
         const val RIPPLE_RADIUS_DP = 20
         // The glyph's bars end 3dp inside its 24dp box, so with the 12dp
         // padding they end 16dp from the edge, in line with the search bar.

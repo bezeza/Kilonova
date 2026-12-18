@@ -434,13 +434,30 @@ class DrawerController(
         // Spare tiles made while the drawer is idle, so the neighbour doesn't
         // inflate a screenful on a swipe's first frame. A pool of its own:
         // a tile belongs to the adapter that made it.
-        val columns = columnCount(viewModel.state.value.prefs)
+        val columns = if (currentStyle == DrawerStyle.VERTICAL_GRID) {
+            columnCount(viewModel.state.value.prefs)
+        } else {
+            1
+        }
+        // Prefill inflates tiles using this RecyclerView's LayoutParams before the first swipe.
+        ensurePeekLayout(peek, adapter, columns)
         adapter.sizePool(peek.recycledViewPool, columns)
         adapter.prefillPool(peek, columns)
         binding.drawerListContainer.addView(peek, binding.drawerListContainer.indexOfChild(recycler) + 1)
         peekList = peek
         peekAdapter = adapter
         return peek
+    }
+
+    private fun ensurePeekLayout(peek: RecyclerView, adapter: AppDrawerAdapter, columns: Int) {
+        val manager = peek.layoutManager as? DrawerLayoutManager
+        if (manager == null || manager.spanCount != columns) {
+            peek.layoutManager = DrawerLayoutManager(context, columns).apply {
+                spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+                    override fun getSpanSize(position: Int): Int = adapter.spanSizeAt(position, spanCount)
+                }
+            }
+        }
     }
 
     // The All tab's header as it last showed, drawn as the neighbour's: the
@@ -541,14 +558,7 @@ class DrawerController(
         adapter.tileContentPx = this.adapter.tileContentPx
         adapter.tileCompactPx = this.adapter.tileCompactPx
         lastDisplay?.let { adapter.setDisplay(it.first, it.second, it.third) }
-        val manager = peek.layoutManager as? DrawerLayoutManager
-        if (manager == null || manager.spanCount != columns) {
-            peek.layoutManager = DrawerLayoutManager(context, columns).apply {
-                spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-                    override fun getSpanSize(position: Int): Int = adapter.spanSizeAt(position, spanCount)
-                }
-            }
-        }
+        ensurePeekLayout(peek, adapter, columns)
         val content = tabContent(tab, prefs)
         adapter.emptyState = content.emptyState
         adapter.submit(content.apps, content.folders, prefs.drawerFoldersFirst, listOrder(prefs), replace = true)
@@ -1001,8 +1011,8 @@ class DrawerController(
     // stay put above the pages. Built with the controller, before init: taken
     // out of the sheet on first use instead, as it once was, that could land
     // inside the sheet's view-state restore and crash it.
-    // The sort picker rides in the same header, with the hairline, over the
-    // list.
+    // The sort picker is fixed below the tabs; the hairline remains in the
+    // scrolling app header.
     private val sortBars = DrawerSortBars(context, binding.drawerFrequentDivider, viewModel)
 
     private val listHeader: LinearLayout = LinearLayout(context).apply {
@@ -1035,6 +1045,12 @@ class DrawerController(
 
     init {
         binding.drawerSearchField.background = searchPill
+        // Keep the sort action in a stable row below the tabs, outside the
+        // RecyclerView header so category changes cannot overlap app cells.
+        val sortToolbarIndex = binding.drawerSheet.indexOfChild(binding.drawerPrivateBar)
+        if (sortToolbarIndex >= 0) {
+            binding.drawerSheet.addView(sortBars.toolbar, sortToolbarIndex)
+        }
         binding.drawerRecycler.clipToPadding = false
         // Park once laid out: the first layout measures the sheet (column
         // counts read its width), then it waits expanded-and-GONE for the
