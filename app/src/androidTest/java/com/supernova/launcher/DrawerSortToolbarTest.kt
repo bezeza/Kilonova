@@ -206,20 +206,14 @@ class DrawerSortToolbarTest {
     }
 
     private fun assertToolbarAboveApps(order: DrawerSort): Geometry {
-        val button = find(sortButton(order)).visibleBounds
-        val tabsView = find(res("drawerTabs"))
-        val tabs = tabsView.visibleBounds
-        val kids = tabsView.children.map { it.visibleBounds.toShortString() }
-        var margins = ""
-        instrumentation.runOnMainSync {
-            val home = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
-                .filterIsInstance<LauncherActivity>().firstOrNull()
-            val view = home?.findViewById<View>(R.id.drawerTabs)
-            val lp = view?.layoutParams as? ViewGroup.MarginLayoutParams
-            margins = "w=${view?.width} x=${view?.left} lpw=${lp?.width} r=${lp?.rightMargin} " +
-                "e=${lp?.marginEnd} vis=${view?.visibility}"
+        // The bar narrows on the layout pass after the button moves in.
+        await("The tab bar did not stop short of the sort button") {
+            val bar = device.findObject(res("drawerTabs"))?.visibleBounds
+            val control = device.findObject(sortButton(order))?.visibleBounds
+            bar != null && control != null && bar.right <= control.left + 1
         }
-        assertTrue("TABDIAG tabs $tabs kids $kids lp $margins", false)
+        val button = find(sortButton(order)).visibleBounds
+        val tabs = find(res("drawerTabs")).visibleBounds
         val firstRowTop = cells().minOf { it.bounds.top }
         assertTrue("The sort control must sit at the end of the tab bar: tabs $tabs, button $button", tabs.right <= button.left + 1)
         assertTrue("The sort control must be level with the tabs: tabs $tabs, button $button", button.centerY() in tabs.top..tabs.bottom)
