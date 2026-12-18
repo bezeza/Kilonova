@@ -37,6 +37,9 @@ class DrawerSortBars(
 
     // Fork: with the tab bar above the list the button rides at the bar's end instead of in a row of its own: as wide
     // as the button, pulled up over the bar, so it adds no height. barHeight 0: the row of its own, as it was.
+    // The tab-to-grid spacer, kept under the bar when the button rides in it, as a bare list keeps it.
+    private var barGap = 0
+
     fun placeInTabBar(barHeight: Int) {
         val lp = toolbar.layoutParams as? LinearLayout.LayoutParams ?: return
         val inBar = barHeight > 0
@@ -44,8 +47,10 @@ class DrawerSortBars(
         val height = if (inBar) barHeight else LinearLayout.LayoutParams.WRAP_CONTENT
         val top = if (inBar) -barHeight else 0
         val gravity = if (inBar) Gravity.END else Gravity.NO_GRAVITY
-        val sameSize = lp.width == width && lp.height == height
-        if (sameSize && lp.topMargin == top && lp.gravity == gravity) return
+        val bottom = if (inBar) barGap else 0
+        val sameBox = lp.width == width && lp.height == height && lp.gravity == gravity
+        if (sameBox && lp.topMargin == top && lp.bottomMargin == bottom) return
+        lp.bottomMargin = bottom
         lp.width = width
         lp.height = height
         lp.topMargin = top
@@ -81,6 +86,7 @@ class DrawerSortBars(
         // Preserve the tab-to-grid alignment spacer when no top row or sort
         // control occupies that space. The sort control itself is now fixed
         // above the list, never in the first app row.
+        barGap = if (topRow) 0 else gapPx
         val bare = gapPx > 0 && !(topRow || buttons)
         val gap = bare && list
         listBar.minimumHeight = if (gap) gapPx else 0
