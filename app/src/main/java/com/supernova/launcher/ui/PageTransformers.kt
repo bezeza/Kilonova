@@ -5,6 +5,7 @@ import androidx.viewpager2.widget.ViewPager2
 import com.supernova.launcher.data.SettingEnumSerializer
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 @kotlinx.serialization.Serializable(with = ScrollEffect.Names::class)
@@ -287,24 +288,30 @@ object PageTransformers {
         }
     }
 
-    // Fork: the pages stand on the wall of a drum seen from outside. A page at
-    // position p sits p * CYLINDER_ARC degrees round it: it slides along the
-    // arc (sin), turns to face outward and, farther round, is farther away
-    // (shrunk, as the camera is not moved).
+    // Fork: the desk pulls back into a drum you turn. The pages stand on its wall,
+    // CYLINDER_STEP degrees apart; in a swipe the whole drum shrinks (most half
+    // way between two pages, none at rest) and turns, the page it comes to
+    // rest on facing you. A page at position p sits p steps round the wall.
     private fun cylinder(page: View, position: Float) {
-        val angle = Math.toRadians((CYLINDER_ARC * position).toDouble())
-        val radius = page.width / kotlin.math.sin(Math.toRadians(CYLINDER_ARC.toDouble()))
-        page.cameraDistance = page.width * CYLINDER_CAMERA_PAGES * page.resources.displayMetrics.densityDpi /
+        val width = page.width.toFloat()
+        // 0 at rest, 1 half way between two pages.
+        val pull = kotlin.math.sin(Math.PI * min(abs(position), 1f - abs(position))).toFloat()
+        val drum = 1f - CYLINDER_PULL * pull
+        val angle = Math.toRadians((CYLINDER_STEP * position).toDouble())
+        // Pages edge to edge on a polygon: its radius from the side's length.
+        val radius = width * drum / (2.0 * kotlin.math.sin(Math.toRadians(CYLINDER_STEP / 2.0)))
+        val far = 1.0 - kotlin.math.cos(angle)
+        page.cameraDistance = width * CYLINDER_CAMERA_PAGES * page.resources.displayMetrics.densityDpi /
             CAMERA_UNITS_PER_INCH
-        page.pivotX = page.width / 2f
+        page.pivotX = width / 2f
         page.pivotY = page.height / 2f
-        page.translationX = (radius * kotlin.math.sin(angle) - position * page.width).toFloat()
-        page.rotationY = CYLINDER_ARC * position
-        val scale = (1.0 - CYLINDER_DEPTH * (1.0 - kotlin.math.cos(angle))).toFloat()
+        page.translationX = (radius * kotlin.math.sin(angle) - position * width).toFloat()
+        page.rotationY = CYLINDER_STEP * position
+        val scale = (drum * (1.0 - CYLINDER_DEPTH * far)).toFloat()
         page.scaleX = scale
         page.scaleY = scale
         // The far side of the drum is in shade.
-        page.alpha = (1.0 - CYLINDER_SHADE * (1.0 - kotlin.math.cos(angle))).toFloat()
+        page.alpha = (1.0 - CYLINDER_SHADE * far).toFloat()
     }
 
     // Fork: the page in view is a leaf hinged at the left edge and turns over
@@ -354,10 +361,11 @@ object PageTransformers {
     private const val THROW_HOLD = 0.5f
     private const val THROW_LIFT = 0.7f
     private const val THROW_ROTATION = 20f
-    private const val CYLINDER_ARC = 80f
-    private const val CYLINDER_DEPTH = 0.55f
-    private const val CYLINDER_CAMERA_PAGES = 1f
-    private const val CYLINDER_SHADE = 0.5f
+    private const val CYLINDER_STEP = 55f
+    private const val CYLINDER_PULL = 0.35f
+    private const val CYLINDER_DEPTH = 0.35f
+    private const val CYLINDER_CAMERA_PAGES = 1.2f
+    private const val CYLINDER_SHADE = 0.4f
     private const val TRAIN_GAP = 0.12f
     private const val TRAIN_BOUNCE = 0.012f
     private const val TRAIN_SWAY = 3f
