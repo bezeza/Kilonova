@@ -294,7 +294,7 @@ object PageTransformers {
     private fun cylinder(page: View, position: Float) {
         val angle = Math.toRadians((CYLINDER_ARC * position).toDouble())
         val radius = page.width / kotlin.math.sin(Math.toRadians(CYLINDER_ARC.toDouble()))
-        page.cameraDistance = page.width * TABLET_CAMERA_PAGES * page.resources.displayMetrics.densityDpi /
+        page.cameraDistance = page.width * CYLINDER_CAMERA_PAGES * page.resources.displayMetrics.densityDpi /
             CAMERA_UNITS_PER_INCH
         page.pivotX = page.width / 2f
         page.pivotY = page.height / 2f
@@ -303,6 +303,8 @@ object PageTransformers {
         val scale = (1.0 - CYLINDER_DEPTH * (1.0 - kotlin.math.cos(angle))).toFloat()
         page.scaleX = scale
         page.scaleY = scale
+        // The far side of the drum is in shade.
+        page.alpha = (1.0 - CYLINDER_SHADE * (1.0 - kotlin.math.cos(angle))).toFloat()
     }
 
     // Fork: the page in view is a leaf hinged at the left edge and turns over
@@ -352,8 +354,10 @@ object PageTransformers {
     private const val THROW_HOLD = 0.5f
     private const val THROW_LIFT = 0.7f
     private const val THROW_ROTATION = 20f
-    private const val CYLINDER_ARC = 70f
-    private const val CYLINDER_DEPTH = 0.9f
+    private const val CYLINDER_ARC = 80f
+    private const val CYLINDER_DEPTH = 0.55f
+    private const val CYLINDER_CAMERA_PAGES = 1f
+    private const val CYLINDER_SHADE = 0.5f
     private const val TRAIN_GAP = 0.12f
     private const val TRAIN_BOUNCE = 0.012f
     private const val TRAIN_SWAY = 3f
