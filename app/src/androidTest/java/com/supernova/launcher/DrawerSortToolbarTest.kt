@@ -169,15 +169,12 @@ class DrawerSortToolbarTest {
     }
 
     private fun saveScreenshot(name: String) {
-        val filename = "drawer-$name.png"
-        val file = java.io.File(context.filesDir, filename)
-        check(device.takeScreenshot(file)) { "Could not capture $filename" }
-        // The connected test task uninstalls the APK before the runner can pull app files.
-        val result = device.executeShellCommand(
-            "run-as $appId cat files/$filename > /data/local/tmp/$filename && " +
-                "test -s /data/local/tmp/$filename && echo copied"
-        )
-        check(result.trim() == "copied") { "Could not preserve $filename: $result" }
+        // Save through the emulator shell, outside the app that Gradle uninstalls.
+        val output = "/data/local/tmp/drawer-$name.png"
+        device.executeShellCommand("screencap -p $output")
+        val bytes = device.executeShellCommand("wc -c $output")
+            .trim().substringBefore(' ').toLongOrNull()
+        check(bytes != null && bytes > 0) { "Could not capture $output" }
     }
 
     private fun openDrawer() {
