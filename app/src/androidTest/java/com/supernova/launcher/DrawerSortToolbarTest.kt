@@ -209,8 +209,8 @@ class DrawerSortToolbarTest {
         val button = find(sortButton(order)).visibleBounds
         val tabs = find(res("drawerTabs")).visibleBounds
         val firstRowTop = cells().minOf { it.bounds.top }
-        assertTrue("The sort control must sit at the end of the tab bar", tabs.right <= button.left + 1)
-        assertTrue("The sort control must be level with the tabs", button.centerY() in tabs.top..tabs.bottom)
+        assertTrue("The sort control must sit at the end of the tab bar: tabs $tabs, button $button", tabs.right <= button.left + 1)
+        assertTrue("The sort control must be level with the tabs: tabs $tabs, button $button", button.centerY() in tabs.top..tabs.bottom)
         assertTrue("The sort control must not overlap the first app row", button.bottom <= firstRowTop)
         return Geometry(button, firstRowTop - tabs.bottom)
     }
