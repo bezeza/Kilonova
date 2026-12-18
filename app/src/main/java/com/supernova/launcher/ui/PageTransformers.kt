@@ -24,7 +24,10 @@ enum class ScrollEffect {
     GLASS,
     WIPE,
     ZOOM_FADE,
-    THROW;
+    THROW,
+    CYLINDER,
+    BOOK,
+    TRAIN; // Fork
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<ScrollEffect>("ScrollEffect", entries, NONE)
@@ -54,6 +57,9 @@ object PageTransformers {
             ScrollEffect.WIPE -> ::wipe
             ScrollEffect.ZOOM_FADE -> ::zoomFade
             ScrollEffect.THROW -> ::throwAway
+            ScrollEffect.CYLINDER -> ::cylinder // Fork
+            ScrollEffect.BOOK -> ::book // Fork
+            ScrollEffect.TRAIN -> ::train // Fork
         }
         return ViewPager2.PageTransformer { page, position ->
             // A page a whole page or more away is out of view in a plain
@@ -281,6 +287,56 @@ object PageTransformers {
         }
     }
 
+    // Fork: the pages stand on the wall of a drum seen from outside. A page at
+    // position p sits p * CYLINDER_ARC degrees round it: it slides along the
+    // arc (sin), turns to face outward and, farther round, is farther away
+    // (shrunk, as the camera is not moved).
+    private fun cylinder(page: View, position: Float) {
+        val angle = Math.toRadians((CYLINDER_ARC * position).toDouble())
+        val radius = page.width / kotlin.math.sin(Math.toRadians(CYLINDER_ARC.toDouble()))
+        page.cameraDistance = page.width * TABLET_CAMERA_PAGES * page.resources.displayMetrics.densityDpi /
+            CAMERA_UNITS_PER_INCH
+        page.pivotX = page.width / 2f
+        page.pivotY = page.height / 2f
+        page.translationX = (radius * kotlin.math.sin(angle) - position * page.width).toFloat()
+        page.rotationY = CYLINDER_ARC * position
+        val scale = (1.0 - CYLINDER_DEPTH * (1.0 - kotlin.math.cos(angle))).toFloat()
+        page.scaleX = scale
+        page.scaleY = scale
+    }
+
+    // Fork: the page in view is a leaf hinged at the left edge and turns over
+    // it like a book's; the next one lies under it, held still, and comes up
+    // as the leaf leaves.
+    private fun book(page: View, position: Float) {
+        page.cameraDistance = FLIP_CAMERA_DISTANCE * page.resources.displayMetrics.density
+        page.pivotY = page.height / 2f
+        page.translationX = -position * page.width
+        if (position <= 0f) {
+            page.pivotX = 0f
+            page.rotationY = 90f * position
+            page.translationZ = 1f
+            page.alpha = 1f
+        } else {
+            page.translationZ = 0f
+            page.alpha = (1f - position).coerceIn(0f, 1f)
+        }
+    }
+
+    // Fork: the pages are carriages: a gap opens between them, each is a little
+    // smaller the farther it is from the middle, and it sways on its coupling.
+    private fun train(page: View, position: Float) {
+        page.pivotX = page.width / 2f
+        page.pivotY = page.height / 2f
+        val f = abs(position).coerceAtMost(1f)
+        page.translationX = position * page.width * TRAIN_GAP
+        page.translationY = -kotlin.math.sin(f * Math.PI).toFloat() * page.height * TRAIN_BOUNCE
+        page.rotation = TRAIN_SWAY * position
+        val scale = 1f - TRAIN_SHRINK * f
+        page.scaleX = scale
+        page.scaleY = scale
+    }
+
     private const val DEFAULT_CAMERA_DISTANCE_DP = 1280f
     private const val MIN_SCALE = 0.72f
     private const val MIN_ALPHA = 0.35f
@@ -296,4 +352,10 @@ object PageTransformers {
     private const val THROW_HOLD = 0.5f
     private const val THROW_LIFT = 0.7f
     private const val THROW_ROTATION = 20f
+    private const val CYLINDER_ARC = 70f
+    private const val CYLINDER_DEPTH = 0.9f
+    private const val TRAIN_GAP = 0.12f
+    private const val TRAIN_BOUNCE = 0.012f
+    private const val TRAIN_SWAY = 3f
+    private const val TRAIN_SHRINK = 0.1f
 }
