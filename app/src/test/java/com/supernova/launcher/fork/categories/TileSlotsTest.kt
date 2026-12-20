@@ -54,6 +54,19 @@ class TileSlotsTest {
     }
 
     @Test
+    fun aFullStripEndsInACornerOfFourSmallIcons() {
+        listOf(4, 5, 6).forEach { count ->
+            val slots = TileSlots.strip(count, count + 3)
+            assertEquals(count - 1, TileSlots.largeCount(slots))
+            assertEquals(4, TileSlots.miniCount(slots))
+            assertEquals(count.toFloat(), TileSlots.contentWidth(slots), eps)
+            assertTrue(slots.all { it.x + it.size <= count + eps && it.y + it.size <= 1f + eps })
+        }
+        assertEquals(5, TileSlots.largeCount(TileSlots.strip(5, 5)))
+        assertEquals(0, TileSlots.miniCount(TileSlots.strip(5, 5)))
+    }
+
+    @Test
     fun aHalfTileIsOneRowOfTwoLargeIcons() {
         val slots = TileSlots.half()
         assertEquals(2, TileSlots.largeCount(slots))

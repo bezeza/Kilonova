@@ -1,0 +1,8 @@
+Kilonova v0.3.5-fork.1.7
+• A category opens the same everywhere: full screen, blurred backdrop, ←, + and ⋮
+• Hold a tile for its menu; hold an icon in it for the app's menu
+• Big tiles fill with big icons; full strips end in a 2×2 corner
+• Bigger tile names; an app dropped on a tile joins it; tiles keep their place
+• Settings: «System and animations» section
+• Menu switch for chats and quick actions
+• «What's new» lists every version

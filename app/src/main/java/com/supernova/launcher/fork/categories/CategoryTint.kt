@@ -18,8 +18,8 @@ internal object CategoryTint {
     fun cardColor(textColor: Int, backdrop: Float): Int =
         (textColor and RGB_MASK) or (cardAlpha(backdrop) shl ALPHA_SHIFT)
 
-    // The shadow under text that lies on the wallpaper: dark under light text, light under dark text, half clear, so
-    // a light name still reads over a light wallpaper (and a dark one over a dark wallpaper).
+    // The shadow under text that lies on the wallpaper: dark under light text, light under dark text, nearly solid,
+    // so a white name still reads over a white wallpaper (and a dark one over a dark wallpaper).
     fun shadowColor(textColor: Int): Int {
         val r = textColor shr RED_SHIFT and BYTE
         val g = textColor shr GREEN_SHIFT and BYTE
@@ -35,7 +35,7 @@ internal object CategoryTint {
     private const val RED_SHIFT = 16
     private const val GREEN_SHIFT = 8
     private const val BYTE = 0xFF
-    private const val SHADOW_ALPHA = 0xB0
+    private const val SHADOW_ALPHA = 0xE6
     private const val RGB_MASK = 0xFFFFFF
     private const val ALPHA_SHIFT = 24
 }

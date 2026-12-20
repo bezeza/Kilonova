@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
+import com.supernova.launcher.fork.about.ReleaseHistory
 import com.supernova.launcher.ui.LauncherViewModel
 import kotlinx.coroutines.launch
 
@@ -34,7 +35,7 @@ internal object Welcome {
         flags.newsSeen = WelcomePlan.NEWS
         MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.fork_whats_new)
-            .setMessage(R.string.fork_changes)
+            .setMessage(ReleaseHistory.latest(activity) ?: activity.getString(R.string.fork_changes))
             .setPositiveButton(R.string.fork_news_show_tour) { _, _ -> openTour(activity) }
             .setNegativeButton(R.string.fork_news_close, null)
             .show()

@@ -755,7 +755,7 @@ action_desktop_previews|Огляд сторінок головного екра�
 action_open_feed|Сторінка стрічки
 action_voice_search|Голосовий пошук
 action_private_space|Приватний простір
-settings_launcher_label|Налаштування Kilonova
+settings_launcher_label|Kilonova: налаштування
 lock_method|Спосіб блокування екрана
 lock_method_accessibility|Служба спеціальних можливостей
 lock_method_device_admin|Адміністратор пристрою
@@ -873,7 +873,7 @@ onboarding_look_summary|Один дотик змінює стиль усього
 onboarding_look_classic|Класика
 onboarding_look_glass|Скло
 onboarding_look_quiet|Спокій
-onboarding_look_bold|Сміливість
+onboarding_look_bold|Сміливий
 onboarding_shuffle|Створити вигляд, якого ні в кого немає
 onboarding_color_title|Виберіть свій колір
 onboarding_color_summary|Він підфарбовує пошук, меню та тоновані іконки.

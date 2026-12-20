@@ -23,7 +23,7 @@ import com.supernova.launcher.ui.dp
 // and how many, the newest on top with the edges of the next two under it. A sideways swipe takes the top one away
 // (NotificationQueue) and the next comes up, so all of them can be gone through; a tap on it opens it. A tap on the
 // edges or on the count opens the stack into a list of all of them (scrolling), each row swiped away on its own. The
-// "×" in the header asks to "Clear all": a second tap does it, and the button goes back to "×" after a moment.
+// "Clear" in the header asks to "Clear all": a second tap does it, and the button goes back to "Clear" after a moment.
 @SuppressLint("ViewConstructor")
 @Suppress("TooManyFunctions") // Small views of one card.
 internal class NotificationCard(
@@ -73,31 +73,45 @@ internal class NotificationCard(
                 setTextColor(textColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, HEADER_SP)
                 typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                // The word is a target as well as the small count: a tap on either opens or closes the list.
+                minHeight = context.dp(TARGET_DP)
+                gravity = Gravity.CENTER_VERTICAL
+                setOnClickListener { setExpanded(!expanded) }
             },
-            LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
+            LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
         )
         chip(count)
         count.contentDescription = context.getString(R.string.fork_popup_notifications_show_all)
         count.setOnClickListener { setExpanded(!expanded) }
-        addView(count, LayoutParams(LayoutParams.WRAP_CONTENT, context.dp(CHIP_DP)))
-        chip(clearButton)
-        clearButton.contentDescription = context.getString(R.string.fork_popup_notifications_clear_cd)
-        clearButton.setOnClickListener { clearTapped() }
         addView(
-            clearButton,
-            LayoutParams(LayoutParams.WRAP_CONTENT, context.dp(CHIP_DP)).apply { marginStart = context.dp(GAP_DP) }
+            count,
+            LayoutParams(LayoutParams.WRAP_CONTENT, context.dp(CHIP_DP)).apply { marginStart = context.dp(GAP_DP * 2) }
         )
+        addView(View(context), LayoutParams(0, 0, 1f))
+        // "Clear" stays apart at the far edge as plain text, so it is not taken for part of the count.
+        clearButton.apply {
+            setTextColor(textColor)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, HEADER_SP)
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            gravity = Gravity.CENTER
+            minHeight = context.dp(TARGET_DP)
+            setPadding(context.dp(GAP_DP * 2), 0, 0, 0)
+            contentDescription = context.getString(R.string.fork_popup_notifications_clear_cd)
+            setOnClickListener { clearTapped() }
+        }
+        addView(clearButton, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
     }
 
     private fun chip(view: TextView) = view.apply {
         setTextColor(textColor)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, COUNT_SP)
+        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         gravity = Gravity.CENTER
         minWidth = context.dp(CHIP_DP)
         setPadding(context.dp(COUNT_PAD_DP), 0, context.dp(COUNT_PAD_DP), 0)
         background = GradientDrawable().apply {
             cornerRadius = context.dp(CHIP_DP).toFloat()
-            setColor((CHIP_ALPHA shl ALPHA_SHIFT) or (textColor and RGB))
+            setColor((COUNT_ALPHA shl ALPHA_SHIFT) or (textColor and RGB))
         }
     }
 
@@ -114,7 +128,9 @@ internal class NotificationCard(
 
     private fun setArmed(on: Boolean) {
         armed = on
-        clearButton.text = if (on) context.getString(R.string.fork_popup_notifications_clear_all) else CROSS
+        clearButton.setText(
+            if (on) R.string.fork_popup_notifications_clear_all else R.string.fork_popup_notifications_clear
+        )
     }
 
     private fun setExpanded(on: Boolean) {
@@ -137,7 +153,7 @@ internal class NotificationCard(
         count.text = context.getString(R.string.fork_popup_notifications_count, queue.size)
         count.visibility = if (queue.size > 1) VISIBLE else GONE
         clearButton.visibility = if (queue.all.any { it.clearKey != null }) VISIBLE else GONE
-        if (!armed) clearButton.text = CROSS
+        if (!armed) clearButton.setText(R.string.fork_popup_notifications_clear)
         val content = if (expanded) list() else stack()
         holder.addView(content, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         post { onResized() }
@@ -255,10 +271,11 @@ internal class NotificationCard(
         const val PAD_DP = 16
         const val GAP_DP = 6
         const val ICON_DP = 32
-        const val CHIP_DP = 22
-        const val COUNT_PAD_DP = 7
+        const val CHIP_DP = 34
+        const val TARGET_DP = 44
+        const val COUNT_PAD_DP = 10
         const val HEADER_SP = 14f
-        const val COUNT_SP = 12f
+        const val COUNT_SP = 15f
         const val TITLE_SP = 15f
         const val TEXT_SP = 14f
         const val FADE_MS = 150L
@@ -270,9 +287,9 @@ internal class NotificationCard(
         const val EDGE_FADE = 0x0A
         const val LIST_MAX_DP = 260
         const val CHIP_ALPHA = 0x26
+        const val COUNT_ALPHA = 0x4D
         const val SUB_ALPHA = 0xB3
         const val ALPHA_SHIFT = 24
         const val RGB = 0xFFFFFF
-        const val CROSS = "×"
     }
 }

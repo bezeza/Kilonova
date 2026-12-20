@@ -452,11 +452,24 @@ object WorkspaceGeometry {
         val rects = statics.associate { it.id to itemRect(it, cols, rows) }
         val blockers = statics.filter { overlaps(rects.getValue(it.id), target) }
         if (blockers.isEmpty()) return emptyList()
+        // Fork: what nothing here may move (a category's tile; a widget, for a tile on the move).
+        val fixed = fixedIn(model, statics, excludeIds)
+        if (blockers.any { it.id in fixed }) return null
 
         for (dir in pushDirections(target, blockers, rects)) {
-            attemptPush(statics, blockers, rects, target, dir, cols, rows)?.let { return it }
+            attemptPush(statics, blockers, rects, target, dir, cols, rows)
+                ?.takeIf { moves -> moves.none { it.itemId in fixed } } // Fork
+                ?.let { return it }
         }
         return relocateBlockers(statics, blockers, rects, target, cols, rows)
+    }
+
+    // Fork: a category's tile keeps its place: an icon, a widget or another tile goes around it rather than push it.
+    // A tile on the move pushes icons only: a widget stays where it was put too.
+    private fun fixedIn(model: LauncherModel, statics: List<LauncherItem>, excludeIds: Set<String>): Set<String> {
+        fun tile(item: LauncherItem) = item.itemType == ItemType.FOLDER && item.categoryId != null
+        val tileMoving = model.items.any { it.id in excludeIds && tile(it) }
+        return statics.filter { tile(it) || tileMoving && it.itemType == ItemType.WIDGET }.mapTo(HashSet()) { it.id }
     }
 
     // The four cardinal directions, best-aligned with the blockers first: a

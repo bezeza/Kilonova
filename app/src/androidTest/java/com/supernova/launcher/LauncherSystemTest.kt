@@ -24,6 +24,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.regex.Pattern
 
 @RunWith(AndroidJUnit4::class)
 class LauncherSystemTest {
@@ -93,13 +94,16 @@ class LauncherSystemTest {
         val manager = AppWidgetManager.getInstance(context)
         val provider = ComponentName(instrumentation.context.packageName, ConfigurableWidget::class.java.name)
         val info = manager.installedProviders.single { it.provider == provider }
-        val finish = By.text("Finish widget configuration")
+        // Fork: Android 9's button shows its text in capitals, so the match ignores case.
+        val finish = By.text(Pattern.compile("Finish widget configuration", Pattern.CASE_INSENSITIVE))
         shell("appwidget grantbind --package ${context.packageName} --user 0")
         try {
             assertShown(launchHome(context, device, WAIT_MS)) // Fork
             val original = resumedLauncher()
             instrumentation.runOnMainSync { original.widgets.bind(info, WidgetController.Target.SearchBar) }
-            val done = checkNotNull(device.wait(Until.findObject(finish), WAIT_MS)) { "widget setup did not open" }
+            val done = checkNotNull(device.wait(Until.findObject(finish), WAIT_MS)) {
+                "widget setup did not open: ${describeScreen(device)}" // Fork: what was there instead
+            }
             instrumentation.runOnMainSync { original.recreate() }
             done.click()
             assertShown(device.wait(Until.hasObject(workspace), WAIT_MS))

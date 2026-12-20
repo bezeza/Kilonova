@@ -612,7 +612,7 @@ internal class CategoriesAdapter(
         const val TYPE_NEW = 5
         const val NEW_SP = 13f
         const val NEW_SIDE_DP = 20f
-        const val SHADOW_DP = 3f
+        const val SHADOW_DP = 5f
         const val SHADOW_DY_DP = 1f
         const val NEW_HEIGHT_DP = 40f
         const val PAYLOAD_EDIT = "edit"
