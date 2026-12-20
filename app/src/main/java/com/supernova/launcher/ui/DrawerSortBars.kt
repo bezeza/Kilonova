@@ -37,20 +37,25 @@ class DrawerSortBars(
 
     // Fork: with the tab bar above the list the button rides at the bar's end instead of in a row of its own: as wide
     // as the button, pulled up over the bar, so it adds no height. barHeight 0: the row of its own, as it was.
-    // The tab-to-grid spacer, kept under the bar when the button rides in it, as a bare list keeps it.
-    private var barGap = 0
+    // The tab-to-grid spacer stays in the list's header, as a bare list keeps it, so it slides with the tab: a
+    // spacer outside the list stood still while a swipe drew the neighbour, and the icons jumped when it landed.
+    var inTabBar = false
+    private var lastShow: (() -> Unit)? = null
 
     fun placeInTabBar(barHeight: Int) {
         val lp = toolbar.layoutParams as? LinearLayout.LayoutParams ?: return
         val inBar = barHeight > 0
+        if (inBar != inTabBar) {
+            inTabBar = inBar
+            lastShow?.invoke()
+        }
         val width = if (inBar) tabBarButtonWidth else LinearLayout.LayoutParams.MATCH_PARENT
         val height = if (inBar) barHeight else LinearLayout.LayoutParams.WRAP_CONTENT
         val top = if (inBar) -barHeight else 0
         val gravity = if (inBar) Gravity.END else Gravity.NO_GRAVITY
-        val bottom = if (inBar) barGap else 0
         val sameBox = lp.width == width && lp.height == height && lp.gravity == gravity
-        if (sameBox && lp.topMargin == top && lp.bottomMargin == bottom) return
-        lp.bottomMargin = bottom
+        if (sameBox && lp.topMargin == top && lp.bottomMargin == 0) return
+        lp.bottomMargin = 0
         lp.width = width
         lp.height = height
         lp.topMargin = top
@@ -83,11 +88,11 @@ class DrawerSortBars(
         divider.visibility = if (topRow) View.VISIBLE else View.GONE
         listButton.visibility = if (list && buttons) View.VISIBLE else View.GONE
         toolbar.visibility = if (list && buttons) View.VISIBLE else View.GONE
+        lastShow = { show(prefs, topRow, list, gapPx) }
         // Preserve the tab-to-grid alignment spacer when no top row or sort
         // control occupies that space. The sort control itself is now fixed
-        // above the list, never in the first app row.
-        barGap = if (topRow) 0 else gapPx
-        val bare = gapPx > 0 && !(topRow || buttons)
+        // above the list, never in the first app row; in the tab bar it takes no row.
+        val bare = gapPx > 0 && !(topRow || (buttons && !inTabBar))
         val gap = bare && list
         listBar.minimumHeight = if (gap) gapPx else 0
         listBar.visibility = if (gap || topRow) View.VISIBLE else View.GONE
