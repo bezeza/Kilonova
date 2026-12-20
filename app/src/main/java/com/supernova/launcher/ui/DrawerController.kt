@@ -512,6 +512,7 @@ class DrawerController(
         val gap = tabAlign(prefs).gapPx
         val strip = prefs.drawerSortButtons || gap > 0
         if (!strip || !binding.drawerSearch.text.isNullOrBlank()) return null
+        peekSortBars.inTabBar = sortBars.inTabBar // Fork
         peekSortBars.show(prefs, topRow = false, list = true, gapPx = gap)
         peekSortBars.applyColors(Styles.resolve(context, prefs).of(SurfaceId.DRAWER).text)
         return peekSortBars.listBar
