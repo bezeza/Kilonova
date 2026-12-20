@@ -32,8 +32,8 @@ android {
         minSdk = 28
         targetSdk = 36
         // Fork: upstream's code times 100 plus the fork's own number; the name says both.
-        versionCode = 3526
-        versionName = "v0.3.5-fork.1.6"
+        versionCode = 3527
+        versionName = "v0.3.5-fork.1.7"
         // For app/src/androidTest (SmokeTest): read its warning before
         // running it on a phone in use.
         testInstrumentationRunner = "com.supernova.launcher.LauncherTestRunner"
@@ -146,6 +146,21 @@ android {
 
 }
 
+val localizedChangelogs = layout.buildDirectory.dir("generated/localizedChangelogs")
+val copyLocalizedChangelogs = tasks.register<Sync>("copyLocalizedChangelogs") {
+    from(rootProject.file("fastlane/metadata/android/uk/changelogs")) { into("uk") }
+    from(rootProject.file("fastlane/metadata/android/ru-RU/changelogs")) { into("ru") }
+    from(rootProject.file("release-notes")) { into("full") }
+    into(localizedChangelogs)
+}
+// The assets are read by merge*Assets, by lint's model and by others: those that make the folder wait for the copy
+// (dependsOn), and all the rest only run after it, so Gradle finds no task reading it unordered.
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }
+    .configureEach { dependsOn(copyLocalizedChangelogs) }
+tasks.configureEach {
+    if (name != "copyLocalizedChangelogs") mustRunAfter(copyLocalizedChangelogs)
+}
+
 // Settings > About > What's new shows the release notes the store listing
 // carries, so they ship in the app as assets (<versionCode>.txt each).
 androidComponents {
@@ -153,8 +168,12 @@ androidComponents {
         variant.sources.assets?.addStaticSourceDirectory(
             rootProject.file("fastlane/metadata/android/en-US/changelogs").path
         )
+        // Fork: the same notes in Ukrainian and Russian, as uk/<versionCode>.txt and ru/<versionCode>.txt, for the
+        // fork's "What's new" page (fork/about/ReleaseHistory).
+        variant.sources.assets?.addStaticSourceDirectory(localizedChangelogs.get().asFile.path)
     }
 }
+
 
 // Gradle uninstalls the app after connected tests, which wipes a launcher's
 // home screen. They run only on CI's throwaway emulator, which passes

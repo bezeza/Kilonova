@@ -82,14 +82,15 @@
     <string name="fork_menu_one_five">1 велика + 5 малих</string>
     <string name="fork_menu_strip_4">Іконок у смузі: 4</string>
     <string name="fork_menu_strip_5">Іконок у смузі: 5</string>
+    <string name="fork_menu_strip_6">Іконок у смузі: 6</string>
     <string name="fork_about">Про форк</string>
     <string name="fork_about_summary">Форк: bezeza · оригінал: tanujnotes</string>
     <string name="fork_about_author">Автор форку: bezeza</string>
     <string name="fork_about_github">bezeza на GitHub</string>
     <string name="fork_about_telegram">Telegram @Bezeza</string>
     <string name="fork_about_original">Оригінал: tanujnotes/Supernova</string>
-    <string name="fork_whats_new">Що нового у форку</string>
-    <string name="fork_whats_new_summary">Зміни проти оригіналу</string>
+    <string name="fork_whats_new">Що нового</string>
+    <string name="fork_whats_new_summary">Кожна версія, від новішої</string>
     <string name="fork_changes">• Плитки категорій на робочому столі: будь-який розмір від 1×1 до всього столу, тягніть за кут\n• Плитка «1 велика + 5 малих»\n• Перетягніть плитку на таку саму за розміром, щоб поміняти їх місцями\n• Нова категорія прямо зі столу, є готові\n• Довгий тап по застосунку → Додати в категорію…\n• Часті: плитка застосунків, які ви відкриваєте найчастіше\n• На основі Supernova v0.3.5</string>
     <string name="fork_hint_tile_menu">Утримуйте плитку: розміри й меню</string>
     <string name="fork_hint_ok">Зрозуміло</string>
@@ -145,10 +146,12 @@
     <string name="fork_recent_empty">Тут з\'являтимуться щойно встановлені застосунки</string>
     <string name="fork_recent_exclude">Прибрати з цього рядка</string>
     <string name="fork_recent_reset_message">Застосунки, які ви прибрали з цього ряду, знову зможуть тут з\'являтися.</string>
-    <string name="fork_menu_to_home">Додати на головний екран</string>
+    <string name="fork_menu_to_home">Плиткою на головний екран</string>
     <string name="fork_home_tile_added">Плитка категорії на робочому столі</string>
     <string name="fork_home_tile_empty">Порожньо</string>
     <string name="fork_home_tile_not_in_dock">Плитка категорії лишається на сторінках робочого столу</string>
+    <string name="fork_home_tile_drop_add">Додати в «%1$s»</string>
+    <string name="fork_home_tile_drop_added">%1$s додано в «%2$s»</string>
     <string name="fork_edit_chip_category">Категорія</string>
     <string name="fork_pick_category">Яку категорію додати?</string>
     <string name="fork_where_title">Куди покласти %1$s?</string>
@@ -167,8 +170,6 @@
     <string name="fork_drawer_height_half">Пів екрана</string>
     <string name="fork_category_menu">Більше параметрів</string>
     <string name="fork_category_settings">Налаштування категорії</string>
-    <string name="fork_columns_all">Колонки (в усіх категоріях)</string>
-    <string name="fork_columns_all_now">Колонки (в усіх категоріях): %1$s</string>
     <string name="fork_drawer_private_space">Показувати приватний простір</string>
     <string name="fork_folder_spacing">Відступи в папці</string>
     <string name="fork_folder_spacing_tight">Щільно</string>
@@ -179,6 +180,7 @@
     <string name="fork_popup_notification_card_summary">По одному: змахніть сповіщення, і з’явиться наступне</string>
     <string name="fork_popup_notifications_header">Сповіщення</string>
     <string name="fork_popup_notifications_count">%1$d</string>
+    <string name="fork_popup_notifications_clear">Очистити</string>
     <string name="fork_popup_notifications_clear_all">Очистити всі</string>
     <string name="fork_popup_notifications_clear_cd">Очистити сповіщення</string>
     <string name="fork_popup_notifications_show_all">Показати всі сповіщення</string>
@@ -206,6 +208,18 @@
     <string name="fork_tint_purple">Фіолетовий</string>
     <string name="fork_tint_pink">Рожевий</string>
     <string name="fork_tint_gray">Сірий</string>
+    <string name="fork_empty_short">Порожньо</string>
     <string name="fork_feed_dock_stays">Док у стрічці</string>
     <string name="fork_feed_dock_stays_summary">Лише для ефекту «Куб». Увімкнено: док стоїть на місці, і у відкритій стрічці теж. Вимкнено: він гасне, коли стрічка відкривається, і вона займає весь екран</string>
+    <string name="fork_category_blur">Розмиття за категорією</string>
+    <string name="fork_category_blur_summary">Де телефон уміє, все за відкритою категорією не лише темніє, а й розмивається.</string>
+    <string name="fork_tile_names">Назви плиток</string>
+    <string name="fork_tile_names_normal">Звичайні</string>
+    <string name="fork_tile_names_large">Великі</string>
+    <string name="fork_tile_names_hidden">Сховані</string>
+    <string name="fork_settings_section_system">Система й анімації</string>
+    <string name="fork_section_system_subtitle">Рядок стану, панель навігації, орієнтація й анімації</string>
+    <string name="fork_needs_animations_on">Вимкнено перемикачем «Вимкнути анімації» в розділі «Система й анімації»</string>
+    <string name="fork_popup_shortcuts">Чати й швидкі дії в меню</string>
+    <string name="fork_popup_shortcuts_summary">Те, що застосунок пропонує в меню: чати, «Нова розмова»</string>
 </resources>

@@ -87,7 +87,7 @@ class CategoryOptionsStoreTest {
 
     @Test
     fun aLargeCountThatIsNotThreeOneOrZeroReadsAsThree() {
-        val back = CategoryOptionsStore.decode("""{"Ігри":{"large":7,"hidden":true}}""")
+        val back = CategoryOptionsStore.decode("""{"Ігри":{"large":8,"hidden":true}}""")
         assertEquals(3, back.getValue("Ігри").large)
     }
 
@@ -112,5 +112,17 @@ class CategoryOptionsStoreTest {
         assertEquals(0x1234, TileTint.cardColor(TileTint.NONE, 0x1234))
         assertEquals(0x42A5F5, TileTint.cardColor("blue", 0) and 0xFFFFFF)
         assertTrue(TileTint.cardColor("blue", 0) ushr 24 > 0)
+    }
+
+    @Test
+    fun anEmptyCategoryShowsAsOneCellAndKeepsItsOwnSize() {
+        val normal = CategoryOptions(size = CategorySize.LARGE, col = 0, row = 2)
+        val shown = normal.shownFor(empty = true)
+        assertEquals(CategorySize.SMALL, shown.size)
+        assertEquals(0, shown.col)
+        assertEquals(2, shown.row)
+        assertEquals(CategorySize.LARGE, normal.shownFor(empty = false).size)
+        assertEquals(CategorySize.STRIP, normal.shownFor(empty = true, note = true).size)
+        assertEquals(CategorySize.LARGE, normal.shownFor(empty = false, note = true).size)
     }
 }

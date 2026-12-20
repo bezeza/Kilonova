@@ -66,7 +66,7 @@ internal class DrawerCategories(
                 edits::placeCategoryLarge, edits::changeCategoryOptions, edits::addAppsToCategory,
                 edits::changeCategoryOrder, edits::changeCategoryTiles, edits.resetFrequentExcluded,
                 edits::newCategory, ::holdRecentApp, edits.resetRecentExcluded, edits::addCategoryToHome,
-                ::placeRecentApp, columns = edits.categoryColumns()
+                ::placeRecentApp
             )
         ),
         categoryAdapter
@@ -129,14 +129,17 @@ internal class DrawerCategories(
             recent = recent,
             look = TileLook(
                 textColor = Styles.resolve(context, prefs).of(surface).text,
+                // The home screen's page has no background of its own: the wallpaper is all behind the tiles.
                 backdrop = StyleConfig.decode(prefs.styleConfig)
-                    .styleFor(surface).alpha ?: prefs.drawerBgOpacity,
+                    .styleFor(surface).alpha ?: if (surface == SurfaceId.HOME) 0f else prefs.drawerBgOpacity,
                 showIcons = prefs.categoriesShowIcons,
                 plate = !prefs.tilesNoPlate, // Fork
                 launchFromIcons = prefs.categoriesLaunchLarge,
                 menuSurface = Styles.resolve(context, prefs).of(SurfaceId.POPUP).surface,
                 menuText = Styles.resolve(context, prefs).of(SurfaceId.POPUP).text,
-                accent = ThemeEngine.accentColor(context, prefs.accentColor)
+                accent = ThemeEngine.accentColor(context, prefs.accentColor),
+                onWallpaper = surface == SurfaceId.HOME,
+                actionIcons = prefs.popupActionIcons
             )
         )
     }
@@ -247,7 +250,7 @@ internal class DrawerCategories(
                     edits::placeCategoryLarge, edits::changeCategoryOptions, edits::addAppsToCategory,
                     edits::changeCategoryOrder, edits::changeCategoryTiles, edits.resetFrequentExcluded,
                     edits::newCategory, ::holdRecentApp, edits.resetRecentExcluded, edits::addCategoryToHome,
-                    ::placeRecentApp, columns = edits.categoryColumns() // Fork
+                    ::placeRecentApp // Fork
                 )
             ),
             cells

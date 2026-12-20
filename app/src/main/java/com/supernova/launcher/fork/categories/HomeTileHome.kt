@@ -75,6 +75,59 @@ internal object HomeTileHome {
         }
     }
 
+    // Under the sizes, the same things to do with the category as its tile's menu in Categories has: its name and
+    // apps, its settings, or for Frequent the apps taken off it back. "Add to home screen" and "Arrange tiles" are
+    // about the Categories page, so they stay there; "Remove" follows (LauncherActivity). "Name and apps" opens the
+    // category's page in Settings (GroupPage).
+    fun addActions(
+        menu: SupernovaPopupMenu,
+        tile: View,
+        viewModel: LauncherViewModel,
+        item: LauncherItem
+    ) {
+        val context = tile.context
+        if (FrequentTile.isFrequent(item.categoryId)) {
+            menu.addRow(context.getString(R.string.fork_frequent_reset), R.drawable.ic_menu_show) {
+                MaterialAlertDialogBuilder(context)
+                    .setTitle(R.string.fork_frequent_reset)
+                    .setMessage(R.string.fork_frequent_reset_message)
+                    .setPositiveButton(R.string.fork_frequent_reset_ok) { _, _ ->
+                        DrawerCategoryEdits(context, viewModel).resetFrequentExcluded()
+                    }
+                    .setNegativeButton(R.string.cancel, null)
+                    .show()
+            }
+            return
+        }
+        val group = viewModel.drawerGroups().firstOrNull { it.id == item.categoryId } ?: return
+        menu.addRow(context.getString(R.string.fork_folder_menu), R.drawable.ic_menu_move_to_folder) {
+            GroupPage.open(context, group.id)
+        }
+        menu.addRow(context.getString(R.string.fork_menu_options), R.drawable.ic_menu_edit) {
+            options(tile, viewModel, group)
+        }
+    }
+
+    // The category's own settings, as Categories shows them.
+    private fun options(
+        tile: View,
+        viewModel: LauncherViewModel,
+        group: DrawerGroup
+    ) {
+        val edits = DrawerCategoryEdits(tile.context, viewModel)
+        fun change(edit: (CategoryOptions) -> CategoryOptions) = edits.changeCategoryOptions(group.id, edit)
+        val handlers = OptionsHandlers(
+            onSort = { sort -> change { it.copy(sort = sort) } },
+            onSize = { size -> change { it.copy(size = size) } },
+            onLarge = { count -> change { it.copy(large = count) } },
+            onHide = { change { it.copy(hidden = true) } },
+            onFolderMenu = { GroupPage.open(tile.context, group.id) },
+            onTint = { tint -> change { it.copy(tint = tint) } }
+        )
+        val stored = CategoryOptionsStore.decode(viewModel.state.value.prefs.categoriesOptions)
+        CategoryOptionsDialog.show(tile.context, group.name, stored[group.id] ?: CategoryOptions(), handlers)
+    }
+
     // A "Category" button beside Wallpapers and Settings. [leave] ends the editing before the choice is shown.
     fun addEditChip(context: Context, chips: ViewGroup, viewModel: LauncherViewModel, leave: () -> Unit) {
         val density = context.resources.displayMetrics.density

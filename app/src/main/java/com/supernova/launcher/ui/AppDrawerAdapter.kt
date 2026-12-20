@@ -126,11 +126,17 @@ class AppDrawerAdapter(
     // owner chose for the labels wins.
     var labelTextColor: Int? = null
 
+    // Fork: the labels styled as the home screen's, on the wallpaper: an open category's screen, so it reads as one
+    // opened from its home tile does (CategoryScreen).
+    var desktopLabels = false
+
     // [inGrid] is false for a list row (folders and apps listed in rows), as upstream's calls say.
     private fun styleLabel(label: android.widget.TextView, inGrid: Boolean = true) {
         val prefs = labelPrefs
         if (prefs != null) {
-            LabelStyler.apply(label, prefs, onWallpaper = false, context = LabelContext.DRAWER, inGrid = inGrid)
+            val desk = desktopLabels // Fork
+            val labels = if (desk) LabelContext.DESKTOP else LabelContext.DRAWER // Fork
+            LabelStyler.apply(label, prefs, onWallpaper = desk, context = labels, inGrid = inGrid) // Fork
         }
         labelTextColor?.takeIf { prefs?.labelColor.isNullOrEmpty() }?.let(label::setTextColor)
     }

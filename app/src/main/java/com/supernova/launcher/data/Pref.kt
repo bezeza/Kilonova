@@ -21,6 +21,7 @@ import com.supernova.launcher.ui.DrawerTabStyle
 import com.supernova.launcher.ui.DrawerTransition
 import com.supernova.launcher.fork.categories.CategoryColumns
 import com.supernova.launcher.fork.categories.CategoryLayout
+import com.supernova.launcher.fork.categories.TileNames
 import com.supernova.launcher.ui.FolderMode
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.FolderScroll
@@ -237,6 +238,8 @@ object Pref {
     val categoriesColumns = choice("categories_columns", CategoryColumns.entries)
     val folderScreen = bool("folder_screen")
     val categoriesHomePage = bool("categories_home_page")
+    val categoriesBlur = bool("categories_blur") // Fork
+    val categoriesTileNames = choice("categories_tile_names", TileNames.entries) // Fork
     val frequentEnabled = bool("frequent_enabled")
     val frequentExcluded = textSet("frequent_excluded")
     val recentExcluded = textSet("recent_excluded")
@@ -369,6 +372,7 @@ object Pref {
     val homeReturnToDefaultPage = bool("home_return_to_default_page")
     val searchBarConfig = text("search_bar_config")
     val popupNotifications = bool("popup_notifications")
+    val popupShortcuts = bool("popup_shortcuts") // Fork
     val popupCardBg = bool("popup_card_bg")
     val popupGroupShortcuts = bool("popup_group_shortcuts")
     val popupActionIcons = bool("popup_action_icons")

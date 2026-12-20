@@ -817,7 +817,7 @@ class SupernovaPopupMenu(
         // The action icons: a 48dp touch target round a 20dp glyph, five a row.
         private const val ACTION_ICON_DP = 48
         private const val ACTION_ICON_PAD_DP = 14
-        private const val ACTION_ICONS_PER_ROW = 5
+        private const val ACTION_ICONS_PER_ROW = 6 // Fork: six, so «Видалити з системи» fits on the same line
         private const val NOTIFICATION_ICON_DP = 18
         private const val DIMMED_ALPHA = 0.38f
         // How far the shortcut card and tile groups sit in from the edge.

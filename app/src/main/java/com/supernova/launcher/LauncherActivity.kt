@@ -762,6 +762,9 @@ class LauncherActivity :
         setupFeed()
         setupDock()
         drag = LiveDragController(binding, viewModel, host = this, drops = workspaceDrops)
+        // Fork: an icon rested on another's middle opens the folder it goes into.
+        com.supernova.launcher.fork.folders.DropFolderOpen
+            .attach(this, workspaceDrops, drag, viewModel, ::showFolderPopup)
         setupEditMode()
         observeState()
         maybeShowOnboarding()
@@ -1642,6 +1645,12 @@ class LauncherActivity :
             addOnChildAttachStateChangeListener(object :
                 androidx.recyclerview.widget.RecyclerView.OnChildAttachStateChangeListener {
                 override fun onChildViewAttachedToWindow(view: View) {
+                    // Pages attached during a swipe must use the same layer
+                    // policy as the pages already in the pager.
+                    view.setLayerType(
+                        if (pageHardwareLayers) View.LAYER_TYPE_HARDWARE else View.LAYER_TYPE_NONE,
+                        null
+                    )
                     if (appliedScrollEffect == ScrollEffect.NONE) PageTransformers.resetTransforms(view)
                 }
 
@@ -1708,9 +1717,9 @@ class LauncherActivity :
     private var pageHardwareLayers = false
 
     private fun setPageHardwareLayers(on: Boolean) {
+        val recycler = binding.workspacePager.getChildAt(0) as? androidx.recyclerview.widget.RecyclerView ?: return
         if (on == pageHardwareLayers) return
         pageHardwareLayers = on
-        val recycler = binding.workspacePager.getChildAt(0) as? androidx.recyclerview.widget.RecyclerView ?: return
         val type = if (on) View.LAYER_TYPE_HARDWARE else View.LAYER_TYPE_NONE
         for (index in 0 until recycler.childCount) {
             recycler.getChildAt(index).setLayerType(type, null)
@@ -3611,6 +3620,14 @@ class LauncherActivity :
 
     // forItem: an app's, folder's or widget's own menu, whose actions can be
     // a row of icons (popupActionIcons); the smaller menus keep their labels.
+    // Fork: an app's own shortcuts for its menu; none while the setting is off.
+    private fun menuShortcuts(packageName: String, userSerial: Long): List<ShortcutInfo> =
+        if (viewModel.state.value.prefs.popupShortcuts) {
+            viewModel.appCatalog().appShortcuts(packageName, userSerial)
+        } else {
+            emptyList()
+        }
+
     private fun newItemPopup(forItem: Boolean = false): SupernovaPopupMenu {
         val menu = SupernovaPopupMenu(
             this, popupSurface(), Animations.factor(viewModel.state.value.prefs),
@@ -3924,7 +3941,7 @@ class LauncherActivity :
         // to be put on the home screen); held, it drags out onto the home
         // screen unless that takes nothing new. The card or search window it
         // came from closes as after any launch from them.
-        viewModel.appCatalog().appShortcuts(app.packageName, app.userSerial).take(4).forEach { shortcut ->
+        menuShortcuts(app.packageName, app.userSerial).take(4).forEach { shortcut ->
             menu.addShortcut(
                 shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
                 menuShortcutIcon(shortcut),
@@ -4104,10 +4121,12 @@ class LauncherActivity :
             addNotificationRows(menu, item.packageName, item.userSerial)
         }
 
-        // Fork: a category's tile (null here) only comes off or changes size; its category is edited in the drawer.
+        // Fork: a category's tile (null here): its size, its category's menu as in Categories, and Remove.
         when (item.itemType.takeUnless { item.isCategoryTile }) {
             null -> if (!locked) {
                 com.supernova.launcher.fork.categories.HomeTileHome.addSizes(menu, anchor, viewModel, item)
+                com.supernova.launcher.fork.categories.HomeTileHome
+                    .addActions(menu, anchor, viewModel, item) // Fork
                 menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item) { removeItemWithUndo(item) }
             }
             ItemType.FOLDER -> {
@@ -4192,6 +4211,7 @@ class LauncherActivity :
                     menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
                         removeItemWithUndo(item)
                     }
+                    com.supernova.launcher.fork.home.HomeUninstall.addRow(this, menu, viewModel, item) // Fork
                 }
                 if (item.itemType == ItemType.APP && !locked &&
                     item.packageName?.let { com.supernova.launcher.ui.WidgetPickerGroups.offersAny(this, it) } == true
@@ -4223,7 +4243,7 @@ class LauncherActivity :
                 addExportPngRow(menu, anchor, item.label)
                 // Workspace semantics: tapping a shortcut launches it.
                 item.packageName?.let { pkg ->
-                    viewModel.appCatalog().appShortcuts(pkg, item.userSerial).take(4).forEach { shortcut ->
+                    menuShortcuts(pkg, item.userSerial).take(4).forEach { shortcut ->
                         menu.addShortcut(
                             shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
                             menuShortcutIcon(shortcut, item.appEdit),
@@ -4762,7 +4782,7 @@ class LauncherActivity :
         }
         addExportPngRow(menu, memberView, member.label)
         member.packageName?.let { pkg ->
-            viewModel.appCatalog().appShortcuts(pkg, member.userSerial).take(4).forEach { shortcut ->
+            menuShortcuts(pkg, member.userSerial).take(4).forEach { shortcut ->
                 // Held, a row drags out onto the home screen or the dock, as
                 // from a home icon's menu; the card closes as the drag starts.
                 menu.addShortcut(
@@ -4951,7 +4971,8 @@ class LauncherActivity :
             shadow = prefs.folderShadow,
             glass = com.supernova.launcher.data.GlassPrefs.folder(prefs),
             blurPercent = com.supernova.launcher.data.GlassPrefs.folderBlur(prefs),
-            animate = Animations.enabled(prefs),
+            // Fork: a card opened under a held drag (DropFolderOpen) appears at once, nothing flying.
+            animate = Animations.enabled(prefs) && !com.supernova.launcher.fork.folders.DropFolderOpen.opening,
             speed = Animations.factor(prefs),
             keepAboveScreenY = dockTopOnScreen(),
             onRename = { viewModel.renameFolder(folder.id, it) },
@@ -5023,6 +5044,7 @@ class LauncherActivity :
         }
         activeFolderPopup = popup
         activeFolderAdapter = adapter
+        com.supernova.launcher.fork.folders.DropFolderOpen.shown(drag, popup, reorder) // Fork
     }
 
     // The folder-popup Edit checklist: every visible app, checked = member.

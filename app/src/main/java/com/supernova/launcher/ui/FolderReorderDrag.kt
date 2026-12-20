@@ -63,6 +63,10 @@ class FolderReorderDrag(
         override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) = aim()
     }
 
+    // Fork: set by DropFolderOpen for an icon carried in from the home screen, already lifted under the finger,
+    // so the next pickup takes it at its lifted size at once rather than growing it off the tile.
+    var heldOver = false
+
     override fun begin(anchor: View, grabRawX: Float, grabRawY: Float, rawX: Float, rawY: Float): Boolean {
         val item = grid.findContainingViewHolder(anchor)?.bindingAdapterPosition?.let(adapter.members::getOrNull)
         // The picture is measured off the icon, which is still pressed in.
@@ -71,8 +75,9 @@ class FolderReorderDrag(
         if (item == null || picture == null) return false
         layer.begin(
             picture.bitmap, grabRawX, grabRawY, picture.source, PICKUP_SCALE,
-            Animations.duration(prefs(), PICKUP_MS), picture.outset
+            if (heldOver) 0L else Animations.duration(prefs(), PICKUP_MS), picture.outset // Fork: heldOver
         )
+        heldOver = false // Fork
         itemId = item.id
         pickedUpOrder = adapter.members.map { it.id }
         adapter.hiddenItemId = item.id

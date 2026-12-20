@@ -97,7 +97,7 @@ internal class TileMenu(private val context: Context, private val look: TileLook
             dismiss()
             onSize(size)
         }, ::dismiss, layoutNamed = false)
-        rows.forEach { content.addView(rowView(it)) }
+        if (look.actionIcons) addActionIcons(content, rows) else rows.forEach { content.addView(rowView(it)) }
         val window = PopupWindow(content, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         // Not focusable: the touches outside it reach the list, where the corner arc of the tile is.
         window.isFocusable = false
@@ -337,6 +337,28 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         }
     }
 
+    // With "Action icons" on, the rows as icons alone, as the home screen's menus show them: a few to a line, each
+    // named by its tooltip (held) and to a screen reader.
+    private fun addActionIcons(content: LinearLayout, rows: List<MenuRow>) {
+        if (rows.isEmpty()) return
+        val lines = (rows.size + ACTION_ICONS_PER_ROW - 1) / ACTION_ICONS_PER_ROW
+        val perLine = (rows.size + lines - 1) / lines
+        val button = buttonSide(context, perLine)
+        rows.chunked(perLine).forEach { line ->
+            val strip = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+            }
+            line.forEach { row ->
+                strip.addView(iconButton(Pictogram(row.icon, row.label, false), button, {}) {
+                    dismiss()
+                    row.onClick()
+                })
+            }
+            content.addView(strip)
+        }
+    }
+
     private fun rowView(row: MenuRow): View {
         val view = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -389,6 +411,8 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         const val ROW_TEXT_SP = 16f
         const val DIVIDER_ALPHA = 0x33
         const val DIVIDER_GAP_DP = 4f
+        // As many as the home screen's menus put in one line of action icons.
+        const val ACTION_ICONS_PER_ROW = 5
     }
 }
 
