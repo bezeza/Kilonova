@@ -69,6 +69,7 @@ class PageEffectPreviewView(
             (pager.getChildAt(0) as? RecyclerView)?.let { recycler ->
                 for (index in 0 until recycler.childCount) PageTransformers.resetTransforms(recycler.getChildAt(index))
             }
+            pager.offscreenPageLimit = PageTransformers.reach(effect) // Fork
             pager.setPageTransformer(PageTransformers.forEffect(effect))
         }
         replay()

@@ -581,6 +581,9 @@ effect_glass|Стекло
 effect_wipe|Стирание
 effect_zoom_fade|Масштаб с затуханием
 effect_throw|Бросок
+effect_cylinder|Цилиндр
+effect_book|Книга
+effect_train|Поезд
 stepper_decrease|Уменьшить
 stepper_increase|Увеличить
 ok|OK

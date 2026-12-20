@@ -2307,6 +2307,7 @@ class LauncherActivity :
                 PageTransformers.resetTransforms(recycler.getChildAt(index))
             }
         }
+        binding.workspacePager.offscreenPageLimit = PageTransformers.reach(effect) // Fork: a drum keeps two pages out
         binding.workspacePager.setPageTransformer(PageTransformers.forEffect(effect))
     }
 
