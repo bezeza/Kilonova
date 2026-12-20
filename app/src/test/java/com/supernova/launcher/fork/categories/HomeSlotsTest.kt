@@ -75,6 +75,17 @@ class HomeSlotsTest {
     }
 
     @Test
+    fun aStripOfMoreIconsThanCellsKeepsItsRowOfThatMany() {
+        val six = CategoryOptions(size = CategorySize.STRIP, large = CategoryOptions.STRIP_SIX)
+        assertNull("six icons on four cells", HomeSlots.grid(six, 4, 800, 300))
+        assertEquals(6, TileSlots.largeCount(TileSlots.of(six)))
+        val five = CategoryOptions(size = CategorySize.STRIP, large = 5)
+        assertNull(HomeSlots.grid(five, 4, 800, 300))
+        val four = CategoryOptions(size = CategorySize.STRIP, large = 4)
+        assertEquals(8 to 3, HomeSlots.grid(four, 4, 800, 300))
+    }
+
+    @Test
     fun aBigTileShrinksItsGridToItsAppsSoTheIconsGrow() {
         // A five-cell-wide tile, ten half cells across and thirteen down: forty apps, no large ones, take seven rows
         // of six rather than four rows of ten at the top.
