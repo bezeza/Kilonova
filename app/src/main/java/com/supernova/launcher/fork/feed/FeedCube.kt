@@ -185,7 +185,7 @@ internal class FeedCube {
                 it.colors = intArrayOf(
                     Color.argb(PLATE_FILL / 2, WHITE, WHITE, WHITE),
                     Color.argb(PLATE_FILL, WHITE, WHITE, WHITE),
-                    Color.argb(PLATE_FILL / 3, WHITE, WHITE, WHITE)
+                    Color.argb(PLATE_FILL / PLATE_FADE, WHITE, WHITE, WHITE)
                 )
                 it.setStroke(density.toInt().coerceAtLeast(1), Color.TRANSPARENT)
                 val stack = LayerDrawable(arrayOf(was ?: Color.TRANSPARENT.toDrawable(), it))
@@ -230,6 +230,7 @@ internal class FeedCube {
         private const val RELEASE_FROM = 0.85f
         private const val PLATE_RADIUS_DP = 28f
         private const val PLATE_FILL = 34
+        private const val PLATE_FADE = 3
         private const val PLATE_RIM = 124
         private const val RIM_WIDTH_DP = 1.25f
         private const val WHITE = 255
