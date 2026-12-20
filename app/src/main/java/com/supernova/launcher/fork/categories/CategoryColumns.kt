@@ -25,9 +25,8 @@ enum class CategoryColumns(@StringRes val label: Int) {
 // gives, so a category of two apps does not get icons as big as the screen: the block of them is centred instead.
 internal object CategoryColumnsLayout {
 
-    // The most apps AUTO gives three columns, and the most it gives four; more is as many as the menu has.
+    // The most apps AUTO gives three columns; more get four, big enough to read, as the phone's own folders have.
     const val AUTO_THREE_MAX = 9
-    const val AUTO_FOUR_MAX = 16
 
     // What the icon is of its column, at most, and how far an icon grows over the drawer's own size.
     private const val ICON_SHARE = 0.6f
@@ -54,8 +53,7 @@ internal object CategoryColumnsLayout {
     fun columns(setting: CategoryColumns, apps: Int, menuColumns: Int): Int = when (setting) {
         CategoryColumns.AUTO -> when {
             apps <= AUTO_THREE_MAX -> THREE
-            apps <= AUTO_FOUR_MAX -> FOUR
-            else -> menuColumns
+            else -> FOUR
         }
         CategoryColumns.MENU -> menuColumns
         CategoryColumns.THREE -> THREE

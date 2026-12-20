@@ -22,7 +22,7 @@ class FolderMemberAdapter(
     private val labelPrefs: LauncherPrefs? = null,
     // folderIconScale (or iconScale when folderMatchDesktop), resolved by the
     // caller like the drawer's scale. FolderPopup widens its cells with it.
-    val iconScale: Float = 1f,
+    var iconScale: Float = 1f, // Fork: a category opened full raises it before the first tile (FullFolder)
     private val onClick: (LauncherItem) -> Unit,
     private val onLongPress: (View, LauncherItem) -> Unit
 ) : RecyclerView.Adapter<FolderMemberAdapter.MemberViewHolder>() {
@@ -32,6 +32,10 @@ class FolderMemberAdapter(
     // Fork: the air around icons of a folder without labels; set before the
     // first tile is made.
     var spacing: FolderSpacing = FolderSpacing.NORMAL
+
+    // Fork: names drawn as the home screen's, on the wallpaper: a category opened full (FullFolder).
+    var wallpaperLabels = false
+    private val labelContext get() = if (wallpaperLabels) LabelContext.DESKTOP else LabelContext.FOLDER
 
     // The host's notification badge, as on the home screen and in the
     // drawer; set before the first bind.
@@ -123,7 +127,9 @@ class FolderMemberAdapter(
         fun bind(item: LauncherItem) {
             binding.root.alpha = if (item.id == hiddenItemId) 0f else 1f
             bindName(item)
-            labelPrefs?.let { LabelStyler.apply(binding.label, it, onWallpaper = false, context = LabelContext.FOLDER) }
+            labelPrefs?.let {
+                LabelStyler.apply(binding.label, it, onWallpaper = wallpaperLabels, context = labelContext) // Fork
+            }
             binding.label.visibility =
                 if (showLabels && ownEdit(item)?.hideLabel != true) View.VISIBLE else View.GONE
             binding.icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO

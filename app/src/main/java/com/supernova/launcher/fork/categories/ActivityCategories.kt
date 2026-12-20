@@ -7,6 +7,8 @@ import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.fork.folders.ForkFolders
+import com.supernova.launcher.fork.folders.FullFolder
 import com.supernova.launcher.fork.frequent.FrequentTile
 import com.supernova.launcher.ui.GroupChecklist
 import com.supernova.launcher.ui.ItemIcons
@@ -46,7 +48,16 @@ internal class ActivityCategories(
     // A category's tile opens its category's card.
     fun openTile(anchor: View, item: LauncherItem) {
         if (FrequentTile.isFrequent(item.categoryId)) return openFrequent()
-        homeTileContent(viewModel, item)?.let { (group, apps) -> showPopup(anchor, group, apps) }
+        homeTileContent(viewModel, item)?.let { (group, apps) -> openFull(anchor, group, apps) }
+    }
+
+    // A category opens over the whole screen, its title on top, as the phone's own folders do.
+    // Its "+" adds apps to it as the Categories page's does, through the list of apps with ticks.
+    private fun openFull(anchor: View, group: DrawerGroup, apps: List<LaunchableApp>) {
+        ForkFolders.openingFull()
+        FullFolder.blur = viewModel.state.value.prefs.categoriesBlur
+        FullFolder.onAdd = { GroupChecklist(context, viewModel, itemIcons).show(group, viewModel.visibleApps()) }
+        showPopup(anchor, group, apps)
     }
 
     // A drawer category's tile (HomeTileView), held and moved like any item; [onHold] is given the tile.
@@ -54,7 +65,7 @@ internal class ActivityCategories(
         lateinit var tile: View
         val actions = HomeTileActions(
             onApp = { view, app -> launch(app, view) },
-            onOpen = { view, group, apps -> showPopup(view, group, apps) },
+            onOpen = { view, group, apps -> openFull(view, group, apps) },
             onFrequent = openFrequent,
             onHold = { onHold(tile) }
         )

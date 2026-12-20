@@ -47,10 +47,14 @@ internal class CategoryScreen(
     private val page = CategoryPage(container.context, cells, onBack, onPicked, onAdd, onMore)
     private val root = page.view.apply { visibility = View.GONE }
 
+    // A dark backdrop of its own, the dock faded, the labels as the home screen's: as one opened from its home tile.
+    private val backdrop = ScreenBackdrop(root)
+
     // The apps' grid; the controller hangs the drawer's tab swipe on it.
     val grid: RecyclerView get() = page.grid
 
     init {
+        cells.desktopLabels = true
         // Above the tiles' list, which sits at index 1.
         container.addView(
             root,
@@ -65,6 +69,7 @@ internal class CategoryScreen(
     fun show(group: DrawerGroup, apps: List<LaunchableApp>, look: ScreenLook, from: Rect? = null) {
         page.bind(group, apps, look)
         root.visibility = View.VISIBLE
+        backdrop.opened()
         CategoryMotion.open(root, from)
         CategoryMotion.wave(page.grid)
     }
@@ -72,10 +77,11 @@ internal class CategoryScreen(
     // New apps for the open category: the grid diffs against what it had.
     fun update(apps: List<LaunchableApp>) = page.update(apps)
 
-    // Back into [into], its tile, and then [end] (the tiles come back only then: the screen has no backdrop of its
-    // own, so the two must not be seen through each other). Without a tile, gone at once.
+    // Back into [into], its tile, and then [end] (the tiles come back only then: the two must not be seen through
+    // each other as the backdrop shrinks). Without a tile, gone at once.
     fun hide(into: Rect? = null, end: () -> Unit = {}) {
         page.release()
+        backdrop.closed()
         CategoryMotion.close(root, into) {
             root.visibility = View.GONE
             end()

@@ -24,7 +24,13 @@ internal class DragGridOverlay(private val currentPrefs: () -> LauncherPrefs) {
     // (rawX, rawY) and the cells of `target` outlined (null for none). The
     // grid lives in the page, around the canvas, so it slides away with the
     // page on a flip.
-    fun show(canvas: ViewGroup, target: WorkspaceGeometry.CellRect?, rawX: Float, rawY: Float) {
+    fun show(
+        canvas: ViewGroup,
+        target: WorkspaceGeometry.CellRect?,
+        rawX: Float,
+        rawY: Float,
+        blocked: Boolean = false // Fork: a tile's cells with no room, in red
+    ) {
         val page = canvas.parent as? ViewGroup ?: return hide(animate = true)
         if (page !== this.page) hide(animate = true)
         this.page = page
@@ -40,6 +46,7 @@ internal class DragGridOverlay(private val currentPrefs: () -> LauncherPrefs) {
         val slideMs = Animations.duration(prefs, SLIDE_MS)
         val fadeMs = Animations.duration(prefs, FADE_MS)
         for (id in LAYERS) {
+            page.findViewById<DragGridView>(id)?.blocked = blocked // Fork
             page.findViewById<DragGridView>(id)?.update(
                 prefs.gridCols, prefs.gridRows, gridRect,
                 (rawX - pageLocation[0]) / scale.x, (rawY - pageLocation[1]) / scale.y,

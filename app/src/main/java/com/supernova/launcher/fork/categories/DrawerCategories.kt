@@ -66,7 +66,7 @@ internal class DrawerCategories(
                 edits::placeCategoryLarge, edits::changeCategoryOptions, edits::addAppsToCategory,
                 edits::changeCategoryOrder, edits::changeCategoryTiles, edits.resetFrequentExcluded,
                 edits::newCategory, ::holdRecentApp, edits.resetRecentExcluded, edits::addCategoryToHome,
-                ::placeRecentApp, columns = edits.categoryColumns()
+                ::placeRecentApp
             )
         ),
         categoryAdapter
@@ -138,7 +138,8 @@ internal class DrawerCategories(
                 menuSurface = Styles.resolve(context, prefs).of(SurfaceId.POPUP).surface,
                 menuText = Styles.resolve(context, prefs).of(SurfaceId.POPUP).text,
                 accent = ThemeEngine.accentColor(context, prefs.accentColor),
-                onWallpaper = surface == SurfaceId.HOME
+                onWallpaper = surface == SurfaceId.HOME,
+                actionIcons = prefs.popupActionIcons
             )
         )
     }
@@ -249,7 +250,7 @@ internal class DrawerCategories(
                     edits::placeCategoryLarge, edits::changeCategoryOptions, edits::addAppsToCategory,
                     edits::changeCategoryOrder, edits::changeCategoryTiles, edits.resetFrequentExcluded,
                     edits::newCategory, ::holdRecentApp, edits.resetRecentExcluded, edits::addCategoryToHome,
-                    ::placeRecentApp, columns = edits.categoryColumns() // Fork
+                    ::placeRecentApp // Fork
                 )
             ),
             cells

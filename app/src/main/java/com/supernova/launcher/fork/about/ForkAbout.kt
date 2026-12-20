@@ -18,9 +18,12 @@ object ForkAbout {
     const val RELEASES = "$REPOSITORY/releases/latest"
 
     // About's rows with the fork's own among them.
+    // The original's "What's new" (this version's notes, in English only) is replaced by the fork's, which lists every
+    // version in the phone's language (ReleaseHistory); the fork's rows take its place.
     fun addTo(context: Context, items: List<SettingItem>): List<SettingItem> {
         val at = items.indexOfFirst { it.title == R.string.about_whats_new }
-        return if (at < 0) items + rows(context) else items.take(at + 1) + rows(context) + items.drop(at + 1)
+        val rest = items.filterNot { it.title == R.string.about_whats_new }
+        return if (at < 0) rest + rows(context) else rest.take(at) + rows(context) + rest.drop(at)
     }
 
     private fun rows(context: Context): List<SettingItem> = listOf(
@@ -65,7 +68,7 @@ object ForkAbout {
     private fun showChanges(context: Context) {
         MaterialAlertDialogBuilder(context)
             .setTitle(R.string.fork_whats_new)
-            .setMessage(R.string.fork_changes)
+            .setMessage(ReleaseHistory.all(context) ?: context.getString(R.string.fork_changes))
             .setPositiveButton(R.string.ok, null)
             .show()
     }

@@ -38,6 +38,7 @@ import com.supernova.launcher.data.SystemApps
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.databinding.ActivityLauncherBinding
+import com.supernova.launcher.fork.categories.TileDockDim
 import com.supernova.launcher.fork.categories.isCategoryTile
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.widget.WidgetResizeFrame
@@ -278,8 +279,13 @@ class LiveDragController(
         val drag: WindowDrag,
         val anchor: View,
         val payload: DragPayload,
-        val window: PopupWindow
-    )
+        val window: PopupWindow,
+        // Fork: a drag that went into a folder opened under the finger (continueInFolder): its touches still come
+        // through the activity's own window, not the card's.
+        val fromActivity: Boolean = false
+    ) {
+        val eventWindow: PopupWindow? get() = window.takeUnless { fromActivity }
+    }
     private var windowDrag: WindowDragState? = null
     private var windowDragEvent: MotionEvent? = null
     private var windowExitPending = false
@@ -303,6 +309,7 @@ class LiveDragController(
     // The drag grid on the hovered page: sparkles on the cell corners around
     // the finger, and an outline on the cells the drop would take.
     private val dragGrid = DragGridOverlay { viewModel.state.value.prefs }
+    private val tileDockDim by lazy { TileDockDim(binding.dockBar) } // Fork
     // The finger's last position, and where the hovered page sat on screen
     // when it was last hovered (see dragPageWatch).
     private var lastDragRawX = 0f
@@ -343,7 +350,7 @@ class LiveDragController(
         // item is held or dragged: that window's gesture keeps its press point.
         val otherWindowsGesture = (pendingDrag != null && pendingDragWindow !== window) ||
             (dragLayer.isDragging && dragWindow !== window) ||
-            (windowDrag != null && windowDrag?.window !== window)
+            (windowDrag != null && windowDrag?.eventWindow !== window) // Fork: eventWindow
         // Where the press that is about to open a menu landed. Item menus are
         // opened from a long-press callback that is handed the view but not
         // the touch, and a drawer row in list style is as wide as the screen,
@@ -369,9 +376,11 @@ class LiveDragController(
         if (window == null && corner.route(dragLayer.rootView, ev)) return true
         // A drag still inside its own window owns the stream the same way.
         windowDrag?.let { state ->
-            if (state.window === window) routeWindowDrag(state, ev)
+            if (state.eventWindow === window) routeWindowDrag(state, ev) // Fork: eventWindow
             return true
         }
+        // Fork: the finger that rested an icon on another's middle, while the folder that made opens under it.
+        if (window == null && heldForFolder(ev)) return true
         // A live drag owns the whole stream: the picture follows the finger
         // and nothing underneath sees the gesture (the hierarchy was sent a
         // cancel when the drag began).
@@ -580,11 +589,14 @@ class LiveDragController(
         endWindowDrag()
         if (event == null) return state.drag.cancel()
         val seen = state.drag.pictureRect()
-        if (beginLiveDrag(state.anchor, state.payload, event, state.window, seen)) {
+        if (beginLiveDrag(state.anchor, state.payload, event, state.eventWindow, seen)) { // Fork: eventWindow
             state.drag.handOff()
         } else {
             state.drag.cancel()
         }
+        // Fork: a folder opened under the finger closes as the icon is taken back out of it, as one the drag
+        // came from does (releaseDragWindow).
+        if (state.fromActivity) state.window.dismiss()
         if (ev == null) event.recycle()
     }
 
@@ -984,6 +996,10 @@ class LiveDragController(
         }
         if (target is DragTarget.Workspace) hoverWorkspace(target, rawX, rawY)
         showDockMerge(if (target is DragTarget.Dock && dockMerge(target)) target.slot else null)
+        // Fork: the dock dims under a tile, which it doesn't take.
+        val tileOverDock = activeDragPayload?.let(::isCategoryTilePayload) == true &&
+            aimedAtDock(rawX.toInt(), rawY.toInt())
+        tileDockDim.show(tileOverDock, viewModel.state.value.prefs)
         trackEdgeFlip(rawX, rawY)
     }
 
@@ -1167,9 +1183,12 @@ class LiveDragController(
         target.canvas.getLocationOnScreen(hoveredPageLocation)
         val prefs = viewModel.state.value.prefs
         val p = workspacePlacement(target.canvas, prefs, point.x, point.y)
-        dragGrid.show(
-            target.canvas, drops.hoverTargetRect(payload, p[0].toInt(), p[1].toInt(), p[4], p[5])?.first, rawX, rawY
-        )
+        val hover = drops.hoverTargetRect(payload, p[0].toInt(), p[1].toInt(), p[4], p[5])
+        // Fork: a tile's outline is red where it has no room, as the drop would fly it back.
+        val blocked = hover != null && isCategoryTilePayload(payload) && WorkspaceGeometry.solveReorder(
+            viewModel.state.value.model, target.page, hover.first, prefs.gridCols, prefs.gridRows, hover.second
+        ) == null
+        dragGrid.show(target.canvas, hover?.first, rawX, rawY, blocked)
         drops.onDragOverWorkspace(
             payload, target.page, target.canvas,
             max(1, target.canvas.width / max(1, prefs.gridCols)),
@@ -1280,6 +1299,7 @@ class LiveDragController(
         val settleMs = Animations.duration(prefs, DRAG_SETTLE_MS)
         val merge = target is DragTarget.Dock && dockMerge(target)
         showDockMerge(null)
+        tileDockDim.show(false, viewModel.state.value.prefs) // Fork
         // Leaving a workspace target here would wipe the reorder preview the
         // drop is about to commit; onDropToWorkspace clears it itself.
         if (dragTarget is DragTarget.Zone) leaveDragTarget(dragTarget)
@@ -1546,14 +1566,123 @@ class LiveDragController(
         return RectF(left, top, left + box, top + box)
     }
 
+    // --- Fork: a home icon rested on another's middle (fork/folders/DropFolderOpen). It drops there at once, making
+    // the folder or joining it, and the finger, still down, goes on with it inside that folder once its card is up.
+
+    // The finger of such a drop, from the drop until it lifts or the folder's drag takes it; -1 when there is none.
+    private var folderHoldPointerId = -1
+
+    // The icon's own view on the home screen after such a drop: it stays hidden until the rebind takes it away,
+    // rather than standing at its old cell again for as long as the folder takes to be written.
+    private var droppedIntoFolder: View? = null
+
+    // The finger that made such a drop is still down, waiting for the folder's card.
+    val holdingForFolder: Boolean get() = folderHoldPointerId >= 0
+
+    // Drops the icon under the finger now, as a lift would there. onDropped: the item's id and the finger's pointer,
+    // once the drop is written. False when this drag can't (not a home icon picked up from the home screen itself,
+    // or nothing to join there): it then goes on as it was.
+    fun dropIntoFolderNow(onDropped: (itemId: String, pointerId: Int) -> Unit): Boolean {
+        val (payload, target, point) = folderDropSpot() ?: return false
+        val prefs = viewModel.state.value.prefs
+        val p = workspacePlacement(target.canvas, prefs, point.x, point.y)
+        val pointerId = dragPointerId
+        cancelEdgeFlip()
+        watchDragPage(false)
+        hideDropTargetBar()
+        dragGrid.hide(animate = true)
+        stopIconWiggle()
+        showDockMerge(null)
+        leaveDragTarget(dragTarget)
+        dragTarget = DragTarget.None
+        if (drops.onDropToWorkspace(payload, target.page, p[0].toInt(), p[1].toInt(), p[2], p[3], p[4], p[5])) {
+            dropHaptic(landed = true)
+            // The home drag ends here and now, its picture left under the finger: nothing of it (the pointer
+            // let go, the source's restore) may land after the folder's drag has taken the finger. The picture
+            // goes when that drag starts (continueInFolder) or the hold ends (heldForFolder).
+            droppedIntoFolder = currentDragSource(payload)?.also { source ->
+                // A drop the repository bounced leaves the icon on its page with no rebind: it comes back then.
+                source.postDelayed({
+                    val still = source.isAttachedToWindow && source.getTag(R.id.tag_item_id) == payload.itemId
+                    if (still) source.alpha = 1f
+                    if (droppedIntoFolder === source) droppedIntoFolder = null
+                }, BOUNCE_CHECK_MS)
+            }
+            finishDrag(accepted = true)
+            folderHoldPointerId = pointerId
+            onDropped(payload.itemId, pointerId)
+        } else {
+            cancel()
+        }
+        return true
+    }
+
+    // Where such a drop would land: a home icon picked up from the home screen itself, over a page, the desktop
+    // not locked. Null otherwise.
+    private fun folderDropSpot(): Triple<DragPayload.ExistingItem, DragTarget.Workspace, PointF>? {
+        val payload = activeDragPayload as? DragPayload.ExistingItem
+        val target = findDragTarget(lastDragRawX, lastDragRawY) as? DragTarget.Workspace
+        val free = dragLayer.isDragging && dragWindow == null && !desktopLocked
+        if (payload == null || target == null || !free) return null
+        return dropPointOnCanvas(target.canvas, payload)?.let { Triple(payload, target, it) }
+    }
+
+    // The folder's card is up: its drag takes the finger from here, the picture lifted off anchor, the member's
+    // tile. False when the finger has already lifted.
+    fun continueInFolder(drag: WindowDrag, anchor: View, payload: DragPayload, window: PopupWindow): Boolean {
+        // The drop's picture may still be settling into the folder; it ends on its own.
+        if (folderHoldPointerId < 0 || windowDrag != null) return false
+        dragPointerId = folderHoldPointerId
+        folderHoldPointerId = -1
+        // The home picture gives way to the folder's, at once and under the finger.
+        dragLayer.cancel()
+        val at = IntArray(2)
+        anchor.getLocationOnScreen(at)
+        val grabX = at[0] + anchor.width / 2f
+        val grabY = at[1] + anchor.height / 2f
+        val begun = drag.begin(anchor, grabX, grabY, lastDragRawX, lastDragRawY)
+        if (begun) windowDrag = WindowDragState(drag, anchor, payload, window, fromActivity = true)
+        return begun
+    }
+
+    // The held finger's events between the drop and the folder's drag: kept from the home screen under it, and its
+    // lift ends the hold. True when the event was taken; a new press is not, and ends the hold too.
+    private fun heldForFolder(ev: MotionEvent): Boolean {
+        val id = folderHoldPointerId
+        val held = id >= 0 && ev.actionMasked != MotionEvent.ACTION_DOWN
+        if (id >= 0) {
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_MOVE -> ev.findPointerIndex(id).takeIf { it >= 0 }?.let { index ->
+                    lastDragRawX = ev.getX(index) + (ev.rawX - ev.x)
+                    lastDragRawY = ev.getY(index) + (ev.rawY - ev.y)
+                    dragLayer.moveTo(lastDragRawX, lastDragRawY)
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_DOWN -> endFolderHold()
+                MotionEvent.ACTION_POINTER_UP -> if (ev.getPointerId(ev.actionIndex) == id) endFolderHold()
+                else -> Unit
+            }
+        }
+        return held
+    }
+
+    // The finger let go before the folder's drag took it: the icon is in the folder already, so its picture
+    // shrinks away where the finger was.
+    private fun endFolderHold() {
+        folderHoldPointerId = -1
+        val ms = Animations.duration(viewModel.state.value.prefs, DRAG_SETTLE_MS)
+        dragLayer.consume(lastDragRawX, lastDragRawY, ms) {}
+    }
+
     // Home button, an incoming call, onStop: the picture disappears and the
     // source comes back where it was.
     fun cancel() {
+        folderHoldPointerId = -1
         windowDrag?.let(::callOffWindowDrag)
         // A card the drag came from, invisible since the pickup, would stand
         // over everything, taking every touch.
         releaseDragWindow()
         showDockMerge(null)
+        tileDockDim.show(false, viewModel.state.value.prefs) // Fork
         cancelEdgeFlip()
         watchDragPage(false)
         hideDropTargetBar()
@@ -1696,7 +1825,8 @@ class LiveDragController(
             // rebind re-adds views at full alpha; this delayed restore only
             // matters for drops the repository ends up bouncing.
             // Not under a drag that has picked the same view up again since.
-            source.postDelayed({ if (dragSourceView !== source) restore(source) }, 250)
+            // Fork: not the icon just dropped into a folder under the held finger (dropIntoFolderNow).
+            source.postDelayed({ if (dragSourceView !== source && source !== droppedIntoFolder) restore(source) }, 250)
         } else {
             restore(source)
         }
@@ -1801,6 +1931,9 @@ class LiveDragController(
         // How far a finger on a locked layout moves before it hears why the item stays.
         private const val LOCKED_DRAG_DP = 24
         private const val DRAG_SETTLE_MS = 220L
+
+        // Fork: how long after a drop into a folder its icon may wait for the rebind (dropIntoFolderNow).
+        private const val BOUNCE_CHECK_MS = 1500L
         private const val DROP_BAR_FADE_MS = 150L
         // Half-width of a dock icon's merge zone, as a share of its slot.
         private const val DOCK_MERGE_ZONE = 0.3f
