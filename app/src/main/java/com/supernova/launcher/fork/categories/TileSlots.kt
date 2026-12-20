@@ -33,7 +33,8 @@ internal object TileSlots {
         CategorySize.SMALL -> if (apps in 1..FEW_MAX) smallFew(apps) else small()
         CategorySize.NORMAL -> normal(CategoryOptions.normalLayout(options.large))
         CategorySize.WIDE -> double()
-        CategorySize.STRIP -> strip(CategoryOptions.stripCount(options.large))
+        // Without a count of apps, a strip's places alone (what its big icons and its shape are reckoned from).
+        CategorySize.STRIP -> strip(CategoryOptions.stripCount(options.large), apps.takeIf { it != Int.MAX_VALUE } ?: 0)
         CategorySize.LARGE -> big()
         CategorySize.TALL -> tall()
         CategorySize.HALF -> half()
@@ -97,6 +98,18 @@ internal object TileSlots {
 
     // A strip is one row: [count] large icons across its whole width, each as large as the strip is high.
     fun strip(count: Int): List<Slot> = List(count) { Slot(it.toFloat(), 0f, 1f, true) }
+
+    // A strip for [apps] apps: with more than it has places, its last place is a corner of four small icons, as the
+    // other tiles have, rather than a "+N" (the audit of the 1.6 test build: the count told little and took an icon).
+    fun strip(count: Int, apps: Int): List<Slot> {
+        if (apps <= count || count < GRID_TWO) return strip(count)
+        val last = (count - 1).toFloat()
+        val small = HALF
+        val corner = (0 until GRID_TWO).flatMap { y ->
+            (0 until GRID_TWO).map { x -> Slot(last + x * small, y * small, small, false) }
+        }
+        return strip(count - 1) + corner
+    }
 
     // Large icons side by side in one row, as a strip and a half tile have them.
     fun isRow(slots: List<Slot>): Boolean =

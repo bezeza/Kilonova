@@ -89,8 +89,8 @@
     <string name="fork_about_github">bezeza на GitHub</string>
     <string name="fork_about_telegram">Telegram @Bezeza</string>
     <string name="fork_about_original">Оригинал: tanujnotes/Supernova</string>
-    <string name="fork_whats_new">Что нового в форке</string>
-    <string name="fork_whats_new_summary">Отличия от оригинала</string>
+    <string name="fork_whats_new">Что нового</string>
+    <string name="fork_whats_new_summary">Каждая версия, от новой</string>
     <string name="fork_changes">• Плитки категорий на рабочем столе: любой размер от 1×1 до всего стола, тяните за угол\n• Плитка «1 большая + 5 малых»\n• Перетащите плитку на такую же по размеру, чтобы поменять их местами\n• Новая категория прямо со стола, есть готовые\n• Долгое нажатие на приложение → Добавить в категорию…\n• Частые: плитка приложений, которые вы открываете чаще всего\n• На основе Supernova v0.3.5</string>
     <string name="fork_hint_tile_menu">Удерживайте плитку: размеры и меню</string>
     <string name="fork_hint_ok">Понятно</string>
@@ -146,10 +146,12 @@
     <string name="fork_recent_empty">Здесь будут появляться только что установленные приложения</string>
     <string name="fork_recent_exclude">Убрать из этой строки</string>
     <string name="fork_recent_reset_message">Приложения, которые вы убрали из этого ряда, снова смогут здесь появляться.</string>
-    <string name="fork_menu_to_home">Добавить на главный экран</string>
+    <string name="fork_menu_to_home">Плиткой на главный экран</string>
     <string name="fork_home_tile_added">Плитка категории на рабочем столе</string>
     <string name="fork_home_tile_empty">Пусто</string>
     <string name="fork_home_tile_not_in_dock">Плитка категории остаётся на страницах рабочего стола</string>
+    <string name="fork_home_tile_drop_add">Добавить в «%1$s»</string>
+    <string name="fork_home_tile_drop_added">%1$s добавлено в «%2$s»</string>
     <string name="fork_edit_chip_category">Категория</string>
     <string name="fork_pick_category">Какую категорию добавить?</string>
     <string name="fork_where_title">Куда положить %1$s?</string>
@@ -168,8 +170,6 @@
     <string name="fork_drawer_height_half">Пол-экрана</string>
     <string name="fork_category_menu">Ещё</string>
     <string name="fork_category_settings">Настройки категории</string>
-    <string name="fork_columns_all">Колонки (во всех категориях)</string>
-    <string name="fork_columns_all_now">Колонки (во всех категориях): %1$s</string>
     <string name="fork_drawer_private_space">Показывать частное пространство</string>
     <string name="fork_folder_spacing">Отступы в папке</string>
     <string name="fork_folder_spacing_tight">Плотно</string>
@@ -180,6 +180,7 @@
     <string name="fork_popup_notification_card_summary">По одному: смахните уведомление, и появится следующее</string>
     <string name="fork_popup_notifications_header">Уведомления</string>
     <string name="fork_popup_notifications_count">%1$d</string>
+    <string name="fork_popup_notifications_clear">Очистить</string>
     <string name="fork_popup_notifications_clear_all">Очистить все</string>
     <string name="fork_popup_notifications_clear_cd">Очистить уведомления</string>
     <string name="fork_popup_notifications_show_all">Показать все уведомления</string>
@@ -210,4 +211,15 @@
     <string name="fork_empty_short">Пусто</string>
     <string name="fork_feed_dock_stays">Док в ленте</string>
     <string name="fork_feed_dock_stays_summary">Только для эффекта «Куб». Включено: док стоит на месте, и в открытой ленте тоже. Выключено: он гаснет, когда лента открывается, и она занимает весь экран</string>
+    <string name="fork_category_blur">Размытие за категорией</string>
+    <string name="fork_category_blur_summary">Где телефон умеет, всё за открытой категорией не только темнеет, но и размывается.</string>
+    <string name="fork_tile_names">Названия плиток</string>
+    <string name="fork_tile_names_normal">Обычные</string>
+    <string name="fork_tile_names_large">Крупные</string>
+    <string name="fork_tile_names_hidden">Скрытые</string>
+    <string name="fork_settings_section_system">Система и анимации</string>
+    <string name="fork_section_system_subtitle">Строка состояния, панель навигации, ориентация и анимации</string>
+    <string name="fork_needs_animations_on">Отключено переключателем «Отключить анимации» в разделе «Система и анимации»</string>
+    <string name="fork_popup_shortcuts">Чаты и быстрые действия в меню</string>
+    <string name="fork_popup_shortcuts_summary">То, что приложение предлагает в меню: чаты, «Новый чат»</string>
 </resources>

@@ -309,6 +309,10 @@ data class LauncherPrefs(
     val folderScreen: Boolean = false,
     // Fork: the last page of the home screen shows the category tiles.
     val categoriesHomePage: Boolean = false,
+    // Fork: an open category blurs what is behind it, where the phone blurs; and how its home tile shows its name.
+    val categoriesBlur: Boolean = true,
+    val categoriesTileNames: com.supernova.launcher.fork.categories.TileNames =
+        com.supernova.launcher.fork.categories.TileNames.LARGE,
     // Fork: the Frequent category (fork/frequent) is on, and the apps the user took off it, by app key.
     val frequentEnabled: Boolean = false,
     val frequentExcluded: Set<String> = emptySet(),
@@ -586,6 +590,8 @@ data class LauncherPrefs(
     val searchBarConfig: String = "",
     // Notification title/text lines at the top of the item popup menu.
     val popupNotifications: Boolean = true,
+    // Fork: an app's own shortcuts (a messenger's chats and «New chat») in its menu.
+    val popupShortcuts: Boolean = true,
     // App-shortcut rows render inside a rounded inner card (C3). On by
     // default.
     val popupCardBg: Boolean = true,

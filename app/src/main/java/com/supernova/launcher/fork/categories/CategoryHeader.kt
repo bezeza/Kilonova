@@ -13,9 +13,9 @@ import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import com.supernova.launcher.R
 
-// The top of a category's screen: a back arrow, the category's name (with its icon when that is switched on),
-// "+" and the menu's "⋮". While choosing large icons, the two buttons are away and a bar under the header says
-// what to do ([PickBar]).
+// The top of a category's screen: a back arrow, the category's name large in the middle (with its icon when that is
+// switched on), as the phone's own folders have it, then "+" and the menu's "⋮". While choosing large icons, the two
+// buttons are away and a bar under the header says what to do ([PickBar]).
 internal class CategoryHeader(context: Context) : LinearLayout(context) {
 
     var onBack: () -> Unit = {}
@@ -38,27 +38,42 @@ internal class CategoryHeader(context: Context) : LinearLayout(context) {
         setTypeface(typeface, Typeface.BOLD)
         maxLines = 1
         ellipsize = android.text.TextUtils.TruncateAt.END
-        gravity = Gravity.CENTER_VERTICAL
+        gravity = Gravity.CENTER
     }
+
+    // Room on each side as wide as the buttons the other side has more, so the name stands in the middle.
+    private val balance = View(context)
+    private val tail = View(context)
+
+    // False for a category whose "⋮" would have nothing to offer.
+    var hasMenu = true
 
     init {
         moreButton.setOnClickListener { onMore(it) }
         orientation = HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         val side = dp(SIDE_DP)
-        setPadding(side, dp(VERTICAL_DP), side, dp(VERTICAL_DP))
+        setPadding(side, dp(TOP_DP), side, dp(BOTTOM_DP))
         val size = dp(BUTTON_DP)
         addView(backButton, LayoutParams(size, size))
+        addView(balance, LayoutParams(size, size))
         addView(title, LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
             marginStart = dp(TITLE_GAP_DP)
+            marginEnd = dp(TITLE_GAP_DP)
         })
         addView(addButton, LayoutParams(size, size))
         addView(moreButton, LayoutParams(size, size))
+        addView(tail, LayoutParams(size, size))
     }
 
     fun show(name: String) {
         this.name = name
         addButton.visibility = if (virtual) GONE else VISIBLE
+        moreButton.visibility = if (hasMenu) VISIBLE else GONE
+        // The back arrow stands alone on the left; the right has "+" and "⋮", either or neither.
+        val right = (if (virtual) 0 else 1) + (if (hasMenu) 1 else 0)
+        balance.visibility = if (right == 2) INVISIBLE else GONE
+        tail.visibility = if (right == 0) INVISIBLE else GONE
         render()
     }
 
@@ -67,7 +82,7 @@ internal class CategoryHeader(context: Context) : LinearLayout(context) {
 
     // While choosing the name stays and the two buttons are away: what to do is said by the bar under the header.
     fun setPicking(picking: Boolean) {
-        moreButton.visibility = if (picking) INVISIBLE else VISIBLE
+        moreButton.visibility = if (picking) INVISIBLE else if (hasMenu) VISIBLE else GONE
         addButton.visibility = if (picking) INVISIBLE else if (virtual) GONE else VISIBLE
     }
 
@@ -76,9 +91,11 @@ internal class CategoryHeader(context: Context) : LinearLayout(context) {
         textColor = color
         this.showIcon = showIcon
         title.setTextColor(color)
-        backButton.imageTintList = ColorStateList.valueOf(color)
-        moreButton.imageTintList = ColorStateList.valueOf(color)
-        addButton.imageTintList = ColorStateList.valueOf(color)
+        title.setShadowLayer(SHADOW_RADIUS * density, 0f, SHADOW_DY * density, CategoryTint.shadowColor(color))
+        listOf(backButton, moreButton, addButton).forEach {
+            it.imageTintList = ColorStateList.valueOf(color)
+            it.background = disc(color)
+        }
         render()
     }
 
@@ -103,6 +120,19 @@ internal class CategoryHeader(context: Context) : LinearLayout(context) {
         setOnClickListener { onClick() }
     }
 
+    // A soft disc of the shadow's colour under each button, so a white arrow or "⋮" shows on a light wallpaper; the
+    // ripple stays on top of it.
+    private fun disc(color: Int): android.graphics.drawable.Drawable {
+        val shade = (CategoryTint.shadowColor(color) and RGB_MASK) or (DISC_ALPHA shl ALPHA_SHIFT)
+        val oval = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(shade)
+        }
+        val inset = dp(DISC_INSET_DP)
+        val under = android.graphics.drawable.InsetDrawable(oval, inset)
+        return android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(RIPPLE), under, null)
+    }
+
     private fun ripple() = TypedValue().let { value ->
         context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, value, true)
         AppCompatResources.getDrawable(context, value.resourceId)
@@ -111,9 +141,17 @@ internal class CategoryHeader(context: Context) : LinearLayout(context) {
     private fun dp(value: Float): Int = (value * density).toInt()
 
     private companion object {
-        const val TITLE_SP = 20f
+        const val TITLE_SP = 26f
         const val SIDE_DP = 8f
-        const val VERTICAL_DP = 4f
+        const val TOP_DP = 16f
+        const val BOTTOM_DP = 12f
+        const val SHADOW_RADIUS = 5f
+        const val SHADOW_DY = 1f
+        const val DISC_INSET_DP = 6f
+        const val DISC_ALPHA = 0x40
+        const val RGB_MASK = 0xFFFFFF
+        const val ALPHA_SHIFT = 24
+        const val RIPPLE = 0x33808080
         const val BUTTON_DP = 48f
         const val TITLE_GAP_DP = 4f
         const val GLYPH_DP = 22f

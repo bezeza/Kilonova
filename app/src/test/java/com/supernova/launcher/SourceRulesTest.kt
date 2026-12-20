@@ -28,7 +28,9 @@ class SourceRulesTest {
         // The AppCompat and framework builders ignore the theme's dialog shape.
         // (AlertDialog itself is fine: it is what the Material builder makes.)
         val plain = Regex("""(?<!Material)AlertDialog\.Builder\(""")
-        assertEquals("use MaterialAlertDialogBuilder", emptyList<String>(), filesMatching(plain))
+        // Fork: SafeAlert's fallback for a theme the Material builder refuses (Android 9 crash).
+        val allowed = listOf("fork/dialogs/SafeAlert.kt")
+        assertEquals("use MaterialAlertDialogBuilder", allowed, filesMatching(plain))
     }
 
     @Test

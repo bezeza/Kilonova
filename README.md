@@ -50,6 +50,14 @@
 - **Плитки категорій на робочому столі**: тягни за кут від 1×1 до всього столу, вигляд з меню зберігається.
 - **Сторінка категорій** поряд з головним екраном.
 
+**🆕 Нове у 1.7**
+- **Категорія відкривається однаково всюди**: зі столу й з «Категорій», на весь екран, із розмитим тлом і великою назвою.
+- **Утримання на плитці**: де завгодно по ній меню плитки, на значку всередині меню самого застосунку, з чатами й швидкими діями (їх можна вимкнути).
+- **Великі плитки заповнюються** великими значками; повна смуга закінчується квадратиком 2×2 замість «+N».
+- **Кинь застосунок на плитку**, і він у категорії; плитки тримають своє місце, значки обтікають їх.
+- **Меню застосунку**: шість значків дій у рядок.
+- **«Що нового»** у застосунку за всіма версіями вашою мовою; налаштування «Система й анімації» окремим розділом.
+
 **⚡ Менше шукати**
 - **Часті**: застосунки, які ти відкриваєш найчастіше. Значки не стрибають, склад оновлюється раз на добу, зайве можна прибрати. Вмикається там само, в налаштуваннях шухляди.
 - **Нещодавно встановлені** зі значком «+»: одразу поклади новинку на стіл чи в категорію.
@@ -78,6 +86,20 @@
 ✅ **Оригінальний Supernova й Kilonova можна тримати разом**: це різні застосунки з різними назвами пакета.
 
 ⚠️ **Якщо в тебе стоїть форк до `v0.3.0-fork.4`** (пакет `com.supernova.launcher`), оновитись поверх не вийде: пакет новий. Зроби **Налаштування → Резервна копія → Експортувати**, встанови Kilonova, імпортуй копію, потім видали старий форк. Домашнім лаунчером і доступами до сповіщень та спецможливостей доведеться вибрати наново, віджети, ймовірно, додати знову.
+
+<details>
+<summary>Не вмикається доступ до сповіщень (Android 13 і новіший)</summary>
+
+Якщо APK встановлено з файла (браузер, GitHub, Telegram, файловий менеджер), Android блокує перемикач «Доступ до сповіщень» («Обмежені налаштування»). Це потрібно для картки сповіщень у меню застосунку.
+
+1. Один раз торкніться неактивного перемикача Kilonova в «Доступі до сповіщень» і закрийте повідомлення. На Pixel та чистому Android без цього потрібного пункту в меню нема.
+2. Відкрийте **Налаштування → Застосунки → Kilonova** («Про застосунок»), торкніться меню **⋮** угорі праворуч і оберіть **«Дозволити обмежені налаштування»**. На Xiaomi, Redmi, POCO цей пункт стоїть у самому низу екрана «Про застосунок».
+3. Поверніться в «Доступ до сповіщень» і ввімкніть Kilonova.
+
+З комп'ютера, з увімкненим налагодженням USB: `adb shell appops set io.github.bezeza.kilonova ACCESS_RESTRICTED_SETTINGS allow`. Цю команду на телефоні ще не перевіряли.
+
+Підказка з тією самою порадою є й у самому застосунку.
+</details>
 
 Зібрати самому: `./gradlew assembleRelease` (потрібен JDK 17 і Android SDK). Питання: Telegram **[@Bezeza](https://t.me/Bezeza)**.
 
@@ -113,6 +135,14 @@
 - **Плитки категорий на рабочем столе**: тяни за угол от 1×1 до всего стола, вид из меню сохраняется.
 - **Страница категорий** рядом с главным экраном.
 
+**🆕 Новое в 1.7**
+- **Категория открывается одинаково везде**: со стола и из «Категорий», на весь экран, с размытым фоном и большим названием.
+- **Удержание на плитке**: где угодно по ней меню плитки, на значке внутри меню самого приложения, с чатами и быстрыми действиями (их можно отключить).
+- **Большие плитки заполняются** большими значками; полная полоса заканчивается квадратиком 2×2 вместо «+N».
+- **Брось приложение на плитку**, и оно в категории; плитки держат своё место, значки обтекают их.
+- **Меню приложения**: шесть значков действий в строку.
+- **«Что нового»** в приложении по всем версиям на вашем языке; настройки «Система и анимации» отдельным разделом.
+
 **⚡ Меньше искать**
 - **Частые**: приложения, которые ты открываешь чаще всего. Значки не прыгают, состав обновляется раз в сутки, лишнее можно убрать. Включается там же, в настройках меню.
 - **Недавно установленные** со значком «+»: сразу положи новинку на стол или в категорию.
@@ -141,6 +171,20 @@
 ✅ **Оригинальный Supernova и Kilonova можно держать вместе**: это разные приложения с разными именами пакета.
 
 ⚠️ **Если стоит форк до `v0.3.0-fork.4`** (пакет `com.supernova.launcher`), обновиться поверх не получится: пакет новый. Сделайте **Настройки → Резервная копия → Экспорт**, установите Kilonova, импортируйте копию, затем удалите старый форк. Домашний лаунчер и доступы к уведомлениям и спецвозможностям придётся выбрать заново, виджеты, вероятно, добавить снова.
+
+<details>
+<summary>Не включается доступ к уведомлениям (Android 13 и новее)</summary>
+
+Если APK установлен из файла (браузер, GitHub, Telegram, файловый менеджер), Android блокирует переключатель «Доступ к уведомлениям» («Ограниченные настройки»). Он нужен для карточки уведомлений в меню приложений.
+
+1. Один раз нажмите на неактивный переключатель Kilonova в «Доступе к уведомлениям» и закройте сообщение. На Pixel и чистом Android без этого нужного пункта в меню нет.
+2. Откройте **Настройки → Приложения → Kilonova** («О приложении»), нажмите меню **⋮** вверху справа и выберите **«Разрешить ограниченные настройки»**. На Xiaomi, Redmi, POCO этот пункт находится в самом низу экрана «О приложении».
+3. Вернитесь в «Доступ к уведомлениям» и включите Kilonova.
+
+С компьютера, при включённой отладке по USB: `adb shell appops set io.github.bezeza.kilonova ACCESS_RESTRICTED_SETTINGS allow`. Эту команду на телефоне ещё не проверяли.
+
+Подсказка с тем же советом есть и в самом приложении.
+</details>
 
 Собрать самому: `./gradlew assembleRelease` (нужны JDK 17 и Android SDK). Вопросы: Telegram **[@Bezeza](https://t.me/Bezeza)**.
 
@@ -176,6 +220,14 @@ A fork of the wonderful [Supernova](https://github.com/tanujnotes/Supernova) lau
 - **Category tiles on the home screen**: drag the corner from 1×1 to the whole screen; the look you chose comes along.
 - **A categories page** next to the home screen.
 
+**🆕 New in 1.7**
+- **A category opens the same way everywhere**: from the home screen and from Categories, full screen, with a blurred backdrop and a big title.
+- **Hold a tile**: anywhere on it for the tile's menu, on an icon inside for that app's own menu, with its chats and quick actions (you can switch them off).
+- **Big tiles fill up** with large icons; a full strip ends in a 2×2 corner instead of "+N".
+- **Drop an app on a tile** and it joins the category; tiles keep their place and icons go around them.
+- **App menu**: six action icons to a line.
+- **"What's new"** in the app for every version, in your language; "System and animations" is a section of its own in Settings.
+
 **⚡ Less searching**
 - **Frequent**: the apps you open most. Icons stay put, the list updates once a day, anything can be taken off. Switch it on in the same drawer settings.
 - **Recently installed** with a "+" badge: put a new app on the home screen or into a category right away.
@@ -204,6 +256,20 @@ Nova marks these as “Prime” (paid); in Kilonova they are free:
 ✅ **The original Supernova and Kilonova can live side by side**: they are different apps with different package names.
 
 ⚠️ **If you have a fork older than `v0.3.0-fork.4`** (package `com.supernova.launcher`), it cannot be updated in place: the package is new. **Settings → Backup → Export**, install Kilonova, import the backup, then remove the old fork. You will pick the home app and the notification and accessibility access again, and probably re-add widgets.
+
+<details>
+<summary>Notification access will not turn on (Android 13 and newer)</summary>
+
+If the APK was installed from a file (browser, GitHub, Telegram, a file manager), Android locks the "Notification access" switch ("Restricted settings"). The notification card in the app menu needs it.
+
+1. Tap Kilonova's greyed switch under "Notification access" once and dismiss the message. On Pixel and stock Android the menu item below is not there until you do.
+2. Open **Settings → Apps → Kilonova** ("App info"), tap the **⋮** menu at the top right and choose **"Allow restricted settings"**. On Xiaomi, Redmi and POCO the item is at the very bottom of the "App info" screen.
+3. Go back to "Notification access" and turn Kilonova on.
+
+From a computer with USB debugging on: `adb shell appops set io.github.bezeza.kilonova ACCESS_RESTRICTED_SETTINGS allow`. This command has not been tried on a phone yet.
+
+The app itself shows a line with the same advice.
+</details>
 
 Build it yourself: `./gradlew assembleRelease` (needs JDK 17 and the Android SDK). Questions: Telegram **[@Bezeza](https://t.me/Bezeza)**.
 

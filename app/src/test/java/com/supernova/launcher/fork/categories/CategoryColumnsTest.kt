@@ -16,14 +16,9 @@ class CategoryColumnsTest {
     }
 
     @Test
-    fun autoGivesFourColumnsFromTenToSixteenApps() {
-        listOf(10, 11, 16).forEach { assertEquals(4, cols(CategoryColumns.AUTO, it)) }
-    }
-
-    @Test
-    fun autoGivesMoreThanSixteenAppsTheMenusColumns() {
-        assertEquals(7, cols(CategoryColumns.AUTO, 17))
-        assertEquals(5, cols(CategoryColumns.AUTO, 40, menu = 5))
+    fun autoGivesFourColumnsFromTenAppsUp() {
+        listOf(10, 11, 16, 17, 40).forEach { assertEquals(4, cols(CategoryColumns.AUTO, it)) }
+        assertEquals(4, cols(CategoryColumns.AUTO, 40, menu = 7))
     }
 
     @Test

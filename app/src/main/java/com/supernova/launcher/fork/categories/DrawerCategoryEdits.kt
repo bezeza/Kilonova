@@ -93,12 +93,6 @@ internal class DrawerCategoryEdits(private val context: Context, private val vie
         }
     }
 
-    // The columns setting, for the "⋮" of a category's screen.
-    fun categoryColumns() = ColumnsSetting(
-        { viewModel.state.value.prefs.categoriesColumns },
-        { viewModel.set(Pref.categoriesColumns, it) }
-    )
-
     // The apps taken off the Frequent tile come back.
     val resetFrequentExcluded: () -> Unit = { viewModel.set(Pref.frequentExcluded, emptySet()) }
 

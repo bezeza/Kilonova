@@ -84,4 +84,25 @@ class HomeSlotsTest {
         val four = CategoryOptions(size = CategorySize.STRIP, large = 4)
         assertEquals(8 to 3, HomeSlots.grid(four, 4, 800, 300))
     }
+
+    @Test
+    fun aBigTileShrinksItsGridToItsAppsSoTheIconsGrow() {
+        // A five-cell-wide tile, ten half cells across and thirteen down: forty apps, no large ones, take seven rows
+        // of six rather than four rows of ten at the top.
+        assertEquals(6 to 7, HomeSlots.fit(10 to 13, 5, 0, 40))
+        // Nine apps would fit three across, but an icon is at most a home cell: five across, in the top two rows.
+        assertEquals(5 to 6, HomeSlots.fit(10 to 13, 5, 0, 9))
+        // More apps than the grid holds keep the grid, and the corner of small ones.
+        assertEquals(10 to 13, HomeSlots.fit(10 to 13, 5, 0, 200))
+        // No apps yet (the Frequent tile) keeps it too.
+        assertEquals(10 to 13, HomeSlots.fit(10 to 13, 5, 0, 0))
+    }
+
+    @Test
+    fun largeIconsTakeFourCellsWhenTheGridShrinks() {
+        val (cols, rows) = HomeSlots.fit(10 to 13, 5, 2, 20)
+        val slots = HomeSlots.of(cols, rows, 2, 20)
+        assertTrue(slots.size >= 20)
+        assertEquals(2, slots.count { it.size > 1f / rows + 0.001f })
+    }
 }

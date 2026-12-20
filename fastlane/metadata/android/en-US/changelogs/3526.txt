@@ -1,2 +1,9 @@
 Kilonova v0.3.5-fork.1.6
-• Categories page on the home screen: a notification badge now goes out as soon as its notification is gone, without restarting the launcher
+• Cube effect for the Feed and desktop; the dock can stay in the Feed
+• Feed: long press on an empty spot opens a menu
+• Desktop slides with the Feed (optional)
+• App menu: "Uninstall from the system"; notification: title, 1–3 lines or all
+• Icon onto icon: the folder opens under your finger
+• Drawer tabs: first row at one height
+• Badges: plainer names; categories page badge goes with its notification
+• Android 9: a swipe to Recent apps no longer closes Kilonova

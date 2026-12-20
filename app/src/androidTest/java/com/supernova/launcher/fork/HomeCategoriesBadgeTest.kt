@@ -60,7 +60,10 @@ class HomeCategoriesBadgeTest {
         assumeTrue("presses on the home screen: emulator only", Build.HARDWARE in setOf("ranchu", "goldfish"))
         device.executeShellCommand("cmd notification allow_listener $appId/$LISTENER")
         assumeTrue("needs the launcher's notification access", waitFor { SupernovaNotificationListener.isEnabled(context) })
-        instrumentation.uiAutomation.grantRuntimePermission(appId, Manifest.permission.POST_NOTIFICATIONS)
+        // Android 13 brought the permission; before it, posting needs none.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            instrumentation.uiAutomation.grantRuntimePermission(appId, Manifest.permission.POST_NOTIFICATIONS)
+        }
         manager.createNotificationChannel(NotificationChannel(CHANNEL, "Badge test", NotificationManager.IMPORTANCE_LOW))
         val serial = context.getSystemService(UserManager::class.java).getSerialNumberForUser(Process.myUserHandle())
         runBlocking {
