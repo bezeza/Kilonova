@@ -125,4 +125,11 @@ class CategoryOptionsStoreTest {
         assertEquals(CategorySize.STRIP, normal.shownFor(empty = true, note = true).size)
         assertEquals(CategorySize.LARGE, normal.shownFor(empty = false, note = true).size)
     }
+
+    @Test
+    fun aBigTilesLargeIconsAreKeptAndNineIsNot() {
+        val back = CategoryOptionsStore.decode("""{"Ігри":{"size":"LARGE","large":14},"Ще":{"large":9}}""")
+        assertEquals(14, back.getValue("Ігри").large)
+        assertEquals(3, back.getValue("Ще").large)
+    }
 }

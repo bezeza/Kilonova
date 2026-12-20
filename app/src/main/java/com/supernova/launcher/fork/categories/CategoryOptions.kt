@@ -103,8 +103,30 @@ data class CategoryOptions(
         fun normalLayout(value: Int): Int =
             if (value == ONE_AND_FIVE) value else minOf(value, CategoryLayout.LARGE_SLOTS)
 
-        // Anything but 0 to 7 is the default.
-        fun largeOrDefault(value: Int): Int = if (value in 0..MOST) value else LARGE_DEFAULT
+        // Anything but 0 to 7 (a normal tile's or a strip's) or 10 to 14 (a big tile's) is the default.
+        fun largeOrDefault(value: Int): Int =
+            if (value in 0..MOST || value in BIG_BASE..BIG_MOST) value else LARGE_DEFAULT
+
+        // A wide, a tall or a big tile's icons of two by two cells, kept in the same field from [BIG_BASE] up: 10 is
+        // none chosen, 11 one, 12 two, 14 four. Anything else (a normal tile's 3 by default) reads as none, so a big
+        // tile from before stays as it was, and an older build reads these as the default.
+        const val BIG_BASE = 10
+        private const val BIG_MOST = 14
+        private const val BIG_FOUR = 4
+
+        // What a wide, a tall and a big tile offer; nothing for the other sizes.
+        fun bigChoices(size: CategorySize): List<Int> = when (size) {
+            CategorySize.WIDE, CategorySize.TALL -> listOf(0, 1, 2)
+            CategorySize.LARGE -> listOf(0, 1, 2, BIG_FOUR)
+            else -> emptyList()
+        }.map { BIG_BASE + it }
+
+        // The icons of two by two cells the stored [value] asks for: none unless it is one of a big tile's.
+        fun bigCount(value: Int): Int = if (value in BIG_BASE..BIG_MOST) value - BIG_BASE else 0
+
+        // The choice of [size] the stored [value] shows as set: the largest it offers that is no more than asked.
+        fun bigShown(size: CategorySize, value: Int): Int =
+            bigChoices(size).lastOrNull { it - BIG_BASE <= bigCount(value) } ?: BIG_BASE
 
         // The stored value of a strip's choice: one of [STRIP_CHOICES], or four.
         fun stripValue(value: Int): Int = if (value in STRIP_CHOICES) value else STRIP_CHOICES.first()
