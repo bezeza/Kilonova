@@ -40,6 +40,9 @@ enum class ScrollEffect {
 
 object PageTransformers {
 
+    // Fork: how many pages away from the one in view an effect draws, which is how many the pager must keep.
+    fun reach(effect: ScrollEffect): Int = if (effect == ScrollEffect.CYLINDER) CYLINDER_REACH else 1
+
     fun forEffect(effect: ScrollEffect): ViewPager2.PageTransformer? {
         val transform: (View, Float) -> Unit = when (effect) {
             ScrollEffect.NONE -> return null
@@ -77,7 +80,7 @@ object PageTransformers {
             // invisible, yet taking every touch: a long-press there opened
             // edit mode, or the menu of an icon on the hidden page, whose
             // Remove took that unseen icon while the one in view stayed.
-            if (abs(position) >= 1f) {
+            if (abs(position) >= reach(effect)) { // Fork: a drum draws two pages out
                 resetTransforms(page)
                 page.alpha = 0f
             } else {
@@ -288,23 +291,36 @@ object PageTransformers {
         }
     }
 
-    // Fork: a drum of flat faces, as Cube is, but turned CYLINDER_STEP degrees at a seam, not 90: each
-    // page hinges on the seam it shares with its neighbour, and nothing fades. In a swipe the whole
-    // drum draws back (most half way between two pages, none at rest) about the screen's centre.
+    // Fork: the desk rolls up into a drum as you swipe and unrolls where it stops. The pages are the flat faces
+    // of a prism, CYLINDER_STEP degrees apart at most: at rest the step is nil, the pages in a plain row; half
+    // way between two pages it is full, and the pages out to two away stand round the drum, the farther the
+    // smaller. A page at position p sits p faces round, its centre on the drum's wall (apothem a).
     private fun cylinder(page: View, position: Float) {
         val width = page.width.toFloat()
-        val seam = if (position < 0) width else 0f
-        val pull = kotlin.math.sin(Math.PI * min(abs(position), 1f - abs(position))).toFloat()
-        val drum = 1f - CYLINDER_PULL * pull
+        val rolled = kotlin.math.sin(Math.PI * abs(position - Math.round(position))).toFloat()
+        val step = Math.toRadians((CYLINDER_STEP * rolled).toDouble())
+        val angle = step * position
+        // The face's centre across and away from the viewer; a nil step is the plain row.
+        val across: Double
+        val away: Double
+        if (step < FLAT_STEP) {
+            across = position * width.toDouble()
+            away = 0.0
+        } else {
+            val apothem = width / (2.0 * kotlin.math.tan(step / 2.0))
+            across = apothem * kotlin.math.sin(angle)
+            away = apothem * (1.0 - kotlin.math.cos(angle))
+        }
+        val eye = width * CYLINDER_EYE_PAGES.toDouble()
+        val near = (eye / (eye + away)).toFloat()
         page.cameraDistance = width * CYLINDER_CAMERA_PAGES * page.resources.displayMetrics.densityDpi /
             CAMERA_UNITS_PER_INCH
-        page.pivotX = seam
+        page.pivotX = width / 2f
         page.pivotY = page.height / 2f
-        page.rotationY = CYLINDER_STEP * position
-        page.scaleX = drum
-        page.scaleY = drum
-        // The drum's draw-back about the screen's centre, which keeps the seam each page hinges on in place.
-        page.translationX = (1f - drum) * (width / 2f - (position * width + seam))
+        page.rotationY = Math.toDegrees(angle).toFloat()
+        page.scaleX = near
+        page.scaleY = near
+        page.translationX = (near * across - position * width).toFloat()
     }
 
     // Fork: the page in view is a leaf hinged at the left edge and turns over
@@ -354,9 +370,11 @@ object PageTransformers {
     private const val THROW_HOLD = 0.5f
     private const val THROW_LIFT = 0.7f
     private const val THROW_ROTATION = 20f
-    private const val CYLINDER_STEP = 60f
-    private const val CYLINDER_PULL = 0.25f
-    private const val CYLINDER_CAMERA_PAGES = 1.6f
+    private const val CYLINDER_STEP = 40f
+    private const val CYLINDER_REACH = 2
+    private const val CYLINDER_EYE_PAGES = 2.5f
+    private const val CYLINDER_CAMERA_PAGES = 2.5f
+    private const val FLAT_STEP = 1e-3
     private const val TRAIN_GAP = 0.12f
     private const val TRAIN_BOUNCE = 0.012f
     private const val TRAIN_SWAY = 3f
