@@ -288,30 +288,23 @@ object PageTransformers {
         }
     }
 
-    // Fork: the desk pulls back into a drum you turn. The pages stand on its wall,
-    // CYLINDER_STEP degrees apart; in a swipe the whole drum shrinks (most half
-    // way between two pages, none at rest) and turns, the page it comes to
-    // rest on facing you. A page at position p sits p steps round the wall.
+    // Fork: a drum of flat faces, as Cube is, but turned CYLINDER_STEP degrees at a seam, not 90: each
+    // page hinges on the seam it shares with its neighbour, and nothing fades. In a swipe the whole
+    // drum draws back (most half way between two pages, none at rest) about the screen's centre.
     private fun cylinder(page: View, position: Float) {
         val width = page.width.toFloat()
-        // 0 at rest, 1 half way between two pages.
+        val seam = if (position < 0) width else 0f
         val pull = kotlin.math.sin(Math.PI * min(abs(position), 1f - abs(position))).toFloat()
         val drum = 1f - CYLINDER_PULL * pull
-        val angle = Math.toRadians((CYLINDER_STEP * position).toDouble())
-        // Pages edge to edge on a polygon: its radius from the side's length.
-        val radius = width * drum / (2.0 * kotlin.math.sin(Math.toRadians(CYLINDER_STEP / 2.0)))
-        val far = 1.0 - kotlin.math.cos(angle)
         page.cameraDistance = width * CYLINDER_CAMERA_PAGES * page.resources.displayMetrics.densityDpi /
             CAMERA_UNITS_PER_INCH
-        page.pivotX = width / 2f
+        page.pivotX = seam
         page.pivotY = page.height / 2f
-        page.translationX = (radius * kotlin.math.sin(angle) - position * width).toFloat()
         page.rotationY = CYLINDER_STEP * position
-        val scale = (drum * (1.0 - CYLINDER_DEPTH * far)).toFloat()
-        page.scaleX = scale
-        page.scaleY = scale
-        // The far side of the drum is in shade.
-        page.alpha = (1.0 - CYLINDER_SHADE * far).toFloat()
+        page.scaleX = drum
+        page.scaleY = drum
+        // The drum's draw-back about the screen's centre, which keeps the seam each page hinges on in place.
+        page.translationX = (1f - drum) * (width / 2f - (position * width + seam))
     }
 
     // Fork: the page in view is a leaf hinged at the left edge and turns over
@@ -361,11 +354,9 @@ object PageTransformers {
     private const val THROW_HOLD = 0.5f
     private const val THROW_LIFT = 0.7f
     private const val THROW_ROTATION = 20f
-    private const val CYLINDER_STEP = 55f
-    private const val CYLINDER_PULL = 0.35f
-    private const val CYLINDER_DEPTH = 0.35f
-    private const val CYLINDER_CAMERA_PAGES = 1.2f
-    private const val CYLINDER_SHADE = 0.4f
+    private const val CYLINDER_STEP = 60f
+    private const val CYLINDER_PULL = 0.25f
+    private const val CYLINDER_CAMERA_PAGES = 1.6f
     private const val TRAIN_GAP = 0.12f
     private const val TRAIN_BOUNCE = 0.012f
     private const val TRAIN_SWAY = 3f
