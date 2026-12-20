@@ -1,15 +1,22 @@
 package com.supernova.launcher.fork.categories
 
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
+import androidx.coordinatorlayout.widget.CoordinatorLayout
 import com.supernova.launcher.R
 import com.supernova.launcher.fork.folders.FullFolder
 
 // What lies behind a category's screen on the Categories page or the home screen's page of categories, made the
-// same as behind one opened from its home tile (FullFolder): the screen's own dark backdrop, and the dock, the page
-// dots and the dock's swipe hint faded out while it is open, each back to what it was when it closes.
+// same as behind one opened from its home tile (FullFolder): the screen's own dark backdrop, carried on down to the
+// bottom of the window where the screen stops above the dock, and the dock, the page dots and the dock's swipe hint
+// faded out while it is open, each back to what it was when it closes.
 internal class ScreenBackdrop(private val screen: View) {
 
     private val kept = mutableMapOf<View, Float>()
+
+    // The backdrop's own strip under the screen, where the dock was: the screen ends above it.
+    private var strip: View? = null
 
     init {
         screen.setBackgroundColor(FullFolder.SCRIM_PLAIN)
@@ -22,11 +29,40 @@ internal class ScreenBackdrop(private val screen: View) {
             if (view !in kept) kept[view] = view.alpha
             view.animate().alpha(0f).setDuration(FADE_MS).start()
         }
+        showStrip(root.findViewById(R.id.dockBar))
+    }
+
+    // Under the screen to the window's bottom, as dark as the screen; nothing where it already reaches there.
+    private fun showStrip(dock: View?) {
+        val parent = dock?.parent as? CoordinatorLayout ?: return
+        val screenAt = IntArray(2)
+        val parentAt = IntArray(2)
+        screen.getLocationInWindow(screenAt)
+        parent.getLocationInWindow(parentAt)
+        val height = parent.height - (screenAt[1] + screen.height - parentAt[1])
+        if (height <= 0) return
+        val view = strip ?: View(screen.context).also {
+            it.setBackgroundColor(FullFolder.SCRIM_PLAIN)
+            it.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            strip = it
+        }
+        view.animate().cancel()
+        val params = CoordinatorLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height).apply {
+            gravity = Gravity.BOTTOM
+        }
+        if (view.parent == null) parent.addView(view, parent.indexOfChild(dock), params) else view.layoutParams = params
+        view.alpha = 0f
+        view.animate().alpha(1f).setDuration(FADE_MS).start()
     }
 
     fun closed() {
         kept.forEach { (view, alpha) -> view.animate().alpha(alpha).setDuration(FADE_MS).start() }
         kept.clear()
+        strip?.let { view ->
+            view.animate().alpha(0f).setDuration(FADE_MS)
+                .withEndAction { (view.parent as? ViewGroup)?.removeView(view) }
+                .start()
+        }
     }
 
     private companion object {
