@@ -25,6 +25,10 @@ internal class FeedCube {
     private val deskFace = Rect()
     private var radius = 0f
 
+    // Preserve host transforms: the cube is a temporary presentation effect, not layout state.
+    private var paneTransform: FloatArray? = null
+    private var pagerTransform: FloatArray? = null
+
     // Both faces wear the same frosted glass while they turn, rounded on their outer corners only: the hinge is a
     // shared edge, square on both, so the faces meet there without a notch at its ends.
     private val feedGlass = Glass(roundLeft = true)
@@ -37,6 +41,10 @@ internal class FeedCube {
             clear(pane, pager)
             return
         }
+        if (!turned) {
+            pane?.let { paneTransform = it.captureTransform() }
+            pagerTransform = pager.captureTransform()
+        }
         pane?.let { if (dockStays) endAboveDock(it, pager) else backToFullHeight(it) }
         turned = true
         val centre = (pager.top + pager.bottom) / 2f
@@ -44,11 +52,17 @@ internal class FeedCube {
         val open = release(progress)
         radius = PLATE_RADIUS_DP * density * (1f - open)
         val shown = sin(Math.PI * progress).toFloat()
+        // A synchronized scale pulse adds depth without opening a gap at the shared hinge.
+        val faceScale = 1f - DEPTH_SCALE * shown
+        val cameraDistance = pager.height * CAMERA_DISTANCE_MULTIPLIER
         // The same see-through on both faces, so neither reads as the nearer or the larger.
         val see = 1f - GLASS * shown
         pane?.let {
             it.pivotX = it.width.toFloat()
             it.pivotY = centre - it.top
+            it.cameraDistance = cameraDistance
+            it.scaleX = faceScale
+            it.scaleY = faceScale
             it.rotationY = QUARTER_TURN * (progress - 1f)
             val top = pager.top + ((it.top - pager.top) * open).toInt()
             val bottom = pager.bottom + ((it.bottom - pager.bottom) * open).toInt()
@@ -59,6 +73,9 @@ internal class FeedCube {
         }
         pager.pivotX = -pager.left.toFloat()
         pager.pivotY = pager.height / 2f
+        pager.cameraDistance = cameraDistance
+        pager.scaleX = faceScale
+        pager.scaleY = faceScale
         pager.rotationY = QUARTER_TURN * progress
         clipTo(pager, deskOutline)
         deskFace.set(0, 0, pager.width, pager.height)
@@ -91,6 +108,15 @@ internal class FeedCube {
             pane.layoutParams = params
         }
         marginWas = NO_MARGIN
+    }
+
+    private fun View.captureTransform() = floatArrayOf(scaleX, scaleY, cameraDistance)
+
+    private fun View.restoreTransform(transform: FloatArray?) {
+        if (transform == null) return
+        scaleX = transform[0]
+        scaleY = transform[1]
+        cameraDistance = transform[2]
     }
 
     private fun clipTo(view: View, provider: ViewOutlineProvider) {
@@ -128,11 +154,15 @@ internal class FeedCube {
             it.clipToOutline = false
             it.alpha = 1f
             feedGlass.remove(it)
+            it.restoreTransform(paneTransform)
+            paneTransform = null
             backToFullHeight(it)
         }
         pager.outlineProvider = ViewOutlineProvider.BACKGROUND
         pager.clipToOutline = false
         deskGlass.remove(pager)
+        pager.restoreTransform(pagerTransform)
+        pagerTransform = null
         for (view in listOfNotNull(pane, pager)) {
             view.rotationY = 0f
             view.resetPivot()
@@ -151,8 +181,13 @@ internal class FeedCube {
             val drawable = plate ?: GradientDrawable().also {
                 plate = it
                 was = view.background
-                it.setColor(Color.argb(PLATE_FILL, WHITE, WHITE, WHITE))
-                it.setStroke(density.toInt().coerceAtLeast(1), Color.argb(PLATE_RIM, WHITE, WHITE, WHITE))
+                it.orientation = GradientDrawable.Orientation.LEFT_RIGHT
+                it.colors = intArrayOf(
+                    Color.argb(PLATE_FILL / 2, WHITE, WHITE, WHITE),
+                    Color.argb(PLATE_FILL, WHITE, WHITE, WHITE),
+                    Color.argb(PLATE_FILL / PLATE_FADE, WHITE, WHITE, WHITE)
+                )
+                it.setStroke(density.toInt().coerceAtLeast(1), Color.TRANSPARENT)
                 val stack = LayerDrawable(arrayOf(was ?: Color.TRANSPARENT.toDrawable(), it))
                 layers = stack
                 view.background = stack
@@ -166,7 +201,13 @@ internal class FeedCube {
             }
             layers?.setLayerInset(1, face.left, face.top, view.width - face.right, view.height - face.bottom)
             drawable.bounds = face
-            drawable.alpha = (OPAQUE * shown).toInt()
+            // The highlight follows the turn: a restrained centre glow and a rim that peaks mid-rotation.
+            val glow = shown.coerceIn(0f, 1f)
+            drawable.setStroke(
+                (density * RIM_WIDTH_DP).toInt().coerceAtLeast(1),
+                Color.argb((PLATE_RIM * glow).toInt(), WHITE, WHITE, WHITE)
+            )
+            drawable.alpha = (OPAQUE * glow).toInt()
         }
 
         // Puts the view's own background back, unless something has replaced the glass meanwhile.
@@ -182,10 +223,16 @@ internal class FeedCube {
 
     companion object {
         private const val QUARTER_TURN = 90f
+        // Higher camera distance keeps the turn legible instead of collapsing into harsh perspective.
+        private const val CAMERA_DISTANCE_MULTIPLIER = 2.5f
+        // Both faces breathe together around the hinge; scale returns to 1 at either end.
+        private const val DEPTH_SCALE = 0.014f
         private const val RELEASE_FROM = 0.85f
         private const val PLATE_RADIUS_DP = 28f
-        private const val PLATE_FILL = 36
-        private const val PLATE_RIM = 90
+        private const val PLATE_FILL = 34
+        private const val PLATE_FADE = 3
+        private const val PLATE_RIM = 124
+        private const val RIM_WIDTH_DP = 1.25f
         private const val WHITE = 255
         private const val NO_MARGIN = Int.MIN_VALUE
         private const val OPAQUE = 255
