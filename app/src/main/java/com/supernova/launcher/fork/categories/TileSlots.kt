@@ -32,13 +32,19 @@ internal object TileSlots {
     fun of(options: CategoryOptions, apps: Int = Int.MAX_VALUE): List<Slot> = when (options.size) {
         CategorySize.SMALL -> if (apps in 1..FEW_MAX) smallFew(apps) else small()
         CategorySize.NORMAL -> normal(CategoryOptions.normalLayout(options.large))
-        CategorySize.WIDE -> double()
+        CategorySize.WIDE -> withBig(options, DOUBLE_COLUMNS, GRID_TWO, apps) ?: double()
         // Without a count of apps, a strip's places alone (what its big icons and its shape are reckoned from).
         CategorySize.STRIP -> strip(CategoryOptions.stripCount(options.large), apps.takeIf { it != Int.MAX_VALUE } ?: 0)
-        CategorySize.LARGE -> big()
-        CategorySize.TALL -> tall()
+        CategorySize.LARGE -> withBig(options, CELLS, CELLS, apps) ?: big()
+        CategorySize.TALL -> withBig(options, GRID_TWO, CELLS, apps) ?: tall()
         CategorySize.HALF -> half()
     }
+
+    // A wide, tall or big tile of [cols] by [rows] cells with the icons of two by two cells its options ask for on
+    // top, then the other cells, and the last a corner of small icons when the apps need one; null with none asked,
+    // and the tile has its usual cells.
+    private fun withBig(options: CategoryOptions, cols: Int, rows: Int, apps: Int): List<Slot>? =
+        CategoryOptions.bigCount(options.large).takeIf { it > 0 }?.let { HomeSlots.of(cols, rows, it, apps) }
 
     // [large] 3 / 2 / 1 / 0 large icons, the rest of the card small icons; or one and five.
     fun normal(large: Int): List<Slot> = when (large) {

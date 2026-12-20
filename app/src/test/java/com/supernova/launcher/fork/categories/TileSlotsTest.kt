@@ -289,4 +289,35 @@ class TileSlotsTest {
         // Other sizes do not change with the count.
         assertEquals(3, TileSlots.largeCount(TileSlots.of(CategoryOptions(), 1)))
     }
+
+    @Test
+    fun aBigTileKeepsItsCellsUnlessLargeIconsAreChosen() {
+        val usual = CategoryOptions(size = CategorySize.WIDE)
+        assertEquals(TileSlots.double().size, TileSlots.of(usual).size)
+        val one = TileSlots.of(usual.copy(large = CategoryOptions.BIG_BASE + 1))
+        assertEquals("one of two by two, three cells, and the corner", 1 + 3, TileSlots.largeCount(one))
+        assertEquals(1f, one.first().size, 0.001f)
+        assertEquals(2f, TileSlots.contentWidth(one), 0.001f)
+        assertTrue(noOverlap(one))
+        val two = TileSlots.of(usual.copy(large = CategoryOptions.BIG_BASE + 2))
+        assertEquals(2, two.size)
+        assertEquals(TileSlots.tall().size, TileSlots.of(CategoryOptions(size = CategorySize.TALL)).size)
+        val tall = TileSlots.of(CategoryOptions(size = CategorySize.TALL, large = CategoryOptions.BIG_BASE + 1))
+        assertEquals(0.5f, tall.first().size, 0.001f)
+        assertEquals(0.5f, TileSlots.contentWidth(tall), 0.001f)
+        assertTrue(noOverlap(tall))
+        val four = TileSlots.of(CategoryOptions(size = CategorySize.LARGE, large = CategoryOptions.BIG_BASE + 4))
+        assertEquals(4, four.size)
+        assertTrue(four.all { it.size == 0.5f } && inside(four) && noOverlap(four))
+    }
+
+    @Test
+    fun aBigTileOffersNoneOneTwoAndTheLargestFour() {
+        assertEquals(listOf(10, 11, 12), CategoryOptions.bigChoices(CategorySize.WIDE))
+        assertEquals(listOf(10, 11, 12, 14), CategoryOptions.bigChoices(CategorySize.LARGE))
+        assertTrue(CategoryOptions.bigChoices(CategorySize.NORMAL).isEmpty())
+        assertEquals("three of a normal tile reads as none", 0, CategoryOptions.bigCount(3))
+        assertEquals("four kept from a big tile shows as two on a wide one", 12,
+            CategoryOptions.bigShown(CategorySize.WIDE, 14))
+    }
 }

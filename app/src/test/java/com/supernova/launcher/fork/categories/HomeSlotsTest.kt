@@ -86,6 +86,13 @@ class HomeSlotsTest {
     }
 
     @Test
+    fun aBigTileWithLargeIconsKeepsTheDrawersPicture() {
+        val wide = CategoryOptions(size = CategorySize.WIDE, large = CategoryOptions.BIG_BASE + 1)
+        assertNull(HomeSlots.grid(wide, 4, 800, 600))
+        assertEquals(8 to 6, HomeSlots.grid(CategoryOptions(size = CategorySize.WIDE), 4, 800, 600))
+    }
+
+    @Test
     fun aBigTileShrinksItsGridToItsAppsSoTheIconsGrow() {
         // A five-cell-wide tile, ten half cells across and thirteen down: forty apps, no large ones, take seven rows
         // of six rather than four rows of ten at the top.
