@@ -55,5 +55,8 @@ class CategoryMotionTest {
         // The first bind, and a card bound to another category, grow nothing.
         assertTrue(CategoryMotion.newlyLarge(emptyList(), listOf("a")).isEmpty())
         assertTrue(CategoryMotion.newlyLarge(listOf("a", "b"), listOf("x", "y")).isEmpty())
+        // More places than before (a home tile measured to its cells): nothing grows.
+        assertTrue(CategoryMotion.newlyLarge(listOf("a", "b", "c"), listOf("a", "b", "c", "d", "e")).isEmpty())
+        assertTrue(CategoryMotion.newlyLarge(listOf("a", "b", "c", "d"), listOf("a", "b")).isEmpty())
     }
 }
