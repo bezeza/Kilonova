@@ -2307,7 +2307,7 @@ class LauncherActivity :
                 PageTransformers.resetTransforms(recycler.getChildAt(index))
             }
         }
-        binding.workspacePager.setPageTransformer(PageTransformers.forEffect(effect))
+        binding.workspacePager.setPageTransformer(PageTransformers.forEffect(effect, glass = true)) // Fork
     }
 
     // Status bar visibility/icon tint, nav bar transparency and rotation

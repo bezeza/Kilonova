@@ -3,6 +3,7 @@ package com.supernova.launcher.ui
 import android.view.View
 import androidx.viewpager2.widget.ViewPager2
 import com.supernova.launcher.data.SettingEnumSerializer
+import com.supernova.launcher.fork.feed.CubeGlassPages
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -36,7 +37,9 @@ enum class ScrollEffect {
 
 object PageTransformers {
 
-    fun forEffect(effect: ScrollEffect): ViewPager2.PageTransformer? {
+    // [glass]: the home pages turn as frosted glass under Cube, as the Feed's faces do (FeedCube). Only the home
+    // pager asks for it; the drawer's tabs and the settings preview stay plain.
+    fun forEffect(effect: ScrollEffect, glass: Boolean = false): ViewPager2.PageTransformer? { // Fork
         val transform: (View, Float) -> Unit = when (effect) {
             ScrollEffect.NONE -> return null
             ScrollEffect.SIMPLE -> ::simple
@@ -44,7 +47,7 @@ object PageTransformers {
             ScrollEffect.ACCORDION -> ::accordion
             ScrollEffect.FLIP -> ::flip
             ScrollEffect.DEPTH -> ::depth
-            ScrollEffect.CUBE -> ::cube
+            ScrollEffect.CUBE -> cubeFor(glass) // Fork
             ScrollEffect.CARD_STACK -> ::cardStack
             ScrollEffect.TABLET -> ::tablet
             ScrollEffect.REVOLVING_DOOR -> ::revolvingDoor
@@ -84,6 +87,7 @@ object PageTransformers {
     // live pages when the effect pref changes so nothing stale survives the
     // switch (a FLIP rotationX would otherwise stick under CUBE).
     fun resetTransforms(page: View) {
+        CubeGlassPages.clear(page) // Fork
         page.translationX = 0f
         page.translationY = 0f
         page.translationZ = 0f
@@ -162,6 +166,14 @@ object PageTransformers {
         page.pivotX = if (position < 0) page.width.toFloat() else 0f
         page.pivotY = page.height / 2f
         page.rotationY = 90f * position
+    }
+
+    private fun cubeFor(glass: Boolean): (View, Float) -> Unit = if (glass) ::glassCube else ::cube // Fork
+
+    // Fork: Cube with the Feed cube's glass; a page is a face, turned out at both ends of its swing.
+    private fun glassCube(page: View, position: Float) {
+        cube(page, position)
+        CubeGlassPages.show(page, position)
     }
 
     private fun cardStack(page: View, position: Float) {

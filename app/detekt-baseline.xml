@@ -59,7 +59,7 @@
     <ID>CyclomaticComplexMethod:LiveDragController.kt$LiveDragController$fun routeGesture(ev: MotionEvent, window: android.widget.PopupWindow?): Boolean</ID>
     <ID>CyclomaticComplexMethod:LiveDragController.kt$LiveDragController$private fun dragPicture(anchor: View, payload: DragPayload): DragPicture?</ID>
     <ID>CyclomaticComplexMethod:LiveDragController.kt$LiveDragController$private fun onLiveDragRelease(rawX: Float, rawY: Float)</ID>
-    <ID>CyclomaticComplexMethod:PageTransformers.kt$PageTransformers$fun forEffect(effect: ScrollEffect): ViewPager2.PageTransformer?</ID>
+    <ID>CyclomaticComplexMethod:PageTransformers.kt$PageTransformers$fun forEffect(effect: ScrollEffect, glass: Boolean = false): ViewPager2.PageTransformer?</ID>
     <ID>CyclomaticComplexMethod:SearchResultsAdapter.kt$SearchResultsAdapter$override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int)</ID>
     <ID>CyclomaticComplexMethod:SearchResultsAdapter.kt$SearchResultsAdapter$private fun rowKey(row: Row): String</ID>
     <ID>CyclomaticComplexMethod:SettingsActivity.kt$SettingsActivity$override fun onCreate(savedInstanceState: Bundle?)</ID>
