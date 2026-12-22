@@ -1050,7 +1050,7 @@
     <string name="onboarding_names_hidden">Ocultos</string>
     <string name="onboarding_names_sample">Aa</string>
     <string name="onboarding_done_title">Sua tela inicial está pronta.</string>
-    <string name="onboarding_done_later">Mude o que quiser depois nas Configurações, em Início rápido.</string>
+    <string name="onboarding_done_later">Mude o que quiser depois nas Configurações, em Estilos.</string>
     <string name="onboarding_set_home">Definir como minha tela inicial</string>
     <string name="onboarding_done_rerun">Concluir</string>
     <string name="onboarding_selected">%1$s, opção selecionada</string>

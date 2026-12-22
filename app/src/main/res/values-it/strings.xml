@@ -1050,7 +1050,7 @@
     <string name="onboarding_names_hidden">Nascosti</string>
     <string name="onboarding_names_sample">Aa</string>
     <string name="onboarding_done_title">Ecco la tua Home.</string>
-    <string name="onboarding_done_later">Puoi cambiare tutto in seguito nelle Impostazioni, in “Configurazione rapida”.</string>
+    <string name="onboarding_done_later">Puoi cambiare tutto in seguito nelle Impostazioni, in “Stili”.</string>
     <string name="onboarding_set_home">Imposta come schermata Home</string>
     <string name="onboarding_done_rerun">Fine</string>
     <string name="onboarding_selected">%1$s, opzione selezionata</string>

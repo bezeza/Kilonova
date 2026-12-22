@@ -1192,7 +1192,7 @@
     <!-- The sample a lettering is shown with. -->
     <string name="onboarding_names_sample">Aa</string>
     <string name="onboarding_done_title">ホーム画面が完成しました。</string>
-    <string name="onboarding_done_later">設定の「クイックスタート」から、いつでも変更できます。</string>
+    <string name="onboarding_done_later">設定の「スタイル」から、いつでも変更できます。</string>
     <string name="onboarding_set_home">ホーム画面に設定</string>
     <string name="onboarding_done_rerun">完了</string>
     <!-- One choice in a step's list, as a screen reader reads it. -->

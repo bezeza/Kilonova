@@ -1012,7 +1012,7 @@
     <string name="onboarding_names_hidden">隐藏</string>
     <string name="onboarding_names_sample">Aa</string>
     <string name="onboarding_done_title">这就是你的主屏幕。</string>
-    <string name="onboarding_done_later">以后可以随时在“设置”的“快速上手”中更改。</string>
+    <string name="onboarding_done_later">以后可以随时在“设置”的“样式”中更改。</string>
     <string name="onboarding_set_home">设为我的主屏幕</string>
     <string name="onboarding_done_rerun">完成</string>
     <string name="onboarding_selected">%1$s，已选择</string>

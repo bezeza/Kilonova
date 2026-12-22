@@ -1120,7 +1120,7 @@
     <string name="onboarding_names_hidden">Приховано</string>
     <string name="onboarding_names_sample">Аа</string>
     <string name="onboarding_done_title">Ось ваш головний екран.</string>
-    <string name="onboarding_done_later">Змінити будь-що можна пізніше в налаштуваннях, у «Швидкому старті».</string>
+    <string name="onboarding_done_later">Змінити будь-що можна пізніше в налаштуваннях, на вкладці «Стиль».</string>
     <string name="onboarding_set_home">Зробити моїм головним екраном</string>
     <string name="onboarding_done_rerun">Готово</string>
     <string name="onboarding_selected">%1$s, вибрано</string>

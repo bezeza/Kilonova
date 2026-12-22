@@ -1031,7 +1031,7 @@
     <string name="onboarding_names_hidden">Ohne</string>
     <string name="onboarding_names_sample">Aa</string>
     <string name="onboarding_done_title">Das ist dein Startbildschirm.</string>
-    <string name="onboarding_done_later">Du kannst alles später in den Einstellungen unter „Schnellstart“ ändern.</string>
+    <string name="onboarding_done_later">Du kannst alles später in den Einstellungen unter „Stile“ ändern.</string>
     <string name="onboarding_set_home">Als Startbildschirm festlegen</string>
     <string name="onboarding_done_rerun">Fertig</string>
     <string name="onboarding_selected">%1$s, ausgewählt</string>

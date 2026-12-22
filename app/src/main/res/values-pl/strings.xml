@@ -1069,7 +1069,7 @@
     <string name="onboarding_names_hidden">Ukryte</string>
     <string name="onboarding_names_sample">Aa</string>
     <string name="onboarding_done_title">Oto Twój ekran główny.</string>
-    <string name="onboarding_done_later">Wszystko możesz później zmienić w Ustawieniach, wybierając „Szybki start”.</string>
+    <string name="onboarding_done_later">Wszystko możesz później zmienić w Ustawieniach, wybierając „Style”.</string>
     <string name="onboarding_set_home">Ustaw jako mój ekran główny</string>
     <string name="onboarding_done_rerun">Gotowe</string>
     <string name="onboarding_selected">%1$s, wybrano</string>
