@@ -2,6 +2,7 @@ package com.supernova.launcher.ui
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
@@ -768,19 +769,9 @@ class SupernovaPopupMenu(
         // long-press). The card fills the window, so its coordinates are the
         // window's too.
         val appWindow = (context as? android.app.Activity)?.window?.decorView ?: anchor
-        // Fork: off keepClear, by the gutter too, which takes touches of its own.
-        // A menu that opens under its anchor goes further down rather than flipping over it, where it still fits.
-        val under = keepClear?.let { it.bottom + pad }
-            ?.takeIf { cardTop > location[1] && it + cardHeight <= window.height - navBar - edge }
-        val top = under?.let { maxOf(it, cardTop) } ?: cardTop.coerceAtLeast(edge)
-        val (x, y) = com.supernova.launcher.fork.categories.MenuSpot.place(
-            com.supernova.launcher.fork.categories.MenuSpot.Box(cardLeft, top, cardLeft + cardWidth, top + cardHeight),
-            keepClear?.let {
-                com.supernova.launcher.fork.categories.MenuSpot.Box(
-                    it.left - pad, it.top - pad, it.right + pad, it.bottom + pad
-                )
-            },
-            com.supernova.launcher.fork.categories.MenuSpot.Room(window.width, window.height - navBar, edge, 0)
+        val (x, y) = forkSpot(
+            android.util.Size(window.width, window.height - (bars?.bottom ?: 0)),
+            Rect(cardLeft, cardTop, cardLeft + cardWidth, cardTop + cardHeight), location[1], pad, edge
         )
         // Under a screen reader the menu is a window to move into at once,
         // not one waiting for a lift (makeModal): focusable, so back closes
@@ -810,6 +801,23 @@ class SupernovaPopupMenu(
             }
         }
         return this
+    }
+
+    // Fork: off keepClear, by the gutter too, which takes touches of its own.
+    // A menu that opens under its anchor goes further down rather than flipping over it, where it still fits.
+    private fun forkSpot(room: android.util.Size, card: Rect, anchorTop: Int, pad: Int, edge: Int): Pair<Int, Int> {
+        val under = keepClear?.let { it.bottom + pad }
+            ?.takeIf { card.top > anchorTop && it + card.height() <= room.height - edge }
+        val top = under?.let { maxOf(it, card.top) } ?: card.top.coerceAtLeast(edge)
+        return com.supernova.launcher.fork.categories.MenuSpot.place(
+            com.supernova.launcher.fork.categories.MenuSpot.Box(card.left, top, card.right, top + card.height()),
+            keepClear?.let {
+                com.supernova.launcher.fork.categories.MenuSpot.Box(
+                    it.left - pad, it.top - pad, it.right + pad, it.bottom + pad
+                )
+            },
+            com.supernova.launcher.fork.categories.MenuSpot.Room(room.width, room.height, edge, 0)
+        )
     }
 
     fun dismiss() = popup.dismiss()

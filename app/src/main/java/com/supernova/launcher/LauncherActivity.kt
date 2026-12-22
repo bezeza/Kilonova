@@ -3588,6 +3588,26 @@ class LauncherActivity :
             if (swipeArrowWanted(prefs) && binding.dockBar.visibility == View.VISIBLE) View.VISIBLE else View.GONE
     }
 
+    // Fork: the window on springs.
+    private fun springLaunch(
+        anchor: View,
+        rect: android.graphics.RectF,
+        snapshot: android.graphics.Bitmap,
+        bounds: Rect,
+        launch: (Rect?, android.os.Bundle?) -> Boolean
+    ) {
+        val color = viewModel.appCatalog().dominantColorOf(snapshot) ?: android.graphics.Color.WHITE
+        val look = com.supernova.launcher.fork.motion.SpringLaunch.Look(
+            color, Animations.factor(viewModel.state.value.prefs)
+        )
+        launchPrelude.spring(anchor, rect, snapshot, look) {
+            // A scale-up from the whole screen: only its fade is left. A custom fade isn't played for a new task.
+            val page = binding.root
+            val fade = android.app.ActivityOptions.makeScaleUpAnimation(page, 0, 0, page.width, page.height)
+            if (!launch(bounds, fade.toBundle())) launchPrelude.clear()
+        }
+    }
+
     // The app-open transition. Single choke point: every app, shortcut and
     // intent launch routes through here, so the launchAnimation pref and the
     // disable-animations switch apply everywhere. [launch] starts the app
@@ -3637,15 +3657,7 @@ class LauncherActivity :
                 if (!launch(bounds, launchOptions(style, anchor))) launchPrelude.clear()
             }
         } else if (style == LaunchAnimation.SPRING) {
-            // Fork: the window on springs.
-            val color = viewModel.appCatalog().dominantColorOf(snapshot) ?: android.graphics.Color.WHITE
-            val look = com.supernova.launcher.fork.motion.SpringLaunch.Look(color, Animations.factor(prefs))
-            launchPrelude.spring(anchor, rect, snapshot, look) {
-                // A scale-up from the whole screen: only its fade is left. A custom fade isn't played for a new task.
-                val page = binding.root
-                val fade = android.app.ActivityOptions.makeScaleUpAnimation(page, 0, 0, page.width, page.height)
-                if (!launch(bounds, fade.toBundle())) launchPrelude.clear()
-            }
+            springLaunch(anchor, rect, snapshot, bounds, launch) // Fork
         } else {
             // A search result's press ripple would stay behind as a gray
             // tile where the lifted icon was.
@@ -3866,8 +3878,13 @@ class LauncherActivity :
             val look = com.supernova.launcher.fork.notifications
                 .CardLook(popupSurface().text, prefs.popupNotificationCardPosition, prefs.popupNotificationTextLines)
             com.supernova.launcher.fork.notifications.NotificationCardRows.add(this, menu, packageName, user, look)
-            return
+        } else {
+            addNotificationLines(menu, packageName, user)
         }
+    }
+
+    // The popup's own notification lines, two at a time.
+    private fun addNotificationLines(menu: SupernovaPopupMenu, packageName: String, user: android.os.UserHandle) {
         val shown = HashSet<String>()
         fun lineOf(preview: NotificationPreview): SupernovaPopupMenu.NotificationLine {
             shown += preview.key

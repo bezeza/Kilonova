@@ -3386,7 +3386,7 @@ class DrawerController(
     fun columns(): Int = columnCount(viewModel.state.value.prefs)
 
     fun tileLook(): AppDrawerAdapter.TileLook = when (currentStyle) {
-        DrawerStyle.VERTICAL_GRID -> adapter.tileLook(context)
+        DrawerStyle.VERTICAL_GRID, DrawerStyle.CATEGORIES -> adapter.tileLook(context) // Fork: the categories style too
         DrawerStyle.PAGED_GRID -> adapter.tileLook(context, pageTileHeightPx, pageTileContentPx, pageTileCompactPx)
         DrawerStyle.VERTICAL_LIST -> adapter.tileLook(context, row = 0, baseDp = ROW_ICON_DP)
     }

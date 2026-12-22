@@ -79,7 +79,8 @@ class GroupListBuilder(private val context: Context, private val viewModel: Laun
         val shown = opensOn?.let { tab -> apps.filter { viewModel.hiddenKey(it) in tab.members } }
             ?: mainList(apps, work)
         return GroupListRow.Preview(
-            all = DrawerTabLabels.all(context, prefs).takeUnless { prefs.drawerHideAllTab }, // Fork: the renamed All tab
+            // Fork: the renamed All tab.
+            all = DrawerTabLabels.all(context, prefs).takeUnless { prefs.drawerHideAllTab },
             work = context.getString(R.string.drawer_work).takeIf { work },
             tabs = tabs.map { it.name },
             tabIds = tabs.map { it.id },

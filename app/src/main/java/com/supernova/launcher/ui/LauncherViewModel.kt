@@ -1680,7 +1680,10 @@ class LauncherViewModel(
     fun resetFolderOrder(folderId: String) {
         viewModelScope.launch {
             preferences.updateDrawerGroups { groups ->
-                groups.map { g -> if (g.id == folderId) g.copy(manualOrder = false, memberOrder = emptyList()) else g } // Fork: memberOrder is upstream's own hand order (#645)
+                // Fork: memberOrder is upstream's own hand order (#645).
+                groups.map { g ->
+                    if (g.id == folderId) g.copy(manualOrder = false, memberOrder = emptyList()) else g
+                }
             }
         }
     }
@@ -1708,7 +1711,11 @@ class LauncherViewModel(
                     // Members that are not apps shown here (folders held, apps
                     // hidden now) keep their place after the shown ones.
                     val rest = g.members.filter { it !in shown }
-                    g.copy(members = (shown + rest).toCollection(LinkedHashSet()), manualOrder = true, smart = false, memberOrder = shown) // Fork: memberOrder too (#645)
+                    g.copy(
+                        members = (shown + rest).toCollection(LinkedHashSet()),
+                        manualOrder = true, smart = false,
+                        memberOrder = shown // Fork: upstream's hand order too (#645)
+                    )
                 }
             }
         }

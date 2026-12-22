@@ -85,7 +85,7 @@ android {
         // Keep the app's own ones (and the debug pseudo-locales); a new
         // translation has to be listed here too (ForkLocaleFiltersTest).
         localeFilters += listOf(
-            "en", "de", "es", "fr", "it", "pl", "pt-rBR", "ru", "uk", "zh-rCN",
+            "en", "de", "es", "fr", "it", "pl", "pt-rBR", "tr", "el", "ru", "uk", "ja", "zh-rCN",
             "en-rXA", "ar-rXB"
         )
     }

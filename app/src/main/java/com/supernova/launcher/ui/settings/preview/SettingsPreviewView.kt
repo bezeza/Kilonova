@@ -484,7 +484,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         if (prefs.popupNotifications && prefs.popupNotificationCard) {
             // Fork: the notification card, as the menu shows it.
             val made = com.supernova.launcher.notification.NotificationPreview(
-                apps.firstOrNull()?.first?.label?.toString().orEmpty(),
+                "preview", apps.firstOrNull()?.first?.label?.toString().orEmpty(),
                 context.getString(R.string.preview_popup_notification), contentIntent = null, postTime = 0L
             )
             val look = com.supernova.launcher.fork.notifications.CardLook(
@@ -1468,7 +1468,8 @@ class SettingsPreviewView @JvmOverloads constructor(
                     Triple(slot.group.id, slot.group.name) { glyph.groupGlyph(context, slot.group.name) }
                 DrawerTabSlot.Work ->
                     Triple(null, context.getString(R.string.drawer_work)) { glyph.glyph(context, glyph.WORK) }
-                else -> Triple(null, DrawerTabLabels.all(context, prefs)) { glyph.glyph(context, glyph.ALL) } // Fork: the renamed All tab
+                // Fork: the renamed All tab.
+                else -> Triple(null, DrawerTabLabels.all(context, prefs)) { glyph.glyph(context, glyph.ALL) }
             }
         }
         val content = prefs.drawerTabContent
