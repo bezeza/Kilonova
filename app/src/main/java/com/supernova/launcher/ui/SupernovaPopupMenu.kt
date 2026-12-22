@@ -524,6 +524,21 @@ class SupernovaPopupMenu(
         rowCount++
     }
 
+    // Fork: a rule between two blocks of rows (a gap on Android 12). Pills have their own margins and icon rows no
+    // rules; one at either end of the menu goes away by itself (refit), and two in a row are one.
+    fun addDivider() {
+        if (actionIcons || style == PopupMenuStyle.PILLS || content.childCount == 0) return
+        if (content.getChildAt(content.childCount - 1).tag == SEPARATOR) return
+        if (style == PopupMenuStyle.ANDROID12) {
+            content.addView(
+                View(context).apply { tag = SEPARATOR },
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, context.dp(6))
+            )
+        } else {
+            content.addView(divider().apply { tag = SEPARATOR })
+        }
+    }
+
     // Only what the action draws fades, not its pill; a screen reader says
     // it is disabled.
     private fun dim(action: View, drawn: List<View>) {

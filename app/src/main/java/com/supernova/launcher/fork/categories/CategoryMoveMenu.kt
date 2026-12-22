@@ -39,25 +39,31 @@ object CategoryMoveMenu {
     ) {
         val target = target(viewModel, app, categoryId) ?: return
         val band = target.bands.of(target.key).orEmpty()
+        val canUp = CategoryMove.canGoUp(band, target.key)
+        val canDown = CategoryMove.canGoDown(band, target.key)
+        val reset = target.own.sort == CategorySort.MANUAL
+        if (!canUp && !canDown && !reset) return
+        menu.addDivider() // The moving rows stand apart from the rest of the menu.
         val edits = DrawerCategoryEdits(context, viewModel)
         fun row(label: Int, icon: Int, step: CategoryMove.Step) = menu.addRow(context.getString(label), icon) {
             move(context, viewModel, edits, target, step)
         }
-        if (CategoryMove.canGoUp(band, target.key)) {
+        if (canUp) {
             row(R.string.move_to_start, R.drawable.ic_menu_to_front, CategoryMove.Step.START)
             row(R.string.move_up, R.drawable.ic_menu_to_front, CategoryMove.Step.UP)
         }
-        if (CategoryMove.canGoDown(band, target.key)) {
+        if (canDown) {
             row(R.string.move_down, R.drawable.ic_menu_to_back, CategoryMove.Step.DOWN)
             row(R.string.move_to_end, R.drawable.ic_menu_to_back, CategoryMove.Step.END)
         }
-        if (target.own.sort == CategorySort.MANUAL) {
+        if (reset) {
             menu.addRow(context.getString(R.string.reset_folder_order), R.drawable.ic_menu_edit) {
                 edits.changeCategoryOptions(target.id) { it.copy(sort = CategorySort.DRAWER) }
                 viewModel.resetFolderOrder(target.id)
                 Toast.makeText(context, R.string.folder_order_changed, Toast.LENGTH_SHORT).show()
             }
         }
+        menu.addDivider()
     }
 
     private fun move(

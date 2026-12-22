@@ -23,11 +23,13 @@ object TabMoveMenu {
         app: LaunchableApp,
         tab: DrawerGroup?
     ) {
-        val group = viewModel.drawerGroups().firstOrNull { it.id == tab?.id } ?: return
+        val group = viewModel.drawerGroups().firstOrNull { it.id == tab?.id }
         val key = viewModel.hiddenKey(app)
-        val shown = viewModel.appsInGroup(group).map(viewModel::hiddenKey)
+        val shown = group?.let { viewModel.appsInGroup(it) }.orEmpty().map(viewModel::hiddenKey)
         val at = shown.indexOf(key)
-        if (at < 0) return
+        val alone = shown.size == 1 && group?.manualOrder != true // Nowhere to move to, nothing to reset
+        if (group == null || at < 0 || alone) return
+        menu.addDivider() // The moving rows stand apart from the rest of the menu.
         fun row(label: Int, icon: Int, move: InFolderMove) = menu.addRow(context.getString(label), icon) {
             viewModel.moveAppInFolder(group.id, app, move)
             Toast.makeText(context, R.string.folder_order_changed, Toast.LENGTH_SHORT).show()
@@ -46,5 +48,6 @@ object TabMoveMenu {
                 Toast.makeText(context, R.string.folder_order_changed, Toast.LENGTH_SHORT).show()
             }
         }
+        menu.addDivider()
     }
 }
