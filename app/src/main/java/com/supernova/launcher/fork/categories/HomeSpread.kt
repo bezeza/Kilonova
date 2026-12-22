@@ -31,9 +31,11 @@ internal object HomeSpread {
             val rows = (1..maxRows).firstOrNull { holds(cols, it, big, apps) } ?: return@mapNotNull null
             Triple(cols, rows, cell(width, height, cols, rows, maxCell))
         }.maxWithOrNull(compareBy<Triple<Int, Int, Float>> { it.third }.thenBy { -it.first * it.second })
-        // No grid holds them all: as many cells as fit, the last a corner of small ones.
+        // No grid holds them all: as many cells as fit, the last a corner of small ones. Big icons only where they
+        // leave a cell over: on a narrow card they took every one, and the other apps were gone from the tile.
         val (cols, rows) = best?.let { it.first to it.second } ?: (maxCols to maxRows)
-        return place(apps, big, width, height, cols, rows, cell(width, height, cols, rows, maxCell), labelPx)
+        val kept = if (best != null || cols * rows > minOf(big, apps) * BIG * BIG) big else 0
+        return place(apps, kept, width, height, cols, rows, cell(width, height, cols, rows, maxCell), labelPx)
     }
 
     private fun cell(width: Int, height: Int, cols: Int, rows: Int, maxCell: Int): Float =

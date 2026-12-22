@@ -1,0 +1,3 @@
+Kilonova v0.3.6-fork.1.8.1
+• Fixed: a narrow category tile with large icons could show only one app
+• Everything from 1.8: moving apps, a clearer app menu, the glass cube (About → What's new)
