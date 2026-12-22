@@ -1227,9 +1227,7 @@
     <string name="reset_to_default_message">Bu işlem ana ekran düzenini temizler ve tüm tercihleri sıfırlar. Önce Otomatik yedeklere bir anlık görüntü kaydedilir, böylece geri yüklenebilir.</string>
     <string name="reset_done">Başlatıcı varsayılanlara sıfırlandı</string>
     <string name="reset_failed">Sıfırlama başarısız: %1$s</string>
-    <string name="quick_start">Hızlı başlangıç</string>
     <string name="quick_start_subtitle">İlk kurulumu yeniden çalıştır</string>
-    <string name="restart_supernova">Supernova\'yı yeniden başlat</string>
     <!-- The root list sits under the Supernova header (#360); Backup keeps the long form. -->
     <string name="restart_link">Yeniden başlat</string>
     <string name="restart_supernova_subtitle">Başlatıcıyı kapatıp yeniden aç</string>

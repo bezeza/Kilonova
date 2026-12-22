@@ -1042,9 +1042,7 @@
     <string name="reset_to_default_message">Dadurch wird das Layout des Startbildschirms gelöscht und jede Einstellung zurückgesetzt. Der aktuelle Stand wird vorher unter „Automatische Sicherungen“ gespeichert, sodass du ihn wiederherstellen kannst.</string>
     <string name="reset_done">Launcher auf Standard zurückgesetzt</string>
     <string name="reset_failed">Zurücksetzen fehlgeschlagen: %1$s</string>
-    <string name="quick_start">Schnellstart</string>
     <string name="quick_start_subtitle">Startet die Ersteinrichtung noch einmal</string>
-    <string name="restart_supernova">Supernova neu starten</string>
     <string name="restart_link">Neu starten</string>
     <string name="restart_supernova_subtitle">Schließt den Launcher und öffnet ihn wieder</string>
     <string name="app_language">Sprache</string>

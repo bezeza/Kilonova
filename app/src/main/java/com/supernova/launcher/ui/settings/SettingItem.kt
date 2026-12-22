@@ -151,6 +151,9 @@ sealed class SettingItem {
                 it.onLongClick = onLongClick
             }
 
+        // Fork: an icon on a row that already has its look, a colour's dot kept.
+        fun withIcon(@DrawableRes icon: Int): Row = withLook(RowLook(icon, look.swatch, look.end))
+
         fun onLongPress(action: () -> Unit): Row = apply { onLongClick = action }
     }
 

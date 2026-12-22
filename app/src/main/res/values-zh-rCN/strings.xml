@@ -1023,9 +1023,7 @@
     <string name="reset_to_default_message">这会清除主屏幕布局，并重置所有偏好设置。当前状态的快照会先保存到“自动备份”中，以便日后恢复。</string>
     <string name="reset_done">启动器已恢复默认设置</string>
     <string name="reset_failed">恢复默认设置失败：%1$s</string>
-    <string name="quick_start">快速上手</string>
     <string name="quick_start_subtitle">重新运行首次使用时的设置流程</string>
-    <string name="restart_supernova">重启 Supernova</string>
     <string name="restart_link">重启</string>
     <string name="restart_supernova_subtitle">关闭并重新打开启动器</string>
     <string name="app_language">语言</string>

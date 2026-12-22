@@ -1182,9 +1182,7 @@
     <string name="reset_to_default_message">Αυτό εκκαθαρίζει τη διάταξη της αρχικής οθόνης και επαναφέρει κάθε προτίμηση. Αποθηκεύεται πρώτα ένα στιγμιότυπο στα Αυτόματα αντίγραφα ασφαλείας, ώστε να μπορεί να επαναφερθεί.</string>
     <string name="reset_done">Η εφαρμογή εκκίνησης επαναφέρθηκε στις προεπιλογές</string>
     <string name="reset_failed">Η επαναφορά απέτυχε: %1$s</string>
-    <string name="quick_start">Γρήγορη εκκίνηση</string>
     <string name="quick_start_subtitle">Εκτέλεση της αρχικής ρύθμισης ξανά</string>
-    <string name="restart_supernova">Επανεκκίνηση Supernova</string>
     <!-- The root list sits under the Supernova header (#360); Backup keeps the long form. -->
     <string name="restart_link">Επανεκκίνηση</string>
     <string name="restart_supernova_subtitle">Κλείσιμο και εκ νέου άνοιγμα της εφαρμογής εκκίνησης</string>

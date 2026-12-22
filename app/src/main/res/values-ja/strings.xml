@@ -1206,9 +1206,7 @@
     <string name="reset_to_default_message">ホーム画面のレイアウトを消去し、すべての設定をリセットします。現在の状態は事前に「自動バックアップ」に保存されるため、あとで復元できます。</string>
     <string name="reset_done">ランチャーをデフォルトに戻しました</string>
     <string name="reset_failed">リセットに失敗しました: %1$s</string>
-    <string name="quick_start">クイックスタート</string>
     <string name="quick_start_subtitle">初回セットアップをもう一度行います</string>
-    <string name="restart_supernova">Supernovaを再起動</string>
     <!-- The root list sits under the Supernova header (#360); Backup keeps the long form. -->
     <string name="restart_link">再起動</string>
     <string name="restart_supernova_subtitle">ランチャーを閉じて開き直します</string>
