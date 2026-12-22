@@ -2082,7 +2082,8 @@ object SettingsCatalogue {
                     // The newest one's date, as the list names them.
                     subtitle = { _ ->
                         viewModel.autoBackups().firstOrNull()
-                            ?.name?.removePrefix("layout-")?.removeSuffix(".json")?.toLongOrNull()
+                            ?.name?.removePrefix("layout-")?.removeSuffix(".json")
+                            ?.substringBefore('-')?.toLongOrNull() // Fork: rolling snapshots end in an id
                             ?.let {
                                 context.getString(
                                     R.string.auto_backups_latest,
@@ -2098,15 +2099,7 @@ object SettingsCatalogue {
                     subtitle = { context.getString(R.string.reset_to_default_subtitle) },
                     onClick = actions.resetToDefaults
                 ).describedBy(R.string.reset_to_default_subtitle),
-                // Maintenance rows kept in Backup rather than a one-off
-                // "Advanced" section: they're recovery/setup tools like the
-                // rows above, and a two-row section wouldn't earn its header.
-                SettingItem.Row(
-                    R.string.quick_start,
-                    subtitle = { context.getString(R.string.quick_start_subtitle) },
-                    onClick = actions.quickStart
-                ).describedBy(R.string.quick_start_subtitle),
-                SettingItem.Row(R.string.restart_supernova, onClick = actions.restartLauncher)
+                // Fork: the wizard is on top of Style and restart on the root list, so neither is repeated here.
             )
         ),
         SettingsSection(
@@ -2247,19 +2240,17 @@ object SettingsCatalogue {
         return SettingsSection(
         R.string.style_tab,
         listOf(
-            // Fork: the first-run wizard, again, at the top of Style (it stays in Backup too).
+            // Fork: the first-run wizard, again, at the top of Style.
             SettingItem.Row(
                 R.string.fork_change_style,
                 subtitle = { context.getString(R.string.quick_start_subtitle) },
-                onClick = actions.quickStart
+                onClick = actions.quickStart, look = SettingItem.RowLook(R.drawable.ic_settings_restart)
             ).describedBy(R.string.quick_start_subtitle),
             // A grouped page: Theme and Surfaces cards, each under its label.
             SettingItem.Header(R.string.style_group_theme),
             SettingItem.Row(
                 R.string.color_palette,
-                subtitle = {
-                    context.getString(EnumLabels.of(it.paletteSource))
-                },
+                subtitle = { context.getString(EnumLabels.of(it.paletteSource)) },
                 onClick = actions.openPaletteDialog,
                 look = SettingItem.RowLook(R.drawable.ic_tab_style)
             ),
@@ -2286,7 +2277,8 @@ object SettingsCatalogue {
             // Home labels sit on the wallpaper, not on the Home surface, so
             // their colour is Label color (Icons & labels): the same setting,
             // here beside the other surfaces' text colours (#473).
-            rows.color(R.string.style_home_label_color, { it.labelColor }) { viewModel.set(Pref.labelColor, it) },
+            rows.color(R.string.style_home_label_color, { it.labelColor }) { viewModel.set(Pref.labelColor, it) }
+                .withIcon(R.drawable.ic_settings_icons), // Fork: in line with its neighbours
             SettingItem.StyleTarget(R.string.settings_section_drawer, SurfaceId.DRAWER, { actions.openStylePicker(SurfaceId.DRAWER) }),
             SettingItem.StyleTarget(R.string.settings_section_dock, SurfaceId.DOCK, { actions.openStylePicker(SurfaceId.DOCK) }),
             SettingItem.StyleTarget(R.string.settings_section_folders, SurfaceId.FOLDER, { actions.openStylePicker(SurfaceId.FOLDER) }),

@@ -1061,9 +1061,7 @@
     <string name="reset_to_default_message">Il layout della schermata Home verrà cancellato e tutte le preferenze verranno reimpostate. Prima, una copia della configurazione verrà salvata in “Backup automatici”, così potrai ripristinarla.</string>
     <string name="reset_done">Launcher reimpostato ai valori predefiniti</string>
     <string name="reset_failed">Reimpostazione non riuscita: %1$s</string>
-    <string name="quick_start">Configurazione rapida</string>
     <string name="quick_start_subtitle">Ripete la configurazione iniziale</string>
-    <string name="restart_supernova">Riavvia Supernova</string>
     <string name="restart_link">Riavvia</string>
     <string name="restart_supernova_subtitle">Chiude e riapre il launcher</string>
     <string name="app_language">Lingua</string>

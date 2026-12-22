@@ -1131,9 +1131,7 @@
     <string name="reset_to_default_message">Це очищає розкладку головного екрана й скидає всі налаштування. Спершу знімок зберігається в «Автоматичних копіях», тож його можна відновити.</string>
     <string name="reset_done">Лаунчер скинуто до типових налаштувань</string>
     <string name="reset_failed">Не вдалося скинути: %1$s</string>
-    <string name="quick_start">Швидкий старт</string>
     <string name="quick_start_subtitle">Запустити початкове налаштування ще раз</string>
-    <string name="restart_supernova">Перезапустити Kilonova</string>
     <string name="restart_link">Перезапустити</string>
     <string name="restart_supernova_subtitle">Закрити й знову відкрити лаунчер</string>
     <string name="app_language">Мова</string>
