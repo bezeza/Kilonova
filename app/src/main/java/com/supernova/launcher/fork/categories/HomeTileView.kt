@@ -48,6 +48,11 @@ internal fun homeTileContent(
     item: LauncherItem
 ): Pair<DrawerGroup, List<LaunchableApp>>? {
     val group = viewModel.drawerGroups().firstOrNull { it.id == item.categoryId } ?: return null
+    return group to categoryAppsInOrder(viewModel, group)
+}
+
+// A category's apps as its tile and its screen show them: its own sort, the large icons first.
+internal fun categoryAppsInOrder(viewModel: LauncherViewModel, group: DrawerGroup): List<LaunchableApp> {
     val apps = viewModel.drawerFolderApps(group)
     val own = CategoryOptionsStore.decode(viewModel.state.value.prefs.categoriesOptions)[group.id]
         ?: CategoryOptions()
@@ -57,7 +62,7 @@ internal fun homeTileContent(
         byUse = { DrawerOrder.sorted(it, DrawerSort.MOST_USED, usage) },
         keyOf = viewModel::hiddenKey
     )
-    return group to CategoryOrder.apply(apps, own.sort, group.members.toList(), orderings, own.big)
+    return CategoryOrder.apply(apps, own.sort, group.members.toList(), orderings, own.big)
 }
 
 // What a page compares to know that a tile must be drawn again: the category, its apps and its own order.

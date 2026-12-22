@@ -1721,6 +1721,21 @@ class LauncherViewModel(
         }
     }
 
+    // Fork: a category's apps in the order its screen showed them after a move. They lead the members, the rest
+    // (folders held, apps hidden now) keep their place after them; upstream's hand order (#645) follows too.
+    fun setFolderMemberOrder(folderId: String, shown: List<String>) {
+        viewModelScope.launch {
+            preferences.updateDrawerGroups { groups ->
+                groups.map { g ->
+                    if (g.id != folderId) g else g.copy(
+                        members = (shown + g.members.filter { it !in shown }).toCollection(LinkedHashSet()),
+                        manualOrder = true, smart = false, memberOrder = shown
+                    )
+                }
+            }
+        }
+    }
+
     // A drag on the Drawer groups page: one type's groups (their ids) in a
     // new order.
     fun setGroupOrder(type: DrawerGroupType, ids: List<String>) {

@@ -878,19 +878,19 @@ onboarding_shape_title|Оберіть форму іконок
 onboarding_finish_title|Виберіть оздоблення
 onboarding_finish_summary|Скло дозволяє шпалерам просвічувати.
 onboarding_finish_original|Оригінал
-onboarding_finish_tinted|Тоноване
+onboarding_finish_tinted|В тон
 onboarding_density_title|Скільки вміщується на сторінці?
 onboarding_density_summary|Менше, але більших іконок, чи більше, але менших.
 onboarding_density_roomy|Просторо
-onboarding_density_balanced|Збалансовано
+onboarding_density_balanced|Помірно
 onboarding_density_packed|Щільно
 onboarding_grid_size|%1$d × %2$d
 onboarding_names_title|Підписи застосунків
 onboarding_names_summary|Виберіть шрифт або приховайте назви.
-onboarding_names_standard|Стандартний
+onboarding_names_standard|Звичайний
 onboarding_names_narrow|Вузький
-onboarding_names_serif|З засічками
-onboarding_names_mono|Моноширинний
+onboarding_names_serif|Антиква
+onboarding_names_mono|Моно
 onboarding_names_hidden|Приховано
 onboarding_names_sample|Аа
 onboarding_done_title|Ось ваш головний екран.

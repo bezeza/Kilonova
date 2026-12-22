@@ -45,6 +45,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.databinding.ActivityOnboardingBinding
+import com.supernova.launcher.fork.welcome.Dissolve
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LauncherViewModel
@@ -203,7 +204,8 @@ class OnboardingActivity : AppCompatActivity() {
                         refreshChoices(prefs)
                         val icons = withContext(Dispatchers.Default) { iconsFor(model) }
                         lastPreview = Triple(prefs, model, icons)
-                        binding.onboardingPreview.bind(prefs, model, icons + drawnIcons(prefs).orEmpty())
+                        val drawn = previewIcons.shown(previewComponents, prefs)
+                        binding.onboardingPreview.bind(prefs, model, icons + drawn)
                         if (prefetchStep != step) startPrefetch()
                     }
             }
@@ -306,8 +308,9 @@ class OnboardingActivity : AppCompatActivity() {
         val x: Float
         val y: Float
         if (step in CLOSE_STEPS) {
-            scale = pane.width / homeW
-            x = 0f
+            // Fork: a short pane showed the dock alone; the rows above it stay in view, smaller
+            scale = min(pane.width / homeW, pane.height / (homeH * CLOSE_SHARE))
+            x = (pane.width - homeW * scale) / 2f
             y = pane.height - homeH * scale
         } else {
             scale = min(pane.width / homeW, pane.height / homeH) * FIT_MARGIN
@@ -368,29 +371,24 @@ class OnboardingActivity : AppCompatActivity() {
     private var prefetchJob: Job? = null
     private var prefetchStep = -1
 
-    // The preview's icons as PreviewIcons drew them for these settings, by
-    // item id; null while any is still to draw.
-    private fun drawnIcons(prefs: LauncherPrefs): Map<String, Drawable>? {
-        val components = previewComponents
-        val byComponent = previewIcons.cached(components.values, prefs) ?: return null
-        return components.mapNotNull { (id, component) -> byComponent[component]?.let { id to it } }.toMap()
-    }
-
     // Draws every option of the step ahead of its tap, one after another.
     private fun startPrefetch() {
         prefetchJob?.cancel()
-        prefetchStep = step
         val components = previewComponents.values.toList()
         if (components.isEmpty()) return
+        prefetchStep = step // Fork: only once there is something to draw, or the step was never tried again
         val base = prefs
         val night = night()
+        // Fork: the shapes are drawn before their step is reached, or the later ones were still to draw when tapped.
+        val shapes = OnboardingChoices.SHAPES.map { OnboardingChoices.shapeWrites(it) }
         val options = when (step) {
-            STEP_LOOK -> OnboardingChoices.Look.entries.map { it.writes(base, profile, night) }
-            STEP_SHAPE -> OnboardingChoices.SHAPES.map { OnboardingChoices.shapeWrites(it) }
+            // Fork: on the welcome page too, so the looks are drawn before the first of them can be tapped
+            STEP_WELCOME, STEP_LOOK -> OnboardingChoices.Look.entries.map { it.writes(base, profile, night) } + shapes
+            STEP_COLOR, STEP_SHAPE -> shapes
             STEP_FINISH -> OnboardingChoices.Finish.entries.map { it.writes(base, night) }
             else -> return
         }.map { com.supernova.launcher.data.LauncherPreferences.applied(base, it) }
-        prefetchJob = lifecycleScope.launch(Dispatchers.Default) {
+        prefetchJob = lifecycleScope.launch(PreviewIcons.thread) { // Fork
             for (option in options) previewIcons.render(components, option) { isActive }
         }
     }
@@ -401,8 +399,8 @@ class OnboardingActivity : AppCompatActivity() {
         val components = previewComponents.values.toList()
         if (components.isEmpty() || !previewIcons.handles(expected)) return
         prefetchJob = lifecycleScope.launch {
-            withContext(Dispatchers.Default) { previewIcons.render(components, expected) { isActive } }
-            if (prefs == expected) rebindPreview()
+            withContext(PreviewIcons.thread) { previewIcons.render(components, expected) { isActive } }
+            rebindPreview() // Fork: always; a later tap would have cancelled this
             startPrefetch()
         }
     }
@@ -411,7 +409,8 @@ class OnboardingActivity : AppCompatActivity() {
     // the drawn icons over the launcher's.
     private fun rebindPreview() {
         val (_, model, icons) = lastPreview ?: return
-        binding.onboardingPreview.bind(prefs, model, icons + drawnIcons(prefs).orEmpty())
+        val drawn = icons + previewIcons.shown(previewComponents, prefs)
+        Dissolve.over(binding.onboardingPreview) { binding.onboardingPreview.bind(prefs, model, drawn) } // Fork
     }
 
     private fun goTo(target: Int) {
@@ -494,6 +493,9 @@ class OnboardingActivity : AppCompatActivity() {
             choice.onChosen(chosen)
         }
         liveText?.let { (view, text) -> view.text = text(prefs) }
+        val accent = ThemeEngine.accentColor(this, prefs.accentColor) // Fork
+        com.supernova.launcher.fork.welcome.WizardAccent
+            .paint(binding.onboardingNext, binding.onboardingProgress, accent, step)
     }
 
     // Writes a choice. A new grid on the first run plants the home screen
@@ -514,11 +516,11 @@ class OnboardingActivity : AppCompatActivity() {
         binding.root.removeCallbacks(clearPending)
         binding.root.postDelayed(clearPending, PENDING_MS)
         refreshChoices(expected)
-        val drawn = drawnIcons(expected)
         lastPreview?.let { (_, model, icons) ->
-            binding.onboardingPreview.bind(expected, model, icons + drawn.orEmpty())
+            val drawn = icons + previewIcons.shown(previewComponents, expected)
+            Dissolve.over(binding.onboardingPreview) { binding.onboardingPreview.bind(expected, model, drawn) } // Fork
         }
-        if (drawn == null) drawNow(expected)
+        if (previewIcons.cached(previewComponents.values, expected) == null) drawNow(expected) // Fork
     }
 
     // Look ---------------------------------------------------------------
@@ -749,7 +751,7 @@ class OnboardingActivity : AppCompatActivity() {
                 choose(names.writes())
             }
         }
-        return tiles.grid(views.size, views)
+        return tiles.grid(NAMES_COLUMNS, views) // Fork: five across left no room for the names
     }
 
     // Done ---------------------------------------------------------------
@@ -834,9 +836,10 @@ class OnboardingActivity : AppCompatActivity() {
         private const val STEP_DONE = 7
         private const val CHOICE_STEPS = 6
 
-        // The steps that look closely at the icons in the dock (the names
-        // step needs the page, where the names are).
-        private val CLOSE_STEPS = setOf(STEP_COLOR, STEP_SHAPE, STEP_FINISH)
+        // The steps that look closely at the icons. Fork: the look and the names too, so the preview does not
+        // jump between sizes; only the grid and the last step need the whole screen.
+        private val CLOSE_STEPS = setOf(STEP_LOOK, STEP_COLOR, STEP_SHAPE, STEP_FINISH, STEP_NAMES)
+        private const val CLOSE_SHARE = 0.45f // Fork: of the screen's height, from the bottom
 
         private const val CAMERA_MS = 450L
         private const val PENDING_MS = 2000L
@@ -887,7 +890,8 @@ class OnboardingActivity : AppCompatActivity() {
         private const val GRID_H_DP = 66
         private const val MINI_GRID = 0x99FFFFFF.toInt()
 
-        private const val NAMES_TILE_DP = 104
+        private const val NAMES_TILE_DP = 88 // Fork: two rows of them
+        private const val NAMES_COLUMNS = 3
         private const val SAMPLE_SP = 28f
         private const val HIDDEN_ALPHA = 0.45f
 
