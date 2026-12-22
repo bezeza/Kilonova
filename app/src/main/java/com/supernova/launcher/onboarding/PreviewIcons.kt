@@ -11,6 +11,11 @@ import com.supernova.launcher.data.PaneGlass
 import com.supernova.launcher.data.ReshapeLegacy
 import com.supernova.launcher.runLogged
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.asCoroutineDispatcher
 
 // The first run's own renders of the preview's icons. A shape or a finish
 // tapped re-renders every app's icon in the launcher, and a glass icon
@@ -35,6 +40,19 @@ internal class PreviewIcons(context: Context, private val source: (component: St
     private val sources = ConcurrentHashMap<String, Drawable>()
     private val missing = ConcurrentHashMap.newKeySet<String>()
     private val rendered = ConcurrentHashMap<Pair<String, Look>, Drawable>()
+
+    // Fork: the preview's icons draw on a thread of their own. A tap also sets the launcher redrawing every app's
+    // icon, and in the shared pool the few the preview needs waited their turn behind all of them. The thread ends
+    // when there is nothing to draw.
+    companion object {
+        private const val IDLE_SECONDS = 10L
+
+        val thread: CoroutineDispatcher = ThreadPoolExecutor(
+            1, 1, IDLE_SECONDS, TimeUnit.SECONDS, LinkedBlockingQueue()
+        ) { task -> Thread(task, "preview-icons").apply { priority = Thread.NORM_PRIORITY + 2 } }
+            .apply { allowCoreThreadTimeOut(true) }
+            .asCoroutineDispatcher()
+    }
 
     fun handles(prefs: LauncherPrefs): Boolean = prefs.iconPack.isEmpty() && !prefs.themedIcons
 
@@ -70,9 +88,11 @@ internal class PreviewIcons(context: Context, private val source: (component: St
             missing += component
             return
         }
-        runLogged("render a preview icon") {
+        val icon = runLogged("render a preview icon") {
             renderer.render(raw, shape = look.shape, customShape = custom, glass = look.glass)
-        }.getOrNull()?.let { rendered[component to look] = it }
+        }.getOrNull()
+        // Fork: one that fails to draw is left to the launcher, or cached() would wait for it for ever.
+        if (icon == null) missing += component else rendered[component to look] = icon
     }
 
     private fun lookOf(prefs: LauncherPrefs) = Look(

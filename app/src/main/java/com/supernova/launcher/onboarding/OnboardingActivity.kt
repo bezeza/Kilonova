@@ -390,7 +390,7 @@ class OnboardingActivity : AppCompatActivity() {
             STEP_FINISH -> OnboardingChoices.Finish.entries.map { it.writes(base, night) }
             else -> return
         }.map { com.supernova.launcher.data.LauncherPreferences.applied(base, it) }
-        prefetchJob = lifecycleScope.launch(Dispatchers.Default) {
+        prefetchJob = lifecycleScope.launch(PreviewIcons.thread) { // Fork
             for (option in options) previewIcons.render(components, option) { isActive }
         }
     }
@@ -401,8 +401,8 @@ class OnboardingActivity : AppCompatActivity() {
         val components = previewComponents.values.toList()
         if (components.isEmpty() || !previewIcons.handles(expected)) return
         prefetchJob = lifecycleScope.launch {
-            withContext(Dispatchers.Default) { previewIcons.render(components, expected) { isActive } }
-            if (prefs == expected) rebindPreview()
+            withContext(PreviewIcons.thread) { previewIcons.render(components, expected) { isActive } }
+            rebindPreview() // Fork: always; a later tap would have cancelled this
             startPrefetch()
         }
     }
