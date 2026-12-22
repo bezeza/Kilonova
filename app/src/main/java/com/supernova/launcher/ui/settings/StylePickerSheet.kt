@@ -253,9 +253,17 @@ object StylePickerSheet {
         Steppers.hold(binding.contrastDown, { stepContrast(-CONTRAST_STEP) }, { persist() })
         Steppers.hold(binding.contrastUp, { stepContrast(CONTRAST_STEP) }, { persist() })
 
+        // Opacity is the background's alone (#611): Text and Accent are drawn
+        // solid, so the bar shows only on the Surface slot.
+        var hasOpacity = surfaceId in OPACITY_SURFACES
+        fun renderOpacity() {
+            binding.opacityRow.isVisible = hasOpacity && slot == Slot.SURFACE
+        }
+
         fun selectSlot(target: Slot) {
             slot = target
             renderSlotButtons()
+            renderOpacity()
             renderSwatches()
             renderContrast()
             showCustom()
@@ -349,8 +357,6 @@ object StylePickerSheet {
             val settleOpacity = { applyOpacity(binding.opacitySeek.progress) }
             Steppers.bar(binding.opacityDown, binding.opacitySeek, -1, settleOpacity) { renderStrip() }
             Steppers.bar(binding.opacityUp, binding.opacitySeek, 1, settleOpacity) { renderStrip() }
-        } else {
-            binding.opacityRow.visibility = android.view.View.GONE
         }
 
         if (surfaceId == SurfaceId.HOME) {
@@ -368,10 +374,11 @@ object StylePickerSheet {
         if (surfaceId in BAR_SURFACES) {
             if (barGlassOn(surfaceId, prefs)) {
                 binding.styleGlassNote.visibility = android.view.View.VISIBLE
-                binding.opacityRow.visibility = android.view.View.GONE
+                hasOpacity = false
             }
         }
         renderSlotButtons()
+        renderOpacity()
         renderSwatches()
         renderContrast()
         renderStrip()

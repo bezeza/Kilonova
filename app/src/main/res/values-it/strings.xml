@@ -390,14 +390,12 @@
     <string name="accent_green">Verde</string>
     <string name="accent_teal">Verde acqua</string>
     <string name="accent_cyan">Ciano</string>
-    <string name="folder_desc">Cartella: %1$s</string>
     <string name="page_desc">Pagina %1$d di %2$d</string>
     <string name="auto_backups">Backup automatici</string>
     <string name="no_auto_backups">Ancora nessun backup automatico</string>
     <string name="auto_backups_latest">Ultimo: %1$s</string>
     <string name="restore_backup_q">Ripristinare questo backup?</string>
     <string name="import_confirm_own">La schermata Home e tutte le impostazioni verranno sostituite con quelle del backup. Prima, la configurazione attuale verrà salvata in “Backup automatici”.</string>
-    <string name="import_confirm_other">La schermata Home verrà sostituita con il layout del backup di un altro launcher. Le altre impostazioni non cambieranno. Prima, la configurazione attuale verrà salvata in “Backup automatici”.</string>
     <string name="restore">Ripristina</string>
     <string name="settings_section_backup">Backup</string>
     <string name="back">Indietro</string>
@@ -600,7 +598,6 @@
     <string name="section_feed_subtitle">La pagina prima della Home e le sue card</string>
     <string name="section_folders_subtitle">Finestra, icona ed etichette</string>
     <string name="section_icons_subtitle">Forma, pacchetti, etichette e badge</string>
-    <string name="section_style_subtitle">Tema, colori e superfici</string>
     <string name="section_gestures_subtitle">Scorrimenti, tocchi, pizzico e pulsante Home</string>
     <string name="section_backup_subtitle">Backup, ripristino o reimpostazione</string>
     <string name="advanced">Avanzate</string>
@@ -734,7 +731,7 @@
     <string name="settings_group_customize">Personalizzazione</string>
     <string name="style_group_theme">Tema</string>
     <string name="style_group_surfaces">Superfici</string>
-    <string name="style_tab">Stile</string>
+    <string name="style_tab">Stili</string>
     <string name="color_palette">Tavolozza dei colori</string>
     <string name="palette_system">Sistema</string>
     <string name="palette_wallpaper">Sfondo</string>
@@ -1118,15 +1115,6 @@
         <item quantity="other">%d attività</item>
     </plurals>
     <string name="launch_failed">Impossibile avviare l’elemento</string>
-    <string name="a11y_move_left">Sposta a sinistra</string>
-    <string name="a11y_move_right">Sposta a destra</string>
-    <string name="a11y_move_up">Sposta in alto</string>
-    <string name="a11y_move_down">Sposta in basso</string>
-    <string name="a11y_move_previous_page">Sposta nella pagina precedente</string>
-    <string name="a11y_move_next_page">Sposta nella pagina successiva</string>
-    <string name="a11y_move_to_dock">Sposta nel dock</string>
-    <string name="a11y_move_to_home">Sposta nella schermata Home</string>
-    <string name="a11y_moved">Elemento spostato</string>
     <string name="a11y_swatch_tone">%1$s, tonalità %2$d</string>
     <string name="a11y_expanded">Visualizzazione espansa</string>
     <string name="a11y_collapsed">Visualizzazione compressa</string>
