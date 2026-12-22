@@ -306,8 +306,9 @@ class OnboardingActivity : AppCompatActivity() {
         val x: Float
         val y: Float
         if (step in CLOSE_STEPS) {
-            scale = pane.width / homeW
-            x = 0f
+            // Fork: a short pane showed the dock alone; the rows above it stay in view, smaller
+            scale = min(pane.width / homeW, pane.height / (homeH * CLOSE_SHARE))
+            x = (pane.width - homeW * scale) / 2f
             y = pane.height - homeH * scale
         } else {
             scale = min(pane.width / homeW, pane.height / homeH) * FIT_MARGIN
@@ -754,7 +755,7 @@ class OnboardingActivity : AppCompatActivity() {
                 choose(names.writes())
             }
         }
-        return tiles.grid(views.size, views)
+        return tiles.grid(NAMES_COLUMNS, views) // Fork: five across left no room for the names
     }
 
     // Done ---------------------------------------------------------------
@@ -839,9 +840,10 @@ class OnboardingActivity : AppCompatActivity() {
         private const val STEP_DONE = 7
         private const val CHOICE_STEPS = 6
 
-        // The steps that look closely at the icons in the dock (the names
-        // step needs the page, where the names are).
-        private val CLOSE_STEPS = setOf(STEP_COLOR, STEP_SHAPE, STEP_FINISH)
+        // The steps that look closely at the icons. Fork: the look and the names too, so the preview does not
+        // jump between sizes; only the grid and the last step need the whole screen.
+        private val CLOSE_STEPS = setOf(STEP_LOOK, STEP_COLOR, STEP_SHAPE, STEP_FINISH, STEP_NAMES)
+        private const val CLOSE_SHARE = 0.45f // Fork: of the screen's height, from the bottom
 
         private const val CAMERA_MS = 450L
         private const val PENDING_MS = 2000L
@@ -892,7 +894,8 @@ class OnboardingActivity : AppCompatActivity() {
         private const val GRID_H_DP = 66
         private const val MINI_GRID = 0x99FFFFFF.toInt()
 
-        private const val NAMES_TILE_DP = 104
+        private const val NAMES_TILE_DP = 88 // Fork: two rows of them
+        private const val NAMES_COLUMNS = 3
         private const val SAMPLE_SP = 28f
         private const val HIDDEN_ALPHA = 0.45f
 
