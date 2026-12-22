@@ -203,7 +203,8 @@ class OnboardingActivity : AppCompatActivity() {
                         refreshChoices(prefs)
                         val icons = withContext(Dispatchers.Default) { iconsFor(model) }
                         lastPreview = Triple(prefs, model, icons)
-                        binding.onboardingPreview.bind(prefs, model, icons + drawnIcons(prefs).orEmpty())
+                        val drawn = previewIcons.shown(previewComponents, prefs)
+                        binding.onboardingPreview.bind(prefs, model, icons + drawn)
                         if (prefetchStep != step) startPrefetch()
                     }
             }
@@ -369,14 +370,6 @@ class OnboardingActivity : AppCompatActivity() {
     private var prefetchJob: Job? = null
     private var prefetchStep = -1
 
-    // The preview's icons as PreviewIcons drew them for these settings, by
-    // item id; null while any is still to draw.
-    private fun drawnIcons(prefs: LauncherPrefs): Map<String, Drawable>? {
-        val components = previewComponents
-        val byComponent = previewIcons.cached(components.values, prefs) ?: return null
-        return components.mapNotNull { (id, component) -> byComponent[component]?.let { id to it } }.toMap()
-    }
-
     // Draws every option of the step ahead of its tap, one after another.
     private fun startPrefetch() {
         prefetchJob?.cancel()
@@ -414,7 +407,7 @@ class OnboardingActivity : AppCompatActivity() {
     // the drawn icons over the launcher's.
     private fun rebindPreview() {
         val (_, model, icons) = lastPreview ?: return
-        binding.onboardingPreview.bind(prefs, model, icons + drawnIcons(prefs).orEmpty())
+        binding.onboardingPreview.bind(prefs, model, icons + previewIcons.shown(previewComponents, prefs))
     }
 
     private fun goTo(target: Int) {
@@ -520,11 +513,10 @@ class OnboardingActivity : AppCompatActivity() {
         binding.root.removeCallbacks(clearPending)
         binding.root.postDelayed(clearPending, PENDING_MS)
         refreshChoices(expected)
-        val drawn = drawnIcons(expected)
         lastPreview?.let { (_, model, icons) ->
-            binding.onboardingPreview.bind(expected, model, icons + drawn.orEmpty())
+            binding.onboardingPreview.bind(expected, model, icons + previewIcons.shown(previewComponents, expected))
         }
-        if (drawn == null) drawNow(expected)
+        if (previewIcons.cached(previewComponents.values, expected) == null) drawNow(expected) // Fork
     }
 
     // Look ---------------------------------------------------------------

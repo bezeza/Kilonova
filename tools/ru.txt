@@ -869,29 +869,29 @@ onboarding_look_title|Выберите отправную точку
 onboarding_look_summary|Одно нажатие меняет стиль всего экрана. Доработаете на следующих шагах.
 onboarding_look_classic|Классика
 onboarding_look_glass|Стекло
-onboarding_look_quiet|Спокойствие
-onboarding_look_bold|Смелость
+onboarding_look_quiet|Спокойно
+onboarding_look_bold|Ярко
 onboarding_shuffle|Создать вид, которого больше ни у кого нет
 onboarding_color_title|Выберите свой цвет
 onboarding_color_summary|Он подкрашивает поиск, меню и тонированные значки.
 onboarding_shape_title|Выберите форму значков
 onboarding_finish_title|Выберите отделку
 onboarding_finish_summary|Стекло позволяет обоям просвечивать.
-onboarding_finish_original|Оригинал
-onboarding_finish_tinted|Тонированное
+onboarding_finish_original|Как есть
+onboarding_finish_tinted|В тон
 onboarding_density_title|Сколько помещается на странице?
 onboarding_density_summary|Меньше, но крупнее значки, или больше, но мельче.
 onboarding_density_roomy|Просторно
-onboarding_density_balanced|Сбалансированно
+onboarding_density_balanced|Умеренно
 onboarding_density_packed|Плотно
 onboarding_grid_size|%1$d × %2$d
 onboarding_names_title|Подписи приложений
 onboarding_names_summary|Выберите шрифт или скройте названия.
-onboarding_names_standard|Стандартный
+onboarding_names_standard|Обычный
 onboarding_names_narrow|Узкий
-onboarding_names_serif|С засечками
-onboarding_names_mono|Моноширинный
-onboarding_names_hidden|Скрыто
+onboarding_names_serif|Антиква
+onboarding_names_mono|Моно
+onboarding_names_hidden|Скрыть
 onboarding_names_sample|Аа
 onboarding_done_title|Вот ваш главный экран.
 onboarding_done_later|Изменить что угодно можно позже в настройках, в «Быстром старте».

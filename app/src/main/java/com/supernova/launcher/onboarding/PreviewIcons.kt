@@ -9,6 +9,7 @@ import com.supernova.launcher.data.IconShape
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PaneGlass
 import com.supernova.launcher.data.ReshapeLegacy
+import com.supernova.launcher.fork.welcome.ShapedStandIn
 import com.supernova.launcher.runLogged
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.LinkedBlockingQueue
@@ -63,6 +64,24 @@ internal class PreviewIcons(context: Context, private val source: (component: St
         val wanted = components.filterNot { it in missing }
         val icons = wanted.mapNotNull { component -> rendered[component to look]?.let { component to it } }.toMap()
         return icons.takeIf { handles(prefs) && it.size == wanted.size }
+    }
+
+    // Fork: each item's icon for prefs' look right now, keyed by item id: the drawn one, else the app's own cut to
+    // the shape on the spot, so a tap never shows the shape before it.
+    fun shown(components: Map<String, String>, prefs: LauncherPrefs): Map<String, Drawable> {
+        if (!handles(prefs)) return emptyMap()
+        val look = lookOf(prefs)
+        val custom = CustomShapeSpec.decode(look.custom)
+        return components.mapNotNull { (id, component) ->
+            (rendered[component to look] ?: standIn(component, look.shape, custom))?.let { id to it }
+        }.toMap()
+    }
+
+    // A copy: the drawing thread sets bounds on the one it holds.
+    private fun standIn(component: String, shape: IconShape, custom: CustomShapeSpec?): Drawable? {
+        val raw = sources[component] ?: source(component)?.also { sources[component] = it }
+        val copy = raw?.constantState?.newDrawable()?.mutate() ?: return null
+        return ShapedStandIn(copy) { size -> shape.pathFor(size, custom) }
     }
 
     // Draws whatever is not drawn yet, off the main thread. `keepGoing`
