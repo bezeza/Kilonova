@@ -45,6 +45,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.databinding.ActivityOnboardingBinding
+import com.supernova.launcher.fork.welcome.Dissolve
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LauncherViewModel
@@ -381,7 +382,8 @@ class OnboardingActivity : AppCompatActivity() {
         // Fork: the shapes are drawn before their step is reached, or the later ones were still to draw when tapped.
         val shapes = OnboardingChoices.SHAPES.map { OnboardingChoices.shapeWrites(it) }
         val options = when (step) {
-            STEP_LOOK -> OnboardingChoices.Look.entries.map { it.writes(base, profile, night) } + shapes
+            // Fork: on the welcome page too, so the looks are drawn before the first of them can be tapped
+            STEP_WELCOME, STEP_LOOK -> OnboardingChoices.Look.entries.map { it.writes(base, profile, night) } + shapes
             STEP_COLOR, STEP_SHAPE -> shapes
             STEP_FINISH -> OnboardingChoices.Finish.entries.map { it.writes(base, night) }
             else -> return
@@ -407,7 +409,8 @@ class OnboardingActivity : AppCompatActivity() {
     // the drawn icons over the launcher's.
     private fun rebindPreview() {
         val (_, model, icons) = lastPreview ?: return
-        binding.onboardingPreview.bind(prefs, model, icons + previewIcons.shown(previewComponents, prefs))
+        val drawn = icons + previewIcons.shown(previewComponents, prefs)
+        Dissolve.over(binding.onboardingPreview) { binding.onboardingPreview.bind(prefs, model, drawn) } // Fork
     }
 
     private fun goTo(target: Int) {
@@ -514,7 +517,8 @@ class OnboardingActivity : AppCompatActivity() {
         binding.root.postDelayed(clearPending, PENDING_MS)
         refreshChoices(expected)
         lastPreview?.let { (_, model, icons) ->
-            binding.onboardingPreview.bind(expected, model, icons + previewIcons.shown(previewComponents, expected))
+            val drawn = icons + previewIcons.shown(previewComponents, expected)
+            Dissolve.over(binding.onboardingPreview) { binding.onboardingPreview.bind(expected, model, drawn) } // Fork
         }
         if (previewIcons.cached(previewComponents.values, expected) == null) drawNow(expected) // Fork
     }

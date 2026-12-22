@@ -10,6 +10,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PaneGlass
 import com.supernova.launcher.data.ReshapeLegacy
 import com.supernova.launcher.fork.welcome.ShapedStandIn
+import com.supernova.launcher.fork.welcome.ThemedPreview
 import com.supernova.launcher.runLogged
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.LinkedBlockingQueue
@@ -25,16 +26,18 @@ import kotlinx.coroutines.asCoroutineDispatcher
 // a renderer and a lock of its own, so a tap shows icons already drawn.
 //
 // It draws what the launcher would for a fresh install: an app's own icon
-// in the shape, glass, reshape and shadow chosen. Themed icons and icon
-// packs it leaves to the launcher (handles), which reads them.
-internal class PreviewIcons(context: Context, private val source: (component: String) -> Drawable?) {
+// in the shape, glass, reshape, shadow and (Fork) themed colours chosen.
+// Icon packs it leaves to the launcher (handles), which reads them.
+internal class PreviewIcons(private val context: Context, private val source: (component: String) -> Drawable?) {
 
     private data class Look(
         val shape: IconShape,
         val custom: String,
         val glass: PaneGlass?,
         val reshape: ReshapeLegacy,
-        val shadow: Boolean
+        val shadow: Boolean,
+        val themed: Pair<Int, Int>?, // Fork: the themed plate and glyph
+        val autogen: Boolean
     )
 
     private val renderer = IconRenderer(context)
@@ -55,7 +58,7 @@ internal class PreviewIcons(context: Context, private val source: (component: St
             .asCoroutineDispatcher()
     }
 
-    fun handles(prefs: LauncherPrefs): Boolean = prefs.iconPack.isEmpty() && !prefs.themedIcons
+    fun handles(prefs: LauncherPrefs): Boolean = prefs.iconPack.isEmpty()
 
     // Each component's icon in prefs' look, keyed by component; null until
     // every one of them has been drawn.
@@ -73,16 +76,20 @@ internal class PreviewIcons(context: Context, private val source: (component: St
         val look = lookOf(prefs)
         val custom = CustomShapeSpec.decode(look.custom)
         return components.mapNotNull { (id, component) ->
-            (rendered[component to look] ?: standIn(component, look.shape, custom))?.let { id to it }
+            (rendered[component to look] ?: standIn(component, look, custom))?.let { id to it }
         }.toMap()
     }
 
     // A copy: the drawing thread sets bounds on the one it holds.
-    private fun standIn(component: String, shape: IconShape, custom: CustomShapeSpec?): Drawable? {
+    private fun standIn(component: String, look: Look, custom: CustomShapeSpec?): Drawable? {
         val raw = sources[component] ?: source(component)?.also { sources[component] = it }
         val copy = raw?.constantState?.newDrawable()?.mutate() ?: return null
-        return ShapedStandIn(copy) { size -> shape.pathFor(size, custom) }
+        return ShapedStandIn(themed(copy, look)) { size -> look.shape.pathFor(size, custom) }
     }
+
+    private fun themed(icon: Drawable, look: Look): Drawable =
+        runLogged("tint a preview icon") { ThemedPreview.apply(context, icon, look.themed, look.autogen) }
+            .getOrDefault(icon)
 
     // Draws whatever is not drawn yet, off the main thread. `keepGoing`
     // stops it between icons (a step left, a tap that goes first).
@@ -107,8 +114,10 @@ internal class PreviewIcons(context: Context, private val source: (component: St
             missing += component
             return
         }
+        // Fork: a copy, as the main thread tints and draws the one kept
+        val own = raw.constantState?.newDrawable()?.mutate() ?: raw
         val icon = runLogged("render a preview icon") {
-            renderer.render(raw, shape = look.shape, customShape = custom, glass = look.glass)
+            renderer.render(themed(own, look), shape = look.shape, customShape = custom, glass = look.glass)
         }.getOrNull()
         // Fork: one that fails to draw is left to the launcher, or cached() would wait for it for ever.
         if (icon == null) missing += component else rendered[component to look] = icon
@@ -119,6 +128,8 @@ internal class PreviewIcons(context: Context, private val source: (component: St
         prefs.iconShapeCustom,
         GlassPrefs.icons(prefs),
         ReshapeLegacy.fromPrefs(prefs),
-        prefs.iconShadow
+        prefs.iconShadow,
+        ThemedPreview.colors(context, prefs),
+        prefs.themedIconsAutogen
     )
 }
