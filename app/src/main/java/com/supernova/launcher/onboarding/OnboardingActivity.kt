@@ -379,14 +379,16 @@ class OnboardingActivity : AppCompatActivity() {
     // Draws every option of the step ahead of its tap, one after another.
     private fun startPrefetch() {
         prefetchJob?.cancel()
-        prefetchStep = step
         val components = previewComponents.values.toList()
         if (components.isEmpty()) return
+        prefetchStep = step // Fork: only once there is something to draw, or the step was never tried again
         val base = prefs
         val night = night()
+        // Fork: the shapes are drawn before their step is reached, or the later ones were still to draw when tapped.
+        val shapes = OnboardingChoices.SHAPES.map { OnboardingChoices.shapeWrites(it) }
         val options = when (step) {
-            STEP_LOOK -> OnboardingChoices.Look.entries.map { it.writes(base, profile, night) }
-            STEP_SHAPE -> OnboardingChoices.SHAPES.map { OnboardingChoices.shapeWrites(it) }
+            STEP_LOOK -> OnboardingChoices.Look.entries.map { it.writes(base, profile, night) } + shapes
+            STEP_COLOR, STEP_SHAPE -> shapes
             STEP_FINISH -> OnboardingChoices.Finish.entries.map { it.writes(base, night) }
             else -> return
         }.map { com.supernova.launcher.data.LauncherPreferences.applied(base, it) }
@@ -494,6 +496,9 @@ class OnboardingActivity : AppCompatActivity() {
             choice.onChosen(chosen)
         }
         liveText?.let { (view, text) -> view.text = text(prefs) }
+        val accent = ThemeEngine.accentColor(this, prefs.accentColor) // Fork
+        com.supernova.launcher.fork.welcome.WizardAccent
+            .paint(binding.onboardingNext, binding.onboardingProgress, accent, step)
     }
 
     // Writes a choice. A new grid on the first run plants the home screen
