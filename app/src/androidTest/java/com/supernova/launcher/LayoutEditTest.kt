@@ -163,7 +163,10 @@ class LayoutEditTest {
         val rows = prefsBefore.gridRows
         val page = modelBefore.defaultPage
         val free = WorkspaceGeometry.findFreeCell(modelBefore, page, 1, 1, cols, rows)
-        val apps = iconsOnPage(page).filter { it.itemType == ItemType.APP }.take(2)
+        // Fork: the first page of a default layout holds few icons; any two apps of the layout will do, dock included.
+        val apps = modelBefore.items
+            .filter { it.itemType == ItemType.APP && it.packageName != null && it.className != null }
+            .distinctBy { it.packageName to it.className }.take(2)
         assumeTrue(free != null && apps.size == 2)
         val name = "Test checklist"
         runBlocking {
@@ -240,7 +243,10 @@ class LayoutEditTest {
                 val activity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
                     .filterIsInstance<LauncherActivity>().single()
                 val pager = activity.findViewById<ViewPager2>(pagerId)
-                val count = checkNotNull(pager.adapter).itemCount
+                // Fork: the home pager may carry the categories page after the real ones; it has its own title.
+                val adapter = checkNotNull(pager.adapter)
+                val count = (adapter as? com.supernova.launcher.ui.WorkspacePagerAdapter)?.realPageCount
+                    ?: adapter.itemCount
                 assertTrue("need two pages", count > 1)
                 val title = activity.title
                 val target = if (pager.currentItem == 0) 1 else 0
