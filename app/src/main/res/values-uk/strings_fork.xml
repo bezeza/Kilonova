@@ -21,8 +21,8 @@
     <string name="fork_pick_large">Вибрати великі іконки</string>
     <string name="fork_pick_large_hint">Оберіть велику іконку %1$d з %2$d</string>
     <string name="fork_pick_large_done">Великі іконки обрано</string>
-    <string name="fork_make_big">Зробити великою</string>
-    <string name="fork_make_small">Зробити малою</string>
+    <string name="fork_make_big">Зробити великий значок</string>
+    <string name="fork_make_small">Зробити малий значок</string>
     <string name="fork_more_apps">Ще застосунків: %1$d</string>
     <string name="fork_category_desc">Категорія: %1$s</string>
     <string name="fork_tap_large_icon">Тап по великій іконці</string>
