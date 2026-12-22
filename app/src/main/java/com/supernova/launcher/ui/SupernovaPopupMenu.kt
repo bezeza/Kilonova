@@ -537,7 +537,7 @@ class SupernovaPopupMenu(
     }
 
     // Nothing to rule off: no rows yet, a rule already last, or a group whose next row rules itself (beginGroup).
-    private fun noRuleHere() = content.childCount == 0 ||
+    private fun noRuleHere() = content.isEmpty() ||
         content.getChildAt(content.childCount - 1).tag == SEPARATOR ||
         (lastGroup != null && lastGroup != Group.MAIN)
 
