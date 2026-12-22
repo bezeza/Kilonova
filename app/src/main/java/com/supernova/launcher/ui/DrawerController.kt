@@ -2363,6 +2363,8 @@ class DrawerController(
             // (or the next open, if that comes first). Every settings and
             // layout write used to rebuild the whole list right here.
             needsRefresh = true
+            // Fork: a category's screen open on the home page shows a change (a moved app) now, not at the idle moment.
+            if (cats.homeCategories.any { it.isScreenOpen }) cats.submitHomeCategories(state.prefs)
             if (iconsChanged) {
                 iconsStale = true
                 cats.homeCategories.forEach { it.rebind() } // Fork: on show on the home screen, as for badges
