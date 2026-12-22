@@ -67,6 +67,14 @@ class HomeSpreadTest {
     }
 
     @Test
+    fun aNarrowCardAskedForBigIconsStillShowsItsApps() {
+        // Room for two across and two down: an icon of two by two cells would be all the card.
+        val slots = spread(9, 300, 300, big = 3)!!.slots
+        assertEquals(3, TileSlots.largeCount(slots))
+        assertEquals(4, TileSlots.miniCount(slots))
+    }
+
+    @Test
     fun noAppsKeepTheOldGrid() {
         assertNull(spread(0, 870, 1440))
     }
