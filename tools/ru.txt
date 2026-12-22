@@ -894,7 +894,7 @@ onboarding_names_mono|Моно
 onboarding_names_hidden|Скрыть
 onboarding_names_sample|Аа
 onboarding_done_title|Вот ваш главный экран.
-onboarding_done_later|Изменить что угодно можно позже в настройках, в «Быстром старте».
+onboarding_done_later|Изменить что угодно можно позже в настройках, на вкладке «Стиль».
 onboarding_set_home|Сделать моим главным экраном
 onboarding_done_rerun|Готово
 onboarding_selected|%1$s, выбрано

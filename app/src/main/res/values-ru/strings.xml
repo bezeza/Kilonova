@@ -1120,7 +1120,7 @@
     <string name="onboarding_names_hidden">Скрыть</string>
     <string name="onboarding_names_sample">Аа</string>
     <string name="onboarding_done_title">Вот ваш главный экран.</string>
-    <string name="onboarding_done_later">Изменить что угодно можно позже в настройках, в «Быстром старте».</string>
+    <string name="onboarding_done_later">Изменить что угодно можно позже в настройках, на вкладке «Стиль».</string>
     <string name="onboarding_set_home">Сделать моим главным экраном</string>
     <string name="onboarding_done_rerun">Готово</string>
     <string name="onboarding_selected">%1$s, выбрано</string>

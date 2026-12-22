@@ -1229,7 +1229,7 @@
     <!-- The sample a lettering is shown with. -->
     <string name="onboarding_names_sample">Aa</string>
     <string name="onboarding_done_title">That\'s your home.</string>
-    <string name="onboarding_done_later">Change any of it later in Settings, under Quick start.</string>
+    <string name="onboarding_done_later">Change any of it later in Settings, under Styles.</string>
     <string name="onboarding_set_home">Set as my home screen</string>
     <string name="onboarding_done_rerun">Done</string>
     <!-- One choice in a step's list, as a screen reader reads it. -->

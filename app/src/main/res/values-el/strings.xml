@@ -1168,7 +1168,7 @@
     <!-- The sample a lettering is shown with. -->
     <string name="onboarding_names_sample">Αα</string>
     <string name="onboarding_done_title">Αυτή είναι η αρχική σας οθόνη.</string>
-    <string name="onboarding_done_later">Αλλάξτε οτιδήποτε αργότερα στις Ρυθμίσεις, στην ενότητα Γρήγορη εκκίνηση.</string>
+    <string name="onboarding_done_later">Αλλάξτε οτιδήποτε αργότερα στις Ρυθμίσεις, στην ενότητα Στυλ.</string>
     <string name="onboarding_set_home">Ορισμός ως αρχική μου οθόνη</string>
     <string name="onboarding_done_rerun">Τέλος</string>
     <!-- One choice in a step's list, as a screen reader reads it. -->

@@ -1050,7 +1050,7 @@
     <string name="onboarding_names_hidden">Ocultos</string>
     <string name="onboarding_names_sample">Aa</string>
     <string name="onboarding_done_title">Así queda tu pantalla de inicio.</string>
-    <string name="onboarding_done_later">Puedes cambiarlo más adelante en Ajustes, en Configuración inicial.</string>
+    <string name="onboarding_done_later">Puedes cambiarlo más adelante en Ajustes, en Estilos.</string>
     <string name="onboarding_set_home">Usar como pantalla de inicio</string>
     <string name="onboarding_done_rerun">Listo</string>
     <string name="onboarding_selected">%1$s, opción seleccionada</string>

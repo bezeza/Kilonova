@@ -1050,7 +1050,7 @@
     <string name="onboarding_names_hidden">Masqués</string>
     <string name="onboarding_names_sample">Aa</string>
     <string name="onboarding_done_title">Voilà votre écran d’accueil.</string>
-    <string name="onboarding_done_later">Modifiez tout cela plus tard dans les paramètres, sous « Démarrage rapide ».</string>
+    <string name="onboarding_done_later">Modifiez tout cela plus tard dans les paramètres, sous « Styles ».</string>
     <string name="onboarding_set_home">Définir comme écran d’accueil</string>
     <string name="onboarding_done_rerun">Terminé</string>
     <string name="onboarding_selected">%1$s, sélectionné</string>

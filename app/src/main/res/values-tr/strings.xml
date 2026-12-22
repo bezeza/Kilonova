@@ -1213,7 +1213,7 @@
     <!-- The sample a lettering is shown with. -->
     <string name="onboarding_names_sample">Aa</string>
     <string name="onboarding_done_title">İşte ana ekranınız.</string>
-    <string name="onboarding_done_later">Hepsini daha sonra Ayarlar\'da, Hızlı başlangıç altında değiştirebilirsiniz.</string>
+    <string name="onboarding_done_later">Hepsini daha sonra Ayarlar\'da, Stiller altında değiştirebilirsiniz.</string>
     <string name="onboarding_set_home">Ana ekranım olarak ayarla</string>
     <string name="onboarding_done_rerun">Bitti</string>
     <!-- One choice in a step's list, as a screen reader reads it. -->
