@@ -4192,6 +4192,7 @@ class LauncherActivity :
         source: android.widget.PopupWindow? = null
     ): SupernovaPopupMenu {
         val menu = newItemPopup(forItem = true)
+        menu.addHeader(viewModel.appCatalog().iconFor(app), app.label) // Fork: whose menu it is
         addNotificationRows(menu, app.packageName, app.userSerial)
         itemMenuHook?.invoke(menu)
         // Fork: "Hide from Frequent" while that category's screen is open (fork/frequent).
@@ -4215,6 +4216,7 @@ class LauncherActivity :
             menu.addRow(getString(R.string.add_to_home), R.drawable.ic_menu_add) { addDrawerAppToHome(app, source) }
         }
         addMoveToFolderRow(menu, app, source) // Fork
+        menu.addDivider() // Fork: what goes where, then what changes the app
         menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
             viewModel.appCatalog().openAppInfo(app.packageName, app.className, app.userSerial)
         }

@@ -513,7 +513,13 @@ class SupernovaPopupMenu(
             if (dimmed) dim(button, listOf(button))
             places[button] = place
         } else {
-            val row = buildRow(label, MenuIcon.Glyph(icon), sub = false, onClick)
+            // Fork: what leaves the app or tells of it stands apart, under a rule of its own that stays above them.
+            if (place != MenuPlace.ACTION && places.values.none { it != MenuPlace.ACTION }) {
+                rule()?.let { places[it] = MenuPlace.APP_INFO }
+            }
+            val removing = place == MenuPlace.REMOVE && !dimmed
+            val accent = if (removing) com.supernova.launcher.fork.menu.MenuParts.removeColor(textColor) else null
+            val row = buildRow(label, MenuIcon.Glyph(icon), sub = false, onClick, accent)
             if (dimmed) dim(row, row.children.toList())
             val next = places.entries.firstOrNull { it.value > place }?.key
             // At the end, unless rows that go after it are in already.
@@ -527,16 +533,33 @@ class SupernovaPopupMenu(
     // Fork: a rule between two blocks of rows (a gap on Android 12). Pills have their own margins and icon rows no
     // rules; one at either end of the menu goes away by itself (refit), and two in a row are one.
     fun addDivider() {
-        if (actionIcons || style == PopupMenuStyle.PILLS || content.childCount == 0) return
-        if (content.getChildAt(content.childCount - 1).tag == SEPARATOR) return
-        if (style == PopupMenuStyle.ANDROID12) {
-            content.addView(
-                View(context).apply { tag = SEPARATOR },
-                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, context.dp(6))
-            )
+        rule()
+    }
+
+    // Nothing to rule off: no rows yet, a rule already last, or a group whose next row rules itself (beginGroup).
+    private fun noRuleHere() = content.childCount == 0 ||
+        content.getChildAt(content.childCount - 1).tag == SEPARATOR ||
+        (lastGroup != null && lastGroup != Group.MAIN)
+
+    private fun rule(): View? {
+        if (actionIcons || style == PopupMenuStyle.PILLS || noRuleHere()) return null
+        val gap = style == PopupMenuStyle.ANDROID12
+        val view = if (gap) View(context) else divider()
+        view.tag = SEPARATOR
+        if (gap) {
+            content.addView(view, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, context.dp(6)))
         } else {
-            content.addView(divider().apply { tag = SEPARATOR })
+            content.addView(view)
         }
+        return view
+    }
+
+    // Fork: the app the menu is for, on top: its icon and name over a rule, so the menu says whose it is when it
+    // covers the icon. Not in pills, nor with icon-only actions, and only before anything else is in the menu.
+    fun addHeader(icon: Drawable?, title: CharSequence) {
+        if (style == PopupMenuStyle.PILLS || actionIcons || content.childCount > 0) return
+        content.addView(com.supernova.launcher.fork.menu.MenuParts.header(context, icon, title, subTextColor))
+        rule()
     }
 
     // Only what the action draws fades, not its pill; a screen reader says
@@ -875,9 +898,10 @@ class SupernovaPopupMenu(
         label: CharSequence,
         icon: MenuIcon,
         sub: Boolean,
-        onClick: () -> Unit
+        onClick: () -> Unit,
+        accent: Int? = null // Fork: the colour of a row that takes the item away
     ): LinearLayout {
-        val iconView = MenuIcon.view(context, icon, textColor)
+        val iconView = MenuIcon.view(context, icon, accent ?: textColor)
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -912,7 +936,7 @@ class SupernovaPopupMenu(
                 text = label
                 maxLines = 1
                 maxWidth = context.dp(220)
-                setTextColor(if (sub) subTextColor else textColor)
+                setTextColor(accent ?: if (sub) subTextColor else textColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, if (sub) 13f else 14f)
             },
             LinearLayout.LayoutParams(
