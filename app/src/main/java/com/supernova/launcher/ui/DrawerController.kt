@@ -2688,6 +2688,11 @@ class DrawerController(
     fun isRecentRowHold() = cats.isRecentRowHold()
     fun isFrequentScreenOpen() = cats.isFrequentScreenOpen()
     fun openCategoryId() = cats.openCategoryId()
+    // Fork: the drawer tab of its own whose list shows, with no search and no category screen over it; else null.
+    fun listedTab(): DrawerGroup? = (selectedTab as? DrawerGroup)?.takeIf {
+        it.type == DrawerGroupType.TAB && !searchingExternally && binding.drawerSearch.text.isNullOrEmpty() &&
+            cats.openCategoryId() == null
+    }
     fun showFrequentScreen() = cats.showFrequentScreen()
     fun newHomeCategories(context: Context, bottomClearance: () -> Int, onScreenChanged: (Boolean) -> Unit) =
         cats.newHomeCategories(context, bottomClearance, onScreenChanged)

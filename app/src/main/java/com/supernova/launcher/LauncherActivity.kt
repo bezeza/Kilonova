@@ -4201,6 +4201,7 @@ class LauncherActivity :
         com.supernova.launcher.fork.categories.BigIconMenu.addRows(this, menu, viewModel, app, drawer.openCategoryId())
         com.supernova.launcher.fork.categories.CategoryMoveMenu
             .addRows(this, menu, viewModel, app, drawer.openCategoryId())
+        com.supernova.launcher.fork.categories.TabMoveMenu.addRows(this, menu, viewModel, app, drawer.listedTab())
         val extras = PopupRows.decode(
             viewModel.state.value.prefs.popupItemsDrawer, PopupRows.drawerDefaults
         )
