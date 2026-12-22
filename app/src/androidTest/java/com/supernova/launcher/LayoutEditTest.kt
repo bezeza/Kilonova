@@ -15,7 +15,6 @@ import com.supernova.launcher.data.BackupPayload
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.FolderCopy
-import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.gesture.GestureBinding
 import com.supernova.launcher.ui.DrawerStyle
@@ -163,18 +162,17 @@ class LayoutEditTest {
         val rows = prefsBefore.gridRows
         val page = modelBefore.defaultPage
         val free = WorkspaceGeometry.findFreeCell(modelBefore, page, 1, 1, cols, rows)
-        // Fork: the first page of a default layout holds few icons; any two apps of the layout will do, dock included.
-        val apps = modelBefore.items
-            .filter { it.itemType == ItemType.APP && it.packageName != null && it.className != null }
+        // Fork: the test layout holds a single icon; any two installed apps will do.
+        val apps = graph.catalog.listLaunchableApps()
+            .filter { !it.work && !it.privateSpace && it.label.isNotBlank() }
             .distinctBy { it.packageName to it.className }.take(2)
         assumeTrue(free != null && apps.size == 2)
         val name = "Test checklist"
         runBlocking {
             graph.preferences.set(Pref.folderShowName, true)
             graph.repository.addFolderToWorkspace(
-                DrawerGroup(name, emptySet()), apps.map {
-                    FolderCopy.App(LaunchableApp(it.packageName!!, it.className!!, it.label, it.userSerial))
-                }, page, free!!.first, free.second, cols, rows
+                DrawerGroup(name, emptySet()), apps.map { FolderCopy.App(it) },
+                page, free!!.first, free.second, cols, rows
             )
         }
         val folder = runBlocking { graph.repository.modelFlow.first() }.items.single { it.label == name }
@@ -235,6 +233,9 @@ class LayoutEditTest {
             graph.preferences.set(Pref.drawerStyle, DrawerStyle.PAGED_GRID)
             graph.preferences.set(Pref.drawerInfiniteScroll, false)
             graph.preferences.set(Pref.drawerAutoKeyboard, false)
+            // Fork: a small grid so the drawer has two pages even with few apps.
+            graph.preferences.set(Pref.drawerColumns, 2)
+            graph.preferences.set(Pref.drawerRows, 1)
             if (modelBefore.pageCount == 1) graph.repository.addPage()
         }
         device.waitForIdle()
