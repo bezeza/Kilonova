@@ -88,16 +88,16 @@ class GestureBindingCodecTest {
     }
 
     // The home button offers the gestures' actions (#504), the old four first,
-    // less those that need the accessibility service. Fork: but Recent apps,
-    // which the fork offers there and which says when the service is off.
+    // lock screen (#586), recents and quick settings (#592) included.
     @Test
     fun homeButtonOffersTheGestureActions() {
         val choices = HomeButtonAction.choices
         assertEquals(GestureAction.OPEN_SEARCH, choices.first())
         assert(GestureAction.OPEN_FEED in choices)
         assert(GestureAction.JUMP_TO_PAGE in choices)
-        assert(GestureAction.RECENTS in choices) // Fork
-        assert(GestureAction.LOCK_SCREEN !in choices)
+        assert(GestureAction.RECENTS in choices)
+        assert(GestureAction.QUICK_SETTINGS in choices)
+        assert(GestureAction.LOCK_SCREEN in choices)
         assertEquals(choices.size, choices.toSet().size)
     }
 }

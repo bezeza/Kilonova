@@ -366,14 +366,12 @@
     <string name="accent_green">绿色</string>
     <string name="accent_teal">蓝绿色</string>
     <string name="accent_cyan">青色</string>
-    <string name="folder_desc">文件夹：%1$s</string>
     <string name="page_desc">第 %1$d 页，共 %2$d 页</string>
     <string name="auto_backups">自动备份</string>
     <string name="no_auto_backups">还没有自动备份</string>
     <string name="auto_backups_latest">最近一次：%1$s</string>
     <string name="restore_backup_q">要恢复此备份吗？</string>
     <string name="import_confirm_own">你的主屏幕和所有设置都将替换为备份中的内容。你当前的配置会先保存到“自动备份”中。</string>
-    <string name="import_confirm_other">你的主屏幕将替换为其他启动器备份中的布局。你的其他设置保持不变。你当前的配置会先保存到“自动备份”中。</string>
     <string name="restore">恢复</string>
     <string name="settings_section_backup">备份</string>
     <string name="back">返回</string>
@@ -566,7 +564,6 @@
     <string name="section_feed_subtitle">主屏幕前面的页面及其卡片</string>
     <string name="section_folders_subtitle">窗口、图标和名称</string>
     <string name="section_icons_subtitle">形状、图标包、名称和角标</string>
-    <string name="section_style_subtitle">主题、颜色和界面元素</string>
     <string name="section_gestures_subtitle">滑动、点按、捏合和主屏幕按钮</string>
     <string name="section_backup_subtitle">备份、恢复或重置</string>
     <string name="advanced">高级</string>
@@ -1074,15 +1071,6 @@
         <item quantity="other">%d 个活动</item>
     </plurals>
     <string name="launch_failed">无法打开此项</string>
-    <string name="a11y_move_left">左移</string>
-    <string name="a11y_move_right">右移</string>
-    <string name="a11y_move_up">上移</string>
-    <string name="a11y_move_down">下移</string>
-    <string name="a11y_move_previous_page">移到上一页</string>
-    <string name="a11y_move_next_page">移到下一页</string>
-    <string name="a11y_move_to_dock">移到 Dock 栏</string>
-    <string name="a11y_move_to_home">移到主屏幕</string>
-    <string name="a11y_moved">已移动</string>
     <string name="a11y_swatch_tone">%1$s，色调 %2$d</string>
     <string name="a11y_expanded">已展开</string>
     <string name="a11y_collapsed">已收起</string>

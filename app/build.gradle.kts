@@ -32,8 +32,8 @@ android {
         minSdk = 28
         targetSdk = 36
         // Fork: upstream's code times 100 plus the fork's own number; the name says both.
-        versionCode = 3527
-        versionName = "v0.3.5-fork.1.7"
+        versionCode = 3628
+        versionName = "v0.3.6-fork.1.8"
         // For app/src/androidTest (SmokeTest): read its warning before
         // running it on a phone in use.
         testInstrumentationRunner = "com.supernova.launcher.LauncherTestRunner"
@@ -85,7 +85,7 @@ android {
         // Keep the app's own ones (and the debug pseudo-locales); a new
         // translation has to be listed here too (ForkLocaleFiltersTest).
         localeFilters += listOf(
-            "en", "de", "es", "fr", "it", "pl", "pt-rBR", "ru", "uk", "zh-rCN",
+            "en", "de", "es", "fr", "it", "pl", "pt-rBR", "tr", "el", "ru", "uk", "ja", "zh-rCN",
             "en-rXA", "ar-rXB"
         )
     }

@@ -308,13 +308,11 @@ accent_amber|Янтарный
 accent_green|Зелёный
 accent_teal|Бирюзовый
 accent_cyan|Голубой
-folder_desc|Папка: %1$s
 page_desc|Страница %1$d из %2$d
 auto_backups|Автоматические копии
 no_auto_backups|Автоматических копий пока нет
 restore_backup_q|Восстановить эту копию?
 import_confirm_own|Это заменит ваш главный экран и все настройки теми, что в копии. Сначала текущая настройка будет сохранена в «Автоматических копиях».
-import_confirm_other|Это заменит ваш главный экран раскладкой из копии другого лаунчера. Остальные настройки останутся. Сначала текущая настройка будет сохранена в «Автоматических копиях».
 restore|Восстановить
 settings_section_backup|Резервная копия
 back|Назад
@@ -492,7 +490,6 @@ section_search_subtitle|Поставщики и окно поиска
 section_feed_subtitle|Страница перед главным экраном и её карточки
 section_folders_subtitle|Окно, значок и подписи
 section_icons_subtitle|Форма, наборы, подписи и значки
-section_style_subtitle|Тема, цвета и поверхности
 section_gestures_subtitle|Свайпы, нажатия, сведение пальцев и кнопка «Домой»
 section_backup_subtitle|Резервное копирование, восстановление или сброс
 advanced|Дополнительно
@@ -946,15 +943,6 @@ no_activities|Нет активностей
 search_activities_hint|Поиск активностей
 activity_count|%d активность|%d активности|%d активностей|%d активности
 launch_failed|Не удалось это запустить
-a11y_move_left|Переместить влево
-a11y_move_right|Переместить вправо
-a11y_move_up|Переместить вверх
-a11y_move_down|Переместить вниз
-a11y_move_previous_page|Переместить на предыдущую страницу
-a11y_move_next_page|Переместить на следующую страницу
-a11y_move_to_dock|Переместить в док-панель
-a11y_move_to_home|Переместить на главный экран
-a11y_moved|Перемещено
 a11y_swatch_tone|%1$s, тон %2$d
 a11y_expanded|Развёрнуто
 a11y_collapsed|Свёрнуто
@@ -1077,8 +1065,46 @@ desktop_auto_relock_off|Раскладка остаётся разблокиро
 remove_empty_pages_one_summary|Одна пустая страница может остаться, остальные исчезают, когда вы с них уходите
 search_recent_searches|Недавние поиски
 search_recent_searches_summary|Сохраняются, только пока выключен приватный режим клавиатуры
-search_recent_apps|Недавние приложения
 needs_phone_animations|Анимации отключены в настройках телефона
 feed_bg_blur|Размытие фона
 feed_shade_color|Цвет затемнения
 onboarding_finish_glass|Стекло
+action_shortcut_label|Действие Kilonova
+popup_menu_title|%1$s: меню
+folder_named_desc|%1$s, папка
+icon_notifications_desc|%1$s, %2$d уведомление|%1$s, %2$d уведомления|%1$s, %2$d уведомлений|%1$s, %2$d уведомления
+folder_notifications_desc|%1$s, папка, %2$d уведомление|%1$s, папка, %2$d уведомления|%1$s, папка, %2$d уведомлений|%1$s, папка, %2$d уведомления
+home_page_pane_title|Главный экран, страница %1$d из %2$d
+folder_opened_pane_title|Папка «%1$s» открыта
+folder_opened_pane_title_page|Папка «%1$s» открыта, страница %2$d из %3$d
+folder_opened_pane_title_unnamed|Папка открыта
+folder_opened_pane_title_page_unnamed|Папка открыта, страница %1$d из %2$d
+folder_closed|Папка закрыта
+drawer_pane_title_page|Меню приложений, страница %1$d из %2$d
+import_confirm_other_look|Это заменит ваш главный экран раскладкой из копии другого лаунчера: сетки, вид папок, размеры значков, подписи и набор значков. Остальные настройки останутся. Сначала текущая настройка будет сохранена в «Автоматических копиях».
+search_suggested_apps|Рекомендуемые приложения
+search_suggested_apps_summary|Недавние приложения или вкладки «Частые», «Недавние» и «Новые/Обновлённые» в стиле «Окно»
+search_tab_frequent|Частые
+search_tab_recent|Недавние
+search_tab_new_updated|Новые/Обновлённые
+lock_method_root|Root
+root_asking|Запрашиваем root-доступ…
+root_granted|Root-доступ получен
+root_unavailable|Root на этом устройстве недоступен
+root_denied|В root-доступе отказано
+root_timed_out|Время ожидания запроса root истекло
+a11y_edit_home|Править главный экран
+a11y_move_item|Переместить элемент
+a11y_cancel_move|Отменить перемещение
+a11y_move_cancelled|Перемещение отменено
+a11y_moving|Перемещение: %1$s. Выберите место или вернитесь назад, чтобы отменить.
+a11y_spot_cell|Строка %1$d, столбец %2$d
+a11y_moved_to_cell|Перемещено: строка %1$d, столбец %2$d
+a11y_spot_dock|Позиция в панели %1$d
+a11y_moved_to_dock|Перемещено в позицию %1$d панели
+a11y_spot_new_folder|Создать папку с %1$s
+a11y_folder_created|Папка создана с %1$s
+a11y_spot_into_folder|Добавить в папку %1$s
+a11y_added_to_folder|Добавлено в папку %1$s
+a11y_spot_position|Позиция %1$d из %2$d
+a11y_moved_to_position|Перемещено на позицию %1$d из %2$d

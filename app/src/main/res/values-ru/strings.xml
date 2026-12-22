@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="action_shortcut_label">Действие Kilonova</string>
     <string name="settings">Настройки</string>
     <string name="default_launcher">Лаунчер по умолчанию</string>
     <string name="add_page">Добавить страницу</string>
@@ -265,6 +266,7 @@
     <string name="reshape">Изменить форму</string>
     <string name="reshape_summary">Подогнать значок под форму значков</string>
     <string name="folder_menu">Параметры папки</string>
+    <string name="popup_menu_title">%1$s: меню</string>
     <string name="reset">Сбросить</string>
     <string name="pick_icon">Выбрать значок</string>
     <string name="no_icons_in_pack">В этом наборе значков не найдено</string>
@@ -407,14 +409,33 @@
     <string name="accent_green">Зелёный</string>
     <string name="accent_teal">Бирюзовый</string>
     <string name="accent_cyan">Голубой</string>
-    <string name="folder_desc">Папка: %1$s</string>
+    <string name="folder_named_desc">%1$s, папка</string>
+    <plurals name="icon_notifications_desc">
+        <item quantity="one">%1$s, %2$d уведомление</item>
+        <item quantity="few">%1$s, %2$d уведомления</item>
+        <item quantity="many">%1$s, %2$d уведомлений</item>
+        <item quantity="other">%1$s, %2$d уведомления</item>
+    </plurals>
+    <plurals name="folder_notifications_desc">
+        <item quantity="one">%1$s, папка, %2$d уведомление</item>
+        <item quantity="few">%1$s, папка, %2$d уведомления</item>
+        <item quantity="many">%1$s, папка, %2$d уведомлений</item>
+        <item quantity="other">%1$s, папка, %2$d уведомления</item>
+    </plurals>
     <string name="page_desc">Страница %1$d из %2$d</string>
+    <string name="home_page_pane_title">Главный экран, страница %1$d из %2$d</string>
+    <string name="folder_opened_pane_title">Папка «%1$s» открыта</string>
+    <string name="folder_opened_pane_title_page">Папка «%1$s» открыта, страница %2$d из %3$d</string>
+    <string name="folder_opened_pane_title_unnamed">Папка открыта</string>
+    <string name="folder_opened_pane_title_page_unnamed">Папка открыта, страница %1$d из %2$d</string>
+    <string name="folder_closed">Папка закрыта</string>
+    <string name="drawer_pane_title_page">Меню приложений, страница %1$d из %2$d</string>
     <string name="auto_backups">Автоматические копии</string>
     <string name="no_auto_backups">Автоматических копий пока нет</string>
     <string name="auto_backups_latest">Последняя: %1$s</string>
     <string name="restore_backup_q">Восстановить эту копию?</string>
     <string name="import_confirm_own">Это заменит ваш главный экран и все настройки теми, что в копии. Сначала текущая настройка будет сохранена в «Автоматических копиях».</string>
-    <string name="import_confirm_other">Это заменит ваш главный экран раскладкой из копии другого лаунчера. Остальные настройки останутся. Сначала текущая настройка будет сохранена в «Автоматических копиях».</string>
+    <string name="import_confirm_other_look">Это заменит ваш главный экран раскладкой из копии другого лаунчера: сетки, вид папок, размеры значков, подписи и набор значков. Остальные настройки останутся. Сначала текущая настройка будет сохранена в «Автоматических копиях».</string>
     <string name="restore">Восстановить</string>
     <string name="settings_section_backup">Резервная копия</string>
     <string name="back">Назад</string>
@@ -624,7 +645,6 @@
     <string name="section_feed_subtitle">Страница перед главным экраном и её карточки</string>
     <string name="section_folders_subtitle">Окно, значок и подписи</string>
     <string name="section_icons_subtitle">Форма, наборы, подписи и значки</string>
-    <string name="section_style_subtitle">Тема, цвета и поверхности</string>
     <string name="section_gestures_subtitle">Свайпы, нажатия, сведение пальцев и кнопка «Домой»</string>
     <string name="section_backup_subtitle">Резервное копирование, восстановление или сброс</string>
     <string name="advanced">Дополнительно</string>
@@ -870,7 +890,11 @@
     <string name="search_window_hint_text">Показывать текст «Поиск»</string>
     <string name="search_recent_searches">Недавние поиски</string>
     <string name="search_recent_searches_summary">Сохраняются, только пока выключен приватный режим клавиатуры</string>
-    <string name="search_recent_apps">Недавние приложения</string>
+    <string name="search_suggested_apps">Рекомендуемые приложения</string>
+    <string name="search_suggested_apps_summary">Недавние приложения или вкладки «Частые», «Недавние» и «Новые/Обновлённые» в стиле «Окно»</string>
+    <string name="search_tab_frequent">Частые</string>
+    <string name="search_tab_recent">Недавние</string>
+    <string name="search_tab_new_updated">Новые/Обновлённые</string>
     <string name="search_bar_chips">Кнопки</string>
     <string name="search_bar_chip_voice">Голосовой поиск</string>
     <string name="search_bar_chip_assistant">Ассистент</string>
@@ -932,6 +956,12 @@
     <string name="lock_method_device_admin">Администратор устройства</string>
     <string name="lock_admin_explanation">Позволяет Kilonova блокировать экран. Она никогда не стирает данные и не управляет паролями.</string>
     <string name="lock_admin_note">Администратор устройства блокирует мгновенно, но биометрическая разблокировка сразу после этого отключена; выключите администратора перед удалением.</string>
+    <string name="lock_method_root">Root</string>
+    <string name="root_asking">Запрашиваем root-доступ…</string>
+    <string name="root_granted">Root-доступ получен</string>
+    <string name="root_unavailable">Root на этом устройстве недоступен</string>
+    <string name="root_denied">В root-доступе отказано</string>
+    <string name="root_timed_out">Время ожидания запроса root истекло</string>
     <string name="voice_search_unavailable">Приложение голосового поиска не найдено</string>
     <string name="page_number">Страница %1$d</string>
     <string name="launch_animation">Анимация приложения</string>
@@ -1158,15 +1188,21 @@
         <item quantity="other">%d активности</item>
     </plurals>
     <string name="launch_failed">Не удалось это запустить</string>
-    <string name="a11y_move_left">Переместить влево</string>
-    <string name="a11y_move_right">Переместить вправо</string>
-    <string name="a11y_move_up">Переместить вверх</string>
-    <string name="a11y_move_down">Переместить вниз</string>
-    <string name="a11y_move_previous_page">Переместить на предыдущую страницу</string>
-    <string name="a11y_move_next_page">Переместить на следующую страницу</string>
-    <string name="a11y_move_to_dock">Переместить в док-панель</string>
-    <string name="a11y_move_to_home">Переместить на главный экран</string>
-    <string name="a11y_moved">Перемещено</string>
+    <string name="a11y_edit_home">Править главный экран</string>
+    <string name="a11y_move_item">Переместить элемент</string>
+    <string name="a11y_cancel_move">Отменить перемещение</string>
+    <string name="a11y_move_cancelled">Перемещение отменено</string>
+    <string name="a11y_moving">Перемещение: %1$s. Выберите место или вернитесь назад, чтобы отменить.</string>
+    <string name="a11y_spot_cell">Строка %1$d, столбец %2$d</string>
+    <string name="a11y_moved_to_cell">Перемещено: строка %1$d, столбец %2$d</string>
+    <string name="a11y_spot_dock">Позиция в панели %1$d</string>
+    <string name="a11y_moved_to_dock">Перемещено в позицию %1$d панели</string>
+    <string name="a11y_spot_new_folder">Создать папку с %1$s</string>
+    <string name="a11y_folder_created">Папка создана с %1$s</string>
+    <string name="a11y_spot_into_folder">Добавить в папку %1$s</string>
+    <string name="a11y_added_to_folder">Добавлено в папку %1$s</string>
+    <string name="a11y_spot_position">Позиция %1$d из %2$d</string>
+    <string name="a11y_moved_to_position">Перемещено на позицию %1$d из %2$d</string>
     <string name="a11y_swatch_tone">%1$s, тон %2$d</string>
     <string name="a11y_expanded">Развёрнуто</string>
     <string name="a11y_collapsed">Свёрнуто</string>
