@@ -8,7 +8,7 @@ import org.junit.Test
 class OwnSettingsTest {
 
     private val own = "com.supernova.launcher"
-    private val settings = LaunchableApp(own, OwnSettings.CLASS_NAME, "Super Settings")
+    private val settings = LaunchableApp(own, OwnSettings.CLASS_NAME, "Supernova Settings")
 
     @Test
     fun keepsTheNameItHadAsALauncherEntry() {
@@ -25,7 +25,7 @@ class OwnSettingsTest {
 
     @Test
     fun theAppListGainsSettings() {
-        val apps = listOf(LaunchableApp(own, "com.supernova.launcher.LauncherActivity", "Super Launcher"))
+        val apps = listOf(LaunchableApp(own, "com.supernova.launcher.LauncherActivity", "Supernova"))
         assertEquals(apps + settings, OwnSettings.addedTo(apps, settings))
     }
 

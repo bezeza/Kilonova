@@ -480,7 +480,7 @@ class SettingsActivity : AppCompatActivity() {
             resetCustomIcons = ::confirmResetCustomIcons,
             resetHiddenLabels = ::confirmResetHiddenLabels,
             confirmDrawerKeyboard = ::confirmDrawerKeyboard,
-            exportIcons = { exportIconsLauncher.launch("super-launcher-icons.zip") },
+            exportIcons = { exportIconsLauncher.launch("supernova-icons.zip") },
             managePermission = ::manageLabsPermission,
             clearIconCache = {
                 viewModel.clearIconCache()
@@ -1007,11 +1007,11 @@ class SettingsActivity : AppCompatActivity() {
         SettingItem.SectionLink(
             R.string.restart_link,
             icon = R.drawable.ic_settings_restart,
-            subtitle = { getString(R.string.restart_launcher_subtitle) },
+            subtitle = { getString(R.string.restart_supernova_subtitle) },
             onClick = ::confirmRestart
         )
 
-    // Super Launcher's language, apart from the phone's (#462, AppLanguage):
+    // Supernova's language, apart from the phone's (#462, AppLanguage):
     // the phone's, or one of those the app ships, each named in itself.
     // Android 13 and later have this in the phone's own app settings.
     private fun languageLink(): SettingItem.SectionLink =
@@ -1026,7 +1026,7 @@ class SettingsActivity : AppCompatActivity() {
         val languages = AppLanguage.LANGUAGES
         val current = AppLanguage.current()
         val labels = listOf(getString(R.string.app_language_system)) + languages.map { it.name }
-        // A language set from outside (adb) that Super Launcher doesn't ship
+        // A language set from outside (adb) that Supernova doesn't ship
         // ticks nothing.
         val selected = if (current == null) 0 else AppLanguage.indexOf(current).let { if (it < 0) -1 else it + 1 }
         showChoice(R.string.app_language, labels, selected) { which ->
@@ -1995,11 +1995,11 @@ class SettingsActivity : AppCompatActivity() {
     // FileProvider exposes.
     private fun shareCrashLog() {
         runLogged("share crash log") {
-            val header = "${getString(R.string.app_name)} ${SupernovaApp.versionLabel(this)}\n" +
+            val header = "Supernova ${SupernovaApp.versionLabel(this)}\n" +
                 "Android ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT}), " +
                 "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}\n"
             val dir = java.io.File(cacheDir, "share").apply { mkdirs() }
-            val file = java.io.File(dir, "super-launcher-crash-log.txt")
+            val file = java.io.File(dir, "supernova-crash-log.txt")
             file.writeText(header + SupernovaApp.crashLog(this).readText())
             val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
             val send = Intent(Intent.ACTION_SEND)

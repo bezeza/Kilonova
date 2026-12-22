@@ -1,16 +1,16 @@
 # Privacy policy
 
-Effective 18 November 2026. Applies to the Super Launcher app
+Effective 18 November 2026. Applies to the Supernova launcher app
 (`com.supernova.launcher`) wherever it is installed from: Google Play,
 F-Droid or GitHub.
 
 ## In short
 
-Super Launcher collects no data. It has no internet permission, no analytics, no
+Supernova collects no data. It has no internet permission, no analytics, no
 ads, no accounts and no tracking. Everything it reads stays on your phone,
 and nothing is sent to the developer or anyone else.
 
-## What Super Launcher reads locally
+## What Supernova reads locally
 
 Each of these is used only on the device, only for the feature named, and
 most are off until you turn the feature on.
@@ -21,18 +21,18 @@ most are off until you turn the feature on.
 | Contacts (`READ_CONTACTS`) | Contacts in search results and the feed's contacts card | Only when you turn on contact search or that card |
 | Calendar (`READ_CALENDAR`) | The feed's upcoming events card | Only when you add that card |
 | Notification access | Notification badges, notifications in an app's long-press menu, and the feed's media card | Only when you turn on one of these |
-| Accessibility service | Locking the screen, opening Recent apps and opening Quick settings from a gesture. It reads no screen content and nothing you type | Only after you agree in Super Launcher's dialog and switch it on in Android's settings |
+| Accessibility service | Locking the screen, opening Recent apps and opening Quick settings from a gesture. It reads no screen content and nothing you type | Only after you agree in Supernova's dialog and switch it on in Android's settings |
 | Device admin (force lock only) | Locking the screen from a gesture, as an alternative to the accessibility service. It can't wipe data or change passwords | Only if you choose this lock method |
 | Phone (`CALL_PHONE`) | Direct dial shortcuts placed on the home screen | The first time you tap one |
 | Post notifications | The "Test notification badge" row in Settings | Only when you tap that row |
-| Private space apps (`ACCESS_HIDDEN_PROFILES`) | Showing Android 15+ private space apps while Super Launcher is your home app | Granted at install |
+| Private space apps (`ACCESS_HIDDEN_PROFILES`) | Showing Android 15+ private space apps while Supernova is your home app | Granted at install |
 | Set wallpaper, close apps, request uninstall | Setting a wallpaper you picked, the optional Close app row, and uninstalling an app you chose | Granted at install; used only when you take that action |
 
-## What Super Launcher stores locally
+## What Supernova stores locally
 
 Your layout, settings, icons, folders, drawer groups, automatic backups and
-a crash log are kept in Super Launcher's private app storage on your phone.
-Uninstalling Super Launcher, or clearing its storage, deletes them.
+a crash log are kept in Supernova's private app storage on your phone.
+Uninstalling Supernova, or clearing its storage, deletes them.
 
 ## When something leaves your phone
 
@@ -48,12 +48,12 @@ Only when you do it yourself:
   version, Android version and device model filled in. You can edit or
   remove these before posting.
 - **Android backup.** If Android's own backup is on, it may back up your
-  Super Launcher layout and settings or copy them to a new phone. Search history,
+  Supernova layout and settings or copy them to a new phone. Search history,
   app usage, automatic snapshots and crash logs stay in local app storage.
 
 ## Children
 
-Super Launcher is not aimed at children and collects no data from anyone.
+Supernova is not aimed at children and collects no data from anyone.
 
 ## Changes
 
