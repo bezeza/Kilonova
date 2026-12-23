@@ -133,7 +133,7 @@ object Pref {
     private const val DESKTOP_PADDING_MAX = 48
     private const val WIDGET_PADDING_MAX = 24
     private const val WIDGET_RADIUS_MAX = 32
-    private const val DOCK_BG_RADIUS_MAX = 24
+    const val DOCK_BG_RADIUS_MAX = 60 // Fork: far enough for round ends, a capsule
     private const val LABEL_SIZE_MIN = 9
     private const val LABEL_SIZE_MAX = 18
     private const val DAY_LAST_MINUTE = 1439
