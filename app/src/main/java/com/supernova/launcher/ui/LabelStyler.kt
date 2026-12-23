@@ -7,6 +7,7 @@ import android.view.Gravity
 import android.widget.TextView
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.fork.dock.DockJoin
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.data.SettingEnumSerializer
@@ -80,7 +81,8 @@ object LabelStyler {
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, size.toFloat())
         // A text color picked for the surface is the more particular choice:
         // with Label color first, the Text tab never reached the labels (#416).
-        view.setTextColor(if (look?.textPicked == true) look.text else parseColor(prefs.labelColor, fallback))
+        val color = if (look?.textPicked == true) look.text else parseColor(prefs.labelColor, fallback)
+        view.setTextColor(DockJoin.labelColor(color, look, context == LabelContext.DOCK)) // Fork
         view.typeface = typefaceFor(override.font?.let(LabelFont::fromName) ?: prefs.labelFont)
         applyLines(view, prefs, context, inGrid)
         if (override.shadow ?: prefs.labelShadow) {
