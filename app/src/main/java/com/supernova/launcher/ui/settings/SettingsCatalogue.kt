@@ -2222,7 +2222,8 @@ object SettingsCatalogue {
             visibleIf = { p -> p.popupNotifications && p.popupNotificationCard },
             onPick = { lines -> viewModel.set(Pref.popupNotificationTextLines, lines) }
         )
-        NotificationCardRows.addTo(DockSpreadRows.addTo(tabs, viewModel), viewModel, position, textLines)
+        val docked = DockSpreadRows.addTo(tabs, context, viewModel, actions.openStylePicker)
+        NotificationCardRows.addTo(docked, viewModel, position, textLines)
     } // Fork
         .map { DrawerHeightRows.addTo(it, context, viewModel) } // Fork
         .map { PrivateSpaceRow.addTo(it, viewModel) } // Fork

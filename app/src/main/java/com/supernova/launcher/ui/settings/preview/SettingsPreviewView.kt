@@ -912,7 +912,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         // Fork
         val density = resources.displayMetrics.density
         val corners = radii ?: FloatArray(CORNERS) { radius }
-        return if (prefs.dockGlass) com.supernova.launcher.fork.dock.DockPlate.glass(plate, corners, density) else plate
+        val look = com.supernova.launcher.fork.dock.DockPlate.Look(prefs.dockGlass, prefs.dockHousing, prefs.dockShadow)
+        return com.supernova.launcher.fork.dock.DockPlate.dress(plate, corners, look, density)
     }
 
     // The navigation bar's height, which the dock clears or runs under.
