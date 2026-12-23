@@ -48,7 +48,7 @@ internal class CategoryScreen(
     private val root = page.view.apply { visibility = View.GONE }
 
     // A dark backdrop of its own, the dock faded, the labels as the home screen's: as one opened from its home tile.
-    private val backdrop = ScreenBackdrop(root)
+    private val backdrop = ScreenBackdrop(root, onBack)
 
     // The apps' grid; the controller hangs the drawer's tab swipe on it.
     val grid: RecyclerView get() = page.grid

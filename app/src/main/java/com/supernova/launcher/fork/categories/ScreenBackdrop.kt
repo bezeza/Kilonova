@@ -11,8 +11,9 @@ import com.supernova.launcher.fork.folders.FullFolder
 // same as behind one opened from its home tile (FullFolder): the screen's own dark backdrop, carried on down to the
 // bottom of the window where the screen stops above the dock, and the dock, the page dots and the dock's swipe hint
 // faded out while it is open, each back to what it was when it closes. A faded view still takes taps, so the strip
-// lies over the dock and keeps them: an app under a finger must be one that can be seen.
-internal class ScreenBackdrop(private val screen: View) {
+// lies over the dock and takes them: an app under a finger must be one that can be seen. A tap there closes the
+// screen.
+internal class ScreenBackdrop(private val screen: View, private val onTap: () -> Unit) {
 
     private val kept = mutableMapOf<View, Float>()
 
@@ -44,7 +45,7 @@ internal class ScreenBackdrop(private val screen: View) {
         if (height <= 0) return
         val view = strip ?: View(screen.context).also {
             it.setBackgroundColor(FullFolder.SCRIM_PLAIN)
-            it.isClickable = true
+            it.setOnClickListener { onTap() }
             it.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             strip = it
         }
