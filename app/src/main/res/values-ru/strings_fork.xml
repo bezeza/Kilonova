@@ -244,5 +244,6 @@
     <string name="fork_island_dim">Затемнение за островком</string>
     <!-- Short: the three buttons of a category dialog must fit in one row, or the bar scrolls. -->
     <string name="fork_new_category_dialog_button">＋ Новая</string>
+    <string name="fork_group_categories">Категории</string>
     <string name="fork_category_light">Светлый фон открытой категории</string>
 </resources>

@@ -25,14 +25,21 @@ object ForkSettings {
     ): List<SettingsSection> =
         SettingsCatalogue.sections(context, viewModel, actions).map { section ->
             if (section.title == R.string.settings_section_home) {
-                SettingsSection(section.title, afterInfiniteScroll(section.items, listOf(homePageRow(viewModel))))
+                SettingsSection(
+                    section.title,
+                    after(R.string.infinite_scroll, section.items, listOf(homePageRow(viewModel)))
+                )
             } else if (section.title == R.string.settings_section_drawer) {
                 val extra = autoSortRows(context, viewModel, actions)
-                val extraRows = categoriesRows(viewModel) + columnsRow(context, viewModel, actions) +
-                    folderScreenRow(viewModel) + FrequentSettings.row(viewModel) +
-                    CategoryLookSettings.rows(context, viewModel, actions)
-                val withStyleRows = afterDrawerStyle(section.items, extraRows)
-                SettingsSection(section.title, afterSmartFolders(withStyleRows, extra))
+                val categories = categoriesRows(viewModel) + columnsRow(context, viewModel, actions) +
+                    FrequentSettings.row(viewModel) + CategoryLookSettings.rows(context, viewModel, actions)
+                val grouped = withDrawerGroups(section.items, categories)
+                SettingsSection(section.title, afterSmartFolders(grouped, extra))
+            } else if (section.title == R.string.settings_section_folders) {
+                SettingsSection(
+                    section.title,
+                    after(R.string.group_folder_window, section.items, listOf(folderScreenRow(viewModel)))
+                )
             } else if (section.title == R.string.settings_section_backup) {
                 SettingsSection(section.title, ForkBackupRows.addTo(context, viewModel, section.items))
             } else if (section.title == R.string.about) {
@@ -42,8 +49,8 @@ object ForkSettings {
             }
         }
 
-    private fun afterInfiniteScroll(items: List<SettingItem>, extra: List<SettingItem>): List<SettingItem> {
-        val at = items.indexOfFirst { it.title == R.string.infinite_scroll }
+    private fun after(title: Int, items: List<SettingItem>, extra: List<SettingItem>): List<SettingItem> {
+        val at = items.indexOfFirst { it.title == title }
         return if (at < 0) items + extra else items.take(at + 1) + extra + items.drop(at + 1)
     }
 
@@ -55,9 +62,17 @@ object ForkSettings {
         subtitle = R.string.fork_home_page_summary
     )
 
-    private fun afterDrawerStyle(items: List<SettingItem>, extra: List<SettingItem>): List<SettingItem> {
-        val at = items.indexOfFirst { it.title == R.string.drawer_style }
-        return if (at < 0) items else items.take(at + 1) + extra + items.drop(at + 1)
+    // Two groups of their own before Layout: the search's rows, gathered from where the catalogue has them, and
+    // the categories', which otherwise stood between the drawer's style and its sorting.
+    private fun withDrawerGroups(items: List<SettingItem>, categories: List<SettingItem>): List<SettingItem> {
+        val search = listOf(R.string.drawer_search_bar, R.string.drawer_auto_keyboard, R.string.drawer_pull_to_search)
+            .mapNotNull { title -> items.firstOrNull { it.title == title } }
+        val rest = items - search.toSet()
+        val at = rest.indexOfFirst { it is SettingItem.Header && it.title == R.string.group_layout }
+            .takeIf { it >= 0 } ?: rest.size
+        val groups = listOf(SettingItem.Header(R.string.settings_section_search)) + search +
+            SettingItem.Header(R.string.fork_group_categories) + categories
+        return rest.take(at) + groups + rest.drop(at)
     }
 
     // Only while the Categories style is picked.
