@@ -2991,7 +2991,7 @@ class LauncherActivity :
             // What a landscape dock's width is worked out from.
             prefs.dockCount, prefs.iconScale, prefs.dockIconScale, prefs.dockMatchDesktop,
             prefs.dockSpread, // Fork: the switch changes that width too
-            prefs.dockGlass, prefs.dockJoinSearch, // Fork
+            prefs.dockGlass, prefs.dockJoinSearch, prefs.dockHousing, prefs.dockShadow, // Fork
             swipeArrowWanted(prefs), prefs.labelColor,
             prefs.pageIndicatorStyle != IndicatorStyle.NONE, prefs.desktopPaddingV,
             systemInsets, dockHeightPx, isLandscape,
@@ -3201,7 +3201,7 @@ class LauncherActivity :
             DockBgStyle.ROUNDED, DockBgStyle.SQUARE ->
                 com.supernova.launcher.ui.theme.SurfaceShapes.background(resolvedDock.surface, dockRadii, dockRadius)
         }
-        // Fork: glass over it, and the search bar inside it
+        // Fork: glass, a rim and a shadow, and the search bar inside it
         val joined = slot.takeIf { prefs.dockJoinSearch && !sideBySide }
         dressDockPlate(prefs, dockRadii, joined, chrome)
         // On, it takes the background's place, in its colour and corners.
@@ -3210,7 +3210,7 @@ class LauncherActivity :
         binding.dockBar.corners = if (prefs.dockBgStyle == DockBgStyle.NONE) FloatArray(dockRadii.size) else dockRadii
     }
 
-    // Fork: the dock's background under glass and, when asked, stretched to hold the search bar above or below.
+    // Fork: the dock's background dressed (DockPlate) and, when asked, stretched to hold the search bar above or below.
     private fun dressDockPlate(prefs: LauncherPrefs, radii: FloatArray, joined: BarSlot?, chrome: BottomChrome.Result) {
         val base = binding.dockBar.background
         val pad = dp(DOCK_BG_PADDING_V_DP)
@@ -3218,10 +3218,12 @@ class LauncherActivity :
         val barTop = chrome.barBottom + dp(BottomChrome.SEARCH_BAR_HEIGHT_DP)
         val up = if (base != null && joined == BarSlot.ABOVE_DOCK) barTop + pad - dockTop else 0
         val down = if (base != null && joined == BarSlot.BELOW_DOCK) chrome.dockBottom - chrome.barBottom + pad else 0
-        (binding.dockBar.parent as ViewGroup).clipChildren = up == 0 && down == 0
+        val shadow = base != null && prefs.dockShadow
+        (binding.dockBar.parent as ViewGroup).clipChildren = up == 0 && down == 0 && !shadow
         if (base == null) return
         val density = resources.displayMetrics.density
-        val plate = if (prefs.dockGlass) DockPlate.glass(base, radii, density) else base
+        val look = DockPlate.Look(prefs.dockGlass, prefs.dockHousing, prefs.dockShadow)
+        val plate = DockPlate.dress(base, radii, look, density)
         binding.dockBar.background = if (up == 0 && down == 0) plate else DockPlate.stretch(plate, up, down)
     }
 

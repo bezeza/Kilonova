@@ -231,4 +231,12 @@
     <string name="fork_popup_shortcuts_summary">What an app offers in its menu, such as chats or «New chat»</string>
     <string name="fork_dock_glass">Glass rim and shine</string>
     <string name="fork_dock_join_search">Search bar inside the dock</string>
+    <string name="fork_dock_look">Background look</string>
+    <string name="fork_dock_color">Background color</string>
+    <string name="fork_dock_shadow">Background shadow</string>
+    <string name="fork_dock_style_housing">Housing</string>
+    <string name="fork_dock_style_glass">Glass</string>
+    <string name="fork_dock_style_rectangle">Rectangle</string>
+    <string name="fork_dock_style_rounded">Rounded</string>
+    <string name="fork_dock_style_card">Card</string>
 </resources>

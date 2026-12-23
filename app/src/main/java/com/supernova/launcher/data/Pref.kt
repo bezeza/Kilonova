@@ -248,6 +248,8 @@ object Pref {
     val drawerTabOptions = text("drawer_tab_options") // Fork
     val dockSpread = bool("dock_spread") // Fork
     val dockGlass = bool("dock_glass") // Fork
+    val dockHousing = bool("dock_housing") // Fork
+    val dockShadow = bool("dock_shadow") // Fork
     val dockJoinSearch = bool("dock_join_search") // Fork
     val popupNotificationCard = bool("popup_notification_card") // Fork
     val popupNotificationCardPosition = choice(

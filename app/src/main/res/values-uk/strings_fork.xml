@@ -225,4 +225,12 @@
     <string name="fork_popup_shortcuts_summary">Те, що застосунок пропонує в меню: чати, «Нова розмова»</string>
     <string name="fork_dock_glass">Скляна кайма та відблиск</string>
     <string name="fork_dock_join_search">Рядок пошуку всередині панелі</string>
+    <string name="fork_dock_look">Вигляд фону</string>
+    <string name="fork_dock_color">Колір фону</string>
+    <string name="fork_dock_shadow">Тінь фону</string>
+    <string name="fork_dock_style_housing">Корпус</string>
+    <string name="fork_dock_style_glass">Скло</string>
+    <string name="fork_dock_style_rectangle">Прямокутник</string>
+    <string name="fork_dock_style_rounded">Округлений</string>
+    <string name="fork_dock_style_card">Картка</string>
 </resources>
