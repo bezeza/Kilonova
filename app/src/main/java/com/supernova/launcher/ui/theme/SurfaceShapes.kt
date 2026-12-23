@@ -24,6 +24,8 @@ object SurfaceShapes {
     // Re-colors a background made by background() in place, so callers don't
     // need to rebuild on alpha/color changes.
     fun setColor(drawable: Drawable?, color: Int) {
-        (drawable as? GradientDrawable)?.setColor(color)
+        // Fork: a dock under glass is layered, its own colour the bottom layer
+        val own = (drawable as? android.graphics.drawable.LayerDrawable)?.getDrawable(0) ?: drawable
+        (own as? GradientDrawable)?.setColor(color)
     }
 }
