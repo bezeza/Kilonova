@@ -239,12 +239,12 @@
     <string name="fork_dock_style_rectangle">Rectangle</string>
     <string name="fork_dock_style_rounded">Rounded</string>
     <string name="fork_dock_style_card">Card</string>
-    <string name="fork_letters">Letters at the side</string>
-    <string name="fork_letters_side">Where the letters are</string>
-    <string name="fork_letters_right">Right</string>
-    <string name="fork_letters_left">Left</string>
-    <string name="fork_letters_cyrillic_left">Both: Cyrillic left, Latin right</string>
-    <string name="fork_letters_cyrillic_right">Both: Latin left, Cyrillic right</string>
+    <string name="fork_letters">Search by alphabet</string>
+    <string name="fork_letters_side">Letter strips: where and which</string>
+    <string name="fork_letters_right">One on the right (ABC and АБВ by a button)</string>
+    <string name="fork_letters_left">One on the left (ABC and АБВ by a button)</string>
+    <string name="fork_letters_cyrillic_left">Two: АБВ on the left, ABC on the right</string>
+    <string name="fork_letters_cyrillic_right">Two: ABC on the left, АБВ on the right</string>
     <string name="fork_island_columns">Island: columns</string>
     <string name="fork_island_opacity">Island: opacity</string>
     <string name="fork_island_dim">Dimming behind the island</string>
@@ -253,4 +253,14 @@
     <string name="fork_group_categories">Categories</string>
     <string name="fork_category_light">Light background for an open category</string>
     <string name="fork_island_settings">Island settings</string>
+    <string name="fork_letters_summary">A side alphabet in the app menu: tap a letter to see its apps</string>
+    <string name="fork_island_place">Where the island is</string>
+    <string name="fork_island_at_letter">By the letter</string>
+    <string name="fork_island_bottom">Bottom centre</string>
+    <string name="fork_island_top">Top centre</string>
+    <string name="fork_letter_apps">Apps on %1$s</string>
+    <string name="fork_letters_show_latin">Show Latin letters</string>
+    <string name="fork_letters_show_cyrillic">Show Cyrillic letters</string>
+    <string name="fork_letters_other">Other names</string>
+    <string name="fork_letter_cell">Letter %1$s</string>
 </resources>

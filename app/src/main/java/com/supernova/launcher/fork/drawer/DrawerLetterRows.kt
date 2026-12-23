@@ -20,6 +20,13 @@ object DrawerLetterRows {
         R.string.fork_letters_cyrillic_right
     )
 
+    // In the order of LetterPlace.
+    private val PLACES = listOf(
+        R.string.fork_island_at_letter,
+        R.string.fork_island_bottom,
+        R.string.fork_island_top
+    )
+
     fun addTo(
         section: SettingsSection,
         context: Context,
@@ -29,20 +36,13 @@ object DrawerLetterRows {
         val at = section.items.indexOfFirst { it is SettingItem.Toggle && it.title == R.string.drawer_fast_scroller }
         if (at < 0) return section
         val shown = { prefs: LauncherPrefs -> prefs.drawerLetters }
-        val side = SettingItem.Row(
-            R.string.fork_letters_side,
-            subtitle = {
-                context.getString(SIDES[LetterOptions.of(it).side.ordinal])
-            },
-            onClick = {
-                val picked = LetterOptions.of(viewModel.state.value.prefs).side.ordinal
-                val labels = SIDES.map(context::getString)
-                val pick = { index: Int ->
-                    change(viewModel) { options -> options.copy(side = LettersSide.entries[index]) }
-                }
-                pickChoice(Choice(R.string.fork_letters_side, labels, picked, pick))
-            },
-            visibleIf = shown
+        val side = choiceRow(
+            context, viewModel, pickChoice, R.string.fork_letters_side, SIDES,
+            { it.side.ordinal }, { options, index -> options.copy(side = LettersSide.entries[index]) }
+        )
+        val place = choiceRow(
+            context, viewModel, pickChoice, R.string.fork_island_place, PLACES,
+            { it.place.ordinal }, { options, index -> options.copy(place = LetterPlace.entries[index]) }
         )
         val columns = SettingItem.Slider(
             R.string.fork_island_columns,
@@ -76,12 +76,34 @@ object DrawerLetterRows {
         val letters = SettingItem.Toggle(
             R.string.fork_letters,
             get = shown,
-            set = { viewModel.set(Pref.drawerLetters, it) }
+            set = { viewModel.set(Pref.drawerLetters, it) },
+            subtitle = R.string.fork_letters_summary
         )
         val items = section.items.toMutableList()
-        items.addAll(at, listOf(letters) + listOf(side, columns, opacity, dim).map { it.nested() })
+        items.addAll(at, listOf(letters) + listOf(side, place, columns, opacity, dim).map { it.nested() })
         return SettingsSection(section.title, items)
     }
+
+    // One of a list, its name under the title; shown with the letters on.
+    @Suppress("LongParameterList") // What tells the two rows apart, and what both need to open a choice.
+    private fun choiceRow(
+        context: Context,
+        viewModel: LauncherViewModel,
+        pickChoice: (Choice) -> Unit,
+        title: Int,
+        names: List<Int>,
+        current: (LetterOptions) -> Int,
+        chosen: (LetterOptions, Int) -> LetterOptions
+    ) = SettingItem.Row(
+        title,
+        subtitle = { context.getString(names[current(LetterOptions.of(it))]) },
+        onClick = {
+            val picked = current(LetterOptions.of(viewModel.state.value.prefs))
+            val pick = { index: Int -> change(viewModel) { options -> chosen(options, index) } }
+            pickChoice(Choice(title, names.map(context::getString), picked, pick))
+        },
+        visibleIf = { it.drawerLetters }
+    )
 
     private fun change(viewModel: LauncherViewModel, how: (LetterOptions) -> LetterOptions) {
         val now = LetterOptions.of(viewModel.state.value.prefs)

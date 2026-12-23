@@ -13,6 +13,7 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
@@ -68,6 +69,7 @@ internal class LetterIsland(context: Context, private val cells: AppDrawerAdapte
         addView(grid, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
     }
     private var anchor = 0f
+    private var spot = LetterPlace.LETTER
 
     init {
         setOnClickListener { onOutside() }
@@ -77,13 +79,14 @@ internal class LetterIsland(context: Context, private val cells: AppDrawerAdapte
     // [apps] of [letter], level with it as far as the card fits, clear of the strip.
     // Where it floats. [y]: the letter's height; [side]: a strip's width; [room]: the width between the strips'
     // places.
-    class Place(val y: Float, val side: Int, val left: Boolean, val room: Int)
+    class Place(val y: Float, val side: Int, val left: Boolean, val room: Int, val spot: LetterPlace)
 
     // Its colours and settings; [opacity] and [dim] in percent.
     class Look(val plate: Int, val text: Int, val columns: Int, val opacity: Int, val dim: Int)
 
     fun show(letter: Char, apps: List<LaunchableApp>, place: Place, look: Look) {
         anchor = place.y
+        spot = place.spot
         card.background = GradientDrawable().apply {
             cornerRadius = dp(RADIUS).toFloat()
             setColor(look.plate and RGB or (look.opacity * FULL / PERCENT shl ALPHA))
@@ -92,6 +95,7 @@ internal class LetterIsland(context: Context, private val cells: AppDrawerAdapte
         card.elevation = if (look.opacity < PERCENT) 0f else dp(ELEVATION).toFloat()
         setBackgroundColor(Color.argb(look.dim * FULL / PERCENT, 0, 0, 0))
         title.text = letter.toString()
+        ViewCompat.setAccessibilityPaneTitle(card, context.getString(R.string.fork_letter_apps, letter.toString()))
         title.setTextColor(look.text)
         gear.setColorFilter(look.text)
         cells.labelTextColor = look.text
@@ -99,7 +103,14 @@ internal class LetterIsland(context: Context, private val cells: AppDrawerAdapte
         columns.spanCount = apps.size.coerceIn(1, look.columns)
         val width = minOf(dp(COLUMN_WIDTH * columns.spanCount + PAD * 2), place.room - dp(GAP) * 2)
         val params = LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT)
-        params.gravity = Gravity.TOP or if (place.left) Gravity.START else Gravity.END
+        params.gravity = when (spot) {
+            LetterPlace.LETTER -> Gravity.TOP or if (place.left) Gravity.START else Gravity.END
+            LetterPlace.BOTTOM -> Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            LetterPlace.TOP -> Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        }
+        params.topMargin = dp(GAP)
+        // Clear of the phone's own gesture at the foot.
+        params.bottomMargin = dp(FOOT)
         params.marginStart = place.side + dp(GAP)
         params.marginEnd = place.side + dp(GAP)
         card.layoutParams = params
@@ -120,6 +131,7 @@ internal class LetterIsland(context: Context, private val cells: AppDrawerAdapte
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
+        if (spot != LetterPlace.LETTER) return
         val lowest = (height - card.height - dp(GAP)).coerceAtLeast(dp(GAP))
         val at = (anchor.toInt() - card.height / 2).coerceIn(dp(GAP), lowest)
         card.offsetTopAndBottom(at - card.top)
@@ -131,6 +143,7 @@ internal class LetterIsland(context: Context, private val cells: AppDrawerAdapte
         const val COLUMN_WIDTH = 96
         const val PAD = 8
         const val GAP = 8
+        const val FOOT = 32
         const val RADIUS = 24
         const val ELEVATION = 8
         const val TITLE_SP = 18f

@@ -233,12 +233,12 @@
     <string name="fork_dock_style_rectangle">Прямокутник</string>
     <string name="fork_dock_style_rounded">Округлений</string>
     <string name="fork_dock_style_card">Картка</string>
-    <string name="fork_letters">Літери збоку</string>
-    <string name="fork_letters_side">Де літери</string>
-    <string name="fork_letters_right">Праворуч</string>
-    <string name="fork_letters_left">Ліворуч</string>
-    <string name="fork_letters_cyrillic_left">Кирилиця ліворуч, латиниця праворуч</string>
-    <string name="fork_letters_cyrillic_right">Латиниця ліворуч, кирилиця праворуч</string>
+    <string name="fork_letters">Пошук за абеткою</string>
+    <string name="fork_letters_side">Смуги літер: де та які</string>
+    <string name="fork_letters_right">Одна праворуч (ABC та АБВ кнопкою)</string>
+    <string name="fork_letters_left">Одна ліворуч (ABC та АБВ кнопкою)</string>
+    <string name="fork_letters_cyrillic_left">Дві: АБВ ліворуч, ABC праворуч</string>
+    <string name="fork_letters_cyrillic_right">Дві: ABC ліворуч, АБВ праворуч</string>
     <string name="fork_island_columns">Колонок в острівці</string>
     <string name="fork_island_opacity">Непрозорість острівця</string>
     <string name="fork_island_dim">Затемнення за острівцем</string>
@@ -247,4 +247,14 @@
     <string name="fork_group_categories">Категорії</string>
     <string name="fork_category_light">Світле тло відкритої категорії</string>
     <string name="fork_island_settings">Налаштування острівця</string>
+    <string name="fork_letters_summary">Збоку в меню з’явиться абетка: натисніть літеру, і з’являться застосунки на неї</string>
+    <string name="fork_island_place">Де острівець</string>
+    <string name="fork_island_at_letter">Біля натиснутої літери</string>
+    <string name="fork_island_bottom">Знизу по центру</string>
+    <string name="fork_island_top">Згори по центру</string>
+    <string name="fork_letter_apps">Застосунки на літеру %1$s</string>
+    <string name="fork_letters_show_latin">Показати латиницю</string>
+    <string name="fork_letters_show_cyrillic">Показати кирилицю</string>
+    <string name="fork_letters_other">Інші назви</string>
+    <string name="fork_letter_cell">Літера %1$s</string>
 </resources>
