@@ -14,14 +14,16 @@ data class LetterOptions(
     val labels: Boolean = true,
     val radius: Int = 24,
     val tint: IslandTint = IslandTint.MENU,
-    val motion: LetterMotion = LetterMotion.SMOOTH
+    val motion: LetterMotion = LetterMotion.SMOOTH,
+    // The strips stand at the screen's foot, under the thumb, and not in the middle of the height.
+    val low: Boolean = false
 ) {
     // The menu's icon scale at the island's own size.
     fun scaled(menu: Float): Float = menu * icon / PERCENT
 
     fun encode(): String = listOf(
         side.ordinal, columns, opacity, dim, place.ordinal,
-        icon, if (labels) 1 else 0, radius, tint.ordinal, motion.ordinal
+        icon, if (labels) 1 else 0, radius, tint.ordinal, motion.ordinal, if (low) 1 else 0
     ).joinToString(",")
 
     companion object {
@@ -50,7 +52,8 @@ data class LetterOptions(
                 labels = next() != 0,
                 radius = next(none.radius, RADIUS),
                 tint = next(IslandTint.entries, none.tint),
-                motion = next(LetterMotion.entries, none.motion)
+                motion = next(LetterMotion.entries, none.motion),
+                low = next() == 1
             )
         }
 

@@ -46,7 +46,7 @@ internal object IslandMotion {
             val beside = place.spot == LetterPlace.LETTER
             card.pivotX = if (!beside) card.width / 2f else if (place.left) 0f else card.width.toFloat()
             card.pivotY = when (place.spot) {
-                LetterPlace.LETTER -> card.height / 2f
+                LetterPlace.LETTER, LetterPlace.CENTER -> card.height / 2f
                 LetterPlace.BOTTOM -> card.height.toFloat()
                 LetterPlace.TOP -> 0f
             }

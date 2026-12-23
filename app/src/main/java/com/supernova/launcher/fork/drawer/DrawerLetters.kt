@@ -152,6 +152,7 @@ class DrawerLetters(
         standing.forEach { strip ->
             strip.waves = prefs?.let(Animations::enabled) != false
             strip.inward = if (left(strip)) 1 else -1
+            strip.low = options.low
             val gravity = if (left(strip)) Gravity.START else Gravity.END
             val params = strip.layoutParams as? FrameLayout.LayoutParams
             if (params?.gravity != gravity || params.marginStart != edge) {
@@ -213,7 +214,9 @@ class DrawerLetters(
         close()
         // The island comes back, to be seen as it now is.
         LetterTuneSheet.show(container.context, now, preview, save) {
-            if (container.isShown) pick(if (side.split) strip else main, letter, height)
+            // The strips may have moved meanwhile.
+            val on = if (side.split) strip else main
+            if (container.isShown) pick(on, letter, on.middleOf(letter) ?: height)
         }
     }
 
