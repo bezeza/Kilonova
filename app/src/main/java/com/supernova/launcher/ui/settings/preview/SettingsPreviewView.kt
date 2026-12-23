@@ -31,7 +31,6 @@ import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.MenuPlace
-import com.supernova.launcher.ui.BottomChrome.BarSlot
 import com.supernova.launcher.ui.SearchBarButtons
 import com.supernova.launcher.ui.alignSearchBarDate
 import com.supernova.launcher.ui.SearchBarChip
@@ -776,7 +775,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             dp(prefs.dockPaddingH), dp(prefs.dockPaddingV) + bgPadV + if (behindNav) nav else 0
         )
         // Fork: with the search bar inside it, the plate is behind both
-        val plate = joinedPlate(prefs, bar, slot)
+        val plate = com.supernova.launcher.fork.dock.DockPreview.plate(context, prefs, bar, slot)
         dockBackground(prefs, resolved)?.let { drawable ->
             surfaceBg = drawable
             plate.background = drawable
@@ -800,27 +799,6 @@ class SettingsPreviewView @JvmOverloads constructor(
             fullBleed -> nav
             else -> nav + dp(DOCK_SIDE_MARGIN_DP)
         })
-    }
-
-    // Fork: [bar] alone, or with the search bar above or below it where the dock's background holds them both.
-    private fun joinedPlate(prefs: LauncherPrefs, bar: View, slot: BarSlot?): View {
-        val joins = slot == BarSlot.ABOVE_DOCK || slot == BarSlot.BELOW_DOCK
-        if (!joins || !prefs.dockJoinSearch || prefs.dockBgStyle == DockBgStyle.NONE) return bar
-        val config = SearchBarConfig.decode(prefs.searchBarConfig).desktop
-        val search = SearchBarView(context).apply {
-            apply(config, Styles.resolve(context, prefs).of(SurfaceId.SEARCH_BAR))
-        }
-        val side = dp(DOCK_SIDE_MARGIN_DP) / 2
-        val height = dp(BottomChrome.SEARCH_BAR_HEIGHT_DP)
-        val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, height).apply {
-            setMargins(side, dp(DOCK_BG_PADDING_V_DP), side, dp(DOCK_BG_PADDING_V_DP))
-        }
-        return LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            if (slot == BarSlot.ABOVE_DOCK) addView(search, params)
-            addView(bar, matchWidth())
-            if (slot == BarSlot.BELOW_DOCK) addView(search, params)
-        }
     }
 
     // The dock's own first page when it has anything on it, an empty slot
@@ -931,20 +909,13 @@ class SettingsPreviewView @JvmOverloads constructor(
             DockBgStyle.ROUNDED -> dp(prefs.dockBgRadius).toFloat()
             DockBgStyle.SQUARE -> 0f
         }
-        // Fork: corners the search bar inside does not stick out of
-        val bar = SearchBarConfig.decode(prefs.searchBarConfig).desktop
-        val slot = BottomChrome.barSlot(bar, prefs.dockEnabled)
-        val joined = prefs.dockJoinSearch && (slot == BarSlot.ABOVE_DOCK || slot == BarSlot.BELOW_DOCK)
-        val bottom = if (dockSquareBottom) 0f else radius
-        val radii = com.supernova.launcher.fork.dock.DockJoin.radii(
-            floatArrayOf(radius, radius, bottom, bottom), joined,
-            dp(bar.radius).toFloat(), dp(DOCK_BG_PADDING_V_DP).toFloat()
-        )
+        val radii = if (dockSquareBottom) floatArrayOf(radius, radius, 0f, 0f) else null
         val plate = com.supernova.launcher.ui.theme.SurfaceShapes.background(resolved.surface, radii, radius)
         // Fork
         val density = resources.displayMetrics.density
+        val corners = radii ?: FloatArray(CORNERS) { radius }
         val look = com.supernova.launcher.fork.dock.DockPlate.Look(prefs.dockGlass, prefs.dockHousing, prefs.dockShadow)
-        return com.supernova.launcher.fork.dock.DockPlate.dress(plate, radii, look, density)
+        return com.supernova.launcher.fork.dock.DockPlate.dress(plate, corners, look, density)
     }
 
     // The navigation bar's height, which the dock clears or runs under.
@@ -1917,6 +1888,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         // (LauncherActivity, BottomChrome); a navigation bar to stand in
         // before there are insets.
         const val DOCK_BG_PADDING_V_DP = 8
+        const val CORNERS = 4
         const val DOCK_ITEM_PADDING_V_DP = 4
         const val DOCK_SLOT_PADDING_V_DP = 2
         const val DOCK_SIDE_MARGIN_DP = 10

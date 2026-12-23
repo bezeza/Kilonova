@@ -37,6 +37,7 @@ import com.supernova.launcher.search.AppSearchProvider
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.fork.drawer.DrawerHeight
 import com.supernova.launcher.fork.drawer.DrawerLetters
+import com.supernova.launcher.fork.drawer.PullRule
 import com.supernova.launcher.fork.drawer.DrawerHeightFit
 import com.supernova.launcher.fork.categories.DrawerCategories
 import com.supernova.launcher.fork.categories.CategoriesController
@@ -864,52 +865,16 @@ class DrawerController(
     // Built per list: the paged style's pages are their own RecyclerViews, and
     // each needs its own anchor state.
     private fun newPullToSearchListener(): RecyclerView.OnItemTouchListener {
-        val threshold = binding.root.resources.displayMetrics.density * PULL_TO_SEARCH_DP
-        var anchorX = 0f
-        var anchorY = -1f
-        var armed = false
-        // Fork: only a pull that began with the list already at its end; a scroll that runs into the end
-        // and goes on opened search unasked.
-        var fromEnd = false
+        // Fork: the rule lives in fork/drawer/PullRule. Arms on the way, fires on release, the list let go of.
+        val rule = PullRule(binding.root.resources.displayMetrics.density * PULL_TO_SEARCH_DP)
         return object : RecyclerView.SimpleOnItemTouchListener() {
             override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
+                val atEnd = !rv.canScrollVertically(1)
                 when (e.actionMasked) {
-                    MotionEvent.ACTION_DOWN -> {
-                        anchorY = -1f
-                        armed = false
-                        fromEnd = !rv.canScrollVertically(1) // Fork
-                    }
-                    MotionEvent.ACTION_MOVE -> {
-                        if (!pullToSearch || !fromEnd) return false // Fork
-                        if (rv.canScrollVertically(1)) {
-                            // Still scrollable content below: not an overscroll.
-                            anchorY = -1f
-                            armed = false
-                            return false
-                        }
-                        if (anchorY < 0f) {
-                            anchorX = e.x
-                            anchorY = e.y
-                            return false
-                        }
-                        // Arm on the threshold but fire only on release,
-                        // with the list let go of. Up more than sideways: a
-                        // page swipe that rose on its way (the paged style's
-                        // pages never scroll, so they are always at the end)
-                        // turns the page, not search on.
-                        val dy = anchorY - e.y
-                        armed = dy > threshold && dy > abs(e.x - anchorX)
-                    }
-                    MotionEvent.ACTION_UP -> {
-                        val fire = armed && pullToSearch && !isClosing
-                        anchorY = -1f
-                        armed = false
-                        if (fire) onPullSearch()
-                    }
-                    MotionEvent.ACTION_CANCEL -> {
-                        anchorY = -1f
-                        armed = false
-                    }
+                    MotionEvent.ACTION_DOWN -> rule.down(atEnd)
+                    MotionEvent.ACTION_MOVE -> if (pullToSearch) rule.move(e.x, e.y, atEnd)
+                    MotionEvent.ACTION_UP -> if (rule.up() && pullToSearch && !isClosing) onPullSearch()
+                    MotionEvent.ACTION_CANCEL -> rule.cancel()
                 }
                 return false
             }
