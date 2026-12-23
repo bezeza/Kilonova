@@ -10,7 +10,8 @@ import com.supernova.launcher.fork.folders.FullFolder
 // What lies behind a category's screen on the Categories page or the home screen's page of categories, made the
 // same as behind one opened from its home tile (FullFolder): the screen's own dark backdrop, carried on down to the
 // bottom of the window where the screen stops above the dock, and the dock, the page dots and the dock's swipe hint
-// faded out while it is open, each back to what it was when it closes.
+// faded out while it is open, each back to what it was when it closes. A faded view still takes taps, so the strip
+// lies over the dock and keeps them: an app under a finger must be one that can be seen.
 internal class ScreenBackdrop(private val screen: View) {
 
     private val kept = mutableMapOf<View, Float>()
@@ -43,6 +44,7 @@ internal class ScreenBackdrop(private val screen: View) {
         if (height <= 0) return
         val view = strip ?: View(screen.context).also {
             it.setBackgroundColor(FullFolder.SCRIM_PLAIN)
+            it.isClickable = true
             it.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             strip = it
         }
@@ -50,7 +52,8 @@ internal class ScreenBackdrop(private val screen: View) {
         val params = CoordinatorLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height).apply {
             gravity = Gravity.BOTTOM
         }
-        if (view.parent == null) parent.addView(view, parent.indexOfChild(dock), params) else view.layoutParams = params
+        val over = parent.indexOfChild(dock) + 1
+        if (view.parent == null) parent.addView(view, over, params) else view.layoutParams = params
         view.alpha = 0f
         view.animate().alpha(1f).setDuration(FADE_MS).start()
     }
