@@ -1,5 +1,7 @@
 package com.supernova.launcher.fork.categories
 
+import com.supernova.launcher.fork.folders.FullFolder
+import com.supernova.launcher.fork.folders.OpenTone
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.view.View
@@ -83,6 +85,7 @@ internal class DrawerCategories(
     ) {
         if (!style || tab != null) return
         val data = categoriesData(prefs, folders.map { it.group to it.members }, apps, SurfaceId.DRAWER)
+        FullFolder.tone = OpenTone.of(prefs.categoriesLight)
         list.submit(data, showRecent = prefs.categoriesShowRecent)
         placeFrequentFirst(prefs, data)
     }

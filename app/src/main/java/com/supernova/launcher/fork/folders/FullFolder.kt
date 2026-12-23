@@ -1,6 +1,5 @@
 package com.supernova.launcher.fork.folders
 
-import android.graphics.Color
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -42,6 +41,7 @@ internal object FullFolder {
     // Set by the tile that opens it, from the settings: whether what is behind is blurred (where the phone blurs),
     // and what its "+" does (null: no "+").
     var blur = true
+    var tone = OpenTone.DARK
     var onAdd: (() -> Unit)? = null
 
     fun blurPercent(): Int = if (blur) BLUR_PERCENT else 0
@@ -85,9 +85,9 @@ internal object FullFolder {
         binding.folderTitle.apply {
             gravity = Gravity.CENTER
             setTextSize(TypedValue.COMPLEX_UNIT_SP, TITLE_SP)
-            setTextColor(Color.WHITE)
+            setTextColor(tone.text)
         }
-        binding.folderEditButton.imageTintList = android.content.res.ColorStateList.valueOf(Color.WHITE)
+        binding.folderEditButton.imageTintList = android.content.res.ColorStateList.valueOf(tone.text)
         FullFolderHeader.attach(binding, onAdd)
         onAdd = null
     }

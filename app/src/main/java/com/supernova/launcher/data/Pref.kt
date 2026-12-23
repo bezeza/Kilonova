@@ -240,6 +240,7 @@ object Pref {
     val folderScreen = bool("folder_screen")
     val categoriesHomePage = bool("categories_home_page")
     val categoriesBlur = bool("categories_blur") // Fork
+    val categoriesLight = bool("categories_light") // Fork
     val categoriesTileNames = choice("categories_tile_names", TileNames.entries) // Fork
     val frequentEnabled = bool("frequent_enabled")
     val frequentExcluded = textSet("frequent_excluded")

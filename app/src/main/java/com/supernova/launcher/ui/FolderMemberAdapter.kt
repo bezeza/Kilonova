@@ -35,6 +35,7 @@ class FolderMemberAdapter(
 
     // Fork: names drawn as the home screen's, on the wallpaper: a category opened full (FullFolder).
     var wallpaperLabels = false
+    var labelTextColor: Int? = null // Fork: a light category screen needs dark names
     private val labelContext get() = if (wallpaperLabels) LabelContext.DESKTOP else LabelContext.FOLDER
 
     // The host's notification badge, as on the home screen and in the
@@ -134,6 +135,7 @@ class FolderMemberAdapter(
             labelPrefs?.let {
                 LabelStyler.apply(binding.label, it, onWallpaper = wallpaperLabels, context = labelContext) // Fork
             }
+            labelTextColor?.let(binding.label::setTextColor) // Fork
             binding.label.visibility =
                 if (showLabels && ownEdit(item)?.hideLabel != true) View.VISIBLE else View.GONE
             binding.icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO

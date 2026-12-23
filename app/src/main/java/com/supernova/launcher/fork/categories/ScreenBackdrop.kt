@@ -4,8 +4,9 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.view.doOnPreDraw
 import com.supernova.launcher.R
-import com.supernova.launcher.fork.folders.FullFolder
+import com.supernova.launcher.fork.folders.OpenTone
 
 // What lies behind a category's screen on the Categories page or the home screen's page of categories, made the
 // same as behind one opened from its home tile (FullFolder): the screen's own dark backdrop, carried on down to the
@@ -20,8 +21,17 @@ internal class ScreenBackdrop(private val screen: View, private val onTap: () ->
     // The backdrop's own strip under the screen, where the dock was: the screen ends above it.
     private var strip: View? = null
 
+    private var open = false
+
+    var tone = OpenTone.DARK
+        set(value) {
+            field = value
+            screen.setBackgroundColor(value.plain)
+            strip?.setBackgroundColor(value.plain)
+        }
+
     init {
-        screen.setBackgroundColor(FullFolder.SCRIM_PLAIN)
+        screen.setBackgroundColor(tone.plain)
     }
 
     fun opened() {
@@ -31,7 +41,10 @@ internal class ScreenBackdrop(private val screen: View, private val onTap: () ->
             if (view !in kept) kept[view] = view.alpha
             view.animate().alpha(0f).setDuration(FADE_MS).start()
         }
-        showStrip(root.findViewById(R.id.dockBar))
+        // Measured once the screen has been laid out: on its first opening it has no place or height yet, and the
+        // strip would cover the whole window, the screen included.
+        open = true
+        screen.doOnPreDraw { if (open) showStrip(root.findViewById(R.id.dockBar)) }
     }
 
     // Under the screen to the window's bottom, as dark as the screen; nothing where it already reaches there.
@@ -39,12 +52,14 @@ internal class ScreenBackdrop(private val screen: View, private val onTap: () ->
         val parent = dock?.parent as? CoordinatorLayout ?: return
         val screenAt = IntArray(2)
         val parentAt = IntArray(2)
-        screen.getLocationInWindow(screenAt)
+        // The screen's holder and its layout bottom: the screen itself may be scaled, still growing out of its tile.
+        val holder = screen.parent as View
+        holder.getLocationInWindow(screenAt)
         parent.getLocationInWindow(parentAt)
-        val height = parent.height - (screenAt[1] + screen.height - parentAt[1])
+        val height = parent.height - (screenAt[1] + screen.bottom - parentAt[1])
         if (height <= 0) return
         val view = strip ?: View(screen.context).also {
-            it.setBackgroundColor(FullFolder.SCRIM_PLAIN)
+            it.setBackgroundColor(tone.plain)
             it.setOnClickListener { onTap() }
             it.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             strip = it
@@ -60,6 +75,7 @@ internal class ScreenBackdrop(private val screen: View, private val onTap: () ->
     }
 
     fun closed() {
+        open = false
         kept.forEach { (view, alpha) -> view.animate().alpha(alpha).setDuration(FADE_MS).start() }
         kept.clear()
         strip?.let { view ->

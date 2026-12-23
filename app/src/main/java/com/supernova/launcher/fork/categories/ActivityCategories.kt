@@ -56,6 +56,7 @@ internal class ActivityCategories(
     private fun openFull(anchor: View, group: DrawerGroup, apps: List<LaunchableApp>) {
         ForkFolders.openingFull()
         FullFolder.blur = viewModel.state.value.prefs.categoriesBlur
+        FullFolder.tone = com.supernova.launcher.fork.folders.OpenTone.of(viewModel.state.value.prefs.categoriesLight)
         FullFolder.onAdd = { GroupChecklist(context, viewModel, itemIcons).show(group, viewModel.visibleApps()) }
         showPopup(anchor, group, apps)
     }

@@ -251,4 +251,5 @@
     <!-- Short: the three buttons of a category dialog must fit in one row, or the bar scrolls. -->
     <string name="fork_new_category_dialog_button">＋ New</string>
     <string name="fork_group_categories">Categories</string>
+    <string name="fork_category_light">Light background for an open category</string>
 </resources>

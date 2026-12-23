@@ -245,4 +245,5 @@
     <!-- Short: the three buttons of a category dialog must fit in one row, or the bar scrolls. -->
     <string name="fork_new_category_dialog_button">＋ Нова</string>
     <string name="fork_group_categories">Категорії</string>
+    <string name="fork_category_light">Світле тло відкритої категорії</string>
 </resources>
