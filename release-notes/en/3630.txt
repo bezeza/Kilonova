@@ -1,0 +1,4 @@
+Kilonova v0.3.6-fork.1.9
+• Search by alphabet: letter strips at the side of the app menu, with an island of apps
+• Dock: ready-made looks, glass, search bar inside, capsule ends
+• Fixed: search no longer opens by accident on a scroll

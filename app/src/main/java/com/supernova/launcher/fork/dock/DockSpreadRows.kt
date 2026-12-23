@@ -43,9 +43,8 @@ object DockSpreadRows {
     private fun lookRow(context: Context, viewModel: LauncherViewModel): SettingItem = SettingItem.Row(
         R.string.dock_bg_style,
         subtitle = { context.getString(DockStyle.of(it).label) },
-        onClick = { DockStyleSheet.show(context, viewModel) },
-        visibleIf = { it.dockEnabled }
-    )
+        onClick = { DockStyleSheet.show(context, viewModel) }
+    ).waitsOn(R.string.dock_enabled) { !it.dockEnabled }
 
     private fun plateRows(viewModel: LauncherViewModel, openColour: (SurfaceId) -> Unit): List<SettingItem> = listOf(
         SettingItem.Row(

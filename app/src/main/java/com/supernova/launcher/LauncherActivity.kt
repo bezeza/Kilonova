@@ -138,7 +138,7 @@ import com.supernova.launcher.ui.PageAnnouncements
 import com.supernova.launcher.ui.PageTransformers
 import com.supernova.launcher.ui.pagePaddingVPx
 import com.supernova.launcher.ui.CustomCardEditorSheet
-import com.supernova.launcher.fork.dock.DockPlate
+import com.supernova.launcher.fork.dock.DockDress
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.DrawerController
 import com.supernova.launcher.ui.FeedController
@@ -2889,7 +2889,9 @@ class LauncherActivity :
         val slot = BottomChrome.barSlot(bar, prefs.dockEnabled)
         val share = slot != null && slot != BarSlot.TOP && phoneSideBySide(prefs)
         val shared = if (share) sharedRowPx(prefs) else null
-        val edge = BottomChrome.edgeToEdge(prefs, slot, shared != null)
+        // Fork: flush, as applyDockChrome has it
+        val edge = BottomChrome.edgeToEdge(prefs, slot, shared != null) ||
+            DockDress.flush(prefs, DockDress.joined(prefs, slot, shared != null))
         val cap = landscapeChromeWidthPx()
         val window = resources.displayMetrics.widthPixels
         val available = window - systemInsets.left - systemInsets.right - 2 * dockSideMarginPx(prefs, edge)
@@ -3046,8 +3048,8 @@ class LauncherActivity :
         val dockBehindNav = edge && prefs.dockBgBehindNav
         val dockFullBleed = edge && !dockBehindNav
         // Fork: the search bar held inside the dock's plate; a plate not inset then still runs to the sides
-        val joined = slot.takeIf { prefs.dockJoinSearch && !sideBySide && prefs.dockBgStyle != DockBgStyle.NONE }
-        val flush = joined == BarSlot.BELOW_DOCK && !prefs.dockBgPadding && !prefs.dockBgBehindNav
+        val joined = DockDress.joined(prefs, slot, sideBySide)
+        val flush = DockDress.flush(prefs, joined)
         // A background gets room above and below the icons, so they don't
         // touch its edges.
         val bgPadV = if (prefs.dockBgStyle == DockBgStyle.NONE) 0 else dp(DOCK_BG_PADDING_V_DP)
@@ -3190,7 +3192,7 @@ class LauncherActivity :
         // screen's bottom corners, so all four take the screen's radius on
         // their side, the top ones echoing the bottom ones; where the phone
         // reports none, its Background radius over a square bottom as before.
-        val plainRadii = if (screenCornered) {
+        val dockRadii = if (screenCornered) {
             val left = screenCorners.bottomLeft.toFloat()
             val right = screenCorners.bottomRight.toFloat()
             floatArrayOf(left, right, right, left)
@@ -3198,11 +3200,6 @@ class LauncherActivity :
             val bottom = if (squareBottom) 0f else dockRadius
             floatArrayOf(dockRadius, dockRadius, bottom, bottom)
         }
-        // Fork: corners the search bar does not stick out of
-        val dockRadii = com.supernova.launcher.fork.dock.DockJoin.radii(
-            plainRadii, joined == BarSlot.ABOVE_DOCK || joined == BarSlot.BELOW_DOCK,
-            dp(barConfig.radius).toFloat(), dp(DOCK_BG_PADDING_V_DP).toFloat()
-        )
         // Off before the background goes back: taking it off takes the
         // background with it.
         val blurPx = dockBlurPx(prefs)
@@ -3213,30 +3210,17 @@ class LauncherActivity :
                 com.supernova.launcher.ui.theme.SurfaceShapes.background(resolvedDock.surface, dockRadii, dockRadius)
         }
         // Fork: glass, a rim and a shadow, and the search bar inside it
-        dressDockPlate(prefs, dockRadii, joined, chrome)
+        DockDress.dress(
+            binding.dockBar, listOf(binding.desktopSearchBar, binding.desktopSearchWidget),
+            DockDress.Frame(
+                prefs, dockRadii, joined, chrome, systemInsets.bottom,
+                dockHeightPx.takeIf { it > 0 } ?: dp(72), dp(DOCK_BG_PADDING_V_DP)
+            )
+        )
         // On, it takes the background's place, in its colour and corners.
         if (blurPx > 0) dockBlur.set(blurPx, resolvedDock.surface, dockRadii)
         // A moving page is held inside the background, corners and all.
         binding.dockBar.corners = if (prefs.dockBgStyle == DockBgStyle.NONE) FloatArray(dockRadii.size) else dockRadii
-    }
-
-    // Fork: the dock's background dressed (DockPlate) and, when asked, stretched to hold the search bar above or below.
-    private fun dressDockPlate(prefs: LauncherPrefs, radii: FloatArray, joined: BarSlot?, chrome: BottomChrome.Result) {
-        val base = binding.dockBar.background
-        val pad = dp(DOCK_BG_PADDING_V_DP)
-        val dockTop = chrome.dockBottom + (dockHeightPx.takeIf { it > 0 } ?: dp(72))
-        val barTop = chrome.barBottom + dp(BottomChrome.SEARCH_BAR_HEIGHT_DP)
-        val up = if (base != null && joined == BarSlot.ABOVE_DOCK) barTop + pad - dockTop else 0
-        // A plate not inset rests on the navigation bar.
-        val floor = if (prefs.dockBgPadding || prefs.dockBgBehindNav) chrome.barBottom - pad else systemInsets.bottom
-        val down = if (base != null && joined == BarSlot.BELOW_DOCK) chrome.dockBottom - floor else 0
-        val shadow = base != null && prefs.dockShadow
-        (binding.dockBar.parent as ViewGroup).clipChildren = up == 0 && down == 0 && !shadow
-        if (base == null) return
-        val density = resources.displayMetrics.density
-        val look = DockPlate.Look(prefs.dockGlass, prefs.dockHousing, prefs.dockShadow)
-        val plate = DockPlate.dress(base, radii, look, density)
-        binding.dockBar.background = if (up == 0 && down == 0) plate else DockPlate.stretch(plate, up, down)
     }
 
     // The dock's blur radius in px: none without a background, behind an

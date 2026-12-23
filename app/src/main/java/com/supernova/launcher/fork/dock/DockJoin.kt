@@ -2,13 +2,17 @@ package com.supernova.launcher.fork.dock
 
 import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.ui.theme.ResolvedSurface
+import kotlin.math.sqrt
 
 // What the dock's plate has to mind: the search bar held inside it, and labels lying on it.
 object DockJoin {
 
-    // [radii] cut down so that a bar [barRadius] round, [gap] inside the plate, does not stick out of its corners.
-    fun radii(radii: FloatArray, joined: Boolean, barRadius: Float, gap: Float): FloatArray =
-        if (joined) FloatArray(radii.size) { radii[it].coerceAtMost(barRadius + gap) } else radii
+    // How far inside the plate's side a bar [bar] round, [gap] above the plate's foot, has to start so as not to
+    // stick out of a corner [plate] round: the bar narrows, and the corner stays as picked.
+    fun barInset(plate: Float, bar: Float, gap: Float): Float {
+        val reach = plate - bar
+        return if (reach <= gap) 0f else reach - sqrt(reach * reach - (reach - gap) * (reach - gap))
+    }
 
     // A dock label's colour: [wanted] where the user picked it or it lies on the wallpaper.
     fun labelColor(wanted: Int, look: ResolvedSurface?, onDock: Boolean): Int =
