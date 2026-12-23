@@ -51,6 +51,12 @@ object DrawerLetterRows {
             set = { change(viewModel) { options -> options.copy(low = it) } },
             visibleIf = shown
         )
+        val full = SettingItem.Toggle(
+            R.string.fork_letters_full,
+            get = { LetterOptions.of(it).full },
+            set = { change(viewModel) { options -> options.copy(full = it) } },
+            visibleIf = shown
+        )
         val motion = choiceRow(
             context, viewModel, pickChoice, R.string.fork_motion, LetterMotion.entries.map { it.label },
             { it.motion.ordinal }, { options, index -> options.copy(motion = LetterMotion.entries[index]) }
@@ -66,7 +72,7 @@ object DrawerLetterRows {
             subtitle = R.string.fork_letters_summary
         )
         val items = section.items.toMutableList()
-        val own = listOf(side, low, place, motion, tint) + looks(viewModel, shown)
+        val own = listOf(side, low, full, place, motion, tint) + looks(viewModel, shown)
         items.addAll(at, listOf(letters) + own.map { it.nested() })
         return SettingsSection(section.title, items)
     }

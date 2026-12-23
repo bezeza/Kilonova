@@ -26,10 +26,21 @@ object Letters {
     // neither alphabet goes with the Latin ones.
     fun present(names: List<String>, script: Script): List<Char> {
         val all = names.map(::of).distinct()
-        val order = Collator.getInstance(Locale.forLanguageTag(if (script == Script.CYRILLIC) "uk" else "en"))
         val own = all.filter { it != OTHER && isCyrillic(it) == (script == Script.CYRILLIC) }
-            .sortedWith { a, b -> order.compare(a.toString(), b.toString()) }
+            .sortedWith(order(script))
         return if (OTHER in all) own + OTHER else own
+    }
+
+    // All of [alphabet] (A to Z for the Latin one), whatever more [names] start with, and # last.
+    fun full(names: List<String>, script: Script, alphabet: String): List<Char> {
+        val whole = if (script == Script.LATIN) ('A'..'Z').toList() else alphabet.toList()
+        val letters = (whole + present(names, script)).distinct() - OTHER
+        return letters.sortedWith(order(script)) + OTHER
+    }
+
+    private fun order(script: Script): Comparator<Char> {
+        val order = Collator.getInstance(Locale.forLanguageTag(if (script == Script.CYRILLIC) "uk" else "en"))
+        return Comparator { a, b -> order.compare(a.toString(), b.toString()) }
     }
 
     // The alphabets there is something to show in.

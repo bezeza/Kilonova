@@ -97,12 +97,15 @@ internal class LetterTuneSheet private constructor(
         }
         views.chips(R.string.fork_letters_height, listOf(R.string.fork_height_middle, R.string.fork_height_low),
             if (options.low) 1 else 0) { change(options.copy(low = it == 1)) }
+        views.chips(R.string.fork_letters_which, listOf(R.string.fork_which_own, R.string.fork_which_full),
+            if (options.full) 1 else 0) { change(options.copy(full = it == 1)) }
         sliders(views)
         views.chips(R.string.fork_island_names, listOf(R.string.fork_names_on, R.string.fork_names_off),
             if (options.labels) 0 else 1) { change(options.copy(labels = it == 0)) }
         // The look goes back to how it came; where it stands stays as chosen.
         views.button(R.string.fork_island_reset) {
-            change(LetterOptions(side = options.side, place = options.place, low = options.low))
+            val kept = LetterOptions(side = options.side, place = options.place, low = options.low)
+            change(kept.copy(full = options.full))
             fill(dismiss)
         }
         views.button(R.string.fork_letters_all_settings) {

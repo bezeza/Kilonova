@@ -14,6 +14,7 @@ import androidx.core.view.updateLayoutParams
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
+import com.supernova.launcher.R
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.Animations
@@ -121,10 +122,18 @@ class DrawerLetters(
         main.accent = look.accent
         second.accent = look.accent
         val names = apps.map { it.label }
+        val own = names.map(Letters::of).toSet()
+        val alphabet = container.context.getString(R.string.fork_cyrillic_alphabet)
+        val full = options.full
+        val listed = { of: Letters.Script ->
+            if (full) Letters.full(names, of, alphabet) else Letters.present(names, of)
+        }
         if (side.split) {
-            val latin = Letters.present(names, Letters.Script.LATIN)
+            val latin = listed(Letters.Script.LATIN)
             // # once is enough.
-            val cyrillic = Letters.present(names, Letters.Script.CYRILLIC) - Letters.OTHER
+            val cyrillic = listed(Letters.Script.CYRILLIC) - Letters.OTHER
+            main.absent = latin.toSet() - own
+            second.absent = cyrillic.toSet() - own
             main.fill(latin, picked, null, color)
             second.fill(cyrillic, picked, null, color)
         } else {
@@ -132,7 +141,9 @@ class DrawerLetters(
             val current = script?.takeIf { it in scripts } ?: scripts.firstOrNull() ?: Letters.Script.LATIN
             script = current
             val other = scripts.firstOrNull { it != current }?.let { if (it == Letters.Script.LATIN) "AZ" else "АЯ" }
-            main.fill(Letters.present(names, current), picked, other, color)
+            val letters = listed(current)
+            main.absent = letters.toSet() - own
+            main.fill(letters, picked, other, color)
             second.visibility = View.GONE
         }
         place()
