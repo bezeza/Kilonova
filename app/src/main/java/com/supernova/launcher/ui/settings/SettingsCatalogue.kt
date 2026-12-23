@@ -10,6 +10,7 @@ import com.supernova.launcher.fork.notifications.NotificationTextLines
 import com.supernova.launcher.fork.notifications.notificationCardPositionLabel
 import com.supernova.launcher.fork.notifications.notificationTextLinesLabel
 import com.supernova.launcher.fork.drawer.DrawerHeightRows
+import com.supernova.launcher.fork.drawer.DrawerLetterRows
 import com.supernova.launcher.fork.drawer.PrivateSpaceRow
 import com.supernova.launcher.fork.tabs.DrawerTabRows
 import com.supernova.launcher.SupernovaApp
@@ -2226,7 +2227,7 @@ object SettingsCatalogue {
         NotificationCardRows.addTo(docked, viewModel, position, textLines)
     } // Fork
         .map { DrawerHeightRows.addTo(it, context, viewModel) } // Fork
-        .map { com.supernova.launcher.fork.drawer.DrawerLetterRows.addTo(it, viewModel) } // Fork
+        .map { DrawerLetterRows.addTo(it, context, viewModel, actions.pickChoice) } // Fork
         .map { PrivateSpaceRow.addTo(it, viewModel) } // Fork
     }
 

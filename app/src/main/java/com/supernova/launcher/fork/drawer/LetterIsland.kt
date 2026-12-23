@@ -25,7 +25,7 @@ internal class LetterIsland(context: Context, private val cells: AppDrawerAdapte
         textSize = TITLE_SP
         gravity = Gravity.CENTER
     }
-    private val columns = GridLayoutManager(context, COLUMNS)
+    private val columns = GridLayoutManager(context, 1)
     private val grid = RecyclerView(context).apply {
         layoutManager = columns
         adapter = cells
@@ -36,34 +36,39 @@ internal class LetterIsland(context: Context, private val cells: AppDrawerAdapte
         setPadding(dp(PAD), dp(PAD), dp(PAD), dp(PAD))
         // Its own taps stop here, not at the scrim behind.
         isClickable = true
-        elevation = dp(ELEVATION).toFloat()
         addView(title, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         addView(grid, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
     }
     private var anchor = 0f
 
     init {
-        setBackgroundColor(SCRIM)
         setOnClickListener { onOutside() }
         addView(card)
     }
 
     // [apps] of [letter], level with it as far as the card fits, clear of the strip.
-    // Where it floats and in what colours. [y]: the letter's height; [side]: the strip's width, on the [left] or not.
-    class Place(val y: Float, val side: Int, val left: Boolean, val plate: Int, val text: Int)
+    // Where it floats. [y]: the letter's height; [side]: a strip's width; [room]: the width between the strips'
+    // places.
+    class Place(val y: Float, val side: Int, val left: Boolean, val room: Int)
 
-    fun show(letter: Char, apps: List<LaunchableApp>, place: Place) {
+    // Its colours and settings; [opacity] and [dim] in percent.
+    class Look(val plate: Int, val text: Int, val columns: Int, val opacity: Int, val dim: Int)
+
+    fun show(letter: Char, apps: List<LaunchableApp>, place: Place, look: Look) {
         anchor = place.y
         card.background = GradientDrawable().apply {
             cornerRadius = dp(RADIUS).toFloat()
-            setColor(place.plate or OPAQUE)
+            setColor(look.plate and RGB or (look.opacity * FULL / PERCENT shl ALPHA))
         }
+        // A see-through card would show its own shadow.
+        card.elevation = if (look.opacity < PERCENT) 0f else dp(ELEVATION).toFloat()
+        setBackgroundColor(Color.argb(look.dim * FULL / PERCENT, 0, 0, 0))
         title.text = letter.toString()
-        title.setTextColor(place.text)
-        cells.labelTextColor = place.text
+        title.setTextColor(look.text)
+        cells.labelTextColor = look.text
         // No wider than its apps need.
-        columns.spanCount = apps.size.coerceIn(1, COLUMNS)
-        val width = dp(COLUMN_WIDTH * columns.spanCount + PAD * 2)
+        columns.spanCount = apps.size.coerceIn(1, look.columns)
+        val width = minOf(dp(COLUMN_WIDTH * columns.spanCount + PAD * 2), place.room - dp(GAP) * 2)
         val params = LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT)
         params.gravity = Gravity.TOP or if (place.left) Gravity.START else Gravity.END
         params.marginStart = place.side + dp(GAP)
@@ -94,14 +99,15 @@ internal class LetterIsland(context: Context, private val cells: AppDrawerAdapte
     private fun dp(value: Int) = (value * density).toInt()
 
     private companion object {
-        const val COLUMNS = 3
-        const val COLUMN_WIDTH = 86
+        const val COLUMN_WIDTH = 96
         const val PAD = 8
         const val GAP = 8
         const val RADIUS = 24
         const val ELEVATION = 8
         const val TITLE_SP = 18f
-        const val OPAQUE = -0x1000000
-        val SCRIM = Color.argb(150, 0, 0, 0)
+        const val RGB = 0x00FFFFFF
+        const val ALPHA = 24
+        const val FULL = 255
+        const val PERCENT = 100
     }
 }
