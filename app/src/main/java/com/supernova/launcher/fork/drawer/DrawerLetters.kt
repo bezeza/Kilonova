@@ -20,23 +20,28 @@ import com.supernova.launcher.ui.theme.SurfaceId
 
 // The app menu's letter strips (setting "Letters at the side"): a letter brings up an island with the apps under it,
 // those in folders too. The island goes with the menu, the tab or a search.
-// [newCells]: an app grid's adapter as the menu sets one up, calling back after a tap has opened an app.
+// [newCells]: an app grid's adapter as the menu sets one up, calling back after a tap has opened an app. [dress]
+// gives it the menu's icon size and labels as they are now.
 class DrawerLetters(
     private val container: ViewGroup,
     search: EditText,
-    newCells: (opened: () -> Unit) -> AppDrawerAdapter
+    newCells: (opened: () -> Unit) -> AppDrawerAdapter,
+    private val dress: (AppDrawerAdapter) -> Unit
 ) {
 
     private var picked: Char? = null
+
+    // The strip the picked letter is on and its height there, to fill the island again when the apps change.
+    private var pickedOn: LetterStrip? = null
+    private var pickedAt = 0f
     private var tab: Any? = null
     private var script: Letters.Script? = null
     private var searching = !search.text.isNullOrEmpty()
     private var prefs: LauncherPrefs? = null
     private var apps: List<LaunchableApp> = emptyList()
 
-    private val island: LetterIsland = LetterIsland(
-        container.context, newCells { island.postDelayed(::close, LAUNCH_MS) }
-    ) { close() }
+    private val cells = newCells { island.postDelayed(::close, LAUNCH_MS) }
+    private val island: LetterIsland = LetterIsland(container.context, cells) { close() }
 
     // One strip serves alone; the second stands for the Cyrillic letters when the alphabets have a side each.
     private val main: LetterStrip = newStrip()
@@ -59,7 +64,8 @@ class DrawerLetters(
         })
         search.doAfterTextChanged {
             searching = !it.isNullOrEmpty()
-            if (searching) setHidden(true)
+            // The strips come back with the query erased: nothing else redraws them then.
+            if (searching) setHidden(true) else prefs?.let { now -> update(now, tab, apps) }
         }
     }
 
@@ -77,7 +83,12 @@ class DrawerLetters(
         tab = selected
         prefs = current
         apps = own
-        if (current.drawerLetters && !searching) redraw() else hide()
+        if (!current.drawerLetters || searching) return hide()
+        redraw()
+        // An app hidden or removed from the island leaves it too.
+        val letter = picked
+        val strip = pickedOn
+        if (letter != null && strip != null) pick(strip, letter, pickedAt)
     }
 
     fun setHidden(hidden: Boolean) {
@@ -147,14 +158,22 @@ class DrawerLetters(
 
     private fun pick(strip: LetterStrip, letter: Char, y: Float) {
         val look = style ?: return
+        val under = apps.filter { Letters.of(it.label) == letter }
+        if (under.isEmpty()) {
+            close()
+            return
+        }
         picked = letter
+        pickedOn = strip
+        pickedAt = y
         redraw()
+        dress(cells)
         island.visibility = View.VISIBLE
         val width = container.stripWidth()
         val strips = if (side.split) 2 else 1
         val place = LetterIsland.Place(y, width, left(strip), container.width - width * strips)
         val colours = LetterIsland.Look(look.surface, look.text, options.columns, options.opacity, options.dim)
-        island.show(letter, apps.filter { Letters.of(it.label) == letter }, place, colours)
+        island.show(letter, under, place, colours)
     }
 
     private fun switch() {
