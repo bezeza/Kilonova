@@ -126,12 +126,16 @@ class DrawerController(
     private val categories: CategoriesController get() = cats.list
 
     // Fork: the letter strip at the side of the menu
-    private val letters = DrawerLetters(binding.drawerListContainer, binding.drawerSearch) { opened ->
-        newCellAdapter { view, app ->
-            onAppClick(view, app)
-            opened()
-        }.also { cells -> lastDisplay?.let { cells.setDisplay(it.first, true, it.third) } }
-    }
+    private val letters = DrawerLetters(
+        binding.drawerListContainer, binding.drawerSearch,
+        newCells = { opened ->
+            newCellAdapter { view, app ->
+                onAppClick(view, app)
+                opened()
+            }
+        },
+        dress = { cells -> lastDisplay?.let { cells.setDisplay(it.first, it.second, it.third) } }
+    )
 
     // A group tab held and moved along the bar: the group tabs in a new order.
     // The selected tab's indicator colour, which a tab drag hides meanwhile.
