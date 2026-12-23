@@ -3,6 +3,7 @@ package com.supernova.launcher.fork.drawer
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
@@ -29,6 +30,9 @@ internal class LetterStrip(
     private var shown: List<Any>? = null
     private var downOnTop = false
 
+    // The colour of the letter picked; set before [show].
+    var accent = 0
+
     // Which way is into the screen: 1 for a strip on the left, -1 on the right.
     var inward = -1
 
@@ -48,7 +52,7 @@ internal class LetterStrip(
 
     // [other]: the name of the other alphabet's switch, or null with only one alphabet.
     fun show(letters: List<Char>, picked: Char?, other: String?, color: Int) {
-        val state = listOf(letters, picked ?: ' ', other.orEmpty(), color)
+        val state = listOf(letters, picked ?: ' ', other.orEmpty(), color, accent)
         if (shown == state) return
         shown = state
         removeAllViews()
@@ -64,7 +68,8 @@ internal class LetterStrip(
             this.text = text
             textSize = TEXT_SP
             gravity = Gravity.CENTER
-            setTextColor(color)
+            setTextColor(if (chosen) accent else color)
+            if (chosen) typeface = Typeface.DEFAULT_BOLD
             includeFontPadding = false
             // Legible on a light wallpaper through a see-through menu too.
             val halo = if (ColorUtils.calculateLuminance(color) > HALF) Color.BLACK else Color.WHITE
@@ -73,7 +78,6 @@ internal class LetterStrip(
             isSelected = chosen
             background = GradientDrawable().apply {
                 cornerRadius = CELL_DP * density
-                setColor(if (chosen) color and RGB or CHOSEN_ALPHA else 0)
                 // The alphabet switch is ringed, so as not to read as one more letter.
                 if (text.length > 1) setStroke(density.toInt(), color and RGB or CHOSEN_ALPHA)
             }
@@ -153,9 +157,9 @@ internal class LetterStrip(
         const val EDGE_DP = 8
 
         // How far the letter under the finger stands out, and so how far the island keeps from the strip.
-        const val WAVE_DP = 40
+        const val WAVE_DP = 24
         private const val REACH_DP = 110
-        private const val GROWTH = 0.8f
+        private const val GROWTH = 0.4f
         private const val SETTLE_MS = 150L
         private const val CELL_DP = 30
         private const val FOOT_DP = 40

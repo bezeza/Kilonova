@@ -5,9 +5,9 @@ import com.supernova.launcher.data.LauncherPrefs
 // What the letters' settings hold, saved as one line of numbers; [opacity] and [dim] in percent.
 data class LetterOptions(
     val side: LettersSide = LettersSide.RIGHT,
-    val columns: Int = 3,
+    val columns: Int = 4,
     val opacity: Int = 100,
-    val dim: Int = 85,
+    val dim: Int = 60,
     val place: LetterPlace = LetterPlace.LETTER
 ) {
     fun encode(): String = listOf(side.ordinal, columns, opacity, dim, place.ordinal).joinToString(",")

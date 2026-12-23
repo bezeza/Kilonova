@@ -257,4 +257,5 @@
     <string name="fork_letters_show_cyrillic">Показати кирилицю</string>
     <string name="fork_letters_other">Інші назви</string>
     <string name="fork_letter_cell">Літера %1$s</string>
+    <string name="fork_island_close">Закрити</string>
 </resources>
