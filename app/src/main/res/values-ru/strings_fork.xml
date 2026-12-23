@@ -246,4 +246,5 @@
     <string name="fork_new_category_dialog_button">＋ Новая</string>
     <string name="fork_group_categories">Категории</string>
     <string name="fork_category_light">Светлый фон открытой категории</string>
+    <string name="fork_island_settings">Настройки островка</string>
 </resources>

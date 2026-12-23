@@ -252,4 +252,5 @@
     <string name="fork_new_category_dialog_button">＋ New</string>
     <string name="fork_group_categories">Categories</string>
     <string name="fork_category_light">Light background for an open category</string>
+    <string name="fork_island_settings">Island settings</string>
 </resources>
