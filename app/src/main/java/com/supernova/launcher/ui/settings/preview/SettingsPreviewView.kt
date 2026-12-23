@@ -355,7 +355,13 @@ class SettingsPreviewView @JvmOverloads constructor(
     }
 
     private fun roundDock(radius: Float) {
-        val bg = surfaceBg as? GradientDrawable ?: return
+        // Fork: under glass there are two layers to round
+        val glassed = surfaceBg as? android.graphics.drawable.LayerDrawable
+        val layers = glassed?.let { (0 until it.numberOfLayers).map(it::getDrawable) } ?: listOfNotNull(surfaceBg)
+        layers.filterIsInstance<GradientDrawable>().forEach { roundLayer(it, radius) }
+    }
+
+    private fun roundLayer(bg: GradientDrawable, radius: Float) {
         if (dockSquareBottom) {
             bg.cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
         } else {
@@ -901,9 +907,12 @@ class SettingsPreviewView @JvmOverloads constructor(
             DockBgStyle.ROUNDED -> dp(prefs.dockBgRadius).toFloat()
             DockBgStyle.SQUARE -> 0f
         }
-        return com.supernova.launcher.ui.theme.SurfaceShapes.background(
-            resolved.surface, if (dockSquareBottom) floatArrayOf(radius, radius, 0f, 0f) else null, radius
-        )
+        val radii = if (dockSquareBottom) floatArrayOf(radius, radius, 0f, 0f) else null
+        val plate = com.supernova.launcher.ui.theme.SurfaceShapes.background(resolved.surface, radii, radius)
+        // Fork
+        val density = resources.displayMetrics.density
+        val corners = radii ?: FloatArray(CORNERS) { radius }
+        return if (prefs.dockGlass) com.supernova.launcher.fork.dock.DockPlate.glass(plate, corners, density) else plate
     }
 
     // The navigation bar's height, which the dock clears or runs under.
@@ -1876,6 +1885,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         // (LauncherActivity, BottomChrome); a navigation bar to stand in
         // before there are insets.
         const val DOCK_BG_PADDING_V_DP = 8
+        const val CORNERS = 4
         const val DOCK_ITEM_PADDING_V_DP = 4
         const val DOCK_SLOT_PADDING_V_DP = 2
         const val DOCK_SIDE_MARGIN_DP = 10

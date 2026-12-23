@@ -138,6 +138,7 @@ import com.supernova.launcher.ui.PageAnnouncements
 import com.supernova.launcher.ui.PageTransformers
 import com.supernova.launcher.ui.pagePaddingVPx
 import com.supernova.launcher.ui.CustomCardEditorSheet
+import com.supernova.launcher.fork.dock.DockPlate
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.DrawerController
 import com.supernova.launcher.ui.FeedController
@@ -2990,6 +2991,7 @@ class LauncherActivity :
             // What a landscape dock's width is worked out from.
             prefs.dockCount, prefs.iconScale, prefs.dockIconScale, prefs.dockMatchDesktop,
             prefs.dockSpread, // Fork: the switch changes that width too
+            prefs.dockGlass, prefs.dockJoinSearch, // Fork
             swipeArrowWanted(prefs), prefs.labelColor,
             prefs.pageIndicatorStyle != IndicatorStyle.NONE, prefs.desktopPaddingV,
             systemInsets, dockHeightPx, isLandscape,
@@ -3199,10 +3201,28 @@ class LauncherActivity :
             DockBgStyle.ROUNDED, DockBgStyle.SQUARE ->
                 com.supernova.launcher.ui.theme.SurfaceShapes.background(resolvedDock.surface, dockRadii, dockRadius)
         }
+        // Fork: glass over it, and the search bar inside it
+        val joined = slot.takeIf { prefs.dockJoinSearch && !sideBySide }
+        dressDockPlate(prefs, dockRadii, joined, chrome)
         // On, it takes the background's place, in its colour and corners.
         if (blurPx > 0) dockBlur.set(blurPx, resolvedDock.surface, dockRadii)
         // A moving page is held inside the background, corners and all.
         binding.dockBar.corners = if (prefs.dockBgStyle == DockBgStyle.NONE) FloatArray(dockRadii.size) else dockRadii
+    }
+
+    // Fork: the dock's background under glass and, when asked, stretched to hold the search bar above or below.
+    private fun dressDockPlate(prefs: LauncherPrefs, radii: FloatArray, joined: BarSlot?, chrome: BottomChrome.Result) {
+        val base = binding.dockBar.background
+        val pad = dp(DOCK_BG_PADDING_V_DP)
+        val dockTop = chrome.dockBottom + (dockHeightPx.takeIf { it > 0 } ?: dp(72))
+        val barTop = chrome.barBottom + dp(BottomChrome.SEARCH_BAR_HEIGHT_DP)
+        val up = if (base != null && joined == BarSlot.ABOVE_DOCK) barTop + pad - dockTop else 0
+        val down = if (base != null && joined == BarSlot.BELOW_DOCK) chrome.dockBottom - chrome.barBottom + pad else 0
+        (binding.dockBar.parent as ViewGroup).clipChildren = up == 0 && down == 0
+        if (base == null) return
+        val density = resources.displayMetrics.density
+        val plate = if (prefs.dockGlass) DockPlate.glass(base, radii, density) else base
+        binding.dockBar.background = if (up == 0 && down == 0) plate else DockPlate.stretch(plate, up, down)
     }
 
     // The dock's blur radius in px: none without a background, behind an

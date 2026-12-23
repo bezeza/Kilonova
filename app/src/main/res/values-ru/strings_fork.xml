@@ -223,4 +223,6 @@
     <string name="fork_needs_animations_on">Отключено переключателем «Отключить анимации» в разделе «Система и анимации»</string>
     <string name="fork_popup_shortcuts">Чаты и быстрые действия в меню</string>
     <string name="fork_popup_shortcuts_summary">То, что приложение предлагает в меню: чаты, «Новый чат»</string>
+    <string name="fork_dock_glass">Стеклянная кайма и блик</string>
+    <string name="fork_dock_join_search">Строка поиска внутри панели</string>
 </resources>

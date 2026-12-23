@@ -229,4 +229,6 @@
     <string name="fork_needs_animations_on">Turned off by «Disable animations» in System and animations</string>
     <string name="fork_popup_shortcuts">Chats and quick actions in the menu</string>
     <string name="fork_popup_shortcuts_summary">What an app offers in its menu, such as chats or «New chat»</string>
+    <string name="fork_dock_glass">Glass rim and shine</string>
+    <string name="fork_dock_join_search">Search bar inside the dock</string>
 </resources>

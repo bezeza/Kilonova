@@ -223,4 +223,6 @@
     <string name="fork_needs_animations_on">Вимкнено перемикачем «Вимкнути анімації» в розділі «Система й анімації»</string>
     <string name="fork_popup_shortcuts">Чати й швидкі дії в меню</string>
     <string name="fork_popup_shortcuts_summary">Те, що застосунок пропонує в меню: чати, «Нова розмова»</string>
+    <string name="fork_dock_glass">Скляна кайма та відблиск</string>
+    <string name="fork_dock_join_search">Рядок пошуку всередині панелі</string>
 </resources>

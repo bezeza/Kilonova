@@ -247,6 +247,8 @@ object Pref {
     val folderOptions = text("folder_options")
     val drawerTabOptions = text("drawer_tab_options") // Fork
     val dockSpread = bool("dock_spread") // Fork
+    val dockGlass = bool("dock_glass") // Fork
+    val dockJoinSearch = bool("dock_join_search") // Fork
     val popupNotificationCard = bool("popup_notification_card") // Fork
     val popupNotificationCardPosition = choice(
         "popup_notification_card_position", com.supernova.launcher.fork.notifications.NotificationCardPosition.entries
