@@ -233,6 +233,15 @@
     <string name="fork_dock_style_rectangle">Прямокутник</string>
     <string name="fork_dock_style_rounded">Округлений</string>
     <string name="fork_dock_style_card">Картка</string>
+    <string name="fork_letters">Літери збоку</string>
+    <string name="fork_letters_side">Де літери</string>
+    <string name="fork_letters_right">Праворуч</string>
+    <string name="fork_letters_left">Ліворуч</string>
+    <string name="fork_letters_cyrillic_left">Кирилиця ліворуч, латиниця праворуч</string>
+    <string name="fork_letters_cyrillic_right">Латиниця ліворуч, кирилиця праворуч</string>
+    <string name="fork_island_columns">Колонок в острівці</string>
+    <string name="fork_island_opacity">Непрозорість острівця</string>
+    <string name="fork_island_dim">Затемнення за острівцем</string>
     <!-- Short: the three buttons of a category dialog must fit in one row, or the bar scrolls. -->
     <string name="fork_new_category_dialog_button">＋ Нова</string>
 </resources>

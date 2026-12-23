@@ -36,6 +36,7 @@ import com.supernova.launcher.runLogged
 import com.supernova.launcher.search.AppSearchProvider
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.fork.drawer.DrawerHeight
+import com.supernova.launcher.fork.drawer.DrawerLetters
 import com.supernova.launcher.fork.drawer.DrawerHeightFit
 import com.supernova.launcher.fork.categories.DrawerCategories
 import com.supernova.launcher.fork.categories.CategoriesController
@@ -123,6 +124,14 @@ class DrawerController(
         }
     )
     private val categories: CategoriesController get() = cats.list
+
+    // Fork: the letter strip at the side of the menu
+    private val letters = DrawerLetters(binding.drawerListContainer, binding.drawerSearch) { opened ->
+        newCellAdapter { view, app ->
+            onAppClick(view, app)
+            opened()
+        }.also { cells -> lastDisplay?.let { cells.setDisplay(it.first, true, it.third) } }
+    }
 
     // A group tab held and moved along the bar: the group tabs in a new order.
     // The selected tab's indicator colour, which a tab drag hides meanwhile.
@@ -969,6 +978,7 @@ class DrawerController(
         val categoriesShown = cats.shown() // Fork
         categories.setVisible(categoriesShown)
         val screenOpen = cats.screenOverList() // Fork
+        letters.setHidden(screenOpen || searchingExternally) // Fork
         val pagedList = paged && !pagedEmpty
         val flatHidden = categoriesShown || screenOpen || pagedList
         binding.drawerRecycler.visibility = if (searchingExternally || flatHidden) View.GONE else View.VISIBLE
@@ -2041,8 +2051,8 @@ class DrawerController(
     // Back with a query in the field: the query goes, and its watcher
     // brings the full list back. True when there was one.
     fun clearQuery(): Boolean {
-        // Fork: Back leaves a category's screen first.
-        val screenClosed = categories.back()
+        // Fork: Back closes a letter's island, then leaves a category's screen.
+        val screenClosed = letters.close() || categories.back()
         if (screenClosed || binding.drawerSearch.text.isNullOrEmpty()) return screenClosed
         binding.drawerSearch.text?.clear()
         // From the top, as the drawer opened: the results' scroll carried over.
@@ -2616,6 +2626,7 @@ class DrawerController(
             if (section) viewModel.privateApps() else emptyList()
         )
         adapter.submit(content.apps, content.folders, prefs.drawerFoldersFirst, listOrder(prefs), replace)
+        letters.update(prefs, tab, appsForTab(tab)) // Fork
         cats.submitCategories(prefs, tab, content.folders, content.apps) // Fork
         cats.submitHomeCategories(prefs) // Fork
         applyListVisibility() // Fork
@@ -3338,7 +3349,8 @@ class DrawerController(
     private fun updateFastScrollerVisibility() {
         val prefs = viewModel.state.value.prefs
         val searchEmpty = binding.drawerSearch.text.isNullOrBlank()
-        val show = prefs.drawerFastScroller && searchEmpty &&
+        // Fork: the letter strip takes the scroller's place
+        val show = prefs.drawerFastScroller && !prefs.drawerLetters && searchEmpty &&
             prefs.drawerStyle != DrawerStyle.PAGED_GRID &&
             binding.drawerWorkPaused.visibility != View.VISIBLE
         binding.drawerFastScroller.visibility = if (show) View.VISIBLE else View.GONE

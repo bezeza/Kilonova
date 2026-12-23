@@ -325,6 +325,9 @@ data class LauncherPrefs(
     val dockGlass: Boolean = false, // Fork
     val dockHousing: Boolean = false, // Fork
     val dockShadow: Boolean = false, // Fork
+    val drawerLetters: Boolean = false, // Fork
+    // Fork: LetterOptions. One field for them all: the constructor is at the JVM's limit of arguments.
+    val drawerLetterOptions: String = "",
     val dockJoinSearch: Boolean = false, // Fork
     val popupNotificationCard: Boolean = true, // Fork
     val popupNotificationCardPosition: com.supernova.launcher.fork.notifications.NotificationCardPosition =

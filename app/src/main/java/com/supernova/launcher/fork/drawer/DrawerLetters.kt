@@ -1,0 +1,189 @@
+package com.supernova.launcher.fork.drawer
+
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.FrameLayout
+import androidx.core.view.children
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import androidx.core.widget.doAfterTextChanged
+import androidx.recyclerview.widget.RecyclerView
+import androidx.viewpager2.widget.ViewPager2
+import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.AppDrawerAdapter
+import com.supernova.launcher.ui.theme.ResolvedSurface
+import com.supernova.launcher.ui.theme.Styles
+import com.supernova.launcher.ui.theme.SurfaceId
+
+// The app menu's letter strips (setting "Letters at the side"): a letter brings up an island with the apps under it,
+// those in folders too. The island goes with the menu, the tab or a search.
+// [newCells]: an app grid's adapter as the menu sets one up, calling back after a tap has opened an app.
+class DrawerLetters(
+    private val container: ViewGroup,
+    search: EditText,
+    newCells: (opened: () -> Unit) -> AppDrawerAdapter
+) {
+
+    private var picked: Char? = null
+    private var tab: Any? = null
+    private var script: Letters.Script? = null
+    private var searching = !search.text.isNullOrEmpty()
+    private var prefs: LauncherPrefs? = null
+    private var apps: List<LaunchableApp> = emptyList()
+
+    private val island: LetterIsland = LetterIsland(
+        container.context, newCells { island.postDelayed(::close, LAUNCH_MS) }
+    ) { close() }
+
+    // One strip serves alone; the second stands for the Cyrillic letters when the alphabets have a side each.
+    private val main: LetterStrip = newStrip()
+    private val second: LetterStrip = newStrip()
+
+    private val options: LetterOptions get() = prefs?.let(LetterOptions::of) ?: LetterOptions()
+    private val side: LettersSide get() = options.side
+
+    init {
+        island.visibility = View.GONE
+        container.addView(island)
+        main.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) {
+                v.viewTreeObserver.addOnGlobalLayoutListener {
+                    if (!container.isShown && picked != null) v.post { close() }
+                }
+            }
+
+            override fun onViewDetachedFromWindow(v: View) = Unit
+        })
+        search.doAfterTextChanged {
+            searching = !it.isNullOrEmpty()
+            if (searching) setHidden(true)
+        }
+    }
+
+    private fun newStrip(): LetterStrip {
+        lateinit var strip: LetterStrip
+        strip = LetterStrip(container.context, { letter, y -> pick(strip, letter, y) }, ::switch)
+        strip.visibility = View.GONE
+        container.addView(strip)
+        return strip
+    }
+
+    // Redraws the strips for [own], the apps of the tab [selected].
+    fun update(current: LauncherPrefs, selected: Any?, own: List<LaunchableApp>) {
+        if (selected !== tab) close()
+        tab = selected
+        prefs = current
+        apps = own
+        if (current.drawerLetters && !searching) redraw() else hide()
+    }
+
+    fun setHidden(hidden: Boolean) {
+        if (hidden) hide()
+    }
+
+    private fun hide() {
+        close()
+        main.visibility = View.GONE
+        second.visibility = View.GONE
+        container.clearLists(0, 0)
+    }
+
+    // True if there was an island to close.
+    fun close(): Boolean {
+        if (picked == null) return false
+        picked = null
+        island.visibility = View.GONE
+        redraw()
+        return true
+    }
+
+    private val style: ResolvedSurface?
+        get() = prefs?.let { Styles.resolve(container.context, it).of(SurfaceId.DRAWER) }
+
+    private fun redraw() {
+        val color = style?.text ?: return
+        val names = apps.map { it.label }
+        if (side.split) {
+            val latin = Letters.present(names, Letters.Script.LATIN)
+            // # once is enough.
+            val cyrillic = Letters.present(names, Letters.Script.CYRILLIC) - Letters.OTHER
+            main.fill(latin, picked, null, color)
+            second.fill(cyrillic, picked, null, color)
+        } else {
+            val scripts = Letters.scripts(names)
+            val current = script?.takeIf { it in scripts } ?: scripts.firstOrNull() ?: Letters.Script.LATIN
+            script = current
+            val other = scripts.firstOrNull { it != current }?.let { if (it == Letters.Script.LATIN) "AZ" else "АЯ" }
+            main.fill(Letters.present(names, current), picked, other, color)
+            second.visibility = View.GONE
+        }
+        place()
+    }
+
+    private fun left(strip: LetterStrip): Boolean =
+        side.left(if (strip === second) Letters.Script.CYRILLIC else Letters.Script.LATIN)
+
+    // Each strip down its side, over the island's dimming, and the lists moved clear of them.
+    private fun place() {
+        val width = container.stripWidth()
+        island.bringToFront()
+        val standing = listOf(main, second).filter { it.isVisible }
+        standing.forEach { strip ->
+            val gravity = if (left(strip)) Gravity.START else Gravity.END
+            val params = strip.layoutParams as? FrameLayout.LayoutParams
+            if (params?.gravity != gravity || params.width != width) {
+                strip.layoutParams = FrameLayout.LayoutParams(width, ViewGroup.LayoutParams.MATCH_PARENT, gravity)
+            }
+            strip.bringToFront()
+        }
+        container.clearLists(
+            if (standing.any(::left)) width else 0,
+            if (standing.any { !left(it) }) width else 0
+        )
+    }
+
+    private fun pick(strip: LetterStrip, letter: Char, y: Float) {
+        val look = style ?: return
+        picked = letter
+        redraw()
+        island.visibility = View.VISIBLE
+        val width = container.stripWidth()
+        val strips = if (side.split) 2 else 1
+        val place = LetterIsland.Place(y, width, left(strip), container.width - width * strips)
+        val colours = LetterIsland.Look(look.surface, look.text, options.columns, options.opacity, options.dim)
+        island.show(letter, apps.filter { Letters.of(it.label) == letter }, place, colours)
+    }
+
+    private fun switch() {
+        script = if (script == Letters.Script.LATIN) Letters.Script.CYRILLIC else Letters.Script.LATIN
+        if (!close()) redraw()
+    }
+
+    private companion object {
+        // Long enough for the launch to have taken its start from the icon.
+        const val LAUNCH_MS = 300L
+    }
+}
+
+private fun LetterStrip.fill(letters: List<Char>, picked: Char?, other: String?, color: Int) {
+    isVisible = letters.isNotEmpty()
+    if (letters.isNotEmpty()) show(letters, picked, other, color)
+}
+
+// The lists moved clear of the strips.
+private fun ViewGroup.clearLists(start: Int, end: Int) {
+    children.filter { it is RecyclerView || it is ViewPager2 }.forEach { list ->
+        val margins = list.layoutParams as ViewGroup.MarginLayoutParams
+        if (margins.marginStart != start || margins.marginEnd != end) {
+            list.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                marginStart = start
+                marginEnd = end
+            }
+        }
+    }
+}
+
+private fun View.stripWidth() = (LetterStrip.WIDTH_DP * resources.displayMetrics.density).toInt()
