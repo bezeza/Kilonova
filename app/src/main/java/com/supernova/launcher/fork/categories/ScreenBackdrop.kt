@@ -6,7 +6,7 @@ import android.view.ViewGroup
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.view.doOnPreDraw
 import com.supernova.launcher.R
-import com.supernova.launcher.fork.folders.FullFolder
+import com.supernova.launcher.fork.folders.OpenTone
 
 // What lies behind a category's screen on the Categories page or the home screen's page of categories, made the
 // same as behind one opened from its home tile (FullFolder): the screen's own dark backdrop, carried on down to the
@@ -23,8 +23,15 @@ internal class ScreenBackdrop(private val screen: View, private val onTap: () ->
 
     private var open = false
 
+    var tone = OpenTone.DARK
+        set(value) {
+            field = value
+            screen.setBackgroundColor(value.plain)
+            strip?.setBackgroundColor(value.plain)
+        }
+
     init {
-        screen.setBackgroundColor(FullFolder.SCRIM_PLAIN)
+        screen.setBackgroundColor(tone.plain)
     }
 
     fun opened() {
@@ -52,7 +59,7 @@ internal class ScreenBackdrop(private val screen: View, private val onTap: () ->
         val height = parent.height - (screenAt[1] + screen.bottom - parentAt[1])
         if (height <= 0) return
         val view = strip ?: View(screen.context).also {
-            it.setBackgroundColor(FullFolder.SCRIM_PLAIN)
+            it.setBackgroundColor(tone.plain)
             it.setOnClickListener { onTap() }
             it.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             strip = it

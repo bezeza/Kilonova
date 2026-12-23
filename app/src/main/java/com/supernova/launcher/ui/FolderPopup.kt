@@ -136,7 +136,9 @@ class FolderPopup(private val context: Context) {
         val binding = parts.takeCard()
         com.supernova.launcher.fork.folders.FullFolder.restore(binding) // Fork
         adapter.newTile = parts::takeTile
-        adapter.wallpaperLabels = full // Fork
+        val tone = com.supernova.launcher.fork.folders.FullFolder.tone // Fork
+        adapter.wallpaperLabels = full && tone == com.supernova.launcher.fork.folders.OpenTone.DARK // Fork
+        adapter.labelTextColor = if (full && !adapter.wallpaperLabels) tone.text else null // Fork
         binding.folderTitle.setText(title)
 
         if (cornerRadiiDp != null) {
@@ -353,7 +355,7 @@ class FolderPopup(private val context: Context) {
         binding.folderCard.isClickable = true
         if (full) { // Fork: the whole screen is the card, over a lighter scrim where the phone blurs behind it
             val fullFolder = com.supernova.launcher.fork.folders.FullFolder
-            val scrim = if (blur != null) fullFolder.SCRIM_BLURRED else fullFolder.SCRIM_PLAIN
+            val scrim = if (blur != null) fullFolder.tone.blurred else fullFolder.tone.plain
             binding.folderScrim.setBackgroundColor(scrim)
             binding.folderCard.layoutParams = fullFolder.layoutParams()
         }
