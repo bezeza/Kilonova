@@ -311,6 +311,7 @@ data class LauncherPrefs(
     val categoriesHomePage: Boolean = false,
     // Fork: an open category blurs what is behind it, where the phone blurs; and how its home tile shows its name.
     val categoriesBlur: Boolean = true,
+    val categoriesLight: Boolean = false,
     val categoriesTileNames: com.supernova.launcher.fork.categories.TileNames =
         com.supernova.launcher.fork.categories.TileNames.LARGE,
     // Fork: the Frequent category (fork/frequent) is on, and the apps the user took off it, by app key.
