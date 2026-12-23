@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.AppDrawerAdapter
 import com.supernova.launcher.ui.theme.ResolvedSurface
 import com.supernova.launcher.ui.theme.Styles
@@ -143,7 +144,11 @@ class DrawerLetters(
         val edge = container.edge()
         island.bringToFront()
         val standing = listOf(main, second).filter { it.isVisible }
+        // The wave's letters stand out of their strip.
+        container.clipChildren = false
         standing.forEach { strip ->
+            strip.waves = prefs?.let(Animations::enabled) != false
+            strip.inward = if (left(strip)) 1 else -1
             val gravity = if (left(strip)) Gravity.START else Gravity.END
             val params = strip.layoutParams as? FrameLayout.LayoutParams
             if (params?.gravity != gravity || params.marginStart != edge) {
@@ -175,9 +180,10 @@ class DrawerLetters(
         redraw()
         dress(cells)
         island.visibility = View.VISIBLE
+        val wave = (LetterStrip.WAVE_DP * container.resources.displayMetrics.density).toInt()
         val width = container.stripWidth()
         val strips = if (side.split) 2 else 1
-        val place = LetterIsland.Place(y, width, left(strip), container.width - width * strips)
+        val place = LetterIsland.Place(y, width + wave, left(strip), container.width - width * strips - wave)
         val colours = LetterIsland.Look(look.surface, look.text, options.columns, options.opacity, options.dim)
         island.show(letter, under, place, colours)
     }

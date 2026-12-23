@@ -7,7 +7,7 @@ data class LetterOptions(
     val side: LettersSide = LettersSide.RIGHT,
     val columns: Int = 3,
     val opacity: Int = 100,
-    val dim: Int = 60
+    val dim: Int = 85
 ) {
     fun encode(): String = listOf(side.ordinal, columns, opacity, dim).joinToString(",")
 

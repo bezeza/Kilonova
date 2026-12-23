@@ -4,10 +4,14 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
 
 // A column of letters: a tap picks one, a finger slid along it picks each in turn. On top, the switch between the
 // two alphabets.
@@ -22,9 +26,21 @@ internal class LetterStrip(
     private var shown: List<Any>? = null
     private var downOnTop = false
 
+    // Which way is into the screen: 1 for a strip on the left, -1 on the right.
+    var inward = -1
+
+    // False with the launcher's animations off: the letters then stay where they are.
+    var waves = true
+
+    // Where the finger is while it is down: the letters around it swell out in a wave.
+    private var finger: Float? = null
+
     init {
         orientation = VERTICAL
         gravity = Gravity.CENTER
+        // The wave's letters leave the strip; its padding would cut them off.
+        clipToPadding = false
+        clipChildren = false
     }
 
     // [other]: the name of the other alphabet's switch, or null with only one alphabet.
@@ -71,6 +87,30 @@ internal class LetterStrip(
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
+    // The cells are made anew on every pick, so the wave is laid on them as they are placed.
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        wave()
+    }
+
+    private fun wave(ease: Boolean = false) {
+        val density = resources.displayMetrics.density
+        for (cell in (0 until childCount).map(::getChildAt)) {
+            val away = finger?.takeIf { waves }?.let { abs((cell.top + cell.bottom) / 2f - it) / (REACH_DP * density) }
+            val swell = if (away == null || away >= 1f) 0f else (cos(away * PI.toFloat()) + 1f) / 2f
+            val shift = inward * swell * WAVE_DP * density
+            val scale = 1f + swell * GROWTH
+            cell.animate().cancel()
+            if (ease) {
+                cell.animate().translationX(shift).scaleX(scale).scaleY(scale).setDuration(SETTLE_MS).start()
+            } else {
+                cell.translationX = shift
+                cell.scaleX = scale
+                cell.scaleY = scale
+            }
+        }
+    }
+
     override fun onInterceptTouchEvent(event: MotionEvent): Boolean = true
 
     @SuppressLint("ClickableViewAccessibility")
@@ -83,11 +123,17 @@ internal class LetterStrip(
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> if (!downOnTop) cell?.let(::slideOnto)
             MotionEvent.ACTION_UP -> if (downOnTop && cell != null && isSwitch(cell)) cell.performClick()
         }
+        val lifted = event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL
+        finger = if (lifted || downOnTop) null else event.y
+        wave(ease = lifted)
         return true
     }
 
     private fun slideOnto(cell: View) {
-        if (!isSwitch(cell) && !cell.isSelected) cell.performClick()
+        if (isSwitch(cell) || cell.isSelected) return
+        // A tick on each new letter, as the phone's own pickers give; silent where the phone's touch haptics are off.
+        performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        cell.performClick()
     }
 
     private fun cellAt(y: Float): View? = (0 until childCount).map(::getChildAt)
@@ -98,6 +144,12 @@ internal class LetterStrip(
     companion object {
         const val WIDTH_DP = 28
         const val EDGE_DP = 8
+
+        // How far the letter under the finger stands out, and so how far the island keeps from the strip.
+        const val WAVE_DP = 40
+        private const val REACH_DP = 110
+        private const val GROWTH = 0.8f
+        private const val SETTLE_MS = 150L
         private const val CELL_DP = 30
         private const val FOOT_DP = 40
         private const val TEXT_SP = 13f
