@@ -15,7 +15,7 @@ class LettersSideTest {
 
     @Test
     fun theSettingsSurviveSaving() {
-        val own = LetterOptions(LettersSide.CYRILLIC_RIGHT, 4, 75, 0)
+        val own = LetterOptions(LettersSide.CYRILLIC_RIGHT, 4, 75, 0, LetterPlace.TOP)
         assertEquals(own, LetterOptions.decode(own.encode()))
     }
 

@@ -180,10 +180,15 @@ class DrawerLetters(
         redraw()
         dress(cells)
         island.visibility = View.VISIBLE
-        val wave = (LetterStrip.WAVE_DP * container.resources.displayMetrics.density).toInt()
+        val spot = options.place
+        // Only an island by the letter has to keep clear of the wave.
+        val wave = if (spot != LetterPlace.LETTER) 0
+        else (LetterStrip.WAVE_DP * container.resources.displayMetrics.density).toInt()
         val width = container.stripWidth()
         val strips = if (side.split) 2 else 1
-        val place = LetterIsland.Place(y, width + wave, left(strip), container.width - width * strips - wave)
+        // A centred island keeps a strip's width off both edges, so that it stays in the middle of the screen.
+        val taken = if (spot == LetterPlace.LETTER) strips else 2
+        val place = LetterIsland.Place(y, width + wave, left(strip), container.width - width * taken - wave, spot)
         val colours = LetterIsland.Look(look.surface, look.text, options.columns, options.opacity, options.dim)
         island.show(letter, under, place, colours)
     }

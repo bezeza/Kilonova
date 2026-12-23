@@ -2,6 +2,7 @@ package com.supernova.launcher.fork.drawer
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
@@ -9,6 +10,8 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
+import com.supernova.launcher.R
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -63,6 +66,10 @@ internal class LetterStrip(
             gravity = Gravity.CENTER
             setTextColor(color)
             includeFontPadding = false
+            // Legible on a light wallpaper through a see-through menu too.
+            val halo = if (ColorUtils.calculateLuminance(color) > HALF) Color.BLACK else Color.WHITE
+            setShadowLayer(SHADOW, 0f, 0f, halo)
+            contentDescription = spoken(context, text)
             isSelected = chosen
             background = GradientDrawable().apply {
                 cornerRadius = CELL_DP * density
@@ -142,7 +149,7 @@ internal class LetterStrip(
     private fun isSwitch(cell: View) = indexOfChild(cell) == 0 && (shown?.get(2) as? String)?.isNotEmpty() == true
 
     companion object {
-        const val WIDTH_DP = 28
+        const val WIDTH_DP = 32
         const val EDGE_DP = 8
 
         // How far the letter under the finger stands out, and so how far the island keeps from the strip.
@@ -152,8 +159,18 @@ internal class LetterStrip(
         private const val SETTLE_MS = 150L
         private const val CELL_DP = 30
         private const val FOOT_DP = 40
-        private const val TEXT_SP = 13f
+        private const val TEXT_SP = 15f
+        private const val SHADOW = 3f
+        private const val HALF = 0.5
         private const val RGB = 0x00FFFFFF
         private const val CHOSEN_ALPHA = 0x40000000
     }
+}
+
+// What a screen reader says for a cell: a letter, the "#" of the rest, or the switch to the other alphabet.
+private fun spoken(context: Context, text: String): String = when {
+    text == "AZ" -> context.getString(R.string.fork_letters_show_latin)
+    text.length > 1 -> context.getString(R.string.fork_letters_show_cyrillic)
+    text.first() == Letters.OTHER -> context.getString(R.string.fork_letters_other)
+    else -> context.getString(R.string.fork_letter_cell, text)
 }
