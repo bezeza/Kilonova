@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageButton
@@ -28,31 +29,30 @@ internal class LetterIsland(context: Context, private val cells: AppDrawerAdapte
     FrameLayout(context) {
 
     private val density = resources.displayMetrics.density
-    private val title = TextView(context).apply {
-        textSize = TITLE_SP
-        gravity = Gravity.CENTER
-    }
+
+    // The letter and how many apps stand under it, each on a chip.
+    private val title = chip(TITLE_SP)
+    private val count = chip(COUNT_SP)
+
     // To the letters' rows of the settings, where the island's own are.
-    private val gear = ImageButton(context).apply {
-        setImageResource(R.drawable.ic_menu_settings)
-        scaleType = ImageView.ScaleType.CENTER_INSIDE
-        setPadding(dp(PAD), dp(PAD), dp(PAD), dp(PAD))
-        val ripple = TypedValue()
-        context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true)
-        setBackgroundResource(ripple.resourceId)
-        contentDescription = context.getString(R.string.fork_island_settings)
-        setOnClickListener {
-            onOutside()
-            context.startActivity(
-                Intent(context, SettingsActivity::class.java)
-                    .putExtra(SettingsActivity.EXTRA_SECTION_TITLE_RES, R.string.settings_section_drawer)
-                    .putExtra(SettingsActivity.EXTRA_HIGHLIGHT_TITLE_RES, R.string.fork_letters_side)
-            )
-        }
+    private val gear = button(R.drawable.ic_menu_settings, R.string.fork_island_settings) {
+        onOutside()
+        context.startActivity(
+            Intent(context, SettingsActivity::class.java)
+                .putExtra(SettingsActivity.EXTRA_SECTION_TITLE_RES, R.string.settings_section_drawer)
+                .putExtra(SettingsActivity.EXTRA_HIGHLIGHT_TITLE_RES, R.string.fork_letters_side)
+        )
     }
-    private val header = FrameLayout(context).apply {
-        addView(title, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER))
-        addView(gear, LayoutParams(dp(GEAR), dp(GEAR), Gravity.END or Gravity.CENTER_VERTICAL))
+    private val close = button(R.drawable.ic_fork_close, R.string.fork_island_close) { onOutside() }
+    private val header = LinearLayout(context).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        addView(title, LinearLayout.LayoutParams(dp(CHIP), dp(CHIP)))
+        addView(count, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(CHIP)).apply {
+            marginStart = dp(PAD)
+        })
+        addView(View(context), LinearLayout.LayoutParams(0, 0, 1f))
+        addView(gear, LinearLayout.LayoutParams(dp(GEAR), dp(GEAR)))
+        addView(close, LinearLayout.LayoutParams(dp(GEAR), dp(GEAR)))
     }
     private val columns = GridLayoutManager(context, 1)
     private val grid = RecyclerView(context).apply {
@@ -82,7 +82,8 @@ internal class LetterIsland(context: Context, private val cells: AppDrawerAdapte
     class Place(val y: Float, val side: Int, val left: Boolean, val room: Int, val spot: LetterPlace)
 
     // Its colours and settings; [opacity] and [dim] in percent.
-    class Look(val plate: Int, val text: Int, val columns: Int, val opacity: Int, val dim: Int)
+    @Suppress("LongParameterList") // What the card is painted with, nothing more.
+    class Look(val plate: Int, val text: Int, val accent: Int, val columns: Int, val opacity: Int, val dim: Int)
 
     fun show(letter: Char, apps: List<LaunchableApp>, place: Place, look: Look) {
         anchor = place.y
@@ -90,14 +91,20 @@ internal class LetterIsland(context: Context, private val cells: AppDrawerAdapte
         card.background = GradientDrawable().apply {
             cornerRadius = dp(RADIUS).toFloat()
             setColor(look.plate and RGB or (look.opacity * FULL / PERCENT shl ALPHA))
+            setStroke(dp(1), look.accent and RGB or (EDGE shl ALPHA))
         }
         // A see-through card would show its own shadow.
         card.elevation = if (look.opacity < PERCENT) 0f else dp(ELEVATION).toFloat()
         setBackgroundColor(Color.argb(look.dim * FULL / PERCENT, 0, 0, 0))
         title.text = letter.toString()
         ViewCompat.setAccessibilityPaneTitle(card, context.getString(R.string.fork_letter_apps, letter.toString()))
-        title.setTextColor(look.text)
+        count.text = context.getString(R.string.fork_island_count, apps.size)
+        title.setTextColor(look.accent)
+        title.background = chipPlate(look.accent)
+        count.setTextColor(look.text)
+        count.background = chipPlate(look.text)
         gear.setColorFilter(look.text)
+        close.setColorFilter(look.text)
         cells.labelTextColor = look.text
         // No wider than its apps need.
         columns.spanCount = apps.size.coerceIn(1, look.columns)
@@ -139,6 +146,29 @@ internal class LetterIsland(context: Context, private val cells: AppDrawerAdapte
 
     private fun dp(value: Int) = (value * density).toInt()
 
+    private fun chip(size: Float) = TextView(context).apply {
+        textSize = size
+        gravity = Gravity.CENTER
+        minWidth = dp(CHIP)
+        setPadding(dp(PAD), 0, dp(PAD), 0)
+    }
+
+    private fun chipPlate(color: Int) = GradientDrawable().apply {
+        cornerRadius = dp(PAD).toFloat()
+        setColor(color and RGB or (CHIP_ALPHA shl ALPHA))
+    }
+
+    private fun button(icon: Int, label: Int, act: () -> Unit) = ImageButton(context).apply {
+        setImageResource(icon)
+        scaleType = ImageView.ScaleType.CENTER_INSIDE
+        setPadding(dp(PAD), dp(PAD), dp(PAD), dp(PAD))
+        val ripple = TypedValue()
+        context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true)
+        setBackgroundResource(ripple.resourceId)
+        contentDescription = context.getString(label)
+        setOnClickListener { act() }
+    }
+
     private companion object {
         const val COLUMN_WIDTH = 96
         const val PAD = 8
@@ -147,7 +177,11 @@ internal class LetterIsland(context: Context, private val cells: AppDrawerAdapte
         const val RADIUS = 24
         const val ELEVATION = 8
         const val TITLE_SP = 18f
-        const val GEAR = 40
+        const val COUNT_SP = 14f
+        const val CHIP = 32
+        const val CHIP_ALPHA = 0x26
+        const val EDGE = 0x66
+        const val GEAR = 36
         const val RGB = 0x00FFFFFF
         const val ALPHA = 24
         const val FULL = 255

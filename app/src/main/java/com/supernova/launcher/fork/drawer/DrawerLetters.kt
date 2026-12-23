@@ -1,5 +1,8 @@
 package com.supernova.launcher.fork.drawer
 
+import android.graphics.RenderEffect
+import android.graphics.Shader
+import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -108,6 +111,7 @@ class DrawerLetters(
         if (picked == null) return false
         picked = null
         island.visibility = View.GONE
+        container.blurLists(false)
         redraw()
         return true
     }
@@ -116,7 +120,10 @@ class DrawerLetters(
         get() = prefs?.let { Styles.resolve(container.context, it).of(SurfaceId.DRAWER) }
 
     private fun redraw() {
-        val color = style?.text ?: return
+        val look = style ?: return
+        val color = look.text
+        main.accent = look.accent
+        second.accent = look.accent
         val names = apps.map { it.label }
         if (side.split) {
             val latin = Letters.present(names, Letters.Script.LATIN)
@@ -180,6 +187,7 @@ class DrawerLetters(
         redraw()
         dress(cells)
         island.visibility = View.VISIBLE
+        container.blurLists(true)
         val spot = options.place
         // Only an island by the letter has to keep clear of the wave.
         val wave = if (spot != LetterPlace.LETTER) 0
@@ -189,7 +197,8 @@ class DrawerLetters(
         // A centred island keeps a strip's width off both edges, so that it stays in the middle of the screen.
         val taken = if (spot == LetterPlace.LETTER) strips else 2
         val place = LetterIsland.Place(y, width + wave, left(strip), container.width - width * taken - wave, spot)
-        val colours = LetterIsland.Look(look.surface, look.text, options.columns, options.opacity, options.dim)
+        val colours =
+            LetterIsland.Look(look.surface, look.text, look.accent, options.columns, options.opacity, options.dim)
         island.show(letter, under, place, colours)
     }
 
@@ -221,6 +230,17 @@ private fun ViewGroup.clearLists(start: Int, end: Int) {
         }
     }
 }
+
+// The lists behind the island out of focus, where the phone can do it to a view (Android 12 on); the dimming alone
+// elsewhere.
+private fun ViewGroup.blurLists(on: Boolean) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+    val radius = BLUR_DP * resources.displayMetrics.density
+    val effect = if (on) RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP) else null
+    children.filter { it is RecyclerView || it is ViewPager2 }.forEach { it.setRenderEffect(effect) }
+}
+
+private const val BLUR_DP = 12f
 
 // A strip and its gap from the screen's edge: flush against it the letters were hard to hit.
 private fun View.stripWidth() = (LetterStrip.WIDTH_DP * resources.displayMetrics.density).toInt() + edge()

@@ -257,4 +257,5 @@
     <string name="fork_letters_show_cyrillic">Показать кириллицу</string>
     <string name="fork_letters_other">Остальные названия</string>
     <string name="fork_letter_cell">Буква %1$s</string>
+    <string name="fork_island_close">Закрыть</string>
 </resources>
