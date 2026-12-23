@@ -288,4 +288,9 @@
     <string name="fork_height_middle">In the middle</string>
     <string name="fork_height_low">At the bottom</string>
     <string name="fork_island_middle">Middle of the screen</string>
+    <string name="fork_letters_full">Whole alphabet</string>
+    <string name="fork_letters_which">Which letters</string>
+    <string name="fork_which_own">With apps</string>
+    <string name="fork_which_full">Whole alphabet</string>
+    <string name="fork_cyrillic_alphabet">АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЭЮЯ</string>
 </resources>

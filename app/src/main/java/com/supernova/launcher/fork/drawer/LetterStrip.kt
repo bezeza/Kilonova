@@ -33,6 +33,9 @@ internal class LetterStrip(
     // The colour of the letter picked; set before [show].
     var accent = 0
 
+    // Letters with no app under them: faint, and passed over. Set before [show].
+    var absent: Set<Char> = emptySet()
+
     // Which way is into the screen: 1 for a strip on the left, -1 on the right.
     var inward = -1
 
@@ -59,7 +62,7 @@ internal class LetterStrip(
 
     // [other]: the name of the other alphabet's switch, or null with only one alphabet.
     fun show(letters: List<Char>, picked: Char?, other: String?, color: Int) {
-        val state = listOf(letters, picked ?: ' ', other.orEmpty(), color, accent)
+        val state = listOf(letters, picked ?: ' ', other.orEmpty(), color, accent, absent)
         if (shown == state) return
         shown = state
         removeAllViews()
@@ -89,6 +92,10 @@ internal class LetterStrip(
                 if (text.length > 1) setStroke(density.toInt(), color and RGB or CHOSEN_ALPHA)
             }
             setOnClickListener(pick)
+            if (text.length == 1 && text.first() in absent) {
+                isEnabled = false
+                alpha = ABSENT_ALPHA
+            }
         }
         val width = (WIDTH_DP * density).toInt()
         addView(cell, LayoutParams(width, 0, 1f).apply { gravity = Gravity.CENTER_HORIZONTAL })
@@ -150,7 +157,7 @@ internal class LetterStrip(
     }
 
     private fun slideOnto(cell: View) {
-        if (isSwitch(cell) || cell.isSelected) return
+        if (isSwitch(cell) || cell.isSelected || !cell.isEnabled) return
         // A tick on each new letter, as the phone's own pickers give; silent where the phone's touch haptics are off.
         performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         cell.performClick()
@@ -175,6 +182,7 @@ internal class LetterStrip(
         private const val FOOT_DP = 40
         private const val TEXT_SP = 16f
         private const val SHADOW = 3f
+        private const val ABSENT_ALPHA = 0.35f
         private const val HALF = 0.5
         private const val RGB = 0x00FFFFFF
         private const val CHOSEN_ALPHA = 0x40000000

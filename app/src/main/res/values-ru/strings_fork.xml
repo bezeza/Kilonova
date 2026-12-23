@@ -281,4 +281,9 @@
     <string name="fork_height_middle">По центру</string>
     <string name="fork_height_low">Внизу</string>
     <string name="fork_island_middle">В центре экрана</string>
+    <string name="fork_letters_full">Весь алфавит</string>
+    <string name="fork_letters_which">Какие буквы</string>
+    <string name="fork_which_own">Где есть приложения</string>
+    <string name="fork_which_full">Весь алфавит</string>
+    <string name="fork_cyrillic_alphabet">АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЭЮЯ</string>
 </resources>
