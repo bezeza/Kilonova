@@ -325,6 +325,8 @@ data class LauncherPrefs(
     val dockGlass: Boolean = false, // Fork
     val dockHousing: Boolean = false, // Fork
     val dockShadow: Boolean = false, // Fork
+    val drawerLetters: Boolean = false, // Fork
+    val drawerLettersLeft: Boolean = false, // Fork
     val dockJoinSearch: Boolean = false, // Fork
     val popupNotificationCard: Boolean = true, // Fork
     val popupNotificationCardPosition: com.supernova.launcher.fork.notifications.NotificationCardPosition =

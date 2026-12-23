@@ -239,4 +239,7 @@
     <string name="fork_dock_style_rectangle">Rectangle</string>
     <string name="fork_dock_style_rounded">Rounded</string>
     <string name="fork_dock_style_card">Card</string>
+    <string name="fork_letters">Letters at the side</string>
+    <string name="fork_letters_left">Letters on the left</string>
+    <string name="fork_letters_all">All apps</string>
 </resources>

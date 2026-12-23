@@ -250,6 +250,8 @@ object Pref {
     val dockGlass = bool("dock_glass") // Fork
     val dockHousing = bool("dock_housing") // Fork
     val dockShadow = bool("dock_shadow") // Fork
+    val drawerLetters = bool("drawer_letters") // Fork
+    val drawerLettersLeft = bool("drawer_letters_left") // Fork
     val dockJoinSearch = bool("dock_join_search") // Fork
     val popupNotificationCard = bool("popup_notification_card") // Fork
     val popupNotificationCardPosition = choice(

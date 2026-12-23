@@ -36,6 +36,7 @@ import com.supernova.launcher.runLogged
 import com.supernova.launcher.search.AppSearchProvider
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.fork.drawer.DrawerHeight
+import com.supernova.launcher.fork.drawer.DrawerLetterFilter
 import com.supernova.launcher.fork.drawer.DrawerHeightFit
 import com.supernova.launcher.fork.categories.DrawerCategories
 import com.supernova.launcher.fork.categories.CategoriesController
@@ -123,6 +124,11 @@ class DrawerController(
         }
     )
     private val categories: CategoriesController get() = cats.list
+
+    // Fork: the letter strip at the side of the menu
+    private val letters = DrawerLetterFilter(binding.drawerListContainer, binding.drawerSearch) {
+        if (populated) submit()
+    }
 
     // A group tab held and moved along the bar: the group tabs in a new order.
     // The selected tab's indicator colour, which a tab drag hides meanwhile.
@@ -966,9 +972,10 @@ class DrawerController(
         // A paged drawer with nothing to page (an empty tab, no matches)
         // shows the flat list, where the empty state and the search rows live.
         val pagedEmpty = paged && adapter.items().isEmpty()
-        val categoriesShown = cats.shown() // Fork
+        val categoriesShown = cats.shown() && !letters.picking // Fork
         categories.setVisible(categoriesShown)
         val screenOpen = cats.screenOverList() // Fork
+        letters.setHidden(screenOpen || searchingExternally) // Fork
         val pagedList = paged && !pagedEmpty
         val flatHidden = categoriesShown || screenOpen || pagedList
         binding.drawerRecycler.visibility = if (searchingExternally || flatHidden) View.GONE else View.VISIBLE
@@ -2615,7 +2622,9 @@ class DrawerController(
             if (section) privateSection.root else null,
             if (section) viewModel.privateApps() else emptyList()
         )
-        adapter.submit(content.apps, content.folders, prefs.drawerFoldersFirst, listOrder(prefs), replace)
+        val lettered = letters.update(prefs, tab, appsForTab(tab)) // Fork
+        val folders = if (lettered == null) content.folders else emptyList() // Fork
+        adapter.submit(lettered ?: content.apps, folders, prefs.drawerFoldersFirst, listOrder(prefs), replace)
         cats.submitCategories(prefs, tab, content.folders, content.apps) // Fork
         cats.submitHomeCategories(prefs) // Fork
         applyListVisibility() // Fork
@@ -3338,7 +3347,8 @@ class DrawerController(
     private fun updateFastScrollerVisibility() {
         val prefs = viewModel.state.value.prefs
         val searchEmpty = binding.drawerSearch.text.isNullOrBlank()
-        val show = prefs.drawerFastScroller && searchEmpty &&
+        // Fork: the letter strip takes the scroller's place
+        val show = prefs.drawerFastScroller && !prefs.drawerLetters && searchEmpty &&
             prefs.drawerStyle != DrawerStyle.PAGED_GRID &&
             binding.drawerWorkPaused.visibility != View.VISIBLE
         binding.drawerFastScroller.visibility = if (show) View.VISIBLE else View.GONE

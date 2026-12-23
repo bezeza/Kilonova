@@ -2226,6 +2226,7 @@ object SettingsCatalogue {
         NotificationCardRows.addTo(docked, viewModel, position, textLines)
     } // Fork
         .map { DrawerHeightRows.addTo(it, context, viewModel) } // Fork
+        .map { com.supernova.launcher.fork.drawer.DrawerLetterRows.addTo(it, viewModel) } // Fork
         .map { PrivateSpaceRow.addTo(it, viewModel) } // Fork
     }
 

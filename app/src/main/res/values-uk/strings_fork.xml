@@ -233,4 +233,7 @@
     <string name="fork_dock_style_rectangle">Прямокутник</string>
     <string name="fork_dock_style_rounded">Округлений</string>
     <string name="fork_dock_style_card">Картка</string>
+    <string name="fork_letters">Літери збоку</string>
+    <string name="fork_letters_left">Літери ліворуч</string>
+    <string name="fork_letters_all">Усі застосунки</string>
 </resources>
