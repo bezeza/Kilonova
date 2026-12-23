@@ -282,4 +282,5 @@
     <string name="fork_names_on">Shown</string>
     <string name="fork_names_off">Hidden</string>
     <string name="fork_letters_all_settings">All settings</string>
+    <string name="fork_island_reset">Reset the look</string>
 </resources>

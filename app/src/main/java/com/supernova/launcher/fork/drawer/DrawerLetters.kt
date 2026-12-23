@@ -200,14 +200,21 @@ class DrawerLetters(
     // The island's settings over a live preview of it, on the letter it was showing.
     private fun tune() {
         val look = style ?: return
-        val letter = picked ?: return
+        val letter = picked
+        val strip = pickedOn
+        if (letter == null || strip == null) return
         val under = apps.filter { Letters.of(it.label) == letter }
+        val height = pickedAt
+        val alphabet = if (strip === second) Letters.Script.CYRILLIC else script ?: Letters.Script.LATIN
         val preview = LetterTuneSheet.Preview(
-            letter, under, newPreviewCells(), look, prefs?.let(Animations::enabled) != false, dress
+            letter, alphabet, under, newPreviewCells(), look, prefs?.let(Animations::enabled) != false, dress
         )
         val now = options
         close()
-        LetterTuneSheet.show(container.context, now, preview, save)
+        // The island comes back, to be seen as it now is.
+        LetterTuneSheet.show(container.context, now, preview, save) {
+            if (container.isShown) pick(if (side.split) strip else main, letter, height)
+        }
     }
 
     private fun switch() {

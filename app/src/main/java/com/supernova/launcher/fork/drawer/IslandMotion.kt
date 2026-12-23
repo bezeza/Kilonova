@@ -21,7 +21,9 @@ internal object IslandMotion {
     private const val ITEM_MS = 180L
     private const val ITEM_DELAY = 0.12f
     private const val FROM_SCALE = 0.85f
-    private const val TENSION = 1.4f
+    private const val TENSION = 2f
+    // However many apps there are, the last one starts within this.
+    private const val CASCADE_MS = 200f
     private const val ITEM_RISE = 0.4f
 
     private fun curve(motion: LetterMotion) =
@@ -53,7 +55,7 @@ internal object IslandMotion {
         }
     }
 
-    fun cascade(grid: ViewGroup) {
+    fun cascade(grid: ViewGroup, apps: Int) {
         val item = AnimationSet(true).apply {
             addAnimation(AlphaAnimation(0f, 1f))
             addAnimation(
@@ -64,7 +66,9 @@ internal object IslandMotion {
             )
             duration = ITEM_MS
         }
-        grid.layoutAnimation = LayoutAnimationController(item, ITEM_DELAY)
+        // The delay is a share of one item's time.
+        val delay = minOf(ITEM_DELAY, CASCADE_MS / ITEM_MS / maxOf(apps - 1, 1))
+        grid.layoutAnimation = LayoutAnimationController(item, delay)
         grid.scheduleLayoutAnimation()
     }
 }
