@@ -283,4 +283,9 @@
     <string name="fork_names_off">Hidden</string>
     <string name="fork_letters_all_settings">All settings</string>
     <string name="fork_island_reset">Reset the look</string>
+    <string name="fork_letters_low">Letters at the bottom</string>
+    <string name="fork_letters_height">Height of the letters</string>
+    <string name="fork_height_middle">In the middle</string>
+    <string name="fork_height_low">At the bottom</string>
+    <string name="fork_island_middle">Middle of the screen</string>
 </resources>

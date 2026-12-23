@@ -36,6 +36,13 @@ internal class LetterStrip(
     // Which way is into the screen: 1 for a strip on the left, -1 on the right.
     var inward = -1
 
+    // At the foot of the screen, under the thumb: the cells then smaller, so that they can stand low.
+    var low = false
+        set(value) {
+            if (field != value) requestLayout()
+            field = value
+        }
+
     // False with the launcher's animations off: the letters then stay where they are.
     var waves = true
 
@@ -91,10 +98,12 @@ internal class LetterStrip(
     // under the last one: at the screen's foot "#" lay where the phone's own gesture takes the touch.
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val density = resources.displayMetrics.density
-        val tallest = (childCount * CELL_DP * density).toInt()
+        val tallest = (childCount * (if (low) LOW_CELL_DP else CELL_DP) * density).toInt()
         val foot = (FOOT_DP * density).toInt()
-        val spare = (MeasureSpec.getSize(heightMeasureSpec) - foot - tallest).coerceAtLeast(0) / 2
-        if (paddingTop != spare || paddingBottom != spare + foot) setPadding(0, spare, 0, spare + foot)
+        val spare = (MeasureSpec.getSize(heightMeasureSpec) - foot - tallest).coerceAtLeast(0)
+        val above = if (low) spare else spare / 2
+        val under = spare - above + foot
+        if (paddingTop != above || paddingBottom != under) setPadding(0, above, 0, under)
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
@@ -162,6 +171,7 @@ internal class LetterStrip(
         private const val GROWTH = 0.4f
         private const val SETTLE_MS = 150L
         private const val CELL_DP = 34
+        private const val LOW_CELL_DP = 24
         private const val FOOT_DP = 40
         private const val TEXT_SP = 16f
         private const val SHADOW = 3f
@@ -178,3 +188,8 @@ private fun spoken(context: Context, text: String): String = when {
     text.first() == Letters.OTHER -> context.getString(R.string.fork_letters_other)
     else -> context.getString(R.string.fork_letter_cell, text)
 }
+
+// The middle of [letter]'s cell down the strip, or null without one.
+internal fun LetterStrip.middleOf(letter: Char): Float? = (0 until childCount).map(::getChildAt)
+    .firstOrNull { (it as TextView).text.toString() == letter.toString() }
+    ?.let { (it.top + it.bottom) / 2f }

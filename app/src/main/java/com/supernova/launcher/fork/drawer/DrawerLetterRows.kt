@@ -24,7 +24,8 @@ object DrawerLetterRows {
     val PLACES = listOf(
         R.string.fork_island_at_letter,
         R.string.fork_island_bottom,
-        R.string.fork_island_top
+        R.string.fork_island_top,
+        R.string.fork_island_middle
     )
 
     fun addTo(
@@ -44,6 +45,12 @@ object DrawerLetterRows {
             context, viewModel, pickChoice, R.string.fork_island_place, PLACES,
             { it.place.ordinal }, { options, index -> options.copy(place = LetterPlace.entries[index]) }
         )
+        val low = SettingItem.Toggle(
+            R.string.fork_letters_low,
+            get = { LetterOptions.of(it).low },
+            set = { change(viewModel) { options -> options.copy(low = it) } },
+            visibleIf = shown
+        )
         val motion = choiceRow(
             context, viewModel, pickChoice, R.string.fork_motion, LetterMotion.entries.map { it.label },
             { it.motion.ordinal }, { options, index -> options.copy(motion = LetterMotion.entries[index]) }
@@ -59,7 +66,7 @@ object DrawerLetterRows {
             subtitle = R.string.fork_letters_summary
         )
         val items = section.items.toMutableList()
-        val own = listOf(side, place, motion, tint) + looks(viewModel, shown)
+        val own = listOf(side, low, place, motion, tint) + looks(viewModel, shown)
         items.addAll(at, listOf(letters) + own.map { it.nested() })
         return SettingsSection(section.title, items)
     }

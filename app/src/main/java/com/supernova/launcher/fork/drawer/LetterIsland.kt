@@ -137,6 +137,7 @@ internal class LetterIsland(
             LetterPlace.LETTER -> Gravity.TOP or if (place.left) Gravity.START else Gravity.END
             LetterPlace.BOTTOM -> Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             LetterPlace.TOP -> Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            LetterPlace.CENTER -> Gravity.CENTER
         }
         params.topMargin = dp(GAP)
         // Clear of the phone's own gesture at the foot.

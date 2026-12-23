@@ -276,4 +276,9 @@
     <string name="fork_names_off">Сховати</string>
     <string name="fork_letters_all_settings">Усі налаштування</string>
     <string name="fork_island_reset">Скинути вигляд</string>
+    <string name="fork_letters_low">Літери внизу</string>
+    <string name="fork_letters_height">Висота літер</string>
+    <string name="fork_height_middle">По центру</string>
+    <string name="fork_height_low">Внизу</string>
+    <string name="fork_island_middle">У центрі екрана</string>
 </resources>
