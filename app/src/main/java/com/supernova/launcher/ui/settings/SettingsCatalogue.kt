@@ -728,7 +728,7 @@ object SettingsCatalogue {
                 ).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
                 SettingItem.Slider(
                     R.string.dock_bg_radius,
-                    min = 0, max = 24,
+                    min = 0, max = Pref.DOCK_BG_RADIUS_MAX, // Fork
                     get = { if (it.dockBgStyle == DockBgStyle.SQUARE) 0 else it.dockBgRadius },
                     // A square dock from before the switch becomes a rounded
                     // one at the radius picked.
