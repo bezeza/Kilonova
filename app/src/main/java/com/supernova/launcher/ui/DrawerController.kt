@@ -868,15 +868,19 @@ class DrawerController(
         var anchorX = 0f
         var anchorY = -1f
         var armed = false
+        // Fork: only a pull that began with the list already at its end; a scroll that runs into the end
+        // and goes on opened search unasked.
+        var fromEnd = false
         return object : RecyclerView.SimpleOnItemTouchListener() {
             override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
                 when (e.actionMasked) {
                     MotionEvent.ACTION_DOWN -> {
                         anchorY = -1f
                         armed = false
+                        fromEnd = !rv.canScrollVertically(1) // Fork
                     }
                     MotionEvent.ACTION_MOVE -> {
-                        if (!pullToSearch) return false
+                        if (!pullToSearch || !fromEnd) return false // Fork
                         if (rv.canScrollVertically(1)) {
                             // Still scrollable content below: not an overscroll.
                             anchorY = -1f
@@ -3853,7 +3857,7 @@ class DrawerController(
         // The search window's plate opens in 160 ms; the desktop goes with it.
         const val SEARCH_HOLD_MS = 160L
         const val ZOOM_FROM = DrawerOpenCurve.ZOOM_FROM
-        const val PULL_TO_SEARCH_DP = 28f // Fork: half of upstream's 56, which felt stiff with nothing moving
+        const val PULL_TO_SEARCH_DP = 40f // Fork: between upstream's 56, stiff, and 28, too eager
         const val VELOCITY_UNITS_MS = 1000
     }
 }
