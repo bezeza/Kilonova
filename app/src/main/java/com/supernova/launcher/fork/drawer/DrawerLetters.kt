@@ -140,13 +140,19 @@ class DrawerLetters(
     // Each strip down its side, over the island's dimming, and the lists moved clear of them.
     private fun place() {
         val width = container.stripWidth()
+        val edge = container.edge()
         island.bringToFront()
         val standing = listOf(main, second).filter { it.isVisible }
         standing.forEach { strip ->
             val gravity = if (left(strip)) Gravity.START else Gravity.END
             val params = strip.layoutParams as? FrameLayout.LayoutParams
-            if (params?.gravity != gravity || params.width != width) {
-                strip.layoutParams = FrameLayout.LayoutParams(width, ViewGroup.LayoutParams.MATCH_PARENT, gravity)
+            if (params?.gravity != gravity || params.marginStart != edge) {
+                val cell = width - edge
+                strip.layoutParams = FrameLayout.LayoutParams(cell, ViewGroup.LayoutParams.MATCH_PARENT, gravity)
+                    .apply {
+                        marginStart = edge
+                        marginEnd = edge
+                    }
             }
             strip.bringToFront()
         }
@@ -205,4 +211,7 @@ private fun ViewGroup.clearLists(start: Int, end: Int) {
     }
 }
 
-private fun View.stripWidth() = (LetterStrip.WIDTH_DP * resources.displayMetrics.density).toInt()
+// A strip and its gap from the screen's edge: flush against it the letters were hard to hit.
+private fun View.stripWidth() = (LetterStrip.WIDTH_DP * resources.displayMetrics.density).toInt() + edge()
+
+private fun View.edge() = (LetterStrip.EDGE_DP * resources.displayMetrics.density).toInt()

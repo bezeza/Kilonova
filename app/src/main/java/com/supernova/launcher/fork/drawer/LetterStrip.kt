@@ -60,12 +60,14 @@ internal class LetterStrip(
         addView(cell, LayoutParams(width, 0, 1f).apply { gravity = Gravity.CENTER_HORIZONTAL })
     }
 
-    // Cells share the height, none taller than a finger needs: spare room is split above and below.
+    // Cells share the height, none taller than a finger needs: spare room is split above and below. Room is kept
+    // under the last one: at the screen's foot "#" lay where the phone's own gesture takes the touch.
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val density = resources.displayMetrics.density
         val tallest = (childCount * CELL_DP * density).toInt()
-        val spare = (MeasureSpec.getSize(heightMeasureSpec) - tallest).coerceAtLeast(0) / 2
-        if (paddingTop != spare) setPadding(0, spare, 0, spare)
+        val foot = (FOOT_DP * density).toInt()
+        val spare = (MeasureSpec.getSize(heightMeasureSpec) - foot - tallest).coerceAtLeast(0) / 2
+        if (paddingTop != spare || paddingBottom != spare + foot) setPadding(0, spare, 0, spare + foot)
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
@@ -95,7 +97,9 @@ internal class LetterStrip(
 
     companion object {
         const val WIDTH_DP = 28
+        const val EDGE_DP = 8
         private const val CELL_DP = 30
+        private const val FOOT_DP = 40
         private const val TEXT_SP = 13f
         private const val RGB = 0x00FFFFFF
         private const val CHOSEN_ALPHA = 0x40000000
