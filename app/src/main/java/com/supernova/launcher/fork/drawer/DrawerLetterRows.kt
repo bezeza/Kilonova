@@ -13,7 +13,7 @@ import com.supernova.launcher.ui.settings.SettingsSection
 object DrawerLetterRows {
 
     // In the order of LettersSide.
-    private val SIDES = listOf(
+    val SIDES = listOf(
         R.string.fork_letters_right,
         R.string.fork_letters_left,
         R.string.fork_letters_cyrillic_left,
@@ -21,7 +21,7 @@ object DrawerLetterRows {
     )
 
     // In the order of LetterPlace.
-    private val PLACES = listOf(
+    val PLACES = listOf(
         R.string.fork_island_at_letter,
         R.string.fork_island_bottom,
         R.string.fork_island_top
@@ -44,6 +44,28 @@ object DrawerLetterRows {
             context, viewModel, pickChoice, R.string.fork_island_place, PLACES,
             { it.place.ordinal }, { options, index -> options.copy(place = LetterPlace.entries[index]) }
         )
+        val motion = choiceRow(
+            context, viewModel, pickChoice, R.string.fork_motion, LetterMotion.entries.map { it.label },
+            { it.motion.ordinal }, { options, index -> options.copy(motion = LetterMotion.entries[index]) }
+        )
+        val tint = choiceRow(
+            context, viewModel, pickChoice, R.string.fork_tint, IslandTint.entries.map { it.label },
+            { it.tint.ordinal }, { options, index -> options.copy(tint = IslandTint.entries[index]) }
+        )
+        val letters = SettingItem.Toggle(
+            R.string.fork_letters,
+            get = shown,
+            set = { viewModel.set(Pref.drawerLetters, it) },
+            subtitle = R.string.fork_letters_summary
+        )
+        val items = section.items.toMutableList()
+        val own = listOf(side, place, motion, tint) + looks(viewModel, shown)
+        items.addAll(at, listOf(letters) + own.map { it.nested() })
+        return SettingsSection(section.title, items)
+    }
+
+    // How the island itself looks.
+    private fun looks(viewModel: LauncherViewModel, shown: (LauncherPrefs) -> Boolean): List<SettingItem> {
         val columns = SettingItem.Slider(
             R.string.fork_island_columns,
             min = LetterOptions.COLUMNS.first,
@@ -73,23 +95,33 @@ object DrawerLetterRows {
             display = { "$it%" },
             visibleIf = shown
         )
-        val motion = choiceRow(
-            context, viewModel, pickChoice, R.string.fork_motion, LetterMotion.entries.map { it.label },
-            { it.motion.ordinal }, { options, index -> options.copy(motion = LetterMotion.entries[index]) }
+        val icon = SettingItem.Slider(
+            R.string.fork_island_icon,
+            min = LetterOptions.ICON.first,
+            max = LetterOptions.ICON.last,
+            step = 10,
+            get = { LetterOptions.of(it).icon },
+            set = { change(viewModel) { options -> options.copy(icon = it) } },
+            display = Int::toString,
+            visibleIf = shown
         )
-        val tint = choiceRow(
-            context, viewModel, pickChoice, R.string.fork_tint, IslandTint.entries.map { it.label },
-            { it.tint.ordinal }, { options, index -> options.copy(tint = IslandTint.entries[index]) }
+        val radius = SettingItem.Slider(
+            R.string.fork_island_radius,
+            min = LetterOptions.RADIUS.first,
+            max = LetterOptions.RADIUS.last,
+            step = 4,
+            get = { LetterOptions.of(it).radius },
+            set = { change(viewModel) { options -> options.copy(radius = it) } },
+            display = Int::toString,
+            visibleIf = shown
         )
-        val letters = SettingItem.Toggle(
-            R.string.fork_letters,
-            get = shown,
-            set = { viewModel.set(Pref.drawerLetters, it) },
-            subtitle = R.string.fork_letters_summary
+        val names = SettingItem.Toggle(
+            R.string.fork_island_names,
+            get = { LetterOptions.of(it).labels },
+            set = { change(viewModel) { options -> options.copy(labels = it) } },
+            visibleIf = shown
         )
-        val items = section.items.toMutableList()
-        items.addAll(at, listOf(letters) + listOf(side, place, motion, tint, columns, opacity, dim).map { it.nested() })
-        return SettingsSection(section.title, items)
+        return listOf(columns, icon, radius, opacity, dim, names)
     }
 
     // One of a list, its name under the title; shown with the letters on.

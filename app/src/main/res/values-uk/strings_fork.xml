@@ -275,4 +275,5 @@
     <string name="fork_names_on">Показувати</string>
     <string name="fork_names_off">Сховати</string>
     <string name="fork_letters_all_settings">Усі налаштування</string>
+    <string name="fork_island_reset">Скинути вигляд</string>
 </resources>

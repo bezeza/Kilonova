@@ -153,7 +153,7 @@ internal class LetterStrip(
     private fun isSwitch(cell: View) = indexOfChild(cell) == 0 && (shown?.get(2) as? String)?.isNotEmpty() == true
 
     companion object {
-        const val WIDTH_DP = 32
+        const val WIDTH_DP = 36
         const val EDGE_DP = 8
 
         // How far the letter under the finger stands out, and so how far the island keeps from the strip.
@@ -161,9 +161,9 @@ internal class LetterStrip(
         private const val REACH_DP = 110
         private const val GROWTH = 0.4f
         private const val SETTLE_MS = 150L
-        private const val CELL_DP = 30
+        private const val CELL_DP = 34
         private const val FOOT_DP = 40
-        private const val TEXT_SP = 15f
+        private const val TEXT_SP = 16f
         private const val SHADOW = 3f
         private const val HALF = 0.5
         private const val RGB = 0x00FFFFFF

@@ -95,7 +95,7 @@ internal class LetterIsland(
         stand(apps.size, place, look.options)
         cells.submit(apps, emptyList(), true, AppDrawerAdapter.Order.A_Z, replace = true)
         grid.scrollToPosition(0)
-        if (turned && motion == LetterMotion.CASCADE) IslandMotion.cascade(grid)
+        if (turned && motion == LetterMotion.CASCADE) IslandMotion.cascade(grid, apps.size)
         if (fresh && motion != LetterMotion.NONE) IslandMotion.arrive(card, motion, place)
     }
 
@@ -202,8 +202,8 @@ internal class LetterIsland(
         const val CHIP_ALPHA = 0x26
         const val EDGE = 0x66
         const val ACCENT_SHADE = 0.7f
-        const val HEADER = 176
-        const val GEAR = 36
+        const val HEADER = 192
+        const val GEAR = 44
         const val RGB = 0x00FFFFFF
         const val ALPHA = 24
         const val FULL = 255

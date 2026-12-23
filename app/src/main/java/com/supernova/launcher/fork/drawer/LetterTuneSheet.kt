@@ -4,15 +4,12 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
-import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.SeekBar
-import android.widget.TextView
-import androidx.core.view.children
 import com.supernova.launcher.R
 import com.supernova.launcher.SettingsActivity
 import com.supernova.launcher.data.LaunchableApp
@@ -29,8 +26,11 @@ internal class LetterTuneSheet private constructor(
 ) {
 
     // What the preview island is made of. [dress]: the menu's own, for the icons' size and names.
+    @Suppress("LongParameterList") // Everything the preview island is made of.
     class Preview(
         val letter: Char,
+        // The letter's alphabet, for the side it is on.
+        val script: Letters.Script,
         val apps: List<LaunchableApp>,
         val cells: AppDrawerAdapter,
         val style: ResolvedSurface,
@@ -40,19 +40,25 @@ internal class LetterTuneSheet private constructor(
 
     private val density = context.resources.displayMetrics.density
     private val island = LetterIsland(context, preview.cells, {}, {})
-    private val text = context.getColor(R.color.textPrimary)
+    private val controls = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
 
     private fun dp(value: Int) = (value * density).toInt()
 
-    private fun redraw() {
-        preview.dress(preview.cells, options)
+    // Both no taller than a screen on its side has room for.
+    private val stageHeight =
+        minOf(dp(STAGE), context.resources.displayMetrics.heightPixels * STAGE_PARTS / SCREEN_PARTS)
+    private val controlsHeight =
+        minOf(dp(CONTROLS), context.resources.displayMetrics.heightPixels - stageHeight - dp(SPARE))
+
+    // The island as [shown] has it, standing in the preview where it would in the menu.
+    private fun redraw(shown: LetterOptions = options) {
+        preview.dress(preview.cells, shown)
         val style = preview.style
-        val look = LetterIsland.Look(style.surface, style.text, style.accent, options, preview.moves)
+        val look = LetterIsland.Look(style.surface, style.text, style.accent, shown, preview.moves)
         val width = context.resources.displayMetrics.widthPixels - dp(PAD) * 2
-        // Without the dimming: it would darken the preview's own backdrop only.
-        val shown = LetterIsland.Look(style.surface, style.text, style.accent, options.copy(dim = 0), preview.moves)
-        island.show(preview.letter, preview.apps, LetterIsland.Place(0f, 0, false, width, LetterPlace.TOP),
-            if (options.dim > 0) shown else look)
+        val left = shown.side.left(preview.script)
+        val place = LetterIsland.Place(stageHeight / 2f, 0, left, width, shown.place)
+        island.show(preview.letter, preview.apps, place, look)
     }
 
     private fun change(to: LetterOptions) {
@@ -61,126 +67,103 @@ internal class LetterTuneSheet private constructor(
         redraw()
     }
 
-    // The island is taken out and brought back, to show how it comes.
-    private fun replay() {
-        island.visibility = ViewGroup.GONE
-        redraw()
+    // The island is taken out and brought back small, to then grow: how it comes and how it changes.
+    private fun animate(motion: LetterMotion) {
+        options = options.copy(motion = motion)
+        save(options)
+        island.visibility = View.GONE
+        if (motion == LetterMotion.SMOOTH || motion == LetterMotion.SPRING) {
+            redraw(options.copy(icon = LetterOptions.ICON.first, columns = LetterOptions.COLUMNS.first))
+            island.postDelayed({ redraw() }, GROW_AFTER_MS)
+        } else {
+            redraw()
+        }
+    }
+
+    private fun fill(dismiss: () -> Unit) {
+        controls.removeAllViews()
+        val views = TuneViews(controls, preview.style.accent)
+        views.chips(R.string.fork_motion, LetterMotion.entries.map { it.label }, options.motion.ordinal) {
+            animate(LetterMotion.entries[it])
+        }
+        views.chips(R.string.fork_tint, IslandTint.entries.map { it.label }, options.tint.ordinal) {
+            change(options.copy(tint = IslandTint.entries[it]))
+        }
+        views.chips(R.string.fork_island_place, DrawerLetterRows.PLACES, options.place.ordinal) {
+            change(options.copy(place = LetterPlace.entries[it]))
+        }
+        views.chips(R.string.fork_letters_side, DrawerLetterRows.SIDES, options.side.ordinal) {
+            change(options.copy(side = LettersSide.entries[it]))
+        }
+        sliders(views)
+        views.chips(R.string.fork_island_names, listOf(R.string.fork_names_on, R.string.fork_names_off),
+            if (options.labels) 0 else 1) { change(options.copy(labels = it == 0)) }
+        // The look goes back to how it came; where it stands stays as chosen.
+        views.button(R.string.fork_island_reset) {
+            change(LetterOptions(side = options.side, place = options.place))
+            fill(dismiss)
+        }
+        views.button(R.string.fork_letters_all_settings) {
+            dismiss()
+            context.startActivity(
+                Intent(context, SettingsActivity::class.java)
+                    .putExtra(SettingsActivity.EXTRA_SECTION_TITLE_RES, R.string.settings_section_drawer)
+                    .putExtra(SettingsActivity.EXTRA_HIGHLIGHT_TITLE_RES, R.string.fork_letters_side)
+            )
+        }
+    }
+
+    private fun sliders(views: TuneViews) {
+        views.slider(R.string.fork_island_columns, LetterOptions.COLUMNS, options.columns) {
+            change(options.copy(columns = it))
+        }
+        views.slider(R.string.fork_island_icon, LetterOptions.ICON, options.icon) { change(options.copy(icon = it)) }
+        views.slider(R.string.fork_island_radius, LetterOptions.RADIUS, options.radius) {
+            change(options.copy(radius = it))
+        }
+        views.slider(R.string.fork_island_opacity, LetterOptions.OPACITY, options.opacity, "%") {
+            change(options.copy(opacity = it))
+        }
+        views.slider(R.string.fork_island_dim, LetterOptions.DIM, options.dim, "%") {
+            change(options.copy(dim = it))
+        }
     }
 
     private fun content(dismiss: () -> Unit): LinearLayout {
-        val controls = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        with(controls) {
-            chips(R.string.fork_motion, LetterMotion.entries.map { it.label }, options.motion.ordinal) {
-                options = options.copy(motion = LetterMotion.entries[it])
-                save(options)
-                replay()
-            }
-            chips(R.string.fork_tint, IslandTint.entries.map { it.label }, options.tint.ordinal) {
-                change(options.copy(tint = IslandTint.entries[it]))
-            }
-            slider(R.string.fork_island_columns, LetterOptions.COLUMNS, options.columns) {
-                change(options.copy(columns = it))
-            }
-            slider(R.string.fork_island_icon, LetterOptions.ICON, options.icon) { change(options.copy(icon = it)) }
-            slider(R.string.fork_island_radius, LetterOptions.RADIUS, options.radius) {
-                change(options.copy(radius = it))
-            }
-            slider(R.string.fork_island_opacity, LetterOptions.OPACITY, options.opacity) {
-                change(options.copy(opacity = it))
-            }
-            slider(R.string.fork_island_dim, LetterOptions.DIM, options.dim) { change(options.copy(dim = it)) }
-            chips(R.string.fork_island_names, listOf(R.string.fork_names_on, R.string.fork_names_off),
-                if (options.labels) 0 else 1) { change(options.copy(labels = it == 0)) }
-            addView(chip(context.getString(R.string.fork_letters_all_settings), false) {
-                dismiss()
-                context.startActivity(
-                    Intent(context, SettingsActivity::class.java)
-                        .putExtra(SettingsActivity.EXTRA_SECTION_TITLE_RES, R.string.settings_section_drawer)
-                        .putExtra(SettingsActivity.EXTRA_HIGHLIGHT_TITLE_RES, R.string.fork_letters_side)
-                )
-            }, below(dp(GAP), ViewGroup.LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.CENTER_HORIZONTAL })
-        }
-        val stage = FrameLayout(context).apply {
+        fill(dismiss)
+        // A picture only: a tap on it must not open an app.
+        val stage = object : FrameLayout(context) {
+            override fun onInterceptTouchEvent(event: MotionEvent) = true
+        }.apply {
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, WALLPAPER).apply {
                 cornerRadius = dp(PAD).toFloat()
             }
             clipToOutline = true
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             addView(island)
         }
         return LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(PAD), dp(PAD), dp(PAD), dp(PAD))
-            addView(stage, LinearLayout.LayoutParams.MATCH_PARENT, dp(STAGE))
+            addView(stage, LinearLayout.LayoutParams.MATCH_PARENT, stageHeight)
             addView(ScrollView(context).apply { addView(controls) },
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(CONTROLS))
+                LinearLayout.LayoutParams.MATCH_PARENT, controlsHeight)
         }
-    }
-
-    private fun label(value: String) = TextView(context).apply {
-        this.text = value
-        textSize = LABEL_SP
-        setTextColor(this@LetterTuneSheet.text)
-    }
-
-    private fun chip(value: String, chosen: Boolean, pick: () -> Unit) = label(value).apply {
-        setPadding(dp(PAD), dp(GAP), dp(PAD), dp(GAP))
-        minHeight = dp(TOUCH)
-        gravity = Gravity.CENTER
-        background = chipPlate(chosen)
-        isSelected = chosen
-        setOnClickListener { pick() }
-    }
-
-    private fun chipPlate(chosen: Boolean) = GradientDrawable().apply {
-        cornerRadius = dp(TOUCH).toFloat()
-        setColor(if (chosen) preview.style.accent and RGB or CHOSEN else 0)
-        setStroke(dp(1), text and RGB or if (chosen) SOLID else CHOSEN)
-    }
-
-    private fun LinearLayout.chips(title: Int, names: List<Int>, current: Int, pick: (Int) -> Unit) {
-        addView(label(context.getString(title)), below(dp(GAP)))
-        val row = LinearLayout(context)
-        names.forEachIndexed { index, name ->
-            val view = chip(context.getString(name), index == current) {
-                row.children.forEachIndexed { at, other ->
-                    other.isSelected = at == index
-                    other.background = chipPlate(at == index)
-                }
-                pick(index)
-            }
-            row.addView(view, below(dp(GAP), ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(GAP) })
-        }
-        addView(HorizontalScrollView(context).apply { addView(row) })
-    }
-
-    private fun LinearLayout.slider(title: Int, range: IntRange, current: Int, set: (Int) -> Unit) {
-        val name = context.getString(title)
-        val caption = label("$name: $current")
-        addView(caption, below(dp(GAP)))
-        val bar = SeekBar(context).apply {
-            max = range.last - range.first
-            progress = current - range.first
-            minimumHeight = dp(TOUCH)
-            contentDescription = name
-        }
-        bar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-                if (!fromUser) return
-                caption.text = listOf(name, range.first + progress).joinToString(": ")
-                set(range.first + progress)
-            }
-
-            override fun onStartTrackingTouch(seekBar: SeekBar) = Unit
-            override fun onStopTrackingTouch(seekBar: SeekBar) = Unit
-        })
-        addView(bar, below(dp(GAP)))
     }
 
     companion object {
-        fun show(context: Context, options: LetterOptions, preview: Preview, save: (LetterOptions) -> Unit) {
+        // [closed]: the user left the window by back or a tap outside.
+        fun show(
+            context: Context,
+            options: LetterOptions,
+            preview: Preview,
+            save: (LetterOptions) -> Unit,
+            closed: () -> Unit
+        ) {
             val sheet = Sheets.open(context)
             val tune = LetterTuneSheet(context, options, preview, save)
             sheet.setContentView(tune.content(sheet::dismiss))
+            sheet.setOnCancelListener { closed() }
             // A drag on a slider or the controls must not pull the sheet away.
             sheet.behavior.isDraggable = false
             tune.redraw()
@@ -189,17 +172,11 @@ internal class LetterTuneSheet private constructor(
 
         private val WALLPAPER = intArrayOf(0xFF4A6178.toInt(), Color.rgb(0x22, 0x2B, 0x3A))
         private const val PAD = 16
-        private const val GAP = 6
-        private const val TOUCH = 40
         private const val STAGE = 250
+        private const val STAGE_PARTS = 2
+        private const val SCREEN_PARTS = 5
         private const val CONTROLS = 300
-        private const val LABEL_SP = 14f
-        private const val RGB = 0x00FFFFFF
-        private const val CHOSEN = 0x66000000
-        private const val SOLID = -0x1000000
+        private const val SPARE = 96
+        private const val GROW_AFTER_MS = 400L
     }
 }
-
-// Stacked with [gap] above.
-private fun below(gap: Int, width: Int = ViewGroup.LayoutParams.MATCH_PARENT) =
-    LinearLayout.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = gap }
