@@ -3849,7 +3849,7 @@ class DrawerController(
         // The search window's plate opens in 160 ms; the desktop goes with it.
         const val SEARCH_HOLD_MS = 160L
         const val ZOOM_FROM = DrawerOpenCurve.ZOOM_FROM
-        const val PULL_TO_SEARCH_DP = 56f
+        const val PULL_TO_SEARCH_DP = 28f // Fork: half of upstream's 56, which felt stiff with nothing moving
         const val VELOCITY_UNITS_MS = 1000
     }
 }
