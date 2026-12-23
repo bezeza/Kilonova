@@ -233,4 +233,6 @@
     <string name="fork_dock_style_rectangle">Прямокутник</string>
     <string name="fork_dock_style_rounded">Округлений</string>
     <string name="fork_dock_style_card">Картка</string>
+    <!-- Short: the three buttons of a category dialog must fit in one row, or the bar scrolls. -->
+    <string name="fork_new_category_dialog_button">＋ Нова</string>
 </resources>
