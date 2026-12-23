@@ -30,7 +30,10 @@ class DrawerLetters(
     private val container: ViewGroup,
     search: EditText,
     newCells: (opened: () -> Unit) -> AppDrawerAdapter,
-    private val dress: (AppDrawerAdapter) -> Unit
+    // Icons at [LetterOptions.icon] of the menu's size, names shown or not.
+    private val dress: (AppDrawerAdapter, LetterOptions) -> Unit,
+    // Saves the letters' options.
+    private val save: (LetterOptions) -> Unit
 ) {
 
     private var picked: Char? = null
@@ -45,11 +48,12 @@ class DrawerLetters(
     private var apps: List<LaunchableApp> = emptyList()
 
     private val cells = newCells { island.postDelayed(::close, LAUNCH_MS) }
-    private val island: LetterIsland = LetterIsland(container.context, cells) { close() }
+    private val island: LetterIsland = LetterIsland(container.context, cells, { close() }, ::tune)
+    private val newPreviewCells = { newCells {} }
 
     // One strip serves alone; the second stands for the Cyrillic letters when the alphabets have a side each.
-    private val main: LetterStrip = newStrip()
-    private val second: LetterStrip = newStrip()
+    private val main: LetterStrip = container.addStrip(::pick, ::switch)
+    private val second: LetterStrip = container.addStrip(::pick, ::switch)
 
     private val options: LetterOptions get() = prefs?.let(LetterOptions::of) ?: LetterOptions()
     private val side: LettersSide get() = options.side
@@ -71,14 +75,6 @@ class DrawerLetters(
             // The strips come back with the query erased: nothing else redraws them then.
             if (searching) setHidden(true) else prefs?.let { now -> update(now, tab, apps) }
         }
-    }
-
-    private fun newStrip(): LetterStrip {
-        lateinit var strip: LetterStrip
-        strip = LetterStrip(container.context, { letter, y -> pick(strip, letter, y) }, ::switch)
-        strip.visibility = View.GONE
-        container.addView(strip)
-        return strip
     }
 
     // Redraws the strips for [own], the apps of the tab [selected].
@@ -185,8 +181,7 @@ class DrawerLetters(
         pickedOn = strip
         pickedAt = y
         redraw()
-        dress(cells)
-        island.visibility = View.VISIBLE
+        dress(cells, options)
         container.blurLists(true)
         val spot = options.place
         // Only an island by the letter has to keep clear of the wave.
@@ -197,9 +192,22 @@ class DrawerLetters(
         // A centred island keeps a strip's width off both edges, so that it stays in the middle of the screen.
         val taken = if (spot == LetterPlace.LETTER) strips else 2
         val place = LetterIsland.Place(y, width + wave, left(strip), container.width - width * taken - wave, spot)
-        val colours =
-            LetterIsland.Look(look.surface, look.text, look.accent, options.columns, options.opacity, options.dim)
+        val moves = prefs?.let(Animations::enabled) != false
+        val colours = LetterIsland.Look(look.surface, look.text, look.accent, options, moves)
         island.show(letter, under, place, colours)
+    }
+
+    // The island's settings over a live preview of it, on the letter it was showing.
+    private fun tune() {
+        val look = style ?: return
+        val letter = picked ?: return
+        val under = apps.filter { Letters.of(it.label) == letter }
+        val preview = LetterTuneSheet.Preview(
+            letter, under, newPreviewCells(), look, prefs?.let(Animations::enabled) != false, dress
+        )
+        val now = options
+        close()
+        LetterTuneSheet.show(container.context, now, preview, save)
     }
 
     private fun switch() {
@@ -241,6 +249,15 @@ private fun ViewGroup.blurLists(on: Boolean) {
 }
 
 private const val BLUR_DP = 12f
+
+// A new strip in the menu, hidden until there are letters for it. [pick] is told which strip the letter is on.
+private fun ViewGroup.addStrip(pick: (LetterStrip, Char, Float) -> Unit, switch: () -> Unit): LetterStrip {
+    lateinit var strip: LetterStrip
+    strip = LetterStrip(context, { letter, y -> pick(strip, letter, y) }, switch)
+    strip.visibility = View.GONE
+    addView(strip)
+    return strip
+}
 
 // A strip and its gap from the screen's edge: flush against it the letters were hard to hit.
 private fun View.stripWidth() = (LetterStrip.WIDTH_DP * resources.displayMetrics.density).toInt() + edge()

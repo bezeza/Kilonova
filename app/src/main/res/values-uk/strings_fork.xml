@@ -258,4 +258,21 @@
     <string name="fork_letters_other">Інші назви</string>
     <string name="fork_letter_cell">Літера %1$s</string>
     <string name="fork_island_close">Закрити</string>
+    <string name="fork_motion">Анімація острівця</string>
+    <string name="fork_motion_smooth">Плавна</string>
+    <string name="fork_motion_spring">Пружина</string>
+    <string name="fork_motion_cascade">Каскад</string>
+    <string name="fork_motion_none">Вимкнена</string>
+    <string name="fork_tint">Колір острівця</string>
+    <string name="fork_tint_menu">Як меню</string>
+    <string name="fork_tint_black">Чорний</string>
+    <string name="fork_tint_navy">Синій</string>
+    <string name="fork_tint_graphite">Графіт</string>
+    <string name="fork_tint_accent">Акцент</string>
+    <string name="fork_island_icon">Розмір значків, %</string>
+    <string name="fork_island_radius">Заокруглення кутів</string>
+    <string name="fork_island_names">Підписи застосунків</string>
+    <string name="fork_names_on">Показувати</string>
+    <string name="fork_names_off">Сховати</string>
+    <string name="fork_letters_all_settings">Усі налаштування</string>
 </resources>

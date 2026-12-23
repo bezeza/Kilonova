@@ -15,7 +15,10 @@ class LettersSideTest {
 
     @Test
     fun theSettingsSurviveSaving() {
-        val own = LetterOptions(LettersSide.CYRILLIC_RIGHT, 4, 75, 0, LetterPlace.TOP)
+        val own = LetterOptions(
+            LettersSide.CYRILLIC_RIGHT, 2, 75, 0, LetterPlace.TOP,
+            icon = 120, labels = false, radius = 12, tint = IslandTint.NAVY, motion = LetterMotion.CASCADE
+        )
         assertEquals(own, LetterOptions.decode(own.encode()))
     }
 
@@ -23,5 +26,7 @@ class LettersSideTest {
     fun whatCannotBeReadIsTheDefault() {
         assertEquals(LetterOptions(), LetterOptions.decode(""))
         assertEquals(LetterOptions(columns = 4), LetterOptions.decode("9,12,x"))
+        // What was saved before the newer settings keeps its own and takes their defaults.
+        assertEquals(LetterOptions(LettersSide.LEFT, 3, 90, 40), LetterOptions.decode("1,3,90,40,0"))
     }
 }
