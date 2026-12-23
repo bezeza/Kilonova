@@ -8,14 +8,14 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
-import com.supernova.launcher.R
 
 // A column of letters: a tap picks one, a finger slid along it picks each in turn. On top, the switch between the
-// two alphabets and the way back to everything.
+// two alphabets.
 @SuppressLint("ViewConstructor")
 internal class LetterStrip(
     context: Context,
-    private val onLetter: (Char?) -> Unit,
+    // The letter and the middle of its cell, down the strip.
+    private val onLetter: (Char, Float) -> Unit,
     private val onSwitch: () -> Unit
 ) : LinearLayout(context) {
 
@@ -34,11 +34,12 @@ internal class LetterStrip(
         shown = state
         removeAllViews()
         if (other != null) addCell(other, color, false) { onSwitch() }
-        addCell(EVERYTHING, color, picked == null) { onLetter(null) }
-        letters.forEach { letter -> addCell(letter.toString(), color, letter == picked) { onLetter(letter) } }
+        letters.forEach { letter ->
+            addCell(letter.toString(), color, letter == picked) { onLetter(letter, (it.top + it.bottom) / 2f) }
+        }
     }
 
-    private fun addCell(text: String, color: Int, chosen: Boolean, pick: () -> Unit) {
+    private fun addCell(text: String, color: Int, chosen: Boolean, pick: (View) -> Unit) {
         val density = resources.displayMetrics.density
         val cell = TextView(context).apply {
             this.text = text
@@ -46,15 +47,14 @@ internal class LetterStrip(
             gravity = Gravity.CENTER
             setTextColor(color)
             includeFontPadding = false
-            contentDescription = if (text == EVERYTHING) context.getString(R.string.fork_letters_all) else text
             isSelected = chosen
-            if (chosen) {
-                background = GradientDrawable().apply {
-                    cornerRadius = CELL_DP * density
-                    setColor(color and RGB or CHOSEN_ALPHA)
-                }
+            background = GradientDrawable().apply {
+                cornerRadius = CELL_DP * density
+                setColor(if (chosen) color and RGB or CHOSEN_ALPHA else 0)
+                // The alphabet switch is ringed, so as not to read as one more letter.
+                if (text.length > 1) setStroke(density.toInt(), color and RGB or CHOSEN_ALPHA)
             }
-            setOnClickListener { pick() }
+            setOnClickListener(pick)
         }
         val width = (WIDTH_DP * density).toInt()
         addView(cell, LayoutParams(width, 0, 1f).apply { gravity = Gravity.CENTER_HORIZONTAL })
@@ -97,7 +97,6 @@ internal class LetterStrip(
         const val WIDTH_DP = 28
         private const val CELL_DP = 30
         private const val TEXT_SP = 13f
-        private const val EVERYTHING = "•"
         private const val RGB = 0x00FFFFFF
         private const val CHOSEN_ALPHA = 0x40000000
     }

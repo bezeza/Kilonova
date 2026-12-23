@@ -235,5 +235,4 @@
     <string name="fork_dock_style_card">Карточка</string>
     <string name="fork_letters">Буквы сбоку</string>
     <string name="fork_letters_left">Буквы слева</string>
-    <string name="fork_letters_all">Все приложения</string>
 </resources>
