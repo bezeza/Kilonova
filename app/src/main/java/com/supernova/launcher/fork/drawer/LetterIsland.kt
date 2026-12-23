@@ -2,28 +2,56 @@ package com.supernova.launcher.fork.drawer
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.supernova.launcher.R
+import com.supernova.launcher.SettingsActivity
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.ui.AppDrawerAdapter
 
 // The card that floats beside the strip with the apps of the letter under the finger, over the dimmed menu. A tap
 // outside it closes it.
 @SuppressLint("ViewConstructor")
-internal class LetterIsland(context: Context, private val cells: AppDrawerAdapter, onOutside: () -> Unit) :
+internal class LetterIsland(context: Context, private val cells: AppDrawerAdapter, private val onOutside: () -> Unit) :
     FrameLayout(context) {
 
     private val density = resources.displayMetrics.density
     private val title = TextView(context).apply {
         textSize = TITLE_SP
         gravity = Gravity.CENTER
+    }
+    // To the letters' rows of the settings, where the island's own are.
+    private val gear = ImageButton(context).apply {
+        setImageResource(R.drawable.ic_menu_settings)
+        scaleType = ImageView.ScaleType.CENTER_INSIDE
+        setPadding(dp(PAD), dp(PAD), dp(PAD), dp(PAD))
+        val ripple = TypedValue()
+        context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true)
+        setBackgroundResource(ripple.resourceId)
+        contentDescription = context.getString(R.string.fork_island_settings)
+        setOnClickListener {
+            onOutside()
+            context.startActivity(
+                Intent(context, SettingsActivity::class.java)
+                    .putExtra(SettingsActivity.EXTRA_SECTION_TITLE_RES, R.string.settings_section_drawer)
+                    .putExtra(SettingsActivity.EXTRA_HIGHLIGHT_TITLE_RES, R.string.fork_letters_side)
+            )
+        }
+    }
+    private val header = FrameLayout(context).apply {
+        addView(title, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+        addView(gear, LayoutParams(dp(GEAR), dp(GEAR), Gravity.END or Gravity.CENTER_VERTICAL))
     }
     private val columns = GridLayoutManager(context, 1)
     private val grid = RecyclerView(context).apply {
@@ -36,7 +64,7 @@ internal class LetterIsland(context: Context, private val cells: AppDrawerAdapte
         setPadding(dp(PAD), dp(PAD), dp(PAD), dp(PAD))
         // Its own taps stop here, not at the scrim behind.
         isClickable = true
-        addView(title, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        addView(header, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         addView(grid, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
     }
     private var anchor = 0f
@@ -65,6 +93,7 @@ internal class LetterIsland(context: Context, private val cells: AppDrawerAdapte
         setBackgroundColor(Color.argb(look.dim * FULL / PERCENT, 0, 0, 0))
         title.text = letter.toString()
         title.setTextColor(look.text)
+        gear.setColorFilter(look.text)
         cells.labelTextColor = look.text
         // No wider than its apps need.
         columns.spanCount = apps.size.coerceIn(1, look.columns)
@@ -105,6 +134,7 @@ internal class LetterIsland(context: Context, private val cells: AppDrawerAdapte
         const val RADIUS = 24
         const val ELEVATION = 8
         const val TITLE_SP = 18f
+        const val GEAR = 40
         const val RGB = 0x00FFFFFF
         const val ALPHA = 24
         const val FULL = 255
