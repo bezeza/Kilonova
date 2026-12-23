@@ -265,4 +265,21 @@
     <string name="fork_letter_cell">Letter %1$s</string>
     <string name="fork_island_close">Close</string>
     <string name="fork_island_count" translatable="false">%1$d</string>
+    <string name="fork_motion">Island animation</string>
+    <string name="fork_motion_smooth">Smooth</string>
+    <string name="fork_motion_spring">Spring</string>
+    <string name="fork_motion_cascade">Cascade</string>
+    <string name="fork_motion_none">Off</string>
+    <string name="fork_tint">Island colour</string>
+    <string name="fork_tint_menu">As the menu</string>
+    <string name="fork_tint_black">Black</string>
+    <string name="fork_tint_navy">Navy</string>
+    <string name="fork_tint_graphite">Graphite</string>
+    <string name="fork_tint_accent">Accent</string>
+    <string name="fork_island_icon">Icon size, %</string>
+    <string name="fork_island_radius">Corner rounding</string>
+    <string name="fork_island_names">App names</string>
+    <string name="fork_names_on">Shown</string>
+    <string name="fork_names_off">Hidden</string>
+    <string name="fork_letters_all_settings">All settings</string>
 </resources>

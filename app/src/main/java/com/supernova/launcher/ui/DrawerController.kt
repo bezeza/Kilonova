@@ -30,6 +30,7 @@ import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.IconThread
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PausedApps
 import com.supernova.launcher.runLogged
@@ -135,7 +136,10 @@ class DrawerController(
                 opened()
             }
         },
-        dress = { cells -> lastDisplay?.let { cells.setDisplay(it.first, it.second, it.third) } }
+        dress = { cells, own ->
+            lastDisplay?.let { cells.setDisplay(own.scaled(it.first), own.labels, it.third) }
+        },
+        save = { viewModel.set(Pref.drawerLetterOptions, it.encode()) }
     )
 
     // A group tab held and moved along the bar: the group tabs in a new order.

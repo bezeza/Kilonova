@@ -258,4 +258,21 @@
     <string name="fork_letters_other">Остальные названия</string>
     <string name="fork_letter_cell">Буква %1$s</string>
     <string name="fork_island_close">Закрыть</string>
+    <string name="fork_motion">Анимация островка</string>
+    <string name="fork_motion_smooth">Плавная</string>
+    <string name="fork_motion_spring">Пружина</string>
+    <string name="fork_motion_cascade">Каскад</string>
+    <string name="fork_motion_none">Выключена</string>
+    <string name="fork_tint">Цвет островка</string>
+    <string name="fork_tint_menu">Как меню</string>
+    <string name="fork_tint_black">Чёрный</string>
+    <string name="fork_tint_navy">Синий</string>
+    <string name="fork_tint_graphite">Графит</string>
+    <string name="fork_tint_accent">Акцент</string>
+    <string name="fork_island_icon">Размер значков, %</string>
+    <string name="fork_island_radius">Скругление углов</string>
+    <string name="fork_island_names">Подписи приложений</string>
+    <string name="fork_names_on">Показывать</string>
+    <string name="fork_names_off">Скрыть</string>
+    <string name="fork_letters_all_settings">Все настройки</string>
 </resources>

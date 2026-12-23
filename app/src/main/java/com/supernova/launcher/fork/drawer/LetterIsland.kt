@@ -2,7 +2,6 @@ package com.supernova.launcher.fork.drawer
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
@@ -14,19 +13,23 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
-import com.supernova.launcher.SettingsActivity
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.ui.AppDrawerAdapter
 
 // The card that floats beside the strip with the apps of the letter under the finger, over the dimmed menu. A tap
 // outside it closes it.
 @SuppressLint("ViewConstructor")
-internal class LetterIsland(context: Context, private val cells: AppDrawerAdapter, private val onOutside: () -> Unit) :
-    FrameLayout(context) {
+internal class LetterIsland(
+    context: Context,
+    private val cells: AppDrawerAdapter,
+    private val onOutside: () -> Unit,
+    onGear: () -> Unit
+) : FrameLayout(context) {
 
     private val density = resources.displayMetrics.density
 
@@ -34,15 +37,8 @@ internal class LetterIsland(context: Context, private val cells: AppDrawerAdapte
     private val title = chip(TITLE_SP)
     private val count = chip(COUNT_SP)
 
-    // To the letters' rows of the settings, where the island's own are.
-    private val gear = button(R.drawable.ic_menu_settings, R.string.fork_island_settings) {
-        onOutside()
-        context.startActivity(
-            Intent(context, SettingsActivity::class.java)
-                .putExtra(SettingsActivity.EXTRA_SECTION_TITLE_RES, R.string.settings_section_drawer)
-                .putExtra(SettingsActivity.EXTRA_HIGHLIGHT_TITLE_RES, R.string.fork_letters_side)
-        )
-    }
+    // To the island's own settings.
+    private val gear = button(R.drawable.ic_menu_settings, R.string.fork_island_settings, onGear)
     private val close = button(R.drawable.ic_fork_close, R.string.fork_island_close) { onOutside() }
     private val header = LinearLayout(context).apply {
         gravity = Gravity.CENTER_VERTICAL
@@ -76,39 +72,66 @@ internal class LetterIsland(context: Context, private val cells: AppDrawerAdapte
         addView(card)
     }
 
-    // [apps] of [letter], level with it as far as the card fits, clear of the strip.
     // Where it floats. [y]: the letter's height; [side]: a strip's width; [room]: the width between the strips'
     // places.
     class Place(val y: Float, val side: Int, val left: Boolean, val room: Int, val spot: LetterPlace)
 
-    // Its colours and settings; [opacity] and [dim] in percent.
-    @Suppress("LongParameterList") // What the card is painted with, nothing more.
-    class Look(val plate: Int, val text: Int, val accent: Int, val columns: Int, val opacity: Int, val dim: Int)
+    // Its colours and the user's settings for it; [moves] is false with the launcher's animations off.
+    class Look(val plate: Int, val text: Int, val accent: Int, val options: LetterOptions, val moves: Boolean)
 
     fun show(letter: Char, apps: List<LaunchableApp>, place: Place, look: Look) {
+        val fresh = visibility != View.VISIBLE
+        val turned = fresh || title.text != letter.toString()
+        val motion = if (look.moves) look.options.motion else LetterMotion.NONE
+        // The card grows from the old letter's place and size into the new one's.
+        if (!fresh && motion != LetterMotion.NONE) IslandMotion.morph(this, card, motion)
+        visibility = View.VISIBLE
         anchor = place.y
         spot = place.spot
+        paint(look)
+        title.text = letter.toString()
+        count.text = context.getString(R.string.fork_island_count, apps.size)
+        ViewCompat.setAccessibilityPaneTitle(card, context.getString(R.string.fork_letter_apps, letter.toString()))
+        stand(apps.size, place, look.options)
+        cells.submit(apps, emptyList(), true, AppDrawerAdapter.Order.A_Z, replace = true)
+        grid.scrollToPosition(0)
+        if (turned && motion == LetterMotion.CASCADE) IslandMotion.cascade(grid)
+        if (fresh && motion != LetterMotion.NONE) IslandMotion.arrive(card, motion, place)
+    }
+
+    private fun paint(look: Look) {
+        val options = look.options
+        val plate = when (options.tint) {
+            IslandTint.MENU -> look.plate
+            IslandTint.ACCENT -> ColorUtils.blendARGB(look.accent, Color.BLACK, ACCENT_SHADE)
+            else -> options.tint.color ?: look.plate
+        }
+        // The menu's own text colour may not show on a colour that is not the menu's.
+        val text = if (options.tint == IslandTint.MENU) look.text else Color.WHITE
         card.background = GradientDrawable().apply {
-            cornerRadius = dp(RADIUS).toFloat()
-            setColor(look.plate and RGB or (look.opacity * FULL / PERCENT shl ALPHA))
+            cornerRadius = dp(options.radius).toFloat()
+            setColor(plate and RGB or (options.opacity * FULL / PERCENT shl ALPHA))
             setStroke(dp(1), look.accent and RGB or (EDGE shl ALPHA))
         }
         // A see-through card would show its own shadow.
-        card.elevation = if (look.opacity < PERCENT) 0f else dp(ELEVATION).toFloat()
-        setBackgroundColor(Color.argb(look.dim * FULL / PERCENT, 0, 0, 0))
-        title.text = letter.toString()
-        ViewCompat.setAccessibilityPaneTitle(card, context.getString(R.string.fork_letter_apps, letter.toString()))
-        count.text = context.getString(R.string.fork_island_count, apps.size)
-        title.setTextColor(look.accent)
+        card.elevation = if (options.opacity < PERCENT) 0f else dp(ELEVATION).toFloat()
+        setBackgroundColor(Color.argb(options.dim * FULL / PERCENT, 0, 0, 0))
+        title.setTextColor(if (options.tint == IslandTint.ACCENT) Color.WHITE else look.accent)
         title.background = chipPlate(look.accent)
-        count.setTextColor(look.text)
-        count.background = chipPlate(look.text)
-        gear.setColorFilter(look.text)
-        close.setColorFilter(look.text)
-        cells.labelTextColor = look.text
+        count.setTextColor(text)
+        count.background = chipPlate(text)
+        gear.setColorFilter(text)
+        close.setColorFilter(text)
+        cells.labelTextColor = text
+    }
+
+    private fun stand(apps: Int, place: Place, options: LetterOptions) {
         // No wider than its apps need.
-        columns.spanCount = apps.size.coerceIn(1, look.columns)
-        val width = minOf(dp(COLUMN_WIDTH * columns.spanCount + PAD * 2), place.room - dp(GAP) * 2)
+        columns.spanCount = apps.coerceIn(1, options.columns)
+        val column = COLUMN_WIDTH * options.icon.coerceAtLeast(PERCENT) / PERCENT
+        // Never narrower than the header's chips and buttons.
+        val wanted = dp(column * columns.spanCount + PAD * 2).coerceAtLeast(dp(HEADER))
+        val width = minOf(wanted, place.room - dp(GAP) * 2)
         val params = LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT)
         params.gravity = when (spot) {
             LetterPlace.LETTER -> Gravity.TOP or if (place.left) Gravity.START else Gravity.END
@@ -121,8 +144,6 @@ internal class LetterIsland(context: Context, private val cells: AppDrawerAdapte
         params.marginStart = place.side + dp(GAP)
         params.marginEnd = place.side + dp(GAP)
         card.layoutParams = params
-        cells.submit(apps, emptyList(), true, AppDrawerAdapter.Order.A_Z, replace = true)
-        grid.scrollToPosition(0)
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -174,13 +195,14 @@ internal class LetterIsland(context: Context, private val cells: AppDrawerAdapte
         const val PAD = 8
         const val GAP = 8
         const val FOOT = 32
-        const val RADIUS = 24
         const val ELEVATION = 8
         const val TITLE_SP = 18f
         const val COUNT_SP = 14f
         const val CHIP = 32
         const val CHIP_ALPHA = 0x26
         const val EDGE = 0x66
+        const val ACCENT_SHADE = 0.7f
+        const val HEADER = 176
         const val GEAR = 36
         const val RGB = 0x00FFFFFF
         const val ALPHA = 24
