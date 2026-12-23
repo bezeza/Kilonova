@@ -248,4 +248,6 @@
     <string name="fork_island_columns">Island: columns</string>
     <string name="fork_island_opacity">Island: opacity</string>
     <string name="fork_island_dim">Dimming behind the island</string>
+    <!-- Short: the three buttons of a category dialog must fit in one row, or the bar scrolls. -->
+    <string name="fork_new_category_dialog_button">＋ New</string>
 </resources>
