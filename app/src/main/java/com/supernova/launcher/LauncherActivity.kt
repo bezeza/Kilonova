@@ -1908,7 +1908,10 @@ class LauncherActivity :
             },
             // Pull to search leaves the drawer open under the window: Back
             // or a tap beside it comes back to the same tab and place (#619).
-            onPullSearch = { search.open() },
+            onPullSearch = {
+                search.overDrawer = true // Fork
+                search.open()
+            },
             buildFolderIcon = { group, members, onLate ->
                 itemIcons.drawerFolderIcon(group, members, onLate = onLate)
             },

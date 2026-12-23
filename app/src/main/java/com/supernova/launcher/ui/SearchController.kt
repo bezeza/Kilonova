@@ -225,6 +225,9 @@ class SearchController(
         launchCounts = { viewModel.launchCounts() }
     )
 
+    // Fork: the next window opens over the open app menu, set until it closes.
+    var overDrawer = false
+
     var isOpen = false
         private set
 
@@ -328,6 +331,7 @@ class SearchController(
     fun hide() {
         if (!isOpen) return
         isOpen = false
+        overDrawer = false // Fork
         overlaySurface?.topHitShortcuts?.clear()
         onHidden()
         val ui = overlay ?: return
@@ -777,7 +781,8 @@ class SearchController(
             prefs.searchBarConfig, prefs.themedIcons,
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor,
             prefs.labelSize, prefs.labelColor, prefs.labelFont, prefs.searchWindowMode,
-            prefs.searchWindowHint
+            prefs.searchWindowHint,
+            overDrawer // Fork
         )
         if (key == appliedStyle) return
         appliedStyle = key
@@ -810,13 +815,15 @@ class SearchController(
             list.weight = if (windowMode) 0f else 1f
             ui.searchResults.layoutParams = list
         }
+        // Fork: over the app menu the plate is solid, or the menu's icons show through among the results.
+        val plate = if (overDrawer) resolved.surface or SOLID else resolved.surface
         if (windowMode) {
             ui.root.background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
-                resolved.surface, null, binding.root.dp(24f)
+                plate, null, binding.root.dp(24f)
             )
             ui.root.clipToOutline = true
         } else {
-            ui.root.setBackgroundColor(resolved.surface)
+            ui.root.setBackgroundColor(plate)
             ui.root.clipToOutline = false
         }
         ui.searchPill.background = windowBarBackground(prefs, bar)
@@ -881,6 +888,7 @@ class SearchController(
 
 
     private companion object {
+        private const val SOLID = -0x1000000 // Fork: an opaque alpha
         const val OPAQUE = 255
         // WINDOW mode's floating card: its distance from the window's top and
         // bottom edges, the room the pill takes, and the gap it keeps above
