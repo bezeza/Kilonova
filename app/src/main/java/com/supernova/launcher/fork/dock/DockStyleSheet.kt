@@ -3,11 +3,13 @@ package com.supernova.launcher.fork.dock
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.widget.TextViewCompat
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.settings.SurfaceOpacity
@@ -61,8 +63,21 @@ internal object DockStyleSheet {
             isSelected = chosen
             isFocusable = true
             addView(picture(context, style), LinearLayout.LayoutParams(dp(PICTURE_W), dp(PICTURE_H)))
-            addView(text(context, style.label, LABEL_SP))
+            addView(label(context, style.label))
         }
+    }
+
+    // A card's name on one line, smaller where a large font would break the word in two.
+    private fun label(context: Context, name: Int): TextView {
+        val view = text(context, name, LABEL_SP)
+        view.maxLines = 1
+        val metrics = context.resources.displayMetrics
+        val height = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, LABEL_SP * LINE, metrics).toInt()
+        view.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, height)
+        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+            view, LABEL_MIN_SP, LABEL_SP.toInt(), 1, TypedValue.COMPLEX_UNIT_SP
+        )
+        return view
     }
 
     // A scrap of wallpaper with a dock of four dots at its foot, drawn as the look draws the real one.
@@ -125,6 +140,8 @@ internal object DockStyleSheet {
     private const val DOT = 10
     private const val TITLE_SP = 18f
     private const val LABEL_SP = 13f
+    private const val LABEL_MIN_SP = 8
+    private const val LINE = 1.5f
     private const val OPAQUE = 255
     private const val PERCENT = 100
     private const val FAINT = 0x33FFFFFF
