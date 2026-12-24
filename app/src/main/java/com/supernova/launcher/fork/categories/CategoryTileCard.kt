@@ -97,6 +97,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
         }
         // Last, so over the large icons beside it: its target is bigger than its cell.
         addView(corner)
+        corner.contentDescription = context.getString(R.string.fork_open_category)
         shape.cornerRadius = resources.displayMetrics.density * CORNER_DP
         background = shape
     }
