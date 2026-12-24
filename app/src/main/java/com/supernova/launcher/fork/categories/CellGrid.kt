@@ -133,3 +133,23 @@ internal object CellGrid {
         }.sortedWith(compareBy({ it.row }, { it.col }))
     }
 }
+
+// The tiles below the cells of [gone] (tiles not shown just now) moved up into them, each in its own columns.
+// Cells that were empty before stay so: a tile only moves into what [gone] or a tile moved up has left.
+internal fun CellGrid.closeUp(items: List<Placed>, gone: List<Placed>): List<Placed> {
+    val freed = gone.flatMapTo(HashSet()) { tile ->
+        (tile.col until tile.right).flatMap { col -> (tile.row until tile.bottom).map { col to it } }
+    }
+    val out = ArrayList<Placed>(items.size)
+    for (item in items.sortedWith(compareBy({ it.row }, { it.col }))) {
+        var at = item
+        while ((at.col until at.right).all { it to at.row - 1 in freed } &&
+            out.none { overlaps(at.copy(row = at.row - 1), it) }
+        ) {
+            for (col in at.col until at.right) freed.add(col to at.bottom - 1)
+            at = at.copy(row = at.row - 1)
+        }
+        out.add(at)
+    }
+    return out
+}

@@ -541,7 +541,7 @@ class CategoriesController(
             data.loose.mapTo(list) { CategoryRow.Loose(it) }
         }
         if (data.settings.hidden.isNotEmpty()) list.add(CategoryRow.Hidden(data.settings.hidden))
-        rows.submitList(list)
+        rows.submitList(list, data.gone)
         hint.setLook(data.look.accent)
         updateHint()
     }
