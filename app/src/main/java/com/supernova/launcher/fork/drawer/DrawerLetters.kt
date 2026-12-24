@@ -42,7 +42,9 @@ class DrawerLetters(
     private var pickedOn: LetterStrip? = null
     private var pickedAt = 0f
     private var tab: Any? = null
-    private var script: Letters.Script? = null
+    // The alphabet one strip shows, and the one the button last asked for: until then the tab's apps decide.
+    private var script = Letters.Script.LATIN
+    private var asked: Letters.Script? = null
     private var searching = !search.text.isNullOrEmpty()
     private var prefs: LauncherPrefs? = null
     private var apps: List<LaunchableApp> = emptyList()
@@ -159,7 +161,7 @@ class DrawerLetters(
             second.fill(cyrillic, picked, null, color)
         } else {
             val scripts = Letters.scripts(names)
-            val current = script?.takeIf { it in scripts } ?: scripts.firstOrNull() ?: Letters.Script.LATIN
+            val current = asked?.takeIf { it in scripts } ?: scripts.firstOrNull() ?: Letters.Script.LATIN
             script = current
             val other = scripts.firstOrNull { it != current }?.let { if (it == Letters.Script.LATIN) "AZ" else "АЯ" }
             val letters = listed(current)
@@ -242,7 +244,7 @@ class DrawerLetters(
         if (letter == null || strip == null) return
         val under = apps.filter { Letters.of(it.label) == letter }
         val height = pickedAt
-        val alphabet = if (strip === second) Letters.Script.CYRILLIC else script ?: Letters.Script.LATIN
+        val alphabet = if (strip === second) Letters.Script.CYRILLIC else script
         val preview = LetterTuneSheet.Preview(
             letter, alphabet, under, newPreviewCells(), look, prefs?.let(Animations::enabled) != false, dress
         )
@@ -257,7 +259,7 @@ class DrawerLetters(
     }
 
     private fun switch() {
-        script = if (script == Letters.Script.LATIN) Letters.Script.CYRILLIC else Letters.Script.LATIN
+        asked = if (script == Letters.Script.LATIN) Letters.Script.CYRILLIC else Letters.Script.LATIN
         if (!close()) redraw()
     }
 
