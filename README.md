@@ -34,6 +34,13 @@
 
 Це форк чудового лаунчера [Supernova](https://github.com/tanujnotes/Supernova) (база: **v0.3.5**). Я зробив з меню застосунків те, чого мені не вистачало: **категорії-плитки, які можна розкласти як мозаїку**, як на твоїй особистій дошці, а не нудний список.
 
+### 🔤 Нове у 1.9: пошук за абеткою
+Літери збоку меню застосунків: натисни літеру, і застосунки на неї з'являться в острівці. У острівця є свої налаштування (шестірня): вигляд, анімація, місце.
+
+> 👉 Типово вимкнено. Увімкнути: **Налаштування → Шухляда застосунків → Пошук за абеткою**.
+
+<img src="docs/screenshots/7-letters.png" width="30%" alt="Смуга літер збоку меню застосунків"> <img src="docs/screenshots/8-letter-island.png" width="30%" alt="Острівець із застосунками на літеру G"> <img src="docs/screenshots/9-island-settings.png" width="30%" alt="Налаштування острівця з попереднім переглядом">
+
 ### ✨ Що вже зроблено
 
 > 👉 Щоб увімкнути: **Налаштування → Шухляда застосунків → стиль «Категорії»**.
@@ -119,6 +126,13 @@
 
 Это форк отличного лаунчера [Supernova](https://github.com/tanujnotes/Supernova) (база: **v0.3.5**). Я сделал из меню приложений то, чего мне не хватало: **категории-плитки, которые можно разложить мозаикой**, как на личной доске, а не скучный список.
 
+### 🔤 Новое в 1.9: поиск по алфавиту
+Буквы сбоку в меню приложений: нажми букву, и приложения на неё появятся в островке. У островка свои настройки (шестерня): вид, анимация, место.
+
+> 👉 По умолчанию выключено. Включить: **Настройки → Меню приложений → Поиск по алфавиту**.
+
+<img src="docs/screenshots/7-letters.png" width="30%" alt="Полоска букв сбоку в меню приложений"> <img src="docs/screenshots/8-letter-island.png" width="30%" alt="Островок с приложениями на букву G"> <img src="docs/screenshots/9-island-settings.png" width="30%" alt="Настройки островка с предпросмотром">
+
 ### ✨ Что уже сделано
 
 > 👉 Чтобы включить: **Настройки → Меню приложений → стиль «Категории»**.
@@ -203,6 +217,13 @@
 ## 🇬🇧 In English
 
 A fork of the wonderful [Supernova](https://github.com/tanujnotes/Supernova) launcher (based on **v0.3.5**). I turned the app drawer into what I always missed: **category tiles you can lay out as a mosaic**, like your own board, instead of a boring list.
+
+### 🔤 New in 1.9: search by alphabet
+Letters at the side of the app drawer: tap one and its apps show up in an island. The island has its own settings (the gear): look, animation, place.
+
+> 👉 Off by default. To switch it on: **Settings → App drawer → Search by alphabet**.
+
+<img src="docs/screenshots/7-letters.png" width="30%" alt="Letter strip at the side of the app drawer"> <img src="docs/screenshots/8-letter-island.png" width="30%" alt="An island with the apps under G"> <img src="docs/screenshots/9-island-settings.png" width="30%" alt="The island settings with a live preview">
 
 ### ✨ What's done so far
 
