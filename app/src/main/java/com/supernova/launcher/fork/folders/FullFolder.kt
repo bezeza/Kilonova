@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import androidx.core.view.doOnLayout
 import com.supernova.launcher.databinding.PopupFolderBinding
 
 // A category opened from its tile on the home screen, as the system launcher opens a folder: the tile grows into the
@@ -22,6 +23,7 @@ internal object FullFolder {
     private const val THREE = 3
     private const val FOUR = 4
     private const val TITLE_SP = 26f
+    private const val TITLE_LEAST_SP = 18f
     private const val TOP_DP = 72f
     private const val SIDE_DP = 16f
     private const val TITLE_BOTTOM_DP = 24f
@@ -90,6 +92,7 @@ internal object FullFolder {
         binding.folderEditButton.imageTintList = android.content.res.ColorStateList.valueOf(tone.text)
         FullFolderHeader.attach(binding, onAdd)
         onAdd = null
+        binding.folderTitle.doOnLayout { FolderTitleRoom.shrink(binding.folderTitle, TITLE_LEAST_SP) }
     }
 
     // A folder opened the usual way after a full one: its card as the layout has it.
