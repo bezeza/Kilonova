@@ -24,25 +24,30 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.tabs.TabLayout
 import com.supernova.launcher.R
-import com.supernova.launcher.fork.tabs.TabHeader
-import com.supernova.launcher.fork.tabs.DrawerTabLabels
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.IconThread
 import com.supernova.launcher.data.LaunchableApp
-import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PausedApps
-import com.supernova.launcher.runLogged
-import com.supernova.launcher.search.AppSearchProvider
+import com.supernova.launcher.data.Pref
 import com.supernova.launcher.databinding.ActivityLauncherBinding
+import com.supernova.launcher.fork.categories.CategoriesController
+import com.supernova.launcher.fork.categories.DrawerCategories
+import com.supernova.launcher.fork.categories.TileLook
 import com.supernova.launcher.fork.drawer.DrawerHeight
+import com.supernova.launcher.fork.drawer.DrawerHeightFit
 import com.supernova.launcher.fork.drawer.DrawerLetters
 import com.supernova.launcher.fork.drawer.PullRule
-import com.supernova.launcher.fork.drawer.DrawerHeightFit
-import com.supernova.launcher.fork.categories.DrawerCategories
-import com.supernova.launcher.fork.categories.CategoriesController
-import com.supernova.launcher.fork.categories.TileLook
+import com.supernova.launcher.fork.drawer.clearAs
+import com.supernova.launcher.fork.drawer.clipToSides
+import com.supernova.launcher.fork.drawer.rest
+import com.supernova.launcher.fork.drawer.slideIn
+import com.supernova.launcher.fork.drawer.tabPages
+import com.supernova.launcher.fork.tabs.DrawerTabLabels
+import com.supernova.launcher.fork.tabs.TabHeader
+import com.supernova.launcher.runLogged
+import com.supernova.launcher.search.AppSearchProvider
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 import kotlin.math.abs
@@ -445,6 +450,8 @@ class DrawerController(
     private fun showTabPeek(index: Int): EdgeFadeRecyclerView {
         val peek = peekList ?: newTabPeek()
         binding.drawerSheet.clipChildren = false
+        binding.drawerListContainer.clipToSides(true) // Fork
+        peek.clearAs(binding.drawerRecycler) // Fork
         if (index != peekIndex || peek.visibility != View.VISIBLE) {
             peekIndex = index
             bindTabPeek(peek, binding.drawerTabs.getTabAt(index)?.tag)
@@ -479,6 +486,7 @@ class DrawerController(
             container.addView(this, container.indexOfChild(binding.drawerRecycler) + 1)
         }.also { tilesPeek = it }
         binding.drawerSheet.clipChildren = false
+        binding.drawerListContainer.clipToSides(true) // Fork
         view.setImageBitmap(shot)
         view.translationX = x
         view.visibility = View.VISIBLE
@@ -492,6 +500,7 @@ class DrawerController(
         peek?.visibility = View.GONE
         peekIndex = -1
         binding.drawerSheet.clipChildren = true
+        binding.drawerListContainer.clipToSides(false) // Fork
         // The bar's indicator back under the selected tab.
         val tabs = binding.drawerTabs
         if (tabs.selectedTabPosition >= 0) tabs.setScrollPosition(tabs.selectedTabPosition, 0f, false)
@@ -695,32 +704,22 @@ class DrawerController(
     private fun slideInTab(direction: Int) {
         val prefs = viewModel.state.value.prefs
         val list = binding.drawerListContainer
-        list.animate().cancel()
+        // Fork: the lists slide, not their frame: the letter strips in it stay.
+        val pages = list.tabPages(letters, binding.drawerFastScroller, binding.drawerFastScrollBubble)
+        pages.rest()
         val filtering = searchingExternally || binding.drawerSearch.text?.isNotEmpty() == true
         val still = !Animations.enabled(prefs) || progress < 1f || list.width == 0
         val inPlace = swipeLanding || direction == 0
         if (inPlace || still || filtering) {
-            list.translationX = 0f
-            list.alpha = 1f
-            list.setLayerType(View.LAYER_TYPE_NONE, null)
+            list.translationX = 0f // Fork: where a swipe's drag left it
             hideTabPeek()
             showFastScroller(true)
             return
         }
         showFastScroller(false)
-        // A layer for the fade: without one, every frame drew the whole list
-        // offscreen (about 20ms a frame on the Samsung).
-        list.setLayerType(View.LAYER_TYPE_HARDWARE, null)
-        list.translationX = direction * list.width * TAB_SLIDE_FRACTION
-        list.alpha = 0f
-        list.animate().setDuration(Animations.duration(prefs, TAB_SLIDE_MS))
-            .setInterpolator(Motion.OUT)
-            .translationX(0f).alpha(1f)
-            .withEndAction {
-                list.setLayerType(View.LAYER_TYPE_NONE, null)
-                showFastScroller(true)
-            }
-            .start()
+        val from = direction * list.width * TAB_SLIDE_FRACTION // Fork
+        val millis = Animations.duration(prefs, TAB_SLIDE_MS)
+        pages.slideIn(from, millis, Motion.OUT) { showFastScroller(true) }
     }
 
     // The fast scrollbar rides in the list's container, so a tab's slide
