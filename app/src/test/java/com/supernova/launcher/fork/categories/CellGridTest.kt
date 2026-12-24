@@ -240,4 +240,23 @@ class CellGridTest {
         val cells = listOf("a", "b", "c").map { id -> out.first { it.id == id }.let { it.col to it.row } }
         assertEquals(listOf(0 to 0, 2 to 0, 4 to 0), cells)
     }
+
+    @Test
+    fun tilesMoveUpIntoWhatAnEmptiedOneLeft() {
+        val gone = listOf(Placed("gone", 0, 0, 2, 2))
+        val beside = Placed("beside", 2, 0, 2, 2)
+        val below = Placed("below", 0, 2, 2, 2)
+        val lower = Placed("lower", 0, 4, 2, 2)
+        val out = CellGrid.closeUp(listOf(beside, below, lower), gone)
+        assertEquals(listOf(beside, below.copy(row = 0), lower.copy(row = 2)), out)
+    }
+
+    @Test
+    fun emptyCellsLeftOnPurposeStay() {
+        val tiles = listOf(Placed("a", 2, 0, 2, 2), Placed("b", 0, 3, 4, 2))
+        assertEquals(tiles, CellGrid.closeUp(tiles, emptyList()))
+        // Only the emptied tile's two rows close; the row left empty under it stays.
+        val out = CellGrid.closeUp(listOf(Placed("b", 0, 3, 4, 2)), listOf(Placed("gone", 0, 0, 4, 2)))
+        assertEquals(listOf(Placed("b", 0, 3, 4, 2)), out)
+    }
 }

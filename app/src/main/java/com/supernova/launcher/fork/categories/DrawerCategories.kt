@@ -85,10 +85,21 @@ internal class DrawerCategories(
     ) {
         if (!style || tab != null) return
         val data = categoriesData(prefs, folders.map { it.group to it.members }, apps, SurfaceId.DRAWER)
+        data.gone = emptied(data.settings.options)
         FullFolder.tone = OpenTone.of(prefs.categoriesLight)
         list.submit(data, showRecent = prefs.categoriesShowRecent)
         placeFrequentFirst(prefs, data)
     }
+
+    // Fork: the cells of the menu's categories that are left with no app, and so have no tile.
+    private fun emptied(options: Map<String, CategoryOptions>): List<Placed> =
+        viewModel.drawerFoldersFor(null).filterNot(viewModel::drawerFolderHasContent).mapNotNull { folder ->
+            val own = options[folder.id] ?: return@mapNotNull null
+            val col = own.col ?: return@mapNotNull null
+            val row = own.row ?: return@mapNotNull null
+            val size = CellFlow.footprint(own.size)
+            Placed(folder.id, col, row, size.w, size.h)
+        }
 
     // Fork: the categories and the tiles' look, from the folders (with the apps they hold) and the apps outside them.
     // [surface] is the style the tiles take their colours from: the drawer's, or the home screen's.

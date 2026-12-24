@@ -43,7 +43,10 @@ class CategoriesData(
     val settings: CategorySettings = CategorySettings(),
     // The newest installs that are nowhere yet, by appKey: they get the "+" (WhereToPut).
     val unplaced: Set<String> = emptySet()
-)
+) {
+    // Where the categories with nothing to show stand: the tiles below move up meanwhile.
+    internal var gone: List<Placed> = emptyList()
+}
 
 // Each category's own settings by folder id, the categories taken off the
 // tiles, and how many newest installs the row on top shows.
