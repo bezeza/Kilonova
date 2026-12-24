@@ -56,6 +56,13 @@ class DrawerLetters(
     private val main: LetterStrip = container.addStrip(::pick, ::switch)
     private val second: LetterStrip = container.addStrip(::pick, ::switch)
 
+    // The keyboard's height; the strips and the island stand clear of it.
+    var keyboard = 0
+        set(value) {
+            field = value
+            place()
+        }
+
     private val options: LetterOptions get() = prefs?.let(LetterOptions::of) ?: LetterOptions()
     private val side: LettersSide get() = options.side
 
@@ -158,6 +165,8 @@ class DrawerLetters(
         val edge = container.edge()
         island.bringToFront()
         val standing = listOf(main, second).filter { it.isVisible }
+        val covered = container.coveredBy(keyboard)
+        island.updateLayoutParams<FrameLayout.LayoutParams> { bottomMargin = covered }
         // The wave's letters stand out of their strip.
         container.clipChildren = false
         standing.forEach { strip ->
@@ -166,12 +175,13 @@ class DrawerLetters(
             strip.low = options.low
             val gravity = if (left(strip)) Gravity.START else Gravity.END
             val params = strip.layoutParams as? FrameLayout.LayoutParams
-            if (params?.gravity != gravity || params.marginStart != edge) {
+            if (params?.gravity != gravity || params.marginStart != edge || params.bottomMargin != covered) {
                 val cell = width - edge
                 strip.layoutParams = FrameLayout.LayoutParams(cell, ViewGroup.LayoutParams.MATCH_PARENT, gravity)
                     .apply {
                         marginStart = edge
                         marginEnd = edge
+                        bottomMargin = covered
                     }
             }
             strip.bringToFront()
@@ -270,6 +280,14 @@ private fun ViewGroup.blurLists(on: Boolean) {
 }
 
 private const val BLUR_DP = 12f
+
+// How much of the view's foot a keyboard of [height] lies over.
+private fun View.coveredBy(height: Int): Int {
+    if (height <= 0) return 0
+    val at = IntArray(2)
+    getLocationInWindow(at)
+    return (at[1] + this.height - (rootView.height - height)).coerceAtLeast(0)
+}
 
 // A new strip in the menu, hidden until there are letters for it. [pick] is told which strip the letter is on.
 private fun ViewGroup.addStrip(pick: (LetterStrip, Char, Float) -> Unit, switch: () -> Unit): LetterStrip {
