@@ -1,4 +1,5 @@
 Kilonova v0.3.6-fork.1.9
 • Search by alphabet: letter strips at the side of the app menu, with an island of apps
+• The island has its own settings (the gear on it): look, animation, place; letters at the bottom or the whole alphabet
 • Dock: ready-made looks, glass, search bar inside, capsule ends
 • Fixed: search no longer opens by accident on a scroll

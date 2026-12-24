@@ -1302,6 +1302,7 @@ class DrawerController(
             if (ime != keyboardHeight) {
                 keyboardHeight = ime
                 applyInsetPadding()
+                letters.keyboard = ime // Fork
             }
             insets
         }
