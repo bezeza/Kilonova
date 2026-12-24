@@ -117,9 +117,11 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
     }
 
     private var pageCount: Int = 1
-    // Infinite scroll: expose the pages three times over and keep the pager in
+    // Infinite scroll: expose the pages many times over and keep the pager in
     // the middle copy (recenterIfNeeded), so a neighbour always exists on both
     // sides and the invisible jump lands on identical content.
+    // Fork: many rather than three, as the jump waits for the pager to stop and
+    // swipes made faster than that ran into the end of the third copy.
     private var looping = false
     // Edit mode's add-page slot: one position past the last real
     // page, in every copy while looping, drawn as a "+" instead of a canvas.
@@ -163,7 +165,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
     // while looping, the page itself otherwise.
     fun centerPosition(realPage: Int): Int {
         val page = realPage.coerceIn(0, span - 1)
-        return if (looping) span + page else page
+        return if (looping) span * MIDDLE_COPY + page else page
     }
 
     fun recenterIfNeeded(pager: ViewPager2) {
@@ -171,7 +173,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         if (!looping && itemCount > 0 && pager.currentItem >= itemCount) pager.setCurrentItem(itemCount - 1, false)
         if (!looping) return
         val position = pager.currentItem
-        if (position < span || position >= span * 2) {
+        if (position < span * MIDDLE_COPY || position >= span * (MIDDLE_COPY + 1)) {
             pager.setCurrentItem(centerPosition(realPage(position)), false)
         }
     }
@@ -247,6 +249,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         bindable = true
 
         val changed = newCount != pageCount || newLooping != looping || newCategories != categoriesPage
+        val carry = pageCarrier() // Fork
         if (becameBindable || changed) {
             pageCount = newCount
             looping = newLooping
@@ -257,6 +260,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             }
             renderedPages.clear()
             notifyDataSetChanged()
+            carry() // Fork
             return
         }
 
@@ -265,20 +269,27 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         }
     }
 
-    // A real page renders at up to three positions while looping, a copy
+    // Fork: keeps in view, across a change of length, the page that three copies left there: callers count on it.
+    private fun pageCarrier(): () -> Unit {
+        val pager = list?.parent as? ViewPager2
+        if (!looping || pager == null) return {}
+        val carried = span + realPage(pager.currentItem)
+        return { if (looping) pager.setCurrentItem(centerPosition(carried % span), false) }
+    }
+
+    private fun copiesOf(page: Int): List<Int> =
+        if (looping) List(COPIES) { page + span * it } else listOf(page)
+
+    // A real page has a position in every copy while looping, a copy
     // apart - the add-page slot included, which is one more than the page
     // count: counted without it, edit mode rebound the page beside the one
     // that changed, and an icon removed there stayed on screen.
     private fun notifyRealPageChanged(page: Int) {
-        notifyItemChanged(page)
-        if (looping) {
-            notifyItemChanged(page + span)
-            notifyItemChanged(page + span * 2)
-        }
+        copiesOf(page).forEach(::notifyItemChanged)
     }
 
-    // A widget has one host view, but infinite scroll binds a page at up to
-    // three positions, so only the copy bound last holds the page's widgets.
+    // A widget has one host view, but infinite scroll binds a page at several
+    // positions, so only the copy bound last holds the page's widgets.
     // With two pages both neighbours of the page in view are copies of the
     // other page, and the one bound first came into view with every widget
     // gone. The copies on screen take their widgets back: on every scroll
@@ -364,7 +375,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             }
         }
         hits.map { it.page }.distinct().forEach { page ->
-            val copies = if (looping) listOf(page, page + span, page + span * 2) else listOf(page)
+            val copies = copiesOf(page)
             copies.filterNot { it in attached }.forEach(::notifyItemChanged)
         }
     }
@@ -458,7 +469,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
 
     override fun getItemCount(): Int = when {
         !bindable -> 0
-        looping -> span * 3
+        looping -> span * COPIES
         else -> span
     }
 
@@ -683,5 +694,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         const val TYPE_ADD_PAGE = 1
         const val TYPE_CATEGORIES = 2
         const val ON_CATEGORIES = -1
+        const val COPIES = 21
+        const val MIDDLE_COPY = COPIES / 2
     }
 }
