@@ -4,12 +4,15 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
+import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.TextView
 import com.supernova.launcher.R
 import com.supernova.launcher.SettingsActivity
 import com.supernova.launcher.data.LaunchableApp
@@ -40,6 +43,14 @@ internal class LetterTuneSheet private constructor(
 
     private val density = context.resources.displayMetrics.density
     private val island = LetterIsland(context, preview.cells, {}, {})
+    private val strip = LetterStrip(context, { _, _ -> }, {})
+    // Something behind the preview island for the dimming and the blur to show on.
+    private val backdrop = TextView(context).apply {
+        text = BACKDROP
+        textSize = BACKDROP_SP
+        gravity = Gravity.CENTER
+        setTextColor(Color.WHITE)
+    }
     private val controls = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
 
     private fun dp(value: Int) = (value * density).toInt()
@@ -57,8 +68,29 @@ internal class LetterTuneSheet private constructor(
         val look = LetterIsland.Look(style.surface, style.text, style.accent, shown, preview.moves)
         val width = context.resources.displayMetrics.widthPixels - dp(PAD) * 2
         val left = shown.side.left(preview.script)
-        val place = LetterIsland.Place(stageHeight / 2f, 0, left, width, shown.place)
+        val side = dp(LetterStrip.WIDTH_DP)
+        val place = LetterIsland.Place(stageHeight / 2f, side, left, width - side * 2, shown.place)
         island.show(preview.letter, preview.apps, place, look)
+        sample(shown, left)
+        backdrop.blur(shown.blur)
+    }
+
+    // A few letters beside the island, the shown one among them and one with no apps.
+    private fun sample(shown: LetterOptions, left: Boolean) {
+        val all = if (preview.script == Letters.Script.LATIN) {
+            ('A'..'Z').toList()
+        } else {
+            context.getString(R.string.fork_cyrillic_alphabet).toList()
+        }
+        val from = all.indexOf(preview.letter).coerceIn(0, all.size - SAMPLE)
+        val letters = all.subList(from, from + SAMPLE)
+        strip.layoutParams = FrameLayout.LayoutParams(
+            dp(LetterStrip.WIDTH_DP), FrameLayout.LayoutParams.MATCH_PARENT, if (left) Gravity.START else Gravity.END
+        )
+        strip.style = shown.strip
+        strip.accent = preview.style.accent
+        strip.absent = if (shown.full) setOf(letters.last { it != preview.letter }) else emptySet()
+        strip.show(letters, preview.letter, null, shown.overDim(preview.style.text))
     }
 
     private fun change(to: LetterOptions) {
@@ -99,6 +131,9 @@ internal class LetterTuneSheet private constructor(
             if (options.low) 1 else 0) { change(options.copy(low = it == 1)) }
         views.chips(R.string.fork_letters_which, listOf(R.string.fork_which_own, R.string.fork_which_full),
             if (options.full) 1 else 0) { change(options.copy(full = it == 1)) }
+        views.chips(R.string.fork_strip, StripStyle.entries.map { it.label }, options.strip.ordinal) {
+            change(options.copy(strip = StripStyle.entries[it]))
+        }
         sliders(views)
         views.chips(R.string.fork_island_names, listOf(R.string.fork_names_on, R.string.fork_names_off),
             if (options.labels) 0 else 1) { change(options.copy(labels = it == 0)) }
@@ -132,6 +167,11 @@ internal class LetterTuneSheet private constructor(
         views.slider(R.string.fork_island_dim, LetterOptions.DIM, options.dim, "%") {
             change(options.copy(dim = it))
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            views.slider(R.string.fork_island_blur, LetterOptions.BLUR, options.blur) {
+                change(options.copy(blur = it))
+            }
+        }
     }
 
     private fun content(dismiss: () -> Unit): LinearLayout {
@@ -145,7 +185,9 @@ internal class LetterTuneSheet private constructor(
             }
             clipToOutline = true
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            addView(backdrop)
             addView(island)
+            addView(strip)
         }
         return LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -183,5 +225,8 @@ internal class LetterTuneSheet private constructor(
         private const val CONTROLS = 300
         private const val SPARE = 96
         private const val GROW_AFTER_MS = 400L
+        private const val SAMPLE = 6
+        private const val BACKDROP = "● ■ ▲ ● ■\n▲ ● ■ ▲ ●\n■ ▲ ● ■ ▲\n● ■ ▲ ● ■"
+        private const val BACKDROP_SP = 34f
     }
 }

@@ -286,4 +286,10 @@
     <string name="fork_which_own">Где есть приложения</string>
     <string name="fork_which_full">Весь алфавит</string>
     <string name="fork_cyrillic_alphabet">АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЭЮЯ</string>
+    <string name="fork_strip">Вид букв</string>
+    <string name="fork_strip_plain">Обычные</string>
+    <string name="fork_strip_light">Светлая плашка</string>
+    <string name="fork_strip_dark">Тёмная плашка</string>
+    <string name="fork_strip_bold">Крупные</string>
+    <string name="fork_island_blur">Размытие фона</string>
 </resources>

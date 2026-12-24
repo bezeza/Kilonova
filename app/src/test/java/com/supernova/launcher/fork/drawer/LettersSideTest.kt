@@ -18,7 +18,7 @@ class LettersSideTest {
         val own = LetterOptions(
             LettersSide.CYRILLIC_RIGHT, 2, 75, 0, LetterPlace.TOP,
             icon = 120, labels = false, radius = 12, tint = IslandTint.NAVY, motion = LetterMotion.CASCADE, low = true,
-            full = true
+            full = true, strip = StripStyle.DARK, blur = 4
         )
         assertEquals(own, LetterOptions.decode(own.encode()))
     }

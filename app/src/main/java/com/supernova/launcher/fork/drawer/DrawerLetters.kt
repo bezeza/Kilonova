@@ -1,8 +1,7 @@
 package com.supernova.launcher.fork.drawer
 
-import android.graphics.RenderEffect
-import android.graphics.Shader
-import android.os.Build
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -55,6 +54,9 @@ class DrawerLetters(
     // One strip serves alone; the second stands for the Cyrillic letters when the alphabets have a side each.
     private val main: LetterStrip = container.addStrip(::pick, ::switch)
     private val second: LetterStrip = container.addStrip(::pick, ::switch)
+
+    // The island dims its own list only; these dim the rest of the menu with it.
+    private val shade = List(2) { ColorDrawable() }
 
     // The keyboard's height; the strips and the island stand clear of it.
     var keyboard = 0
@@ -115,7 +117,8 @@ class DrawerLetters(
         if (picked == null) return false
         picked = null
         island.visibility = View.GONE
-        container.blurLists(false)
+        container.shadeAround(shade, null)
+        container.blurLists(0)
         redraw()
         return true
     }
@@ -125,9 +128,11 @@ class DrawerLetters(
 
     private fun redraw() {
         val look = style ?: return
-        val color = look.text
+        val color = if (picked != null) options.overDim(look.text) else look.text
         main.accent = look.accent
         second.accent = look.accent
+        main.style = options.strip
+        second.style = options.strip
         val names = apps.map { it.label }
         val own = names.map(Letters::of).toSet()
         val alphabet = container.context.getString(R.string.fork_cyrillic_alphabet)
@@ -204,7 +209,8 @@ class DrawerLetters(
         pickedAt = y
         redraw()
         dress(cells, options)
-        container.blurLists(true)
+        container.blurLists(options.blur)
+        container.shadeAround(shade, options.dim)
         val spot = options.place
         // Only an island by the letter has to keep clear of the wave.
         val wave = if (spot != LetterPlace.LETTER) 0
@@ -257,6 +263,21 @@ private fun LetterStrip.fill(letters: List<Char>, picked: Char?, other: String?,
     if (letters.isNotEmpty()) show(letters, picked, other, color)
 }
 
+// The search field and the tabs above the lists, and whatever is under them, as dark as the island makes the lists:
+// left bright, they stood out as a card of their own. Null takes it off.
+private fun View.shadeAround(shade: List<ColorDrawable>, dim: Int?) {
+    val menu = parent as? ViewGroup ?: return
+    shade.forEach(menu.overlay::remove)
+    if (dim == null) return
+    val color = Color.argb(dim * OPAQUE / PERCENT, 0, 0, 0)
+    shade.first().setBounds(0, 0, menu.width, top)
+    shade.last().setBounds(0, bottom, menu.width, menu.height)
+    shade.forEach {
+        it.color = color
+        menu.overlay.add(it)
+    }
+}
+
 // The lists moved clear of the strips.
 private fun ViewGroup.clearLists(start: Int, end: Int) {
     children.filter { it is RecyclerView || it is ViewPager2 }.forEach { list ->
@@ -272,14 +293,12 @@ private fun ViewGroup.clearLists(start: Int, end: Int) {
 
 // The lists behind the island out of focus, where the phone can do it to a view (Android 12 on); the dimming alone
 // elsewhere.
-private fun ViewGroup.blurLists(on: Boolean) {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-    val radius = BLUR_DP * resources.displayMetrics.density
-    val effect = if (on) RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP) else null
-    children.filter { it is RecyclerView || it is ViewPager2 }.forEach { it.setRenderEffect(effect) }
+private fun ViewGroup.blurLists(dp: Int) {
+    children.filter { it is RecyclerView || it is ViewPager2 }.forEach { it.blur(dp) }
 }
 
-private const val BLUR_DP = 12f
+private const val OPAQUE = 255
+private const val PERCENT = 100
 
 // How much of the view's foot a keyboard of [height] lies over.
 private fun View.coveredBy(height: Int): Int {
