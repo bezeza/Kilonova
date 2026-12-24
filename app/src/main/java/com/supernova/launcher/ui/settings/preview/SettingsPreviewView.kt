@@ -12,12 +12,13 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.drawable.toDrawable
 import com.supernova.launcher.R
-import com.supernova.launcher.fork.tabs.DrawerTabLabels
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.fork.categories.CategoriesPreview
+import com.supernova.launcher.fork.drawer.DrawerSample
+import com.supernova.launcher.fork.tabs.DrawerTabLabels
 import com.supernova.launcher.ui.BadgeLook
 import com.supernova.launcher.ui.BottomChrome
 import com.supernova.launcher.ui.DockBgStyle
@@ -32,10 +33,10 @@ import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.MenuPlace
 import com.supernova.launcher.ui.SearchBarButtons
-import com.supernova.launcher.ui.alignSearchBarDate
 import com.supernova.launcher.ui.SearchBarChip
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchBarView
+import com.supernova.launcher.ui.alignSearchBarDate
 import com.supernova.launcher.ui.cellSize
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.settings.PreviewKind
@@ -1361,25 +1362,25 @@ class SettingsPreviewView @JvmOverloads constructor(
         val list = prefs.drawerStyle == com.supernova.launcher.ui.DrawerStyle.VERTICAL_LIST
         val scale = if (prefs.drawerMatchDesktop) prefs.iconScale else prefs.drawerIconScale
         val columns = drawerColumns(prefs, scale)
-        val apps = sampleApps(viewModel, columns)
+        val apps = DrawerSample.of(context, viewModel, prefs, sampleApps(viewModel, columns)) // Fork
         val items = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             clipChildren = false
         }
         drawerItems = items
         if (list) {
-            apps.take(DRAWER_LIST_ROWS).forEach { (app, icon) ->
-                items.addView(drawerListRow(icon, app.label), matchWidth())
+            apps.take(DRAWER_LIST_ROWS).forEach { (label, icon) ->
+                items.addView(drawerListRow(icon, label), matchWidth())
             }
         } else if (prefs.drawerStyle == com.supernova.launcher.ui.DrawerStyle.CATEGORIES) { // Fork
             val icons = apps.map { it.second } // Fork
             items.addView(CategoriesPreview.row(context, icons, resolved.text, !prefs.tilesNoPlate), matchWidth())
         } else {
             val row = newRow()
-            apps.take(columns).forEach { (app, icon) ->
+            apps.take(columns).forEach { (label, icon) ->
                 // The drawer's labels wrap to two lines (item_drawer_app.xml)
                 // unless Single-line labels is on (#326).
-                row.addView(iconColumn(icon, app.label, labelLines = 2, keepInsideSlot = true), slotParams())
+                row.addView(iconColumn(icon, label, labelLines = 2, keepInsideSlot = true), slotParams())
             }
             items.addView(row, matchWidth())
         }

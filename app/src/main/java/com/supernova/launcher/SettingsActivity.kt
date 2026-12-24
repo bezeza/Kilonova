@@ -1125,8 +1125,15 @@ class SettingsActivity : AppCompatActivity() {
     // Blur where the preview shows the drawer's surface on the wallpaper:
     // the drawer itself, and the search window that wears it.
     private fun showPreviewBlur(kind: PreviewKind, prefs: LauncherPrefs) {
-        previewBlur.setStrength(prefs.drawerBgBlur, opaque = SurfaceOpacity.isOpaque(prefs, SurfaceId.DRAWER))
-        previewNeedsBlur = kind == PreviewKind.DRAWER || kind == PreviewKind.SEARCH
+        // Fork: a glass folder window shows over the wallpaper too, blurred as much as it is set to.
+        val folder = kind == PreviewKind.FOLDER && com.supernova.launcher.data.GlassPrefs.folder(prefs) != null
+        if (folder) {
+            previewBlur.setStrength(com.supernova.launcher.data.GlassPrefs.folderBlur(prefs), opaque = false)
+        } else {
+            previewBlur.setStrength(prefs.drawerBgBlur, opaque = SurfaceOpacity.isOpaque(prefs, SurfaceId.DRAWER))
+        }
+        if (kind == PreviewKind.FOLDER) binding.previewPane.showsWallpaper = folder // Fork
+        previewNeedsBlur = kind == PreviewKind.DRAWER || kind == PreviewKind.SEARCH || folder
         updatePreviewBlur()
     }
 
