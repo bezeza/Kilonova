@@ -46,6 +46,7 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.databinding.ActivityOnboardingBinding
 import com.supernova.launcher.fork.welcome.Dissolve
+import com.supernova.launcher.fork.welcome.WizardPlace
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LauncherViewModel
@@ -56,6 +57,9 @@ import com.supernova.launcher.ui.settings.EnumLabels
 import com.supernova.launcher.ui.settings.preview.MiniGridView
 import com.supernova.launcher.ui.theme.AccentColor
 import com.supernova.launcher.ui.theme.ThemeEngine
+import kotlin.math.min
+import kotlin.math.roundToInt
+import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -67,9 +71,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.math.min
-import kotlin.math.roundToInt
-import kotlin.random.Random
 
 // The first-run wizard. A welcome page (the import line, Design my home
 // screen, the privacy policy), then six choices - a starting look, a colour, the
@@ -153,7 +154,9 @@ class OnboardingActivity : AppCompatActivity() {
         ThemeEngine.applyAccent(this, viewModel.state.value.prefs.accentColor)
         binding = ActivityOnboardingBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        step = savedInstanceState?.getInt(KEY_STEP, STEP_WELCOME) ?: STEP_WELCOME
+        // Fork: a first run cleared away opens again on its page.
+        step = savedInstanceState?.getInt(KEY_STEP, STEP_WELCOME)
+            ?: if (isRerun) STEP_WELCOME else WizardPlace.read(this, STEP_WELCOME)
         shuffled = savedInstanceState?.getBoolean(KEY_SHUFFLED, false) ?: false
         plantedHere = savedInstanceState?.getBoolean(KEY_PLANTED, false) ?: false
         setUpWindow()
@@ -416,6 +419,7 @@ class OnboardingActivity : AppCompatActivity() {
     private fun goTo(target: Int) {
         if (target !in STEP_WELCOME..STEP_DONE || target == step) return
         step = target
+        if (!isRerun) WizardPlace.save(this, step) // Fork
         showStep(animate = true)
     }
 
@@ -791,6 +795,7 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     private fun finishRun() {
+        WizardPlace.clear(this) // Fork
         finish()
         OnboardingHomeHandover.finished(this)
     }

@@ -211,7 +211,14 @@ class FolderPopup(private val context: Context) {
         // Cells are wide enough for a typical label at 12sp, and the grid
         // width is fixed so GridLayoutManager centres each tile in its span
         // instead of packing wrap_content tiles against the left edge.
-        val gridWidth = gridWidthPx(context, columns, adapter.iconScale, adapter.showLabels, adapter.spacing) // Fork
+        var gridWidth = gridWidthPx(context, columns, adapter.iconScale, adapter.showLabels, adapter.spacing) // Fork
+        if (titleShown) { // Fork: room for the whole name
+            val count = binding.folderCount to com.supernova.launcher.AppFormat.number(context, adapter.itemCount)
+            gridWidth = com.supernova.launcher.fork.folders.FolderTitleRoom.width(
+                gridWidth, metrics.widthPixels, binding.folderTitle,
+                count.takeIf { showCount }, binding.folderEditButton.takeIf { onMenu != null }
+            )
+        }
         val rowsNeeded = ceil(members.size / columns.toFloat()).toInt().coerceAtLeast(1)
         // Window folders cap at ~60% of the screen so long folders scroll;
         // immersive gets most of the height. Over the dock, no more than
