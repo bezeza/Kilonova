@@ -8,12 +8,15 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
+import android.util.TypedValue
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.children
+import androidx.core.view.isNotEmpty
 import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.R
 import kotlin.math.PI
@@ -120,6 +123,8 @@ internal class LetterStrip(
                 alpha = ABSENT_ALPHA
             }
             dress(style, text, chosen, accent)
+            // Its full size, to come back to where the strip has the room again.
+            tag = textSize
         }
         val width = (WIDTH_DP * density).toInt()
         addView(cell, LayoutParams(width, 0, 1f).apply { gravity = Gravity.CENTER_HORIZONTAL })
@@ -135,6 +140,7 @@ internal class LetterStrip(
         val above = if (low) spare else spare / 2
         val under = spare - above + foot
         if (paddingTop != above || paddingBottom != under) setPadding(0, above, 0, under)
+        if (isNotEmpty()) fitText((MeasureSpec.getSize(heightMeasureSpec) - above - under) / childCount)
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
@@ -190,7 +196,7 @@ internal class LetterStrip(
     private fun isSwitch(cell: View) = indexOfChild(cell) == 0 && (shown?.get(2) as? String)?.isNotEmpty() == true
 
     companion object {
-        const val WIDTH_DP = 36
+        const val WIDTH_DP = 42
         const val EDGE_DP = 8
 
         // How far the letter under the finger stands out, and so how far the island keeps from the strip.
@@ -198,18 +204,28 @@ internal class LetterStrip(
         private const val REACH_DP = 110
         private const val GROWTH = 0.4f
         private const val SETTLE_MS = 150L
-        private const val CELL_DP = 34
-        private const val LOW_CELL_DP = 24
+        private const val CELL_DP = 40
+        private const val LOW_CELL_DP = 30
         private const val FOOT_DP = 40
-        private const val TEXT_SP = 16f
+        private const val TEXT_SP = 20f
         private const val SHADOW = 3f
         private const val ABSENT_ALPHA = 0.35f
         private const val HALF = 0.5
-        private const val PLATE_DP = 30
+        private const val PLATE_DP = 36
         private const val RGB = 0x00FFFFFF
         private const val CHOSEN_ALPHA = 0x40000000
     }
 }
+
+// A whole alphabet leaves each letter little height: the text gives way before the letters run into each other.
+private fun ViewGroup.fitText(cell: Int) {
+    for (letter in children.filterIsInstance<TextView>()) {
+        val size = minOf(letter.tag as Float, cell * TEXT_SHARE)
+        if (letter.textSize != size) letter.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
+    }
+}
+
+private const val TEXT_SHARE = 0.78f
 
 private fun ViewGroup.cellAt(y: Float): View? = (0 until childCount).map(::getChildAt)
     .firstOrNull { y >= it.top && y < it.bottom }
@@ -233,7 +249,7 @@ private fun TextView.dress(style: StripStyle, text: String, chosen: Boolean, acc
     }
 }
 
-private const val BOLD_SP = 19f
+private const val BOLD_SP = 23f
 private const val DARK_ON = 0.4
 
 // What a screen reader says for a cell: a letter, the "#" of the rest, or the switch to the other alphabet.
