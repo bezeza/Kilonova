@@ -1,6 +1,7 @@
 package com.supernova.launcher.fork.drawer
 
 import android.content.Context
+import android.os.Build
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
@@ -65,6 +66,10 @@ object DrawerLetterRows {
             context, viewModel, pickChoice, R.string.fork_tint, IslandTint.entries.map { it.label },
             { it.tint.ordinal }, { options, index -> options.copy(tint = IslandTint.entries[index]) }
         )
+        val letterLook = choiceRow(
+            context, viewModel, pickChoice, R.string.fork_strip, StripStyle.entries.map { it.label },
+            { it.strip.ordinal }, { options, index -> options.copy(strip = StripStyle.entries[index]) }
+        )
         val letters = SettingItem.Toggle(
             R.string.fork_letters,
             get = shown,
@@ -72,7 +77,7 @@ object DrawerLetterRows {
             subtitle = R.string.fork_letters_summary
         )
         val items = section.items.toMutableList()
-        val own = listOf(side, low, full, place, motion, tint) + looks(viewModel, shown)
+        val own = listOf(side, letterLook, low, full, place, motion, tint) + looks(viewModel, shown)
         items.addAll(at, listOf(letters) + own.map { it.nested() })
         return SettingsSection(section.title, items)
     }
@@ -134,8 +139,21 @@ object DrawerLetterRows {
             set = { change(viewModel) { options -> options.copy(labels = it) } },
             visibleIf = shown
         )
-        return listOf(columns, icon, radius, opacity, dim, names)
+        return listOf(columns, icon, radius, opacity, dim, blur(viewModel, shown), names)
     }
+
+    // Only where the phone can blur.
+    private fun blur(viewModel: LauncherViewModel, shown: (LauncherPrefs) -> Boolean) =
+        SettingItem.Slider(
+            R.string.fork_island_blur,
+            min = LetterOptions.BLUR.first,
+            max = LetterOptions.BLUR.last,
+            step = 4,
+            get = { LetterOptions.of(it).blur },
+            set = { change(viewModel) { options -> options.copy(blur = it) } },
+            display = Int::toString,
+            visibleIf = { shown(it) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
+        )
 
     // One of a list, its name under the title; shown with the letters on.
     @Suppress("LongParameterList") // What tells the two rows apart, and what both need to open a choice.

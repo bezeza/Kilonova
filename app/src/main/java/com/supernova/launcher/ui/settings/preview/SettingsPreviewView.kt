@@ -1435,6 +1435,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 LayoutParams(dp(FAST_SCROLL_WIDTH_DP), LayoutParams.MATCH_PARENT, Gravity.END)
             )
         }
+        com.supernova.launcher.fork.drawer.LetterPreview.addTo(frame, prefs, resolved) // Fork
         return frame
     }
 

@@ -286,4 +286,10 @@
     <string name="fork_which_own">Де є застосунки</string>
     <string name="fork_which_full">Уся абетка</string>
     <string name="fork_cyrillic_alphabet">АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЮЯ</string>
+    <string name="fork_strip">Вигляд літер</string>
+    <string name="fork_strip_plain">Звичайні</string>
+    <string name="fork_strip_light">Світла плашка</string>
+    <string name="fork_strip_dark">Темна плашка</string>
+    <string name="fork_strip_bold">Великі</string>
+    <string name="fork_island_blur">Розмиття фону</string>
 </resources>

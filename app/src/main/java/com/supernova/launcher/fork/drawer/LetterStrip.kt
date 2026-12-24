@@ -2,13 +2,16 @@ package com.supernova.launcher.fork.drawer
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
@@ -36,6 +39,11 @@ internal class LetterStrip(
     // Letters with no app under them: faint, and passed over. Set before [show].
     var absent: Set<Char> = emptySet()
 
+    // Set before [show].
+    var style = StripStyle.PLAIN
+
+    private val plate = Paint(Paint.ANTI_ALIAS_FLAG)
+
     // Which way is into the screen: 1 for a strip on the left, -1 on the right.
     var inward = -1
 
@@ -58,18 +66,33 @@ internal class LetterStrip(
         // The wave's letters leave the strip; its padding would cut them off.
         clipToPadding = false
         clipChildren = false
+        setWillNotDraw(false)
+    }
+
+    // The capsule behind the letters, no longer than they are.
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        plate.color = style.plate ?: return
+        val first = getChildAt(0) ?: return
+        val last = getChildAt(childCount - 1)
+        val half = PLATE_DP * resources.displayMetrics.density / 2
+        val middle = width / 2f
+        val top = first.top.toFloat()
+        canvas.drawRoundRect(middle - half, top, middle + half, last.bottom.toFloat(), half, half, plate)
     }
 
     // [other]: the name of the other alphabet's switch, or null with only one alphabet.
     fun show(letters: List<Char>, picked: Char?, other: String?, color: Int) {
-        val state = listOf(letters, picked ?: ' ', other.orEmpty(), color, accent, absent)
+        val state = listOf(letters, picked ?: ' ', other.orEmpty(), color, accent, absent, style)
         if (shown == state) return
         shown = state
         removeAllViews()
-        if (other != null) addCell(other, color, false) { onSwitch() }
+        val own = style.text ?: color
+        if (other != null) addCell(other, own, false) { onSwitch() }
         letters.forEach { letter ->
-            addCell(letter.toString(), color, letter == picked) { onLetter(letter, (it.top + it.bottom) / 2f) }
+            addCell(letter.toString(), own, letter == picked) { onLetter(letter, (it.top + it.bottom) / 2f) }
         }
+        invalidate()
     }
 
     private fun addCell(text: String, color: Int, chosen: Boolean, pick: (View) -> Unit) {
@@ -96,6 +119,7 @@ internal class LetterStrip(
                 isEnabled = false
                 alpha = ABSENT_ALPHA
             }
+            dress(style, text, chosen, accent)
         }
         val width = (WIDTH_DP * density).toInt()
         addView(cell, LayoutParams(width, 0, 1f).apply { gravity = Gravity.CENTER_HORIZONTAL })
@@ -163,9 +187,6 @@ internal class LetterStrip(
         cell.performClick()
     }
 
-    private fun cellAt(y: Float): View? = (0 until childCount).map(::getChildAt)
-        .firstOrNull { y >= it.top && y < it.bottom }
-
     private fun isSwitch(cell: View) = indexOfChild(cell) == 0 && (shown?.get(2) as? String)?.isNotEmpty() == true
 
     companion object {
@@ -184,10 +205,36 @@ internal class LetterStrip(
         private const val SHADOW = 3f
         private const val ABSENT_ALPHA = 0.35f
         private const val HALF = 0.5
+        private const val PLATE_DP = 30
         private const val RGB = 0x00FFFFFF
         private const val CHOSEN_ALPHA = 0x40000000
     }
 }
+
+private fun ViewGroup.cellAt(y: Float): View? = (0 until childCount).map(::getChildAt)
+    .firstOrNull { y >= it.top && y < it.bottom }
+
+// What a style of its own adds to a plain cell.
+private fun TextView.dress(style: StripStyle, text: String, chosen: Boolean, accent: Int) {
+    if (style == StripStyle.PLAIN) return
+    // The letters of two-alphabet switch keep their size: they have to fit the capsule.
+    if (text.length == 1) typeface = Typeface.DEFAULT_BOLD
+    if (style == StripStyle.BOLD) {
+        if (text.length == 1) textSize = BOLD_SP
+        if (!isEnabled) this.text = "·"
+    }
+    if (chosen) {
+        setTextColor(if (ColorUtils.calculateLuminance(accent) > DARK_ON) Color.BLACK else Color.WHITE)
+        setShadowLayer(0f, 0f, 0f, 0)
+        background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(accent)
+        }
+    }
+}
+
+private const val BOLD_SP = 19f
+private const val DARK_ON = 0.4
 
 // What a screen reader says for a cell: a letter, the "#" of the rest, or the switch to the other alphabet.
 private fun spoken(context: Context, text: String): String = when {

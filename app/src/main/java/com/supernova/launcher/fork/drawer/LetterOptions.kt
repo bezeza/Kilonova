@@ -1,5 +1,6 @@
 package com.supernova.launcher.fork.drawer
 
+import android.graphics.Color
 import com.supernova.launcher.data.LauncherPrefs
 
 // What the letters' settings hold, saved as one line of numbers; [opacity], [dim] and [icon] in percent, [radius]
@@ -18,14 +19,21 @@ data class LetterOptions(
     // The strips stand at the screen's foot, under the thumb, and not in the middle of the height.
     val low: Boolean = false,
     // Every letter of the alphabet stands on the strip, those without apps faint.
-    val full: Boolean = false
+    val full: Boolean = false,
+    val strip: StripStyle = StripStyle.PLAIN,
+    // How far out of focus the lists behind the island are, in dp; phones before Android 12 cannot do it.
+    val blur: Int = 12
 ) {
     // The menu's icon scale at the island's own size.
     fun scaled(menu: Float): Float = menu * icon / PERCENT
 
+    // The letters' colour while the island is open: the menu's own [text] is lost on a deep dimming.
+    fun overDim(text: Int): Int = if (dim >= DEEP_DIM) Color.WHITE else text
+
     fun encode(): String = listOf(
         side.ordinal, columns, opacity, dim, place.ordinal,
-        icon, if (labels) 1 else 0, radius, tint.ordinal, motion.ordinal, if (low) 1 else 0, if (full) 1 else 0
+        icon, if (labels) 1 else 0, radius, tint.ordinal, motion.ordinal, if (low) 1 else 0, if (full) 1 else 0,
+        strip.ordinal, blur
     ).joinToString(",")
 
     companion object {
@@ -34,7 +42,9 @@ data class LetterOptions(
         val DIM = 0..90
         val ICON = 70..130
         val RADIUS = 8..36
+        val BLUR = 0..24
         private const val PERCENT = 100f
+        private const val DEEP_DIM = 30
 
         // Anything missing or unreadable is the default.
         fun decode(saved: String): LetterOptions {
@@ -56,7 +66,9 @@ data class LetterOptions(
                 tint = next(IslandTint.entries, none.tint),
                 motion = next(LetterMotion.entries, none.motion),
                 low = next() == 1,
-                full = next() == 1
+                full = next() == 1,
+                strip = next(StripStyle.entries, none.strip),
+                blur = next(none.blur, BLUR)
             )
         }
 

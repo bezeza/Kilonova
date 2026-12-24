@@ -20,3 +20,12 @@ enum class LetterMotion(@StringRes val label: Int) {
     CASCADE(R.string.fork_motion_cascade),
     NONE(R.string.fork_motion_none)
 }
+
+// How the letters on the strip look. PLAIN: in the menu's own colour, nothing behind them; LIGHT and DARK: on a
+// capsule of their own, so that no wallpaper gets through; BOLD: larger and heavier, a dot where there is no app.
+enum class StripStyle(@StringRes val label: Int, val plate: Int?, val text: Int?) {
+    PLAIN(R.string.fork_strip_plain, null, null),
+    LIGHT(R.string.fork_strip_light, 0xD9FFF6EC.toInt(), 0xFF231914.toInt()),
+    DARK(R.string.fork_strip_dark, 0xCC1E1816.toInt(), 0xFFFFFFFF.toInt()),
+    BOLD(R.string.fork_strip_bold, null, null)
+}
