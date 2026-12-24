@@ -28,6 +28,12 @@ class LettersTest {
     @Test
     fun onlyAlphabetsInUseAreOffered() {
         assertEquals(listOf(Script.LATIN), Letters.scripts(listOf("Maps", "2048")))
-        assertEquals(listOf(Script.LATIN, Script.CYRILLIC), Letters.scripts(names))
+    }
+
+    @Test
+    fun theAlphabetOfMoreAppsComesFirst() {
+        assertEquals(listOf(Script.CYRILLIC, Script.LATIN), Letters.scripts(names))
+        assertEquals(listOf(Script.LATIN, Script.CYRILLIC), Letters.scripts(listOf("Дія", "Maps", "Viber")))
+        assertEquals(listOf(Script.LATIN, Script.CYRILLIC), Letters.scripts(listOf("Дія", "Maps")))
     }
 }

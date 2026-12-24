@@ -43,10 +43,13 @@ object Letters {
         return Comparator { a, b -> order.compare(a.toString(), b.toString()) }
     }
 
-    // The alphabets there is something to show in.
+    // The alphabets there is something to show in, the one more names stand under first, Latin on a tie.
     fun scripts(names: List<String>): List<Script> {
         val letters = names.map(::of).filter { it != OTHER }
-        return Script.entries.filter { script -> letters.any { isCyrillic(it) == (script == Script.CYRILLIC) } }
+        val counts = Script.entries.associateWith { script ->
+            letters.count { isCyrillic(it) == (script == Script.CYRILLIC) }
+        }
+        return Script.entries.filter { counts.getValue(it) > 0 }.sortedByDescending(counts::getValue)
     }
 
     private fun isCyrillic(letter: Char) = Character.UnicodeBlock.of(letter) == Character.UnicodeBlock.CYRILLIC
