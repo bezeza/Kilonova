@@ -73,6 +73,12 @@ class DrawerLetters(
         container.addView(island)
         main.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) {
+                // A swipe between tabs drags the whole frame: the strips are put back every frame.
+                v.viewTreeObserver.addOnPreDrawListener {
+                    main.translationX = -container.translationX
+                    second.translationX = -container.translationX
+                    true
+                }
                 v.viewTreeObserver.addOnGlobalLayoutListener {
                     if (!container.isShown && picked != null) v.post { close() }
                 }
@@ -86,6 +92,9 @@ class DrawerLetters(
             if (searching) setHidden(true) else prefs?.let { now -> update(now, tab, apps) }
         }
     }
+
+    // What of the frame's views is the letters' own.
+    val views: List<View> get() = listOfNotNull(main, second, island)
 
     // Redraws the strips for [own], the apps of the tab [selected].
     fun update(current: LauncherPrefs, selected: Any?, own: List<LaunchableApp>) {
@@ -259,9 +268,17 @@ class DrawerLetters(
 }
 
 private fun LetterStrip.fill(letters: List<Char>, picked: Char?, other: String?, color: Int) {
+    val appears = !isVisible && letters.isNotEmpty()
     isVisible = letters.isNotEmpty()
     if (letters.isNotEmpty()) show(letters, picked, other, color)
+    // Back after a tab with nothing to letter: it fades in, not pops.
+    if (appears) {
+        alpha = 0f
+        animate().alpha(1f).setDuration(STRIP_FADE_MS).start()
+    }
 }
+
+private const val STRIP_FADE_MS = 160L
 
 // The search field and the tabs above the lists, and whatever is under them, as dark as the island makes the lists:
 // left bright, they stood out as a card of their own. Null takes it off.
