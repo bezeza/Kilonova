@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The fork's icon for themed icons (Android 13+): the spark alone, which the
-     system tints. -->
+<!-- The fork's icon for themed icons (Android 13+): the spark in its New Year hat, which the system
+     tints. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -9,4 +9,18 @@
     <path
         android:fillColor="#000000"
         android:pathData="M24,54Q49,49 54,24Q59,49 84,54Q59,59 54,84Q49,59 24,54Z" />
+    <group
+        android:rotation="16"
+        android:translateX="54"
+        android:translateY="31">
+        <path
+            android:fillColor="#000000"
+            android:pathData="M-12,6Q-9,-10 5,-10Q17,-9 18,5Q11,-1 9,6Z" />
+        <path
+            android:fillColor="#000000"
+            android:pathData="M-11.5,4H9.5A3.5,3.5 0,0 1,9.5 11H-11.5A3.5,3.5 0,0 1,-11.5 4Z" />
+        <path
+            android:fillColor="#000000"
+            android:pathData="M13.8,7a4.2,4.2 0,1 0,8.4,0a4.2,4.2 0,1 0,-8.4,0Z" />
+    </group>
 </vector>

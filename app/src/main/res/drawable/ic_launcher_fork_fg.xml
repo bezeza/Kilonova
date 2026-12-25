@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The fork's icon, front layer: the Supernova spark in white. Its tips sit
-     30dp from the centre, inside the adaptive icon's 33dp safe radius. -->
+<!-- The fork's icon, front layer: the Supernova spark in white, with snow and a red winter hat for the New
+     Year. Drop the snow and the hat (here and in ic_launcher_fork_mono) after the holidays. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -9,4 +9,27 @@
     <path
         android:fillColor="#FFFFFF"
         android:pathData="M24,54Q49,49 54,24Q59,49 84,54Q59,59 54,84Q49,59 24,54Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,33a3,3 0,1 0,6,0a3,3 0,1 0,-6,0ZM75,73a3,3 0,1 0,6,0a3,3 0,1 0,-6,0ZM27.8,75a2.2,2.2 0,1 0,4.4,0a2.2,2.2 0,1 0,-4.4,0ZM77.8,36a2.2,2.2 0,1 0,4.4,0a2.2,2.2 0,1 0,-4.4,0Z" />
+    <group
+        android:rotation="16"
+        android:translateX="54"
+        android:translateY="31">
+        <path
+            android:fillColor="#C8362B"
+            android:strokeColor="#181C2C"
+            android:strokeWidth="1.6"
+            android:pathData="M-12,6Q-9,-10 5,-10Q17,-9 18,5Q11,-1 9,6Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:strokeColor="#181C2C"
+            android:strokeWidth="1.6"
+            android:pathData="M-11.5,4H9.5A3.5,3.5 0,0 1,9.5 11H-11.5A3.5,3.5 0,0 1,-11.5 4Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:strokeColor="#181C2C"
+            android:strokeWidth="1.6"
+            android:pathData="M13.8,7a4.2,4.2 0,1 0,8.4,0a4.2,4.2 0,1 0,-8.4,0Z" />
+    </group>
 </vector>
