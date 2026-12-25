@@ -327,4 +327,6 @@
     <string name="fork_hue_pink">Pink apps</string>
     <string name="fork_hue_white">White apps</string>
     <string name="fork_hue_black">Black apps</string>
+    <string name="fork_colours_first">Colours first</string>
+    <string name="fork_colours_first_summary">The menu opens with the colours; the letters are behind AZ</string>
 </resources>

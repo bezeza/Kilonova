@@ -42,8 +42,9 @@ class DrawerLetters(
 
     private var picked: Char? = null
 
-    // The strip shows colours and not letters.
-    private var byColour = false
+    // What the strip was switched to, colours or letters; until then the setting decides.
+    private var switched: Boolean? = null
+    private val byColour: Boolean get() = options.colours && (switched ?: options.coloursFirst)
     private var redrawDue = false
     private val hues = IconHues(icon) { redrawSoon() }
 
@@ -114,7 +115,6 @@ class DrawerLetters(
         prefs = current
         apps = own
         if (!current.drawerLetters || searching) return hide()
-        if (!options.colours) byColour = false
         if (byColour) hues.ask(own)
         redraw()
         // An app hidden or removed from the island leaves it too.
@@ -304,7 +304,7 @@ class DrawerLetters(
 
     private fun switch(to: String) {
         if (to == LetterStrip.COLOURS || byColour) {
-            byColour = to == LetterStrip.COLOURS
+            switched = to == LetterStrip.COLOURS
             if (byColour) {
                 hues.clear()
                 hues.ask(apps)
