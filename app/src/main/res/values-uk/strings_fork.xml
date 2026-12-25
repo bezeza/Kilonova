@@ -322,4 +322,7 @@
     <string name="fork_hue_black">Чорні застосунки</string>
     <string name="fork_colours_first">Спочатку кольори</string>
     <string name="fork_colours_first_summary">Меню відкривається з кольоровими кружечками, а літери — за кнопкою AZ</string>
+    <string name="fork_hue_cyan">Бірюзові застосунки</string>
+    <string name="fork_letters_tucked">Ховати смугу</string>
+    <string name="fork_letters_tucked_summary">Не забирає місця: торкніться риски біля краю, і смуга виїде</string>
 </resources>

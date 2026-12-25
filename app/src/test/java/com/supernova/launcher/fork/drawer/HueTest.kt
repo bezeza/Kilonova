@@ -22,6 +22,21 @@ class HueTest {
     }
 
     @Test
+    fun viberIsPurpleNotBlue() {
+        assertEquals(Hue.PURPLE, Hue.read(icon(0xFF7360F2 to 100)))
+    }
+
+    @Test
+    fun turquoiseStandsApartFromBlue() {
+        assertEquals(Hue.CYAN, Hue.read(icon(0xFF00E5DB to 100)))
+    }
+
+    @Test
+    fun aBrightMarkOutweighsADullPlate() {
+        assertEquals(Hue.GREEN, Hue.read(icon(0xFF004A5C to 70, 0xFF5BB318 to 30)))
+    }
+
+    @Test
     fun littleColourLeavesWhiteOrBlack() {
         assertEquals(Hue.WHITE, Hue.read(icon(0xFFFAFAFA to 95, 0xFFFF0000 to 5)))
         assertEquals(Hue.BLACK, Hue.read(icon(0xFF101010 to 70, 0xFFFFFFFF to 30)))
