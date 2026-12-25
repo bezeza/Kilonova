@@ -475,7 +475,13 @@ class SupernovaPopupMenu(
     }
 
     // Where show() put the card, so a row taken out can shrink it in place.
-    private data class Placement(val left: Int, val top: Int, val height: Int, val above: Boolean, val maxHeight: Int)
+    private data class Placement(
+        val left: Int,
+        val top: Int,
+        val height: Int,
+        val above: Boolean,
+        val bounds: PopupMenuBounds
+    )
 
     private var placed: Placement? = null
 
@@ -489,10 +495,11 @@ class SupernovaPopupMenu(
         val root = popup.contentView
         root.measure(
             View.MeasureSpec.makeMeasureSpec(popup.width, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(at.maxHeight, View.MeasureSpec.AT_MOST)
+            View.MeasureSpec.makeMeasureSpec(at.bounds.maxWindowHeight, View.MeasureSpec.AT_MOST)
         )
         val height = root.measuredHeight - pad * 2
-        val top = if (at.above) at.top + at.height - height else at.top
+        // Fork: a menu that grew stays between the system bars, as when it opened.
+        val top = at.bounds.cardTop(if (at.above) at.top + at.height - height else at.top, height)
         placed = at.copy(top = top, height = height)
         popup.height = height + pad * 2
         popup.update(at.left - pad, top - pad, popup.width, popup.height)
@@ -829,7 +836,7 @@ class SupernovaPopupMenu(
         ) {
             popup.showAtLocation(appWindow, Gravity.NO_GRAVITY, x - pad, y - pad)
         }
-        placed = Placement(x, y, cardHeight, above, window.height) // Fork: where MenuSpot put it
+        placed = Placement(x, y, cardHeight, above, bounds) // Fork: where MenuSpot put it
         // Once the window has its first layout: the screen reader's focus
         // goes to the first row, and leaves the item behind the menu.
         if (reader) {

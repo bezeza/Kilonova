@@ -2,12 +2,14 @@ package com.supernova.launcher.fork.notifications
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -137,6 +139,9 @@ internal class NotificationCard(
         if (queue.size < 2 && on) return
         expanded = on
         render()
+        // A menu already as tall as the screen scrolls, and the list would open below what is shown. Posted twice:
+        // the menu resizes its window after the first.
+        if (on) post { post { requestRectangleOnScreen(Rect(0, 0, width, height)) } }
     }
 
     private fun afterRemoval() {
@@ -262,6 +267,14 @@ internal class NotificationCard(
 
     // A scroll view that grows to its content, up to [maxPx].
     private class Capped(context: Context, private val maxPx: Int) : ScrollView(context) {
+        // Inside a menu that scrolls too, a drag on the list is the list's while it has somewhere to go.
+        override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+            if (ev.actionMasked == MotionEvent.ACTION_DOWN && (canScrollVertically(1) || canScrollVertically(-1))) {
+                parent.requestDisallowInterceptTouchEvent(true)
+            }
+            return super.onInterceptTouchEvent(ev)
+        }
+
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(maxPx, MeasureSpec.AT_MOST))
         }
