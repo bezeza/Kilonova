@@ -19,6 +19,14 @@ Alphabet and dock
 • Search by alphabet: letter strips at the side of the app menu, with an island of apps (off by default: App drawer → Search by alphabet)
 • Search by icon colour: a rainbow dot over the letters (switch: App drawer → Search by colour); the menu can open with the colours
 • The letter strip can be narrow, or hide at the edge behind a button you can move
+• Letters: own size, font and vibration; the strip starts with the alphabet of more of your apps
 • The island has its own settings (the gear on it): look, animation, place; letters at the bottom or the whole alphabet; 4 letter looks
 • Dock: ready-made looks, glass, search bar inside, capsule ends
 • Fixed: search no longer opens by accident on a scroll
+
+Categories and dock
+• A light background to choose for an open category; it is no darker the first time
+• No hole where a category has no app left; the buttons of category dialogs stay in view
+• Category screen: the faded dock takes no taps, a tap there closes the category
+• App drawer settings grouped into Search and Categories; previews closer to the real menu
+• Also fixed: whole folder names, the wizard keeps its page after Home, the feed cube follows the page effect again, search over the menu is a solid window, screen readers name a tile’s corner
