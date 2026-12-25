@@ -2,6 +2,7 @@ package com.supernova.launcher.fork.drawer
 
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -26,6 +27,7 @@ import com.supernova.launcher.ui.theme.SurfaceId
 // those in folders too. The island goes with the menu, the tab or a search.
 // [newCells]: an app grid's adapter as the menu sets one up, calling back after a tap has opened an app. [dress]
 // gives it the menu's icon size and labels as they are now.
+@Suppress("TooManyFunctions") // One controller: the strips, the island and the colours share its state.
 class DrawerLetters(
     private val container: ViewGroup,
     search: EditText,
@@ -33,10 +35,17 @@ class DrawerLetters(
     // Icons at [LetterOptions.icon] of the menu's size, names shown or not.
     private val dress: (AppDrawerAdapter, LetterOptions) -> Unit,
     // Saves the letters' options.
-    private val save: (LetterOptions) -> Unit
+    private val save: (LetterOptions) -> Unit,
+    // An app's icon, at once or when it has been drawn.
+    icon: (LaunchableApp, (Drawable) -> Unit) -> Unit
 ) {
 
     private var picked: Char? = null
+
+    // The strip shows colours and not letters.
+    private var byColour = false
+    private var redrawDue = false
+    private val hues = IconHues(icon) { redrawSoon() }
 
     // The strip the picked letter is on and its height there, to fill the island again when the apps change.
     private var pickedOn: LetterStrip? = null
@@ -105,6 +114,8 @@ class DrawerLetters(
         prefs = current
         apps = own
         if (!current.drawerLetters || searching) return hide()
+        if (!options.colours) byColour = false
+        if (byColour) hues.ask(own)
         redraw()
         // An app hidden or removed from the island leaves it too.
         val letter = picked
@@ -157,14 +168,20 @@ class DrawerLetters(
         val listed = { of: Letters.Script ->
             if (full) Letters.full(names, of, alphabet) else Letters.present(names, of)
         }
-        if (side.split) {
+        if (byColour) {
+            val found = apps.mapNotNull(hues::get).toSet()
+            main.absent = emptySet()
+            val back = if (Letters.scripts(names).firstOrNull() == Letters.Script.CYRILLIC) "АЯ" else "AZ"
+            main.fill(Hue.entries.filter { it in found }.map { it.key }, picked, listOf(back), color)
+            second.visibility = View.GONE
+        } else if (side.split) {
             val latin = listed(Letters.Script.LATIN)
             // # once is enough.
             val cyrillic = listed(Letters.Script.CYRILLIC) - Letters.OTHER
             main.absent = latin.toSet() - own
             second.absent = cyrillic.toSet() - own
-            main.fill(latin, picked, null, color)
-            second.fill(cyrillic, picked, null, color)
+            main.fill(latin, picked, colourSwitch(), color)
+            second.fill(cyrillic, picked, emptyList(), color)
         } else {
             val scripts = Letters.scripts(names)
             val current = asked?.takeIf { it in scripts } ?: scripts.firstOrNull() ?: Letters.Script.LATIN
@@ -172,10 +189,28 @@ class DrawerLetters(
             val other = scripts.firstOrNull { it != current }?.let { if (it == Letters.Script.LATIN) "AZ" else "АЯ" }
             val letters = listed(current)
             main.absent = letters.toSet() - own
-            main.fill(letters, picked, other, color)
+            main.fill(letters, picked, colourSwitch() + listOfNotNull(other), color)
             second.visibility = View.GONE
         }
         place()
+    }
+
+    private fun colourSwitch() =
+        if (options.colours && apps.isNotEmpty()) listOf(LetterStrip.COLOURS) else emptyList()
+
+    // Icons come one by one: one redraw for those of a frame.
+    private fun redrawSoon() {
+        if (redrawDue) return
+        redrawDue = true
+        main.post {
+            redrawDue = false
+            if (byColour && prefs?.drawerLetters == true && !searching) redraw()
+        }
+    }
+
+    private fun under(letter: Char): List<LaunchableApp> {
+        val hue = Hue.of(letter) ?: return apps.filter { Letters.of(it.label) == letter }
+        return apps.filter { hues[it] == hue }
     }
 
     private fun left(strip: LetterStrip): Boolean =
@@ -216,7 +251,7 @@ class DrawerLetters(
 
     private fun pick(strip: LetterStrip, letter: Char, y: Float) {
         val look = style ?: return
-        val under = apps.filter { Letters.of(it.label) == letter }
+        val under = under(letter)
         if (under.isEmpty()) {
             close()
             return
@@ -233,7 +268,7 @@ class DrawerLetters(
         val wave = if (spot != LetterPlace.LETTER) 0
         else (LetterStrip.WAVE_DP * container.resources.displayMetrics.density).toInt()
         val width = container.stripWidth()
-        val strips = if (side.split) 2 else 1
+        val strips = if (side.split && !byColour) 2 else 1
         // A centred island keeps a strip's width off both edges, so that it stays in the middle of the screen.
         val taken = if (spot == LetterPlace.LETTER) strips else 2
         val place = LetterIsland.Place(y, width + wave, left(strip), container.width - width * taken - wave, spot)
@@ -248,11 +283,14 @@ class DrawerLetters(
         val letter = picked
         val strip = pickedOn
         if (letter == null || strip == null) return
-        val under = apps.filter { Letters.of(it.label) == letter }
+        val under = under(letter)
         val height = pickedAt
         val alphabet = if (strip === second) Letters.Script.CYRILLIC else script
+        // The sheet's preview knows letters only.
+        val shownAs = if (Hue.of(letter) == null) letter
+        else under.firstOrNull()?.let { Letters.of(it.label) } ?: letter
         val preview = LetterTuneSheet.Preview(
-            letter, alphabet, under, newPreviewCells(), look, prefs?.let(Animations::enabled) != false, dress
+            shownAs, alphabet, under, newPreviewCells(), look, prefs?.let(Animations::enabled) != false, dress
         )
         val now = options
         close()
@@ -264,7 +302,16 @@ class DrawerLetters(
         }
     }
 
-    private fun switch() {
+    private fun switch(to: String) {
+        if (to == LetterStrip.COLOURS || byColour) {
+            byColour = to == LetterStrip.COLOURS
+            if (byColour) {
+                hues.clear()
+                hues.ask(apps)
+            }
+            if (!close()) redraw()
+            return
+        }
         asked = if (script == Letters.Script.LATIN) Letters.Script.CYRILLIC else Letters.Script.LATIN
         if (!close()) redraw()
     }
@@ -275,10 +322,11 @@ class DrawerLetters(
     }
 }
 
-private fun LetterStrip.fill(letters: List<Char>, picked: Char?, other: String?, color: Int) {
-    val appears = !isVisible && letters.isNotEmpty()
-    isVisible = letters.isNotEmpty()
-    if (letters.isNotEmpty()) show(letters, picked, other, color)
+private fun LetterStrip.fill(letters: List<Char>, picked: Char?, others: List<String>, color: Int) {
+    val some = letters.isNotEmpty() || others.isNotEmpty()
+    val appears = !isVisible && some
+    isVisible = some
+    if (some) show(letters, picked, others, color)
     // Back after a tab with nothing to letter: it fades in, not pops.
     if (appears) {
         alpha = 0f
@@ -334,7 +382,7 @@ private fun View.coveredBy(height: Int): Int {
 }
 
 // A new strip in the menu, hidden until there are letters for it. [pick] is told which strip the letter is on.
-private fun ViewGroup.addStrip(pick: (LetterStrip, Char, Float) -> Unit, switch: () -> Unit): LetterStrip {
+private fun ViewGroup.addStrip(pick: (LetterStrip, Char, Float) -> Unit, switch: (String) -> Unit): LetterStrip {
     lateinit var strip: LetterStrip
     strip = LetterStrip(context, { letter, y -> pick(strip, letter, y) }, switch)
     strip.visibility = View.GONE

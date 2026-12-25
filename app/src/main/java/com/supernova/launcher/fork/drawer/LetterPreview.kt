@@ -46,7 +46,7 @@ object LetterPreview {
             strip.accent = style.accent
             strip.absent = if (options.full) setOf(letters[letters.size / 2]) else emptySet()
             strip.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-            strip.show(letters, null, null, style.text)
+            strip.show(letters, null, emptyList(), style.text)
             val gravity = if (left) Gravity.START else Gravity.END
             list.addView(
                 strip,

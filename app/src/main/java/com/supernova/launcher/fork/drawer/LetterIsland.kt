@@ -65,6 +65,7 @@ internal class LetterIsland(
         addView(grid, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
     }
     private var anchor = 0f
+    private var shown: Char? = null
     private var spot = LetterPlace.LETTER
 
     init {
@@ -81,7 +82,10 @@ internal class LetterIsland(
 
     fun show(letter: Char, apps: List<LaunchableApp>, place: Place, look: Look) {
         val fresh = visibility != View.VISIBLE
-        val turned = fresh || title.text != letter.toString()
+        val turned = fresh || shown != letter
+        shown = letter
+        val hue = Hue.of(letter)
+        val name = hue?.let { context.getString(it.label) }
         val motion = if (look.moves) look.options.motion else LetterMotion.NONE
         // The card grows from the old letter's place and size into the new one's.
         if (!fresh && motion != LetterMotion.NONE) IslandMotion.morph(this, card, motion)
@@ -89,9 +93,13 @@ internal class LetterIsland(
         anchor = place.y
         spot = place.spot
         paint(look)
-        title.text = letter.toString()
+        title.text = if (hue == null) letter.toString() else "●"
+        hue?.let { title.setTextColor(it.dot) }
+        title.contentDescription = name
         count.text = context.getString(R.string.fork_island_count, apps.size)
-        ViewCompat.setAccessibilityPaneTitle(card, context.getString(R.string.fork_letter_apps, letter.toString()))
+        ViewCompat.setAccessibilityPaneTitle(
+            card, name ?: context.getString(R.string.fork_letter_apps, letter.toString())
+        )
         stand(apps.size, place, look.options)
         cells.submit(apps, emptyList(), true, AppDrawerAdapter.Order.A_Z, replace = true)
         grid.scrollToPosition(0)

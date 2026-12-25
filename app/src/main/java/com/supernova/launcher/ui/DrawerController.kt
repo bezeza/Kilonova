@@ -145,7 +145,12 @@ class DrawerController(
         dress = { cells, own ->
             lastDisplay?.let { cells.setDisplay(own.scaled(it.first), own.labels, it.third) }
         },
-        save = { viewModel.set(Pref.drawerLetterOptions, it.encode()) }
+        save = { viewModel.set(Pref.drawerLetterOptions, it.encode()) },
+        icon = { app, done -> // Fork: the search by colour reads the icons
+            viewModel.appCatalog().let { catalog ->
+                catalog.cachedIcon(app)?.let(done) ?: IconThread.render(catalog, app) { it?.let(done) }
+            }
+        }
     )
 
     // A group tab held and moved along the bar: the group tabs in a new order.

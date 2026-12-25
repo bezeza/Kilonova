@@ -93,7 +93,7 @@ internal class LetterTuneSheet private constructor(
         strip.font = shown.font
         strip.accent = preview.style.accent
         strip.absent = if (shown.full) setOf(letters.last { it != preview.letter }) else emptySet()
-        strip.show(letters, preview.letter, null, shown.overDim(preview.style.text))
+        strip.show(letters, preview.letter, emptyList(), shown.overDim(preview.style.text))
     }
 
     private fun change(to: LetterOptions) {

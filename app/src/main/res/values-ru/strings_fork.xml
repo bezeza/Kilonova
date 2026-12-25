@@ -308,4 +308,16 @@
     <string name="fork_no_pack_plates_summary">Приложения, которых нет в наборе, остаются со своим значком</string>
     <string name="fork_compact_recents">Компактный ряд сверху</string>
     <string name="fork_compact_recents_summary">Меньше зазоры над и под ним</string>
+    <string name="fork_colours">Поиск по цвету значка</string>
+    <string name="fork_colours_summary">Радужный кружок над буквами: нажмите его, а потом цвет значка</string>
+    <string name="fork_colours_show">Поиск по цвету</string>
+    <string name="fork_hue_red">Красные приложения</string>
+    <string name="fork_hue_orange">Оранжевые приложения</string>
+    <string name="fork_hue_yellow">Жёлтые приложения</string>
+    <string name="fork_hue_green">Зелёные приложения</string>
+    <string name="fork_hue_blue">Синие приложения</string>
+    <string name="fork_hue_purple">Фиолетовые приложения</string>
+    <string name="fork_hue_pink">Розовые приложения</string>
+    <string name="fork_hue_white">Белые приложения</string>
+    <string name="fork_hue_black">Чёрные приложения</string>
 </resources>
