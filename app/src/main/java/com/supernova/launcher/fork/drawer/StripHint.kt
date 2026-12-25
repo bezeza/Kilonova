@@ -20,7 +20,13 @@ internal class StripHint(private val density: Float) {
     }
     private val wheel = DotDrawable(null, false, density)
 
-    val radius = RADIUS_DP * density
+    var radius = RADIUS_DP * density
+        private set
+
+    // No wider than its strip: what stuck out of it would not answer a touch.
+    fun fit(width: Int) {
+        radius = minOf(RADIUS_DP * density, width / 2f)
+    }
 
     fun draw(canvas: Canvas, x: Float, y: Float, cells: List<Char>, accent: Int) {
         ring.color = accent

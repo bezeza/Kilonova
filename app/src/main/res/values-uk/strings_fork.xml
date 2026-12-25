@@ -324,9 +324,15 @@
     <string name="fork_colours_first_summary">Меню відкривається з кольоровими кружечками, а літери — за кнопкою AZ</string>
     <string name="fork_hue_cyan">Бірюзові застосунки</string>
     <string name="fork_letters_tucked">Ховати смугу</string>
-    <string name="fork_letters_tucked_summary">Не забирає місця й виїжджає, коли потрібна</string>
+    <string name="fork_letters_tucked_summary">Не забирає місця й виїжджає, коли потрібна. Кнопку можна перетягнути: потримайте її</string>
     <string name="fork_letters_look">Схована смуга</string>
     <string name="fork_look_button">Кнопка біля краю</string>
     <string name="fork_look_faint">Бліда абетка</string>
     <string name="fork_look_scroll">З’являється від швидкого змаху</string>
+    <string name="fork_flick">Сила змаху</string>
+    <string name="fork_flick_light">Легкий змах</string>
+    <string name="fork_flick_normal">Звичайний</string>
+    <string name="fork_flick_hard">Різкий змах</string>
+    <string name="fork_letters_compact">Вузька смуга</string>
+    <string name="fork_letters_compact_summary">Дрібні букви біля самого краю, під пальцем ростуть</string>
 </resources>

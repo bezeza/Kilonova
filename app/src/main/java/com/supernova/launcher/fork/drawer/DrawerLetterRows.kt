@@ -130,7 +130,30 @@ object DrawerLetterRows {
             },
             visibleIf = { shown(it) && LetterOptions.of(it).tucked }
         )
-        return listOf(tucked, look, on, first)
+        val flick = SettingItem.Row(
+            R.string.fork_flick,
+            subtitle = { context.getString(LetterOptions.of(it).flick.label) },
+            onClick = {
+                val picked = LetterOptions.of(viewModel.state.value.prefs).flick.ordinal
+                val names = FlickSense.entries.map { context.getString(it.label) }
+                val pick = { index: Int ->
+                    change(viewModel) { it.copy(flick = FlickSense.entries[index]) }
+                }
+                pickChoice(Choice(R.string.fork_flick, names, picked, pick))
+            },
+            visibleIf = {
+                val own = LetterOptions.of(it)
+                shown(it) && own.tucked && own.look == TuckedLook.SCROLL
+            }
+        )
+        val compact = SettingItem.Toggle(
+            R.string.fork_letters_compact,
+            get = { LetterOptions.of(it).compact },
+            set = { change(viewModel) { options -> options.copy(compact = it) } },
+            subtitle = R.string.fork_letters_compact_summary,
+            visibleIf = shown
+        )
+        return listOf(compact, tucked, look, flick, on, first)
     }
 
     // The letters' size, font and vibration.

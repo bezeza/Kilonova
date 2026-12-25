@@ -21,7 +21,8 @@ class LettersSideTest {
             icon = 120, labels = false, radius = 12, tint = IslandTint.NAVY, motion = LetterMotion.CASCADE, low = true,
             full = true, strip = StripStyle.DARK, blur = 4, haptic = LetterHaptic.STRONG,
             size = 120, font = LabelFont.SERIF, colours = true, coloursFirst = true,
-            tucked = true, look = TuckedLook.SCROLL
+            tucked = true, look = TuckedLook.SCROLL, buttonAt = 30,
+                flick = FlickSense.LIGHT, compact = true
         )
         assertEquals(own, LetterOptions.decode(own.encode()))
     }
