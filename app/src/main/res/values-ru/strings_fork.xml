@@ -299,4 +299,5 @@
     <string name="fork_haptic_strong">Сильная</string>
     <string name="fork_letters_size">Размер букв</string>
     <string name="fork_letters_font">Шрифт букв</string>
+    <string name="fork_letters_more">Вид букв и островка</string>
 </resources>

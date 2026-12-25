@@ -81,8 +81,10 @@ object DrawerLetterRows {
             subtitle = R.string.fork_letters_summary
         )
         val items = section.items.toMutableList()
-        val own = listOf(side, letterLook) + lettering(context, viewModel, pickChoice, shown) +
-            listOf(low, full, place, motion, tint) + looks(viewModel, shown)
+        // What is changed now and then stays in sight; the rest of the letters and the island folds away.
+        val more = SettingItem.Accordion(R.string.fork_letters_more, visibleIf = shown)
+        val own = lettering(context, viewModel, pickChoice, shown) + more +
+            listOf(side, letterLook, low, full, place, motion, tint) + looks(viewModel, shown)
         items.addAll(at, listOf(letters) + own.map { it.nested() })
         return SettingsSection(section.title, items)
     }
