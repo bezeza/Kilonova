@@ -322,4 +322,5 @@
     <string name="fork_hue_black">Чёрные приложения</string>
     <string name="fork_colours_first">Сначала цвета</string>
     <string name="fork_colours_first_summary">Меню открывается с кружками цветов, а буквы — по кнопке AZ</string>
+    <string name="fork_hue_cyan">Бирюзовые приложения</string>
 </resources>

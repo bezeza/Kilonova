@@ -8,6 +8,7 @@ enum class Hue(val dot: Int, val label: Int) {
     ORANGE(0xFFFB8C00.toInt(), R.string.fork_hue_orange),
     YELLOW(0xFFFDD835.toInt(), R.string.fork_hue_yellow),
     GREEN(0xFF43A047.toInt(), R.string.fork_hue_green),
+    CYAN(0xFF00BFC4.toInt(), R.string.fork_hue_cyan),
     BLUE(0xFF1E88E5.toInt(), R.string.fork_hue_blue),
     PURPLE(0xFF8E24AA.toInt(), R.string.fork_hue_purple),
     PINK(0xFFEC407A.toInt(), R.string.fork_hue_pink),
@@ -41,7 +42,9 @@ enum class Hue(val dot: Int, val label: Int) {
                         green -> (blue - red).toFloat() / spread + GREEN_TURN
                         else -> (red - green).toFloat() / spread + BLUE_TURN
                     }
-                    found[band((degrees + CIRCLE) % CIRCLE).ordinal] += spread.toFloat() / BYTE
+                    // Squared: a small bright mark names an icon, not the wide dull plate under it.
+                    val strength = spread.toFloat() / BYTE
+                    found[band((degrees + CIRCLE) % CIRCLE).ordinal] += strength * strength
                 } else if (top >= HALF) {
                     light++
                 }
@@ -58,7 +61,8 @@ enum class Hue(val dot: Int, val label: Int) {
 
         // Where each colour ends on the wheel, in degrees; past the last it is red again.
         private val BANDS = listOf(
-            15 to RED, 42 to ORANGE, 68 to YELLOW, 170 to GREEN, 255 to BLUE, 295 to PURPLE, 345 to PINK
+            15 to RED, 42 to ORANGE, 68 to YELLOW, 160 to GREEN, 192 to CYAN, 255 to BLUE, 295 to PURPLE,
+            345 to PINK
         )
 
         private const val ALPHA = 24
@@ -66,7 +70,7 @@ enum class Hue(val dot: Int, val label: Int) {
         private const val GREEN_AT = 8
         private const val BYTE = 255
         private const val HALF = 128
-        private const val BRIGHT = 64
+        private const val BRIGHT = 96
         private const val VIVID = 0.3f
         private const val CIRCLE = 360f
         private const val SIXTH = 60f
@@ -74,6 +78,6 @@ enum class Hue(val dot: Int, val label: Int) {
         private const val BLUE_TURN = 4
 
         // The share of the icon that has to be coloured for the colour to name it.
-        private const val COLOURED = 0.08f
+        private const val COLOURED = 0.06f
     }
 }

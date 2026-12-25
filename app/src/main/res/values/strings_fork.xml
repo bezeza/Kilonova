@@ -329,4 +329,5 @@
     <string name="fork_hue_black">Black apps</string>
     <string name="fork_colours_first">Colours first</string>
     <string name="fork_colours_first_summary">The menu opens with the colours; the letters are behind AZ</string>
+    <string name="fork_hue_cyan">Turquoise apps</string>
 </resources>
