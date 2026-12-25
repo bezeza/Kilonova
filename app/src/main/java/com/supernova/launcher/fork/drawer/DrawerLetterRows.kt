@@ -70,6 +70,10 @@ object DrawerLetterRows {
             context, viewModel, pickChoice, R.string.fork_strip, StripStyle.entries.map { it.label },
             { it.strip.ordinal }, { options, index -> options.copy(strip = StripStyle.entries[index]) }
         )
+        val haptic = choiceRow(
+            context, viewModel, pickChoice, R.string.fork_haptic, LetterHaptic.entries.map { it.label },
+            { it.haptic.ordinal }, { options, index -> options.copy(haptic = LetterHaptic.entries[index]) }
+        )
         val letters = SettingItem.Toggle(
             R.string.fork_letters,
             get = shown,
@@ -77,7 +81,7 @@ object DrawerLetterRows {
             subtitle = R.string.fork_letters_summary
         )
         val items = section.items.toMutableList()
-        val own = listOf(side, letterLook, low, full, place, motion, tint) + looks(viewModel, shown)
+        val own = listOf(side, letterLook, low, full, haptic, place, motion, tint) + looks(viewModel, shown)
         items.addAll(at, listOf(letters) + own.map { it.nested() })
         return SettingsSection(section.title, items)
     }

@@ -1,5 +1,6 @@
 package com.supernova.launcher.fork.drawer
 
+import android.view.HapticFeedbackConstants
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
 
@@ -28,4 +29,12 @@ enum class StripStyle(@StringRes val label: Int, val plate: Int?, val text: Int?
     LIGHT(R.string.fork_strip_light, 0xD9FFF6EC.toInt(), 0xFF231914.toInt()),
     DARK(R.string.fork_strip_dark, 0xCC1E1816.toInt(), 0xFFFFFFFF.toInt()),
     BOLD(R.string.fork_strip_bold, null, null)
+}
+
+// How hard the phone buzzes on each new letter. The phone's own effects, so silent where its touch haptics are off.
+enum class LetterHaptic(@StringRes val label: Int, val effect: Int?) {
+    OFF(R.string.fork_haptic_off, null),
+    WEAK(R.string.fork_haptic_weak, HapticFeedbackConstants.CLOCK_TICK),
+    NORMAL(R.string.fork_haptic_normal, HapticFeedbackConstants.VIRTUAL_KEY),
+    STRONG(R.string.fork_haptic_strong, HapticFeedbackConstants.LONG_PRESS)
 }

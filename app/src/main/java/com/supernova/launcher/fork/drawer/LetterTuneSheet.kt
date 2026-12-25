@@ -134,13 +134,16 @@ internal class LetterTuneSheet private constructor(
         views.chips(R.string.fork_strip, StripStyle.entries.map { it.label }, options.strip.ordinal) {
             change(options.copy(strip = StripStyle.entries[it]))
         }
+        views.chips(R.string.fork_haptic, LetterHaptic.entries.map { it.label }, options.haptic.ordinal) {
+            change(options.copy(haptic = LetterHaptic.entries[it]))
+        }
         sliders(views)
         views.chips(R.string.fork_island_names, listOf(R.string.fork_names_on, R.string.fork_names_off),
             if (options.labels) 0 else 1) { change(options.copy(labels = it == 0)) }
         // The look goes back to how it came; where it stands stays as chosen.
         views.button(R.string.fork_island_reset) {
             val kept = LetterOptions(side = options.side, place = options.place, low = options.low)
-            change(kept.copy(full = options.full))
+            change(kept.copy(full = options.full, haptic = options.haptic))
             fill(dismiss)
         }
         views.button(R.string.fork_letters_all_settings) {

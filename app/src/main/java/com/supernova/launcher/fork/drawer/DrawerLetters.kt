@@ -144,6 +144,8 @@ class DrawerLetters(
         second.accent = look.accent
         main.style = options.strip
         second.style = options.strip
+        main.haptic = options.haptic
+        second.haptic = options.haptic
         val names = apps.map { it.label }
         val own = names.map(Letters::of).toSet()
         val alphabet = container.context.getString(R.string.fork_cyrillic_alphabet)

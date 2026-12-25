@@ -9,7 +9,6 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.util.TypedValue
-import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -44,6 +43,8 @@ internal class LetterStrip(
 
     // Set before [show].
     var style = StripStyle.PLAIN
+
+    var haptic = LetterHaptic.NORMAL
 
     private val plate = Paint(Paint.ANTI_ALIAS_FLAG)
 
@@ -188,8 +189,8 @@ internal class LetterStrip(
 
     private fun slideOnto(cell: View) {
         if (isSwitch(cell) || cell.isSelected || !cell.isEnabled) return
-        // A tick on each new letter, as the phone's own pickers give; silent where the phone's touch haptics are off.
-        performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        // A tick on each new letter, as the phone's own pickers give.
+        haptic.effect?.let(::performHapticFeedback)
         cell.performClick()
     }
 
