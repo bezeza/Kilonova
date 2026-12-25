@@ -191,7 +191,7 @@
     <string name="drawer_auto_keyboard">Показувати клавіатуру під час відкриття</string>
     <string name="drawer_swipe_indicator">Індикатор свайпу</string>
     <string name="drawer_swipe_indicator_summary">Маленька стрілка над док-панеллю</string>
-    <string name="drawer_swipe_haptic">Вібровідгук</string>
+    <string name="drawer_swipe_haptic">Вібрація при відкритті меню</string>
     <string name="drawer_swipe_haptic_summary">Вібрація, коли свайп угору починає відкривати шухляду</string>
     <string name="drawer_tab_bar">Розташування панелі вкладок</string>
     <string name="tab_bar_top">Угорі</string>
@@ -653,7 +653,7 @@
     <string name="group_system">Система</string>
     <string name="group_pages">Сторінки</string>
     <string name="group_tabs">Вкладки й групи</string>
-    <string name="group_providers">Постачальники</string>
+    <string name="group_providers">Де шукати</string>
     <string name="group_icons">Іконки</string>
     <string name="group_appearance">Вигляд</string>
     <string name="group_label_rows">Підписи</string>

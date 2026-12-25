@@ -191,7 +191,7 @@
     <string name="drawer_auto_keyboard">Show keyboard when opened</string>
     <string name="drawer_swipe_indicator">Swipe indicator</string>
     <string name="drawer_swipe_indicator_summary">Place a small arrow above the dock</string>
-    <string name="drawer_swipe_haptic">Haptic feedback</string>
+    <string name="drawer_swipe_haptic">Vibrate when the menu opens</string>
     <string name="drawer_swipe_haptic_summary">Vibrate when a swipe up starts opening the drawer</string>
     <string name="drawer_tab_bar">Tab bar position</string>
     <!-- Where the drawer's tab bar or search bar goes; Hidden shows none. -->
@@ -686,7 +686,7 @@
     <string name="group_system">System</string>
     <string name="group_pages">Pages</string>
     <string name="group_tabs">Tabs &amp; groups</string>
-    <string name="group_providers">Providers</string>
+    <string name="group_providers">Where to search</string>
     <string name="group_icons">Icons</string>
     <string name="group_appearance">Appearance</string>
     <string name="group_label_rows">Labels</string>

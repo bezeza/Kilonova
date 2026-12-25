@@ -3,7 +3,7 @@
      locale generator never touch them. -->
 <resources>
     <string name="fork_drawer_style_categories">Категории</string>
-    <string name="fork_columns">Колонки в категории</string>
+    <string name="fork_columns">Столбцы в категории</string>
     <string name="fork_columns_auto">Авто</string>
     <string name="fork_columns_menu">Как в меню</string>
     <string name="fork_columns_3">3</string>
@@ -18,14 +18,14 @@
     <string name="fork_show_category_icons_summary">Значок перед названием категории на плитке и на её экране</string>
     <string name="fork_search_at_bottom">Поиск внизу</string>
     <string name="fork_search_at_bottom_summary">Строка поиска внизу меню, только в стиле «Категории»</string>
-    <string name="fork_pick_large">Выбрать большие иконки</string>
-    <string name="fork_pick_large_hint">Выберите большую иконку %1$d из %2$d</string>
-    <string name="fork_pick_large_done">Большие иконки выбраны</string>
+    <string name="fork_pick_large">Выбрать большие значки</string>
+    <string name="fork_pick_large_hint">Выберите большой значок %1$d из %2$d</string>
+    <string name="fork_pick_large_done">Большие значки выбраны</string>
     <string name="fork_make_big">Сделать большой значок</string>
     <string name="fork_make_small">Сделать маленький значок</string>
     <string name="fork_more_apps">Ещё приложений: %1$d</string>
     <string name="fork_category_desc">Категория: %1$s</string>
-    <string name="fork_tap_large_icon">Тап по большой иконке</string>
+    <string name="fork_tap_large_icon">Нажатие на большой значок</string>
     <string name="fork_tap_large_icon_summary">Включено: запускает приложение, как в iOS. Выключено: любое касание плитки открывает категорию</string>
     <string name="fork_sort_inside">Сортировка внутри: %1$s</string>
     <string name="fork_hide_category">Скрыть категорию</string>
@@ -41,7 +41,7 @@
     <string name="fork_size_normal">Обычная (2×2)</string>
     <string name="fork_size_wide">Широкая (4×2): на всю ширину</string>
     <string name="fork_size_small">Малая (1×1)</string>
-    <string name="fork_large_icons">Большие иконки: %1$s</string>
+    <string name="fork_large_icons">Большие значки: %1$s</string>
     <string name="fork_large_none">нет, все малые</string>
     <string name="fork_large_one_five">1 + 5</string>
     <string name="fork_add_apps">Добавить приложения</string>
@@ -52,7 +52,7 @@
     <string name="fork_folder_columns">Колонки в окне</string>
     <string name="fork_folder_tint">Прозрачность окна</string>
     <string name="fork_folder_title">Название в окне</string>
-    <string name="fork_folder_look">Иконка папки</string>
+    <string name="fork_folder_look">Значок папки</string>
     <string name="fork_folder_default">Как в настройках</string>
     <string name="fork_folder_title_shown">Показывать</string>
     <string name="fork_folder_title_hidden">Скрыто</string>
@@ -125,8 +125,8 @@
     <string name="fork_backup_never">ещё не было</string>
     <string name="fork_backup_last_app">В приложении. Последняя: %1$s</string>
     <string name="fork_backup_last_both">В приложении и в выбранную папку. Последняя: %1$s</string>
-    <string name="fork_backup_done">Бэкап сделан</string>
-    <string name="fork_backup_failed">Не удалось сохранить бэкап в папку</string>
+    <string name="fork_backup_done">Копия сделана</string>
+    <string name="fork_backup_failed">Не удалось сохранить копию в папку</string>
     <string name="fork_updates">Проверить обновления</string>
     <string name="fork_updates_summary">Открывает страницу релизов в браузере</string>
     <string name="fork_frequent_name">Частые</string>
@@ -239,7 +239,7 @@
     <string name="fork_letters_left">Одна слева (ABC и АБВ по кнопке)</string>
     <string name="fork_letters_cyrillic_left">Две: АБВ слева, ABC справа</string>
     <string name="fork_letters_cyrillic_right">Две: ABC слева, АБВ справа</string>
-    <string name="fork_island_columns">Колонок в островке</string>
+    <string name="fork_island_columns">Столбцов в островке</string>
     <string name="fork_island_opacity">Непрозрачность островка</string>
     <string name="fork_island_dim">Затемнение за островком</string>
     <!-- Short: the three buttons of a category dialog must fit in one row, or the bar scrolls. -->
@@ -290,7 +290,7 @@
     <string name="fork_strip_plain">Обычные</string>
     <string name="fork_strip_light">Светлая плашка</string>
     <string name="fork_strip_dark">Тёмная плашка</string>
-    <string name="fork_strip_bold">Крупные</string>
+    <string name="fork_strip_bold">Жирные</string>
     <string name="fork_island_blur">Размытие фона</string>
     <string name="fork_haptic">Вибрация букв</string>
     <string name="fork_haptic_off">Нет</string>

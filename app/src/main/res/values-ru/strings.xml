@@ -191,7 +191,7 @@
     <string name="drawer_auto_keyboard">Показывать клавиатуру при открытии</string>
     <string name="drawer_swipe_indicator">Индикатор свайпа</string>
     <string name="drawer_swipe_indicator_summary">Маленькая стрелка над док-панелью</string>
-    <string name="drawer_swipe_haptic">Вибрация</string>
+    <string name="drawer_swipe_haptic">Вибрация при открытии меню</string>
     <string name="drawer_swipe_haptic_summary">Вибрация, когда свайп вверх начинает открывать меню приложений</string>
     <string name="drawer_tab_bar">Положение панели вкладок</string>
     <string name="tab_bar_top">Вверху</string>
@@ -343,7 +343,7 @@
     <string name="badge_outline">Контур</string>
     <string name="badge_position">Положение значка</string>
     <string name="badge_on_corner">Значок уведомления на углу</string>
-    <string name="badge_on_corner_summary">Наполовину за пределами иконки, поэтому закрывает её меньше</string>
+    <string name="badge_on_corner_summary">Наполовину за пределами значка, поэтому закрывает его меньше</string>
     <string name="badge_size">Размер значка уведомления</string>
     <string name="badge_test">Проверить значок уведомления</string>
     <string name="badge_test_summary">Отправить уведомление, чтобы показать значок на значке настроек</string>
@@ -653,7 +653,7 @@
     <string name="group_system">Система</string>
     <string name="group_pages">Страницы</string>
     <string name="group_tabs">Вкладки и группы</string>
-    <string name="group_providers">Поставщики</string>
+    <string name="group_providers">Где искать</string>
     <string name="group_icons">Значки</string>
     <string name="group_appearance">Внешний вид</string>
     <string name="group_label_rows">Подписи</string>
