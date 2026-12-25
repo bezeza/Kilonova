@@ -47,6 +47,10 @@ class DrawerLetters(
     private val byColour: Boolean get() = options.colours && (switched ?: options.coloursFirst)
     private var redrawDue = false
     private val hues = IconHues(icon) { redrawSoon() }
+    private val flings = FlingWatch {
+        main.comeForScroll()
+        second.comeForScroll()
+    }
 
     // The strip the picked letter is on and its height there, to fill the island again when the apps change.
     private var pickedOn: LetterStrip? = null
@@ -93,6 +97,8 @@ class DrawerLetters(
                 }
                 v.viewTreeObserver.addOnGlobalLayoutListener {
                     if (!container.isShown && picked != null) v.post { close() }
+                    // Here, as the tabs' lists come and go with their pages.
+                    if (options.tucked && options.look == TuckedLook.SCROLL) flings.watch(container)
                 }
             }
 

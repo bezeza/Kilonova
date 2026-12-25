@@ -328,5 +328,5 @@
     <string name="fork_letters_look">Спрятанная полоска</string>
     <string name="fork_look_button">Кнопка у края</string>
     <string name="fork_look_faint">Бледный алфавит</string>
-    <string name="fork_look_scroll">Появляется при прокрутке</string>
+    <string name="fork_look_scroll">Появляется от быстрого взмаха</string>
 </resources>

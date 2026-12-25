@@ -328,5 +328,5 @@
     <string name="fork_letters_look">Схована смуга</string>
     <string name="fork_look_button">Кнопка біля краю</string>
     <string name="fork_look_faint">Бліда абетка</string>
-    <string name="fork_look_scroll">З’являється під час гортання</string>
+    <string name="fork_look_scroll">З’являється від швидкого змаху</string>
 </resources>
