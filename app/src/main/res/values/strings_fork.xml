@@ -307,6 +307,9 @@
     <string name="fork_letters_size">Letter size</string>
     <string name="fork_letters_font">Letter font</string>
     <string name="fork_letters_more">Letters and island look</string>
+    <string name="fork_add_to_dock">Add to dock</string>
+    <string name="fork_dock_full">The dock is full</string>
+    <string name="fork_remove_from_category">Remove from category</string>
     <string name="fork_fine_tuning">Fine tuning</string>
     <string name="fork_no_pack_plates">Without the icon pack\'s background</string>
     <string name="fork_no_pack_plates_summary">Apps the pack has no icon for keep their own icon</string>

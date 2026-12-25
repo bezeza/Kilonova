@@ -66,12 +66,18 @@ class HomeSlotsTest {
     }
 
     @Test
-    fun aSmallTileOnATallCellHasMoreMiniatures() {
-        assertNull(HomeSlots.small(300, 300))
-        val slots = HomeSlots.small(300, 520)!!
-        assertEquals(6, slots.size)
-        assertEquals(0, TileSlots.largeCount(slots))
-        assertEquals(1f, slots.last().y + slots.last().size, 0.001f)
+    fun aSmallTileOfThreeShowsOneLargeOverTwoAllLaunching() {
+        val slots = HomeSlots.small(3, 300, 390)
+        assertEquals(3, TileSlots.largeCount(slots))
+        assertEquals(2f / 3f, slots.first().size, 0.001f)
+        assertEquals(1f, slots.maxOf { it.y + it.size }, 0.001f)
+    }
+
+    @Test
+    fun aSmallTileOfManyTakesAsManyRowsOfMiniaturesAsItHolds() {
+        assertEquals(4, HomeSlots.small(9, 300, 300).size)
+        assertEquals(6, HomeSlots.small(9, 300, 520).size)
+        assertEquals(4, HomeSlots.small(0, 0, 0).size)
     }
 
     @Test

@@ -4119,6 +4119,9 @@ class LauncherActivity :
             source?.dismiss()
             pickFolderFor(app)
         }
+        com.supernova.launcher.fork.categories.CategoryRemoveMenu.addRow(this, menu, viewModel, app) {
+            source?.dismissForAction()
+        }
     }
 
     private fun isSystemApp(app: LaunchableApp): Boolean =
@@ -4232,6 +4235,11 @@ class LauncherActivity :
         val homeClosed = desktopLocked || app.privateSpace
         if (!homeClosed) {
             menu.addRow(getString(R.string.add_to_home), R.drawable.ic_menu_add) { addDrawerAppToHome(app, source) }
+            // Fork: the dock without a drag (fork/dock).
+            com.supernova.launcher.fork.dock.DockAdd.addRow(this, menu, viewModel, app) {
+                source?.dismissForAction()
+                closeItemSources()
+            }
         }
         addMoveToFolderRow(menu, app, source) // Fork
         menu.addDivider() // Fork: what goes where, then what changes the app

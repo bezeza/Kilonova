@@ -300,6 +300,9 @@
     <string name="fork_letters_size">Размер букв</string>
     <string name="fork_letters_font">Шрифт букв</string>
     <string name="fork_letters_more">Вид букв и островка</string>
+    <string name="fork_add_to_dock">Добавить в док-панель</string>
+    <string name="fork_dock_full">Док-панель заполнена</string>
+    <string name="fork_remove_from_category">Убрать из категории</string>
     <string name="fork_fine_tuning">Тонкая настройка</string>
     <string name="fork_no_pack_plates">Без фона набора значков</string>
     <string name="fork_no_pack_plates_summary">Приложения, которых нет в наборе, остаются со своим значком</string>
