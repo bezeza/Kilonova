@@ -27,6 +27,7 @@ enum class Hue(val dot: Int, val label: Int) {
         fun read(pixels: IntArray): Hue {
             val found = FloatArray(entries.size)
             var seen = 0
+            var colour = 0f
             var light = 0
             for (pixel in pixels) {
                 if (pixel ushr ALPHA < HALF) continue
@@ -45,13 +46,14 @@ enum class Hue(val dot: Int, val label: Int) {
                     // Squared: a small bright mark names an icon, not the wide dull plate under it.
                     val strength = spread.toFloat() / BYTE
                     found[band((degrees + CIRCLE) % CIRCLE).ordinal] += strength * strength
+                    colour += strength
                 } else if (top >= HALF) {
                     light++
                 }
             }
             val best = found.indices.maxBy { found[it] }
             return when {
-                found.sum() >= seen * COLOURED && found[best] > 0 -> entries[best]
+                colour >= seen * COLOURED && found[best] > 0 -> entries[best]
                 light * 2 >= seen -> WHITE
                 else -> BLACK
             }
@@ -61,7 +63,7 @@ enum class Hue(val dot: Int, val label: Int) {
 
         // Where each colour ends on the wheel, in degrees; past the last it is red again.
         private val BANDS = listOf(
-            15 to RED, 42 to ORANGE, 68 to YELLOW, 160 to GREEN, 192 to CYAN, 255 to BLUE, 295 to PURPLE,
+            15 to RED, 42 to ORANGE, 68 to YELLOW, 160 to GREEN, 192 to CYAN, 240 to BLUE, 295 to PURPLE,
             345 to PINK
         )
 
@@ -78,6 +80,6 @@ enum class Hue(val dot: Int, val label: Int) {
         private const val BLUE_TURN = 4
 
         // The share of the icon that has to be coloured for the colour to name it.
-        private const val COLOURED = 0.06f
+        private const val COLOURED = 0.08f
     }
 }

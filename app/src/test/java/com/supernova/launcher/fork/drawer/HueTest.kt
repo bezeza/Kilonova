@@ -22,6 +22,11 @@ class HueTest {
     }
 
     @Test
+    fun viberIsPurpleNotBlue() {
+        assertEquals(Hue.PURPLE, Hue.read(icon(0xFF7360F2 to 100)))
+    }
+
+    @Test
     fun turquoiseStandsApartFromBlue() {
         assertEquals(Hue.CYAN, Hue.read(icon(0xFF00E5DB to 100)))
     }
