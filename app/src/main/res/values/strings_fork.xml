@@ -297,7 +297,7 @@
     <string name="fork_strip_plain">Plain</string>
     <string name="fork_strip_light">Light plate</string>
     <string name="fork_strip_dark">Dark plate</string>
-    <string name="fork_strip_bold">Large</string>
+    <string name="fork_strip_bold">Bold</string>
     <string name="fork_island_blur">Background blur</string>
     <string name="fork_haptic">Vibration on letters</string>
     <string name="fork_haptic_off">Off</string>

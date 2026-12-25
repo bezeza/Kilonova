@@ -3,7 +3,7 @@
      locale generator never touch them. -->
 <resources>
     <string name="fork_drawer_style_categories">Категорії</string>
-    <string name="fork_columns">Колонки в категорії</string>
+    <string name="fork_columns">Стовпці в категорії</string>
     <string name="fork_columns_auto">Авто</string>
     <string name="fork_columns_menu">Як у меню</string>
     <string name="fork_columns_3">3</string>
@@ -25,7 +25,7 @@
     <string name="fork_make_small">Зробити малий значок</string>
     <string name="fork_more_apps">Ще застосунків: %1$d</string>
     <string name="fork_category_desc">Категорія: %1$s</string>
-    <string name="fork_tap_large_icon">Тап по великій іконці</string>
+    <string name="fork_tap_large_icon">Натискання на велику іконку</string>
     <string name="fork_tap_large_icon_summary">Увімкнено: запускає застосунок, як в iOS. Вимкнено: будь-який тап по плитці відкриває категорію</string>
     <string name="fork_sort_inside">Сортування всередині: %1$s</string>
     <string name="fork_hide_category">Приховати категорію</string>
@@ -125,8 +125,8 @@
     <string name="fork_backup_never">ще не було</string>
     <string name="fork_backup_last_app">У застосунку. Остання: %1$s</string>
     <string name="fork_backup_last_both">У застосунку й у вибрану теку. Остання: %1$s</string>
-    <string name="fork_backup_done">Бекап зроблено</string>
-    <string name="fork_backup_failed">Не вдалося зберегти бекап у теку</string>
+    <string name="fork_backup_done">Копію зроблено</string>
+    <string name="fork_backup_failed">Не вдалося зберегти копію в теку</string>
     <string name="fork_updates">Перевірити оновлення</string>
     <string name="fork_updates_summary">Відкриває сторінку релізів у браузері</string>
     <string name="fork_frequent_name">Часті</string>
@@ -239,7 +239,7 @@
     <string name="fork_letters_left">Одна ліворуч (ABC та АБВ кнопкою)</string>
     <string name="fork_letters_cyrillic_left">Дві: АБВ ліворуч, ABC праворуч</string>
     <string name="fork_letters_cyrillic_right">Дві: ABC ліворуч, АБВ праворуч</string>
-    <string name="fork_island_columns">Колонок в острівці</string>
+    <string name="fork_island_columns">Стовпців в острівці</string>
     <string name="fork_island_opacity">Непрозорість острівця</string>
     <string name="fork_island_dim">Затемнення за острівцем</string>
     <!-- Short: the three buttons of a category dialog must fit in one row, or the bar scrolls. -->
@@ -290,7 +290,7 @@
     <string name="fork_strip_plain">Звичайні</string>
     <string name="fork_strip_light">Світла плашка</string>
     <string name="fork_strip_dark">Темна плашка</string>
-    <string name="fork_strip_bold">Великі</string>
+    <string name="fork_strip_bold">Жирні</string>
     <string name="fork_island_blur">Розмиття фону</string>
     <string name="fork_haptic">Вібрація літер</string>
     <string name="fork_haptic_off">Немає</string>
