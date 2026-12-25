@@ -304,4 +304,8 @@
     <string name="fork_dock_full">Док-панель заповнена</string>
     <string name="fork_remove_from_category">Прибрати з категорії</string>
     <string name="fork_fine_tuning">Тонке налаштування</string>
+    <string name="fork_no_pack_plates">Без фону набору значків</string>
+    <string name="fork_no_pack_plates_summary">Застосунки, яких немає в наборі, лишаються зі своїм значком</string>
+    <string name="fork_compact_recents">Компактний ряд зверху</string>
+    <string name="fork_compact_recents_summary">Менші проміжки над і під ним</string>
 </resources>

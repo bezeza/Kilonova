@@ -396,7 +396,11 @@ class IconPackRepository(private val context: Context) {
     // name, so it is stable across launches and cache rebuilds but still
     // varied across the drawer. component is null where there is nothing
     // to key on, which takes the first.
+    // Fork: the pack's background, mask and overlay left off (ForkExtras).
+    @Volatile var plain = false
+
     fun decoration(component: String? = null): IconPackDecoration? {
+        if (plain) return null // Fork
         val pack = loadedPackage?.takeIf { it.isNotBlank() } ?: return null
         val decoration = plates.forComponent(component) ?: return null
         return decoration.copy(artBox = artBox(pack) ?: plateBox())

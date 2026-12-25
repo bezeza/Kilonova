@@ -295,7 +295,7 @@ class AppCatalog(
         "$DISK_FORMAT|${context.resources.displayMetrics.densityDpi}|$iconShape|${customShapeSpec?.encode()}|" +
             "${iconRenderer.reshapeLegacy}|${iconRenderer.normalizeSize}|${iconRenderer.shadow}|" +
             "${iconRenderer.glass}|$themedIcons|" +
-            "$themedIconsAutogen|${iconPacks.loadedPack()}|$packStamp|${iconPacks.themeKey()}"
+            "$themedIconsAutogen|${iconPacks.loadedPack()}|$packStamp|${iconPacks.themeKey()}|${iconPacks.plain}"
 
     // The loaded pack's own install time: an updated pack draws afresh.
     private var packStamp = 0L
@@ -452,6 +452,15 @@ class AppCatalog(
     // draws again from its other half. Or Android's palette changed, which
     // any pack may draw in (SystemColors). Before the pack is loaded this
     // only sets what the load reads it in.
+    // Fork: true when the icons drawn so far are out of date.
+    fun applyPackPlates(off: Boolean): Boolean = synchronized(renderLock) {
+        if (iconPacks.plain == off) return false
+        iconPacks.plain = off
+        iconCache.evictAll()
+        dominantColors.clear()
+        true
+    }
+
     fun applyNight(night: Boolean, systemColors: String): Boolean = synchronized(renderLock) {
         if (!(iconPacks.setNight(night) or iconPacks.setSystemColors(systemColors))) return false
         iconCache.evictAll()

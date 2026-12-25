@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui.settings
 
 import android.content.Context
+import com.supernova.launcher.fork.ForkExtras
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
@@ -47,6 +48,16 @@ object ForkSettings {
             } else {
                 section
             }
+        }.map { section ->
+            // Each beside the row it belongs to, on whichever page that is.
+            var items = section.items
+            if (items.any { it.title == R.string.icon_pack }) {
+                items = after(R.string.icon_pack, items, listOf(ForkExtras.packRow(viewModel)))
+            }
+            if (items.any { it.title == R.string.drawer_frequent_row }) {
+                items = after(R.string.drawer_frequent_row, items, listOf(ForkExtras.recentsRow(viewModel)))
+            }
+            SettingsSection(section.title, items)
         }.map(FineTuning::fold)
 
     private fun after(title: Int, items: List<SettingItem>, extra: List<SettingItem>): List<SettingItem> {
