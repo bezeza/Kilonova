@@ -1203,7 +1203,8 @@ class LiveDragController(
         val hover = drops.hoverTargetRect(payload, p[0].toInt(), p[1].toInt(), p[4], p[5])
         // Fork: a tile's outline is red where it has no room, as the drop would fly it back.
         val blocked = hover != null && isCategoryTilePayload(payload) && WorkspaceGeometry.solveReorder(
-            viewModel.state.value.model, target.page, hover.first, prefs.gridCols, prefs.gridRows, hover.second
+            viewModel.state.value.model, target.page, hover.first, prefs.gridCols, prefs.gridRows, hover.second,
+            tilesGiveWay = true
         ) == null
         dragGrid.show(target.canvas, hover?.first, rawX, rawY, blocked)
         drops.onDragOverWorkspace(

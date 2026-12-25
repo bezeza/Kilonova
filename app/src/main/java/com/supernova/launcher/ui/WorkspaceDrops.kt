@@ -126,7 +126,7 @@ class WorkspaceDrops(
                 }
                 val (spanX, spanY) = if (widget || large) WorkspaceGeometry.wholeSpans(target) else 1 to 1
                 val moves = WorkspaceGeometry.solveReorder(
-                    model, page, target, prefs.gridCols, prefs.gridRows, setOf(movingItem.id)
+                    model, page, target, prefs.gridCols, prefs.gridRows, setOf(movingItem.id), tilesGiveWay = true
                 )
                 // Fork: a tile with no room where it was let go flies back, as its red outline warned.
                 if (moves == null &&
@@ -449,7 +449,8 @@ class WorkspaceDrops(
         val run = Runnable {
             val prefs = viewModel.state.value.prefs
             val moves = WorkspaceGeometry.solveReorder(
-                viewModel.state.value.model, page, target, prefs.gridCols, prefs.gridRows, exclude
+                viewModel.state.value.model, page, target, prefs.gridCols, prefs.gridRows, exclude,
+                tilesGiveWay = true // Fork
             )
             previewReorder(moves.orEmpty().associate { it.itemId to (it.dCellX to it.dCellY) })
         }
