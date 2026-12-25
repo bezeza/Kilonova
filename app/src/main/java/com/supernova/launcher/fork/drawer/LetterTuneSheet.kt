@@ -17,6 +17,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.SettingsActivity
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.ui.AppDrawerAdapter
+import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.Sheets
 import com.supernova.launcher.ui.theme.ResolvedSurface
 
@@ -88,6 +89,8 @@ internal class LetterTuneSheet private constructor(
             dp(LetterStrip.WIDTH_DP), FrameLayout.LayoutParams.MATCH_PARENT, if (left) Gravity.START else Gravity.END
         )
         strip.style = shown.strip
+        strip.size = shown.size
+        strip.font = shown.font
         strip.accent = preview.style.accent
         strip.absent = if (shown.full) setOf(letters.last { it != preview.letter }) else emptySet()
         strip.show(letters, preview.letter, null, shown.overDim(preview.style.text))
@@ -133,6 +136,12 @@ internal class LetterTuneSheet private constructor(
             if (options.full) 1 else 0) { change(options.copy(full = it == 1)) }
         views.chips(R.string.fork_strip, StripStyle.entries.map { it.label }, options.strip.ordinal) {
             change(options.copy(strip = StripStyle.entries[it]))
+        }
+        views.slider(R.string.fork_letters_size, LetterOptions.SIZE, options.size, "%") {
+            change(options.copy(size = it))
+        }
+        views.chips(R.string.fork_letters_font, DrawerLetterRows.FONTS, options.font.ordinal) {
+            change(options.copy(font = LabelFont.entries[it]))
         }
         views.chips(R.string.fork_haptic, LetterHaptic.entries.map { it.label }, options.haptic.ordinal) {
             change(options.copy(haptic = LetterHaptic.entries[it]))

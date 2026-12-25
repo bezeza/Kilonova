@@ -37,7 +37,7 @@ object LabelStyler {
     // Typeface.create walks font families; resolve each font exactly once.
     private val typefaces = EnumMap<LabelFont, Typeface>(LabelFont::class.java)
 
-    private fun typefaceFor(font: LabelFont): Typeface = typefaces.getOrPut(font) {
+    internal fun typefaceFor(font: LabelFont): Typeface = typefaces.getOrPut(font) {
         when (font) {
             LabelFont.DEFAULT -> Typeface.SANS_SERIF
             LabelFont.CONDENSED -> Typeface.create("sans-serif-condensed", Typeface.NORMAL)

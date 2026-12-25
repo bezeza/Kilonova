@@ -304,4 +304,6 @@
     <string name="fork_haptic_weak">Weak</string>
     <string name="fork_haptic_normal">Medium</string>
     <string name="fork_haptic_strong">Strong</string>
+    <string name="fork_letters_size">Letter size</string>
+    <string name="fork_letters_font">Letter font</string>
 </resources>

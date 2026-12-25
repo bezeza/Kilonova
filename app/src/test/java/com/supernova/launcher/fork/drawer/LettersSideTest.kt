@@ -1,6 +1,7 @@
 package com.supernova.launcher.fork.drawer
 
 import com.supernova.launcher.fork.drawer.Letters.Script
+import com.supernova.launcher.ui.LabelFont
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -18,7 +19,8 @@ class LettersSideTest {
         val own = LetterOptions(
             LettersSide.CYRILLIC_RIGHT, 2, 75, 0, LetterPlace.TOP,
             icon = 120, labels = false, radius = 12, tint = IslandTint.NAVY, motion = LetterMotion.CASCADE, low = true,
-            full = true, strip = StripStyle.DARK, blur = 4, haptic = LetterHaptic.STRONG
+            full = true, strip = StripStyle.DARK, blur = 4, haptic = LetterHaptic.STRONG,
+            size = 120, font = LabelFont.SERIF
         )
         assertEquals(own, LetterOptions.decode(own.encode()))
     }

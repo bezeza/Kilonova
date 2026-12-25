@@ -69,7 +69,7 @@ object ForkSettings {
             R.string.drawer_search_bar, R.string.drawer_auto_keyboard, R.string.drawer_pull_to_search,
             // The alphabet search, with the rows that unfold under it.
             R.string.fork_letters, R.string.fork_letters_side, R.string.fork_letters_low, R.string.fork_letters_full,
-            R.string.fork_strip, R.string.fork_haptic,
+            R.string.fork_strip, R.string.fork_letters_size, R.string.fork_letters_font, R.string.fork_haptic,
             R.string.fork_island_place,
             R.string.fork_motion, R.string.fork_tint,
             R.string.fork_island_columns, R.string.fork_island_icon, R.string.fork_island_radius,

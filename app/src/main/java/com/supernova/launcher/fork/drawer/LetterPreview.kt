@@ -40,6 +40,8 @@ object LetterPreview {
         strips.forEach { (left, letters) ->
             val strip = LetterStrip(list.context, { _, _ -> }, {})
             strip.style = options.strip
+            strip.size = options.size
+            strip.font = options.font
             strip.low = options.low
             strip.accent = style.accent
             strip.absent = if (options.full) setOf(letters[letters.size / 2]) else emptySet()

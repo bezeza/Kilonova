@@ -5,6 +5,7 @@ import android.os.Build
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.settings.Choice
 import com.supernova.launcher.ui.settings.SettingItem
@@ -20,6 +21,9 @@ object DrawerLetterRows {
         R.string.fork_letters_cyrillic_left,
         R.string.fork_letters_cyrillic_right
     )
+
+    // In the order of LabelFont.
+    val FONTS = listOf(R.string.font_default, R.string.font_condensed, R.string.font_serif, R.string.font_monospace)
 
     // In the order of LetterPlace.
     val PLACES = listOf(
@@ -70,10 +74,6 @@ object DrawerLetterRows {
             context, viewModel, pickChoice, R.string.fork_strip, StripStyle.entries.map { it.label },
             { it.strip.ordinal }, { options, index -> options.copy(strip = StripStyle.entries[index]) }
         )
-        val haptic = choiceRow(
-            context, viewModel, pickChoice, R.string.fork_haptic, LetterHaptic.entries.map { it.label },
-            { it.haptic.ordinal }, { options, index -> options.copy(haptic = LetterHaptic.entries[index]) }
-        )
         val letters = SettingItem.Toggle(
             R.string.fork_letters,
             get = shown,
@@ -81,9 +81,38 @@ object DrawerLetterRows {
             subtitle = R.string.fork_letters_summary
         )
         val items = section.items.toMutableList()
-        val own = listOf(side, letterLook, low, full, haptic, place, motion, tint) + looks(viewModel, shown)
+        val own = listOf(side, letterLook) + lettering(context, viewModel, pickChoice, shown) +
+            listOf(low, full, place, motion, tint) + looks(viewModel, shown)
         items.addAll(at, listOf(letters) + own.map { it.nested() })
         return SettingsSection(section.title, items)
+    }
+
+    // The letters' size, font and vibration.
+    private fun lettering(
+        context: Context,
+        viewModel: LauncherViewModel,
+        pickChoice: (Choice) -> Unit,
+        shown: (LauncherPrefs) -> Boolean
+    ): List<SettingItem> {
+        val size = SettingItem.Slider(
+            R.string.fork_letters_size,
+            min = LetterOptions.SIZE.first,
+            max = LetterOptions.SIZE.last,
+            step = 10,
+            get = { LetterOptions.of(it).size },
+            set = { change(viewModel) { options -> options.copy(size = it) } },
+            display = { "$it%" },
+            visibleIf = shown
+        )
+        val font = choiceRow(
+            context, viewModel, pickChoice, R.string.fork_letters_font, FONTS,
+            { it.font.ordinal }, { options, index -> options.copy(font = LabelFont.entries[index]) }
+        )
+        val haptic = choiceRow(
+            context, viewModel, pickChoice, R.string.fork_haptic, LetterHaptic.entries.map { it.label },
+            { it.haptic.ordinal }, { options, index -> options.copy(haptic = LetterHaptic.entries[index]) }
+        )
+        return listOf(size, font, haptic)
     }
 
     // How the island itself looks.

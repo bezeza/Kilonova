@@ -297,4 +297,6 @@
     <string name="fork_haptic_weak">Слабая</string>
     <string name="fork_haptic_normal">Средняя</string>
     <string name="fork_haptic_strong">Сильная</string>
+    <string name="fork_letters_size">Размер букв</string>
+    <string name="fork_letters_font">Шрифт букв</string>
 </resources>
