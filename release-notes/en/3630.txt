@@ -1,4 +1,21 @@
 Kilonova v0.3.6-fork.1.9
+
+New Year
+• A winter hat on the app icon until the holidays end
+
+Tiles
+• Icons of one size, with names
+• Drag a tile by its name: it pushes others aside or changes places with one of its size
+• On a wide screen a tile stays where you put it, and "Frequent" runs the whole width
+• Long press an app: "Add to dock" and "Remove from category"
+
+Settings
+• Switches: no icon pack background, compact recent row
+• Size settings folded away, clearer wording
+
+Also fixed: extra padding in folders, a long menu running off the screen, hangs on fast page swipes
+
+Alphabet and dock
 • Search by alphabet: letter strips at the side of the app menu, with an island of apps (off by default: App drawer → Search by alphabet)
 • The island has its own settings (the gear on it): look, animation, place; letters at the bottom or the whole alphabet; 4 letter looks
 • Dock: ready-made looks, glass, search bar inside, capsule ends
