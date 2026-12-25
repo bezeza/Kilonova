@@ -62,6 +62,13 @@ object DrawerLetterRows {
             set = { change(viewModel) { options -> options.copy(full = it) } },
             visibleIf = shown
         )
+        val colours = SettingItem.Toggle(
+            R.string.fork_colours,
+            get = { LetterOptions.of(it).colours },
+            set = { change(viewModel) { options -> options.copy(colours = it) } },
+            subtitle = R.string.fork_colours_summary,
+            visibleIf = shown
+        )
         val motion = choiceRow(
             context, viewModel, pickChoice, R.string.fork_motion, LetterMotion.entries.map { it.label },
             { it.motion.ordinal }, { options, index -> options.copy(motion = LetterMotion.entries[index]) }
@@ -83,7 +90,8 @@ object DrawerLetterRows {
         val items = section.items.toMutableList()
         // What is changed now and then stays in sight; the rest of the letters and the island folds away.
         val more = SettingItem.Accordion(R.string.fork_letters_more, visibleIf = shown)
-        val own = lettering(context, viewModel, pickChoice, shown) + more +
+        // By colour is a way of searching of its own: not folded away.
+        val own = listOf(colours) + lettering(context, viewModel, pickChoice, shown) + more +
             listOf(side, letterLook, low, full, place, motion, tint) + looks(viewModel, shown)
         items.addAll(at, listOf(letters) + own.map { it.nested() })
         return SettingsSection(section.title, items)

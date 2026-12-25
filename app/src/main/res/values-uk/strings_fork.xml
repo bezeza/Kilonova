@@ -308,4 +308,16 @@
     <string name="fork_no_pack_plates_summary">Застосунки, яких немає в наборі, лишаються зі своїм значком</string>
     <string name="fork_compact_recents">Компактний ряд зверху</string>
     <string name="fork_compact_recents_summary">Менші проміжки над і під ним</string>
+    <string name="fork_colours">Пошук за кольором значка</string>
+    <string name="fork_colours_summary">Райдужний кружечок над літерами: натисніть його, а тоді колір значка</string>
+    <string name="fork_colours_show">Пошук за кольором</string>
+    <string name="fork_hue_red">Червоні застосунки</string>
+    <string name="fork_hue_orange">Помаранчеві застосунки</string>
+    <string name="fork_hue_yellow">Жовті застосунки</string>
+    <string name="fork_hue_green">Зелені застосунки</string>
+    <string name="fork_hue_blue">Сині застосунки</string>
+    <string name="fork_hue_purple">Фіолетові застосунки</string>
+    <string name="fork_hue_pink">Рожеві застосунки</string>
+    <string name="fork_hue_white">Білі застосунки</string>
+    <string name="fork_hue_black">Чорні застосунки</string>
 </resources>

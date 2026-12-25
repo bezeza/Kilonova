@@ -4,7 +4,9 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
@@ -27,14 +29,18 @@ import kotlin.math.cos
 // A column of letters: a tap picks one, a finger slid along it picks each in turn. On top, the switch between the
 // two alphabets.
 @SuppressLint("ViewConstructor")
+@Suppress("TooManyFunctions") // A view: most are its own overrides.
 internal class LetterStrip(
     context: Context,
     // The letter and the middle of its cell, down the strip.
     private val onLetter: (Char, Float) -> Unit,
-    private val onSwitch: () -> Unit
+    // The text of the switch pressed.
+    private val onSwitch: (String) -> Unit
 ) : LinearLayout(context) {
 
     private var shown: List<Any>? = null
+    private var switches: List<String> = emptyList()
+    private var cells: List<Char> = emptyList()
     private var downOnTop = false
 
     // The colour of the letter picked; set before [show].
@@ -91,14 +97,16 @@ internal class LetterStrip(
         canvas.drawRoundRect(middle - half, top, middle + half, last.bottom.toFloat(), half, half, plate)
     }
 
-    // [other]: the name of the other alphabet's switch, or null with only one alphabet.
-    fun show(letters: List<Char>, picked: Char?, other: String?, color: Int) {
-        val state = listOf(letters, picked ?: ' ', other.orEmpty(), color, accent, absent, style, size, font)
+    // [others]: the switches over the letters, to the other alphabet or to the colours.
+    fun show(letters: List<Char>, picked: Char?, others: List<String>, color: Int) {
+        val state = listOf(letters, picked ?: ' ', others, color, accent, absent, style, size, font)
         if (shown == state) return
         shown = state
         removeAllViews()
         val own = style.text ?: color
-        if (other != null) addCell(other, own, false) { onSwitch() }
+        switches = others
+        cells = letters
+        others.forEach { other -> addCell(other, own, false) { onSwitch(other) } }
         letters.forEach { letter ->
             addCell(letter.toString(), own, letter == picked) { onLetter(letter, (it.top + it.bottom) / 2f) }
         }
@@ -131,6 +139,7 @@ internal class LetterStrip(
             }
             dress(style, text, chosen, accent)
             restyle(font, if (text.length == 1) size else PERCENT)
+            paintColour(text, chosen)
             // Its full size, to come back to where the strip has the room again.
             tag = textSize
         }
@@ -201,7 +210,12 @@ internal class LetterStrip(
         cell.performClick()
     }
 
-    private fun isSwitch(cell: View) = indexOfChild(cell) == 0 && (shown?.get(2) as? String)?.isNotEmpty() == true
+    private fun isSwitch(cell: View) = indexOfChild(cell) < switches.size
+
+    // The middle of [letter]'s cell down the strip, or null without one.
+    fun middleOf(letter: Char): Float? = cells.indexOf(letter).takeIf { it >= 0 }
+        ?.let { getChildAt(it + switches.size) }
+        ?.let { (it.top + it.bottom) / 2f }
 
     companion object {
         const val WIDTH_DP = 42
@@ -217,6 +231,9 @@ internal class LetterStrip(
         private const val FOOT_DP = 40
         private const val TEXT_SP = 20f
         const val PERCENT = 100
+
+        // The switch to the colours.
+        const val COLOURS = "●●"
         private const val SHADOW = 3f
         private const val ABSENT_ALPHA = 0.35f
         private const val HALF = 0.5
@@ -267,18 +284,43 @@ private fun TextView.dress(style: StripStyle, text: String, chosen: Boolean, acc
     }
 }
 
+// A colour's cell is a dot of it, ringed when picked; the switch to the colours is a dot of them all.
+private fun TextView.paintColour(text: String, chosen: Boolean) {
+    val hue = Hue.of(text.first())
+    if (hue == null && text != LetterStrip.COLOURS) return
+    this.text = "●"
+    // The glyph is small for its size.
+    setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize * DOT_GROWTH)
+    setShadowLayer(DOT_SHADOW, 0f, 0f, if (hue == Hue.BLACK) Color.WHITE else Color.BLACK)
+    if (hue == null) {
+        val all = intArrayOf(Hue.RED.dot, Hue.YELLOW.dot, Hue.GREEN.dot, Hue.BLUE.dot, Hue.PURPLE.dot)
+        // Across the dot, which stands in the middle of its cell.
+        val cell = LetterStrip.WIDTH_DP * resources.displayMetrics.density
+        paint.shader = LinearGradient(
+            cell * GRADIENT_FROM, 0f, cell * GRADIENT_TO, 0f, all, null, Shader.TileMode.CLAMP
+        )
+        return
+    }
+    setTextColor(hue.dot)
+    background = if (!chosen) null else GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        setStroke((2 * resources.displayMetrics.density).toInt(), hue.dot)
+    }
+}
+
+private const val DOT_SHADOW = 3f
+private const val DOT_GROWTH = 1.6f
+private const val GRADIENT_FROM = 0.35f
+private const val GRADIENT_TO = 0.65f
 private const val BOLD_SP = 23f
 private const val DARK_ON = 0.4
 
 // What a screen reader says for a cell: a letter, the "#" of the rest, or the switch to the other alphabet.
 private fun spoken(context: Context, text: String): String = when {
+    text == LetterStrip.COLOURS -> context.getString(R.string.fork_colours_show)
+    Hue.of(text.first()) != null -> context.getString(Hue.of(text.first())!!.label)
     text == "AZ" -> context.getString(R.string.fork_letters_show_latin)
     text.length > 1 -> context.getString(R.string.fork_letters_show_cyrillic)
     text.first() == Letters.OTHER -> context.getString(R.string.fork_letters_other)
     else -> context.getString(R.string.fork_letter_cell, text)
 }
-
-// The middle of [letter]'s cell down the strip, or null without one.
-internal fun LetterStrip.middleOf(letter: Char): Float? = (0 until childCount).map(::getChildAt)
-    .firstOrNull { (it as TextView).text.toString() == letter.toString() }
-    ?.let { (it.top + it.bottom) / 2f }

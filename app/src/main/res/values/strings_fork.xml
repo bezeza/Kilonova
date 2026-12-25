@@ -315,4 +315,16 @@
     <string name="fork_no_pack_plates_summary">Apps the pack has no icon for keep their own icon</string>
     <string name="fork_compact_recents">Compact row on top</string>
     <string name="fork_compact_recents_summary">Smaller gaps over and under it</string>
+    <string name="fork_colours">Search by colour</string>
+    <string name="fork_colours_summary">A rainbow dot over the letters: tap it, then a colour of icon</string>
+    <string name="fork_colours_show">Search by colour</string>
+    <string name="fork_hue_red">Red apps</string>
+    <string name="fork_hue_orange">Orange apps</string>
+    <string name="fork_hue_yellow">Yellow apps</string>
+    <string name="fork_hue_green">Green apps</string>
+    <string name="fork_hue_blue">Blue apps</string>
+    <string name="fork_hue_purple">Purple apps</string>
+    <string name="fork_hue_pink">Pink apps</string>
+    <string name="fork_hue_white">White apps</string>
+    <string name="fork_hue_black">Black apps</string>
 </resources>

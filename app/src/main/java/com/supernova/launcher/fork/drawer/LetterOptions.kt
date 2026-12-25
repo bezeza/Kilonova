@@ -27,7 +27,9 @@ data class LetterOptions(
     val haptic: LetterHaptic = LetterHaptic.NORMAL,
     // The letters on the strip: their size in percent, and their font.
     val size: Int = 100,
-    val font: LabelFont = LabelFont.DEFAULT
+    val font: LabelFont = LabelFont.DEFAULT,
+    // The strip can be turned to the icons' colours.
+    val colours: Boolean = false
 ) {
     // The menu's icon scale at the island's own size.
     fun scaled(menu: Float): Float = menu * icon / PERCENT
@@ -38,7 +40,7 @@ data class LetterOptions(
     fun encode(): String = listOf(
         side.ordinal, columns, opacity, dim, place.ordinal,
         icon, if (labels) 1 else 0, radius, tint.ordinal, motion.ordinal, if (low) 1 else 0, if (full) 1 else 0,
-        strip.ordinal, blur, haptic.ordinal, size, font.ordinal
+        strip.ordinal, blur, haptic.ordinal, size, font.ordinal, if (colours) 1 else 0
     ).joinToString(",")
 
     companion object {
@@ -77,7 +79,8 @@ data class LetterOptions(
                 blur = next(none.blur, BLUR),
                 haptic = next(LetterHaptic.entries, none.haptic),
                 size = next(none.size, SIZE),
-                font = next(LabelFont.entries, none.font)
+                font = next(LabelFont.entries, none.font),
+                colours = next() == 1
             )
         }
 
