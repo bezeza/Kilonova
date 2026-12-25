@@ -331,7 +331,9 @@
     <string name="fork_colours_first_summary">The menu opens with the colours; the letters are behind AZ</string>
     <string name="fork_hue_cyan">Turquoise apps</string>
     <string name="fork_letters_tucked">Hide the strip</string>
-    <string name="fork_letters_tucked_summary">Takes no room: a button at the edge brings the strip out</string>
-    <string name="fork_letters_faint">Faint alphabet instead</string>
-    <string name="fork_letters_faint_summary">The hidden strip stays in sight, small and faint</string>
+    <string name="fork_letters_tucked_summary">Takes no room and comes out when needed</string>
+    <string name="fork_letters_look">Hidden strip</string>
+    <string name="fork_look_button">Button at the edge</string>
+    <string name="fork_look_faint">Faint alphabet</string>
+    <string name="fork_look_scroll">Appears on scroll</string>
 </resources>

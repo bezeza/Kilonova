@@ -84,14 +84,20 @@ object DrawerLetterRows {
         // What is changed now and then stays in sight; the rest of the letters and the island folds away.
         val more = SettingItem.Accordion(R.string.fork_letters_more, visibleIf = shown)
         // By colour is a way of searching of its own: not folded away.
-        val own = colours(viewModel, shown) + lettering(context, viewModel, pickChoice, shown) + more +
+        val colours = colours(context, viewModel, pickChoice, shown)
+        val own = colours + lettering(context, viewModel, pickChoice, shown) + more +
             listOf(side, letterLook, low, full, place, motion, tint) + looks(viewModel, shown)
         items.addAll(at, listOf(letters) + own.map { it.nested() })
         return SettingsSection(section.title, items)
     }
 
     // The search by colour, and whether the menu opens with it.
-    private fun colours(viewModel: LauncherViewModel, shown: (LauncherPrefs) -> Boolean): List<SettingItem> {
+    private fun colours(
+        context: Context,
+        viewModel: LauncherViewModel,
+        pickChoice: (Choice) -> Unit,
+        shown: (LauncherPrefs) -> Boolean
+    ): List<SettingItem> {
         val on = SettingItem.Toggle(
             R.string.fork_colours,
             get = { LetterOptions.of(it).colours },
@@ -113,14 +119,18 @@ object DrawerLetterRows {
             subtitle = R.string.fork_letters_tucked_summary,
             visibleIf = shown
         )
-        val faint = SettingItem.Toggle(
-            R.string.fork_letters_faint,
-            get = { LetterOptions.of(it).faint },
-            set = { change(viewModel) { options -> options.copy(faint = it) } },
-            subtitle = R.string.fork_letters_faint_summary,
+        val look = SettingItem.Row(
+            R.string.fork_letters_look,
+            subtitle = { context.getString(LetterOptions.of(it).look.label) },
+            onClick = {
+                val picked = LetterOptions.of(viewModel.state.value.prefs).look.ordinal
+                val names = TuckedLook.entries.map { context.getString(it.label) }
+                val pick = { index: Int -> change(viewModel) { it.copy(look = TuckedLook.entries[index]) } }
+                pickChoice(Choice(R.string.fork_letters_look, names, picked, pick))
+            },
             visibleIf = { shown(it) && LetterOptions.of(it).tucked }
         )
-        return listOf(tucked, faint, on, first)
+        return listOf(tucked, look, on, first)
     }
 
     // The letters' size, font and vibration.

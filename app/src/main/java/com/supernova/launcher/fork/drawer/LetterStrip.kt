@@ -13,6 +13,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.children
@@ -67,8 +68,7 @@ internal class LetterStrip(
             field = value
         }
 
-    // The hint is the strip itself, small and faint, and not a button.
-    var faint = false
+    var look = TuckedLook.BUTTON
         set(value) {
             if (field != value) invalidate()
             field = value
@@ -80,6 +80,11 @@ internal class LetterStrip(
     private var out = false
     private val hidden: Boolean get() = tucks && !out
     private val tuckBack = Runnable { tuck() }
+
+    // A scroll anywhere in the window is the menu's: the strip is only on screen with it open.
+    private val onScroll = ViewTreeObserver.OnScrollChangedListener {
+        if (tucks && look == TuckedLook.SCROLL && isShown) comeForScroll()
+    }
     private val hint = StripHint(context.resources.displayMetrics.density)
 
     // The finger's place while the touch that brought the strip out has not moved: it picks nothing.
@@ -88,14 +93,55 @@ internal class LetterStrip(
     // Back behind the edge, unless a finger is on it.
     fun tuck() {
         if (!out || finger != null || held()) return
+        // Come with the scroll, it melts away; otherwise it gives its place to the button or the faint one.
+        if (look == TuckedLook.SCROLL && waves) {
+            animate().alpha(0f).setDuration(MELT_MS).withEndAction(::putAway).start()
+        } else {
+            putAway()
+        }
+    }
+
+    private fun putAway() {
         out = false
+        alpha = 1f
         invalidate()
+    }
+
+    private fun stay() {
+        removeCallbacks(tuckBack)
+        animate().cancel()
+        alpha = 1f
+    }
+
+    private fun comeForScroll() {
+        stay()
+        out = true
+        invalidate()
+        postDelayed(tuckBack, AFTER_SCROLL_MS)
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        viewTreeObserver.addOnScrollChangedListener(onScroll)
+    }
+
+    override fun onDetachedFromWindow() {
+        viewTreeObserver.removeOnScrollChangedListener(onScroll)
+        super.onDetachedFromWindow()
     }
 
     override fun dispatchDraw(canvas: Canvas) {
         if (!hidden) return super.dispatchDraw(canvas)
         val edge = if (inward < 0) width.toFloat() else 0f
-        if (!faint) return hint.draw(canvas, edge + inward * hint.radius, middle(), cells, accent)
+        when (look) {
+            TuckedLook.BUTTON -> hint.draw(canvas, edge + inward * hint.radius, middle(), cells, accent)
+            TuckedLook.FAINT -> drawFaint(canvas, edge)
+            // Nothing until the menu is scrolled.
+            TuckedLook.SCROLL -> Unit
+        }
+    }
+
+    private fun drawFaint(canvas: Canvas, edge: Float) {
         val saved = canvas.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), FAINT_ALPHA)
         canvas.scale(FAINT_SCALE, FAINT_SCALE, edge, middle())
         super.dispatchDraw(canvas)
@@ -266,7 +312,7 @@ internal class LetterStrip(
 
     // False for a touch that is not the strip's: tucked away, it answers only at its hint.
     private fun comeOut(x: Float, y: Float): Boolean {
-        removeCallbacks(tuckBack)
+        stay()
         revealAt = null
         val reveals = hidden && onHint(x, y)
         if (reveals) {
@@ -291,7 +337,8 @@ internal class LetterStrip(
     private fun onHint(x: Float, y: Float): Boolean {
         val zone = TOUCH_DP * resources.displayMetrics.density
         val near = if (inward < 0) x >= width - zone else x <= zone
-        return if (faint) near else abs(y - middle()) <= hint.radius * HINT_REACH
+        // Without a button the edge itself answers: a menu too short to scroll has no other way.
+        return if (look == TuckedLook.BUTTON) abs(y - middle()) <= hint.radius * HINT_REACH && near else near
     }
 
     private fun slideOnto(cell: View) {
@@ -338,6 +385,8 @@ internal class LetterStrip(
         private const val HINT_REACH = 1.5f
         private const val TOUCH_DP = 26
         private const val OUT_MS = 3000L
+        private const val AFTER_SCROLL_MS = 2000L
+        private const val MELT_MS = 300L
     }
 }
 
