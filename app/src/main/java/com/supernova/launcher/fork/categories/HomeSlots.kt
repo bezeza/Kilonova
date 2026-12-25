@@ -18,6 +18,7 @@ internal object HomeSlots {
     private const val SEVEN = 7
     private const val FIFTEEN = 15
     private const val SMALL_ROWS = 6
+    private const val THREE = 3
 
     // The columns and rows of the grid for a card of [width] by [height] inside its padding; null where the card is
     // about its own shape (or smaller), which then keeps the drawer's layout. A small tile always does; one of its
@@ -41,20 +42,22 @@ internal object HomeSlots {
         else -> false
     }
 
-    // A 1x1 tile on a tall cell: the name's strip, as high as in a square card, and under it as many rows of two
-    // miniatures as the height holds. Null where that is no more than the square card's two.
-    fun small(width: Int, height: Int): List<TileSlots.Slot>? {
-        val name = TileSlots.SMALL_NAME * width
-        val rows = if (width <= 0) 0 else minOf(SMALL_ROWS, ((height - name) * MINI_ACROSS / width + SLACK).toInt())
-        return if (rows <= MINI_ACROSS) null else miniatures(width, name, rows)
+    // A 1x1 tile on the home screen, its name under the card as every other tile's. One app stands large, two side
+    // by side, three as one large over two, all of them launching; more are miniatures, as many rows of two as the
+    // card of [width] by [height] holds.
+    fun small(apps: Int, width: Int, height: Int): List<TileSlots.Slot> = when (apps) {
+        1 -> listOf(TileSlots.Slot(0f, 0f, 1f, true))
+        2 -> TileSlots.half()
+        THREE -> of(BIG, THREE, 1, THREE)
+        else -> miniatures(width, height)
     }
 
-    private fun miniatures(width: Int, name: Float, rows: Int): List<TileSlots.Slot> {
-        val total = name + rows * width / MINI_ACROSS.toFloat()
-        val top = name / total
-        val cell = (1f - top) / rows
+    private fun miniatures(width: Int, height: Int): List<TileSlots.Slot> {
+        val fitting = if (width <= 0) 0 else (height * MINI_ACROSS / width.toFloat() + SLACK).toInt()
+        val rows = fitting.coerceIn(MINI_ACROSS, SMALL_ROWS)
+        val cell = 1f / rows
         return (0 until rows).flatMap { y ->
-            (0 until MINI_ACROSS).map { x -> TileSlots.Slot(x * cell, top + y * cell, cell, false) }
+            (0 until MINI_ACROSS).map { x -> TileSlots.Slot(x * cell, y * cell, cell, false) }
         }
     }
 
