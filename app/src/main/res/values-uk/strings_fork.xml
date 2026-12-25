@@ -292,4 +292,9 @@
     <string name="fork_strip_dark">Темна плашка</string>
     <string name="fork_strip_bold">Великі</string>
     <string name="fork_island_blur">Розмиття фону</string>
+    <string name="fork_haptic">Вібрація літер</string>
+    <string name="fork_haptic_off">Немає</string>
+    <string name="fork_haptic_weak">Слабка</string>
+    <string name="fork_haptic_normal">Середня</string>
+    <string name="fork_haptic_strong">Сильна</string>
 </resources>

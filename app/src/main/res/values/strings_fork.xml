@@ -299,4 +299,9 @@
     <string name="fork_strip_dark">Dark plate</string>
     <string name="fork_strip_bold">Large</string>
     <string name="fork_island_blur">Background blur</string>
+    <string name="fork_haptic">Vibration on letters</string>
+    <string name="fork_haptic_off">Off</string>
+    <string name="fork_haptic_weak">Weak</string>
+    <string name="fork_haptic_normal">Medium</string>
+    <string name="fork_haptic_strong">Strong</string>
 </resources>

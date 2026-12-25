@@ -22,7 +22,8 @@ data class LetterOptions(
     val full: Boolean = false,
     val strip: StripStyle = StripStyle.PLAIN,
     // How far out of focus the lists behind the island are, in dp; phones before Android 12 cannot do it.
-    val blur: Int = 12
+    val blur: Int = 12,
+    val haptic: LetterHaptic = LetterHaptic.NORMAL
 ) {
     // The menu's icon scale at the island's own size.
     fun scaled(menu: Float): Float = menu * icon / PERCENT
@@ -33,7 +34,7 @@ data class LetterOptions(
     fun encode(): String = listOf(
         side.ordinal, columns, opacity, dim, place.ordinal,
         icon, if (labels) 1 else 0, radius, tint.ordinal, motion.ordinal, if (low) 1 else 0, if (full) 1 else 0,
-        strip.ordinal, blur
+        strip.ordinal, blur, haptic.ordinal
     ).joinToString(",")
 
     companion object {
@@ -68,7 +69,8 @@ data class LetterOptions(
                 low = next() == 1,
                 full = next() == 1,
                 strip = next(StripStyle.entries, none.strip),
-                blur = next(none.blur, BLUR)
+                blur = next(none.blur, BLUR),
+                haptic = next(LetterHaptic.entries, none.haptic)
             )
         }
 
