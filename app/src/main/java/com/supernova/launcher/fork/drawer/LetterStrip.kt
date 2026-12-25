@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
@@ -61,6 +62,9 @@ internal class LetterStrip(
     private var backing = 0
 
     // Out of the way until touched: only a hint at its outer edge, the rest of the menu's taps passing through.
+    // Thin and small against the screen's edge, its letters growing under the finger.
+    var compact = false
+
     var tucks = false
         set(value) {
             if (field != value) invalidate()
@@ -84,6 +88,20 @@ internal class LetterStrip(
 
     // The finger's place while the touch that brought the strip out has not moved: it picks nothing.
     private var revealAt: Float? = null
+
+    // Where the button stands, in percent of the height, -1 for the middle of the letters; a button held can be
+    // dragged, and [moved] is told where it was left.
+    var buttonAt = -1
+        set(value) {
+            if (field != value) invalidate()
+            field = value
+        }
+    var moved: (Int) -> Unit = {}
+    private var dragging = false
+    private val lift = Runnable {
+        dragging = true
+        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+    }
 
     // Back behind the edge, unless a finger is on it.
     fun tuck() {
@@ -120,8 +138,9 @@ internal class LetterStrip(
     override fun dispatchDraw(canvas: Canvas) {
         if (!hidden) return super.dispatchDraw(canvas)
         val edge = if (inward < 0) width.toFloat() else 0f
+        hint.fit(width)
         when (look) {
-            TuckedLook.BUTTON -> hint.draw(canvas, edge + inward * hint.radius, middle(), cells, accent)
+            TuckedLook.BUTTON -> hint.draw(canvas, edge + inward * hint.radius, buttonY(), cells, accent)
             TuckedLook.FAINT -> drawFaint(canvas, edge)
             // Nothing until a fast flick.
             TuckedLook.SCROLL -> Unit
@@ -133,6 +152,11 @@ internal class LetterStrip(
         canvas.scale(FAINT_SCALE, FAINT_SCALE, edge, middle())
         super.dispatchDraw(canvas)
         canvas.restoreToCount(saved)
+    }
+
+    private fun buttonY(): Float {
+        if (buttonAt < 0 || height <= hint.radius * 2) return middle()
+        return (height * buttonAt / PERCENT.toFloat()).coerceIn(hint.radius, height - hint.radius)
     }
 
     // The middle of what stands on the strip.
@@ -170,10 +194,12 @@ internal class LetterStrip(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         // Come out over the menu's icons, the letters need something under them.
-        plate.color = (style.plate ?: backing.takeIf { tucks })?.takeUnless { hidden } ?: return
+        // So do those of a narrow strip, grown under the finger.
+        val needed = tucks || (compact && finger != null)
+        plate.color = (style.plate ?: backing.takeIf { needed })?.takeUnless { hidden } ?: return
         val first = getChildAt(0) ?: return
         val last = getChildAt(childCount - 1)
-        val half = PLATE_DP * resources.displayMetrics.density / 2
+        val half = minOf(PLATE_DP * resources.displayMetrics.density, width.toFloat()) / 2
         val middle = width / 2f
         val top = first.top.toFloat()
         canvas.drawRoundRect(middle - half, top, middle + half, last.bottom.toFloat(), half, half, plate)
@@ -181,7 +207,7 @@ internal class LetterStrip(
 
     // [others]: the switches over the letters, to the other alphabet or to the colours.
     fun show(letters: List<Char>, picked: Char?, others: List<String>, color: Int) {
-        val state = listOf(letters, picked ?: ' ', others, color, accent, absent, style, size, font)
+        val state = listOf(letters, picked ?: ' ', others, color, accent, absent, style, size, font, compact)
         if (shown == state) return
         shown = state
         removeAllViews()
@@ -221,12 +247,12 @@ internal class LetterStrip(
                 alpha = ABSENT_ALPHA
             }
             dress(style, text, chosen, accent)
-            restyle(font, if (text.length == 1) size else PERCENT)
+            restyle(font, (if (text.length == 1) size else PERCENT) * (if (compact) NARROW_TEXT else PERCENT) / PERCENT)
             paintColour(text, chosen)
             // Its full size, to come back to where the strip has the room again.
             tag = textSize
         }
-        val width = (WIDTH_DP * density).toInt()
+        val width = (widthDp(compact) * density).toInt()
         addView(cell, LayoutParams(width, 0, 1f).apply { gravity = Gravity.CENTER_HORIZONTAL })
     }
 
@@ -256,7 +282,7 @@ internal class LetterStrip(
             val away = finger?.takeIf { waves }?.let { abs((cell.top + cell.bottom) / 2f - it) / (REACH_DP * density) }
             val swell = if (away == null || away >= 1f) 0f else (cos(away * PI.toFloat()) + 1f) / 2f
             val shift = inward * swell * WAVE_DP * density
-            val scale = 1f + swell * GROWTH
+            val scale = 1f + swell * if (compact) NARROW_GROWTH else GROWTH
             cell.animate().cancel()
             if (ease) {
                 cell.animate().translationX(shift).scaleX(scale).scaleY(scale).setDuration(SETTLE_MS).start()
@@ -293,39 +319,69 @@ internal class LetterStrip(
     private fun follow(event: MotionEvent) {
         val lifted = event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL
         finger = if (lifted || downOnTop) null else event.y
+        if (compact) invalidate()
         wave(ease = lifted)
         if (lifted) postDelayed(tuckBack, OUT_MS)
     }
 
-    // False for a touch that is not the strip's: tucked away, it answers only at its hint.
+    // False for a touch that is not the strip's: tucked away, it answers only at its hint. A button waits for the
+    // finger to move or lift, as one held still is to be moved.
     private fun comeOut(x: Float, y: Float): Boolean {
         stay()
+        removeCallbacks(lift)
         revealAt = null
+        dragging = false
         val reveals = hidden && onHint(x, y)
         if (reveals) {
             revealAt = y
             downOnTop = false
-            out = true
-            invalidate()
+            if (look == TuckedLook.BUTTON) {
+                postDelayed(lift, ViewConfiguration.getLongPressTimeout().toLong())
+            } else {
+                reveal()
+            }
         }
         return reveals || !hidden
     }
 
-    // The touch that brought the strip out picks nothing until the finger moves along it.
+    private fun reveal() {
+        out = true
+        invalidate()
+    }
+
+    // The touch that brought the strip out picks nothing until the finger moves along it. True while it does so.
     private fun stillRevealing(event: MotionEvent): Boolean {
-        val from = revealAt ?: return false
+        val from = revealAt
         val lifted = event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL
-        if (lifted) postDelayed(tuckBack, OUT_MS)
-        val moved = abs(event.y - from) > ViewConfiguration.get(context).scaledTouchSlop
-        if (lifted || moved) revealAt = null
-        return lifted || !moved
+        val slid = from != null && abs(event.y - from) > ViewConfiguration.get(context).scaledTouchSlop
+        when {
+            from == null -> Unit
+            dragging -> drag(event, lifted)
+            lifted || slid -> {
+                removeCallbacks(lift)
+                revealAt = null
+                reveal()
+                if (lifted) postDelayed(tuckBack, OUT_MS)
+            }
+        }
+        return from != null && (lifted || dragging || !slid)
+    }
+
+    private fun drag(event: MotionEvent, lifted: Boolean) {
+        if (event.actionMasked == MotionEvent.ACTION_MOVE) {
+            buttonAt = (event.y * PERCENT / height).toInt().coerceIn(0, PERCENT)
+        }
+        if (!lifted) return
+        dragging = false
+        revealAt = null
+        moved(buttonAt)
     }
 
     private fun onHint(x: Float, y: Float): Boolean {
         val zone = TOUCH_DP * resources.displayMetrics.density
         val near = if (inward < 0) x >= width - zone else x <= zone
         // Without a button the edge itself answers: a menu too short to scroll has no other way.
-        return if (look == TuckedLook.BUTTON) abs(y - middle()) <= hint.radius * HINT_REACH && near else near
+        return if (look == TuckedLook.BUTTON) abs(y - buttonY()) <= hint.radius * HINT_REACH && near else near
     }
 
     private fun slideOnto(cell: View) {
@@ -345,6 +401,14 @@ internal class LetterStrip(
     companion object {
         const val WIDTH_DP = 42
         const val EDGE_DP = 8
+        private const val NARROW_WIDTH_DP = 24
+        private const val NARROW_EDGE_DP = 4
+        private const val NARROW_TEXT = 70
+        private const val NARROW_GROWTH = 1.1f
+
+        fun widthDp(compact: Boolean) = if (compact) NARROW_WIDTH_DP else WIDTH_DP
+
+        fun edgeDp(compact: Boolean) = if (compact) NARROW_EDGE_DP else EDGE_DP
 
         // How far the letter under the finger stands out, and so how far the island keeps from the strip.
         const val WAVE_DP = 24

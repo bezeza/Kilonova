@@ -98,7 +98,10 @@ class DrawerLetters(
                 v.viewTreeObserver.addOnGlobalLayoutListener {
                     if (!container.isShown && picked != null) v.post { close() }
                     // Here, as the tabs' lists come and go with their pages.
-                    if (options.tucked && options.look == TuckedLook.SCROLL) flings.watch(container)
+                    if (options.tucked && options.look == TuckedLook.SCROLL) {
+                        flings.sense = options.flick
+                        flings.watch(container)
+                    }
                 }
             }
 
@@ -166,6 +169,7 @@ class DrawerLetters(
         main.haptic = options.haptic
         second.haptic = options.haptic
         listOf(main, second).forEach {
+            it.compact = options.compact
             it.size = options.size
             it.font = options.font
         }
@@ -226,8 +230,8 @@ class DrawerLetters(
 
     // Each strip down its side, over the island's dimming, and the lists moved clear of them.
     private fun place() {
-        val width = container.stripWidth()
-        val edge = container.edge()
+        val width = container.stripWidth(options.compact)
+        val edge = container.edge(options.compact)
         island.bringToFront()
         val standing = listOf(main, second).filter { it.isVisible }
         val covered = container.coveredBy(keyboard)
@@ -238,8 +242,11 @@ class DrawerLetters(
             strip.waves = prefs?.let(Animations::enabled) != false
             strip.inward = if (left(strip)) 1 else -1
             strip.low = options.low
+            strip.compact = options.compact
             strip.tucks = options.tucked
             strip.look = options.look
+            strip.buttonAt = options.buttonAt
+            strip.moved = { at -> save(options.copy(buttonAt = at)) }
             strip.held = { picked != null }
             val gravity = if (left(strip)) Gravity.START else Gravity.END
             val params = strip.layoutParams as? FrameLayout.LayoutParams
@@ -280,7 +287,7 @@ class DrawerLetters(
         // Only an island by the letter has to keep clear of the wave.
         val wave = if (spot != LetterPlace.LETTER) 0
         else (LetterStrip.WAVE_DP * container.resources.displayMetrics.density).toInt()
-        val width = container.stripWidth()
+        val width = container.stripWidth(options.compact)
         val strips = if (side.split && !byColour) 2 else 1
         // A centred island keeps a strip's width off both edges, so that it stays in the middle of the screen.
         val taken = if (spot == LetterPlace.LETTER) strips else 2
@@ -404,6 +411,8 @@ private fun ViewGroup.addStrip(pick: (LetterStrip, Char, Float) -> Unit, switch:
 }
 
 // A strip and its gap from the screen's edge: flush against it the letters were hard to hit.
-private fun View.stripWidth() = (LetterStrip.WIDTH_DP * resources.displayMetrics.density).toInt() + edge()
+private fun View.stripWidth(compact: Boolean) =
+    (LetterStrip.widthDp(compact) * resources.displayMetrics.density).toInt() + edge(compact)
 
-private fun View.edge() = (LetterStrip.EDGE_DP * resources.displayMetrics.density).toInt()
+private fun View.edge(compact: Boolean) =
+    (LetterStrip.edgeDp(compact) * resources.displayMetrics.density).toInt()

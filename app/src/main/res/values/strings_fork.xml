@@ -331,9 +331,15 @@
     <string name="fork_colours_first_summary">The menu opens with the colours; the letters are behind AZ</string>
     <string name="fork_hue_cyan">Turquoise apps</string>
     <string name="fork_letters_tucked">Hide the strip</string>
-    <string name="fork_letters_tucked_summary">Takes no room and comes out when needed</string>
+    <string name="fork_letters_tucked_summary">Takes no room and comes out when needed. Hold the button to move it</string>
     <string name="fork_letters_look">Hidden strip</string>
     <string name="fork_look_button">Button at the edge</string>
     <string name="fork_look_faint">Faint alphabet</string>
     <string name="fork_look_scroll">Appears on a fast flick</string>
+    <string name="fork_flick">Flick strength</string>
+    <string name="fork_flick_light">Light flick</string>
+    <string name="fork_flick_normal">Ordinary</string>
+    <string name="fork_flick_hard">Hard flick</string>
+    <string name="fork_letters_compact">Narrow strip</string>
+    <string name="fork_letters_compact_summary">Small letters close to the edge, growing under the finger</string>
 </resources>

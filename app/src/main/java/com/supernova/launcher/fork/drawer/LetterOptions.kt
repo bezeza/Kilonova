@@ -35,7 +35,12 @@ data class LetterOptions(
     // The strip takes no room of the menu's: a button at the edge, and it comes out to a touch there.
     val tucked: Boolean = false,
     // What a tucked strip leaves in sight.
-    val look: TuckedLook = TuckedLook.BUTTON
+    val look: TuckedLook = TuckedLook.BUTTON,
+    // Where the button was dragged to, in percent of the strip's height; -1 for the middle of the letters.
+    val buttonAt: Int = -1,
+    val flick: FlickSense = FlickSense.NORMAL,
+    // A thin strip of small letters, growing under the finger.
+    val compact: Boolean = false
 ) {
     // The menu's icon scale at the island's own size.
     fun scaled(menu: Float): Float = menu * icon / PERCENT
@@ -48,11 +53,13 @@ data class LetterOptions(
         icon, if (labels) 1 else 0, radius, tint.ordinal, motion.ordinal, if (low) 1 else 0, if (full) 1 else 0,
         strip.ordinal, blur, haptic.ordinal, size, font.ordinal,
         if (colours) 1 else 0, if (coloursFirst) 1 else 0, if (tucked) 1 else 0,
-        look.ordinal
+        look.ordinal, buttonAt, flick.ordinal,
+        if (compact) 1 else 0
     ).joinToString(",")
 
     companion object {
         val COLUMNS = 2..4
+        val BUTTON_AT = -1..100
         val OPACITY = 40..100
         val DIM = 0..90
         val ICON = 70..130
@@ -91,7 +98,10 @@ data class LetterOptions(
                 colours = next() == 1,
                 coloursFirst = next() == 1,
                 tucked = next() == 1,
-                look = next(TuckedLook.entries, none.look)
+                look = next(TuckedLook.entries, none.look),
+                buttonAt = next(none.buttonAt, BUTTON_AT),
+                flick = next(FlickSense.entries, none.flick),
+                compact = next() == 1
             )
         }
 

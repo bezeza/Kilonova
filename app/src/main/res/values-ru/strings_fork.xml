@@ -324,9 +324,15 @@
     <string name="fork_colours_first_summary">Меню открывается с кружками цветов, а буквы — по кнопке AZ</string>
     <string name="fork_hue_cyan">Бирюзовые приложения</string>
     <string name="fork_letters_tucked">Прятать полоску</string>
-    <string name="fork_letters_tucked_summary">Не занимает места и выезжает, когда нужна</string>
+    <string name="fork_letters_tucked_summary">Не занимает места и выезжает, когда нужна. Кнопку можно перетащить: подержите её</string>
     <string name="fork_letters_look">Спрятанная полоска</string>
     <string name="fork_look_button">Кнопка у края</string>
     <string name="fork_look_faint">Бледный алфавит</string>
     <string name="fork_look_scroll">Появляется от быстрого взмаха</string>
+    <string name="fork_flick">Сила взмаха</string>
+    <string name="fork_flick_light">Лёгкий взмах</string>
+    <string name="fork_flick_normal">Обычный</string>
+    <string name="fork_flick_hard">Резкий взмах</string>
+    <string name="fork_letters_compact">Узкая полоска</string>
+    <string name="fork_letters_compact_summary">Мелкие буквы у самого края, под пальцем растут</string>
 </resources>

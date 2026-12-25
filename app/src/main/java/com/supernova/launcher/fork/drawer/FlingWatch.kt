@@ -11,6 +11,8 @@ internal class FlingWatch(private val onFast: () -> Unit) : RecyclerView.OnScrol
 
     private var last = 0L
 
+    var sense = FlickSense.NORMAL
+
     // Every list under [group], those of the tabs' pages too; one already watched is not watched twice.
     fun watch(group: ViewGroup) {
         for (child in group.children.filterIsInstance<ViewGroup>()) {
@@ -28,11 +30,10 @@ internal class FlingWatch(private val onFast: () -> Unit) : RecyclerView.OnScrol
         last = now
         val far = abs(dy) / recyclerView.resources.displayMetrics.density
         // A first step after a pause says nothing of the speed.
-        if (gap in 1..LONGEST_GAP_MS && far / gap >= FAST_DP_PER_MS) onFast()
+        if (gap in 1..LONGEST_GAP_MS && far / gap >= sense.dpPerMs) onFast()
     }
 
     private companion object {
         const val LONGEST_GAP_MS = 64L
-        const val FAST_DP_PER_MS = 1.8f
     }
 }
