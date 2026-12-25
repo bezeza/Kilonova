@@ -4,9 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.LinearGradient
 import android.graphics.Paint
-import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
@@ -284,34 +282,14 @@ private fun TextView.dress(style: StripStyle, text: String, chosen: Boolean, acc
     }
 }
 
-// A colour's cell is a dot of it, ringed when picked; the switch to the colours is a dot of them all.
+// A colour's cell is a dot of it, ringed when picked; the switch to the colours is a wheel of them all.
 private fun TextView.paintColour(text: String, chosen: Boolean) {
     val hue = Hue.of(text.first())
     if (hue == null && text != LetterStrip.COLOURS) return
-    this.text = "●"
-    // The glyph is small for its size.
-    setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize * DOT_GROWTH)
-    setShadowLayer(DOT_SHADOW, 0f, 0f, if (hue == Hue.BLACK) Color.WHITE else Color.BLACK)
-    if (hue == null) {
-        val all = intArrayOf(Hue.RED.dot, Hue.YELLOW.dot, Hue.GREEN.dot, Hue.BLUE.dot, Hue.PURPLE.dot)
-        // Across the dot, which stands in the middle of its cell.
-        val cell = LetterStrip.WIDTH_DP * resources.displayMetrics.density
-        paint.shader = LinearGradient(
-            cell * GRADIENT_FROM, 0f, cell * GRADIENT_TO, 0f, all, null, Shader.TileMode.CLAMP
-        )
-        return
-    }
-    setTextColor(hue.dot)
-    background = if (!chosen) null else GradientDrawable().apply {
-        shape = GradientDrawable.OVAL
-        setStroke((2 * resources.displayMetrics.density).toInt(), hue.dot)
-    }
+    this.text = ""
+    background = DotDrawable(hue, chosen, resources.displayMetrics.density)
 }
 
-private const val DOT_SHADOW = 3f
-private const val DOT_GROWTH = 1.6f
-private const val GRADIENT_FROM = 0.35f
-private const val GRADIENT_TO = 0.65f
 private const val BOLD_SP = 23f
 private const val DARK_ON = 0.4
 

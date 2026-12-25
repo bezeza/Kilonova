@@ -62,13 +62,6 @@ object DrawerLetterRows {
             set = { change(viewModel) { options -> options.copy(full = it) } },
             visibleIf = shown
         )
-        val colours = SettingItem.Toggle(
-            R.string.fork_colours,
-            get = { LetterOptions.of(it).colours },
-            set = { change(viewModel) { options -> options.copy(colours = it) } },
-            subtitle = R.string.fork_colours_summary,
-            visibleIf = shown
-        )
         val motion = choiceRow(
             context, viewModel, pickChoice, R.string.fork_motion, LetterMotion.entries.map { it.label },
             { it.motion.ordinal }, { options, index -> options.copy(motion = LetterMotion.entries[index]) }
@@ -91,10 +84,29 @@ object DrawerLetterRows {
         // What is changed now and then stays in sight; the rest of the letters and the island folds away.
         val more = SettingItem.Accordion(R.string.fork_letters_more, visibleIf = shown)
         // By colour is a way of searching of its own: not folded away.
-        val own = listOf(colours) + lettering(context, viewModel, pickChoice, shown) + more +
+        val own = colours(viewModel, shown) + lettering(context, viewModel, pickChoice, shown) + more +
             listOf(side, letterLook, low, full, place, motion, tint) + looks(viewModel, shown)
         items.addAll(at, listOf(letters) + own.map { it.nested() })
         return SettingsSection(section.title, items)
+    }
+
+    // The search by colour, and whether the menu opens with it.
+    private fun colours(viewModel: LauncherViewModel, shown: (LauncherPrefs) -> Boolean): List<SettingItem> {
+        val on = SettingItem.Toggle(
+            R.string.fork_colours,
+            get = { LetterOptions.of(it).colours },
+            set = { change(viewModel) { options -> options.copy(colours = it) } },
+            subtitle = R.string.fork_colours_summary,
+            visibleIf = shown
+        )
+        val first = SettingItem.Toggle(
+            R.string.fork_colours_first,
+            get = { LetterOptions.of(it).coloursFirst },
+            set = { change(viewModel) { options -> options.copy(coloursFirst = it) } },
+            subtitle = R.string.fork_colours_first_summary,
+            visibleIf = { shown(it) && LetterOptions.of(it).colours }
+        )
+        return listOf(on, first)
     }
 
     // The letters' size, font and vibration.

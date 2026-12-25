@@ -17,7 +17,7 @@ Also fixed: extra padding in folders, a long menu running off the screen, hangs 
 
 Alphabet and dock
 • Search by alphabet: letter strips at the side of the app menu, with an island of apps (off by default: App drawer → Search by alphabet)
-• Search by icon colour: a rainbow dot over the letters (switch: App drawer → Search by colour)
+• Search by icon colour: a rainbow dot over the letters (switch: App drawer → Search by colour); the menu can open with the colours
 • The island has its own settings (the gear on it): look, animation, place; letters at the bottom or the whole alphabet; 4 letter looks
 • Dock: ready-made looks, glass, search bar inside, capsule ends
 • Fixed: search no longer opens by accident on a scroll
