@@ -142,6 +142,8 @@ class DrawerLetters(
         container.shadeAround(shade, null)
         container.blurLists(0)
         redraw()
+        main.tuck()
+        second.tuck()
         return true
     }
 
@@ -230,6 +232,8 @@ class DrawerLetters(
             strip.waves = prefs?.let(Animations::enabled) != false
             strip.inward = if (left(strip)) 1 else -1
             strip.low = options.low
+            strip.tucks = options.tucked
+            strip.held = { picked != null }
             val gravity = if (left(strip)) Gravity.START else Gravity.END
             val params = strip.layoutParams as? FrameLayout.LayoutParams
             if (params?.gravity != gravity || params.marginStart != edge || params.bottomMargin != covered) {
@@ -243,9 +247,11 @@ class DrawerLetters(
             }
             strip.bringToFront()
         }
+        // A strip that tucks away takes no room.
+        val beside = if (options.tucked) emptyList() else standing
         container.clearLists(
-            if (standing.any(::left)) width else 0,
-            if (standing.any { !left(it) }) width else 0
+            if (beside.any(::left)) width else 0,
+            if (beside.any { !left(it) }) width else 0
         )
     }
 
