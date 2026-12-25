@@ -75,7 +75,8 @@ internal class CategoriesAdapter(
     var editing = false
         private set
 
-    private var columns = CellGrid.COLUMNS
+    var columns = CellGrid.COLUMNS
+        private set
 
     init {
         setHasStableIds(true)

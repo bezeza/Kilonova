@@ -259,4 +259,23 @@ class CellGridTest {
         val out = CellGrid.closeUp(listOf(Placed("b", 0, 3, 4, 2)), listOf(Placed("gone", 0, 0, 4, 2)))
         assertEquals(listOf(Placed("b", 0, 3, 4, 2)), out)
     }
+
+    @Test
+    fun aWideGridKeepsTheCellsTilesWerePutInThere() {
+        val entries = listOf(
+            Entry("a", CategorySize.NORMAL, 4, 0),
+            Entry("b", CategorySize.STRIP, 0, 2)
+        )
+        val out = CellGrid.arrange(entries, columns = 6).associateBy { it.id }
+        assertEquals(4 to 0, out.getValue("a").col to out.getValue("a").row)
+        assertEquals(0 to 2, out.getValue("b").col to out.getValue("b").row)
+    }
+
+    @Test
+    fun theThinFrequentTileRunsTheWholeWidthOfAWideGrid() {
+        val a = com.supernova.launcher.fork.frequent.FrequentTile.ID
+        val entries = listOf(Entry(a, CategorySize.STRIP), Entry("b", CategorySize.NORMAL))
+        assertEquals(6, CellGrid.arrange(entries, columns = 6).first { it.id == a }.w)
+        assertEquals(4, CellGrid.arrange(entries).first { it.id == a }.w)
+    }
 }

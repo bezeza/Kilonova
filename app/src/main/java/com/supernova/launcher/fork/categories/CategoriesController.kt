@@ -296,7 +296,7 @@ class CategoriesController(
 
     // A tile given another size: the tiles it now covers go down, and everything is kept in one change.
     private fun resizeTile(id: String, size: CategorySize) {
-        val cells = CellGrid.resize(rows.placed(), id, CellFlow.footprint(size))
+        val cells = CellGrid.resize(rows.placed(), id, CellFlow.footprint(id, size, rows.columns), rows.columns)
         commitCells(cells, id to size)
     }
 
