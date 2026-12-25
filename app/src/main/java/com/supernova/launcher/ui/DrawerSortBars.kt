@@ -5,10 +5,12 @@ import android.content.res.ColorStateList
 import android.graphics.drawable.RippleDrawable
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.core.content.ContextCompat
+import com.supernova.launcher.fork.ForkExtras
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
@@ -86,6 +88,7 @@ class DrawerSortBars(
             R.string.drawer_sort_apps_desc, context.getString(EnumLabels.of(prefs.drawerSort))
         )
         divider.visibility = if (topRow) View.VISIBLE else View.GONE
+        spaceRule(ForkExtras.of(prefs).compactRecents) // Fork
         listButton.visibility = if (list && buttons) View.VISIBLE else View.GONE
         toolbar.visibility = if (list && buttons) View.VISIBLE else View.GONE
         lastShow = { show(prefs, topRow, list, gapPx) }
@@ -96,6 +99,16 @@ class DrawerSortBars(
         val gap = bare && list
         listBar.minimumHeight = if (gap) gapPx else 0
         listBar.visibility = if (gap || topRow) View.VISIBLE else View.GONE
+    }
+
+    // Fork: a compact top row keeps its rule close.
+    private fun spaceRule(compact: Boolean) {
+        val around = context.dp(if (compact) COMPACT_MARGIN_DP else DIVIDER_MARGIN_DP)
+        (divider.layoutParams as? ViewGroup.MarginLayoutParams)?.let {
+            it.topMargin = around
+            it.bottomMargin = around
+            divider.layoutParams = it
+        }
     }
 
     // The drawer's text colour, a step down as the unselected tabs are.
@@ -147,5 +160,6 @@ class DrawerSortBars(
         const val DIVIDER_WIDTH_DP = 72
         const val DIVIDER_HEIGHT_DP = 2
         const val DIVIDER_MARGIN_DP = 10
+        const val COMPACT_MARGIN_DP = 2 // Fork
     }
 }

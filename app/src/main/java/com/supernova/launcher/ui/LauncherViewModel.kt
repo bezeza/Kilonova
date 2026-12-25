@@ -10,6 +10,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.supernova.launcher.fork.ForkExtras
 import com.supernova.launcher.AppGraph
 import com.supernova.launcher.R
 import com.supernova.launcher.appGraph
@@ -696,7 +697,7 @@ class LauncherViewModel(
     private fun themedIconSignature(prefs: com.supernova.launcher.data.LauncherPrefs): String {
         val night = isNightMode(prefs)
         return "${prefs.themedIcons}|${prefs.themedIconsAutogen}|${prefs.paletteSource}|${prefs.paletteSeed}|" +
-            "${prefs.accentColor}|${prefs.themeMode}|$night"
+            "${prefs.accentColor}|${prefs.themeMode}|$night|${prefs.forkExtras}" // Fork
     }
 
     // The launcher's own dark or light, Schedule's and Auto's windows
@@ -740,7 +741,8 @@ class LauncherViewModel(
             catalog.applyThemedIcons(prefs.themedIcons, look.plate, look.glyph, prefs.themedIconsAutogen)
         val outdated = look.outdates(drawnLook, prefs.themedIcons, prefs.iconPack.isNotBlank())
         drawnLook = look
-        return packEvicted || themedEvicted || outdated
+        val platesEvicted = catalog.applyPackPlates(ForkExtras.of(prefs).noPackPlates) // Fork
+        return packEvicted || themedEvicted || platesEvicted || outdated
     }
 
     private fun iconLook(prefs: com.supernova.launcher.data.LauncherPrefs): com.supernova.launcher.ui.theme.IconLook {

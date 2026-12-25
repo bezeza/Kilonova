@@ -23,6 +23,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.tabs.TabLayout
+import com.supernova.launcher.fork.ForkExtras
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
@@ -1137,7 +1138,9 @@ class DrawerController(
     private fun spaceTopRow(underTabs: Boolean) {
         val row = binding.drawerFrequentRow
         val lp = row.layoutParams as? ViewGroup.MarginLayoutParams ?: return
-        val top = (if (underTabs) context.resources.getDimensionPixelSize(R.dimen.space_ms) else 0) +
+        // Fork: no room over a compact row (ForkExtras).
+        val roomy = underTabs && !ForkExtras.of(viewModel.state.value.prefs).compactRecents
+        val top = (if (roomy) context.resources.getDimensionPixelSize(R.dimen.space_ms) else 0) +
             tabAlign(viewModel.state.value.prefs).topRowExtraPx // Fork
         if (lp.topMargin == top) return
         lp.topMargin = top
@@ -2762,6 +2765,7 @@ class DrawerController(
             label.visibility = if (prefs.drawerLabels) View.VISIBLE else View.GONE
         }
         binding.drawerFrequentRow.bindLabeled(entries, textColor, columns, sidePaddingDp = 0, look = look)
+        if (ForkExtras.of(prefs).compactRecents) binding.drawerFrequentRow.setPadding(0, 0, 0, 0) // Fork
     }
 
     // The label prefs LabelStyler reads for the drawer (its style too) and the
@@ -2774,7 +2778,8 @@ class DrawerController(
             prefs.labelConfig, prefs.drawerLabels,
             prefs.badges, prefs.badgeStyle, prefs.badgeCounts, prefs.badgeApps,
             prefs.badgeColor, prefs.badgePosition, prefs.badgeScale, prefs.badgeTextColor,
-            prefs.badgeCornerRadius, prefs.badgeOutline, prefs.badgeOnCorner
+            prefs.badgeCornerRadius, prefs.badgeOutline, prefs.badgeOnCorner,
+            prefs.forkExtras // Fork
         ).joinToString("/")
 
     // A launch was recorded while open - most often from the drawer itself,

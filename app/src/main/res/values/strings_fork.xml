@@ -308,4 +308,8 @@
     <string name="fork_letters_font">Letter font</string>
     <string name="fork_letters_more">Letters and island look</string>
     <string name="fork_fine_tuning">Fine tuning</string>
+    <string name="fork_no_pack_plates">Without the icon pack\'s background</string>
+    <string name="fork_no_pack_plates_summary">Apps the pack has no icon for keep their own icon</string>
+    <string name="fork_compact_recents">Compact row on top</string>
+    <string name="fork_compact_recents_summary">Smaller gaps over and under it</string>
 </resources>
