@@ -47,7 +47,7 @@ object ForkSettings {
             } else {
                 section
             }
-        }
+        }.map(FineTuning::fold)
 
     private fun after(title: Int, items: List<SettingItem>, extra: List<SettingItem>): List<SettingItem> {
         val at = items.indexOfFirst { it.title == title }
