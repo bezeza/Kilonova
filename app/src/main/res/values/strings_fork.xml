@@ -307,4 +307,5 @@
     <string name="fork_letters_size">Letter size</string>
     <string name="fork_letters_font">Letter font</string>
     <string name="fork_letters_more">Letters and island look</string>
+    <string name="fork_fine_tuning">Fine tuning</string>
 </resources>
