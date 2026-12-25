@@ -303,4 +303,5 @@
     <string name="fork_add_to_dock">Додати в док-панель</string>
     <string name="fork_dock_full">Док-панель заповнена</string>
     <string name="fork_remove_from_category">Прибрати з категорії</string>
+    <string name="fork_fine_tuning">Тонке налаштування</string>
 </resources>

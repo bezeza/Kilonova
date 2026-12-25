@@ -310,4 +310,5 @@
     <string name="fork_add_to_dock">Add to dock</string>
     <string name="fork_dock_full">The dock is full</string>
     <string name="fork_remove_from_category">Remove from category</string>
+    <string name="fork_fine_tuning">Fine tuning</string>
 </resources>
