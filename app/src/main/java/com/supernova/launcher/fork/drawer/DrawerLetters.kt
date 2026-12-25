@@ -233,7 +233,7 @@ class DrawerLetters(
             strip.inward = if (left(strip)) 1 else -1
             strip.low = options.low
             strip.tucks = options.tucked
-            strip.faint = options.faint
+            strip.look = options.look
             strip.held = { picked != null }
             val gravity = if (left(strip)) Gravity.START else Gravity.END
             val params = strip.layoutParams as? FrameLayout.LayoutParams
