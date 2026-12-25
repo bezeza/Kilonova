@@ -86,8 +86,11 @@ internal class LetterTuneSheet private constructor(
         val from = all.indexOf(preview.letter).coerceIn(0, all.size - SAMPLE)
         val letters = all.subList(from, from + SAMPLE)
         strip.layoutParams = FrameLayout.LayoutParams(
-            dp(LetterStrip.WIDTH_DP), FrameLayout.LayoutParams.MATCH_PARENT, if (left) Gravity.START else Gravity.END
+            dp(LetterStrip.widthDp(shown.compact)),
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            if (left) Gravity.START else Gravity.END
         )
+        strip.compact = shown.compact
         strip.style = shown.strip
         strip.size = shown.size
         strip.font = shown.font

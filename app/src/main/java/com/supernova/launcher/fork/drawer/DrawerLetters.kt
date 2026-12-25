@@ -99,7 +99,6 @@ class DrawerLetters(
                     if (!container.isShown && picked != null) v.post { close() }
                     // Here, as the tabs' lists come and go with their pages.
                     if (options.tucked && options.look == TuckedLook.SCROLL) {
-                        flings.sense = options.flick
                         flings.watch(container)
                     }
                 }
@@ -232,6 +231,8 @@ class DrawerLetters(
     private fun place() {
         val width = container.stripWidth(options.compact)
         val edge = container.edge(options.compact)
+        // Set here too: a change of the setting alone lays nothing out.
+        flings.sense = options.flick
         island.bringToFront()
         val standing = listOf(main, second).filter { it.isVisible }
         val covered = container.coveredBy(keyboard)
