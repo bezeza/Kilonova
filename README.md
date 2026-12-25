@@ -36,7 +36,7 @@
 
 ### 🔤 Нове у 1.9
 
-**Пошук за кольором**: райдужний кружечок над літерами показує застосунки за кольором значка (окремий перемикач).
+**Пошук за кольором**: райдужний кружечок над літерами показує застосунки за кольором значка (окремий перемикач). Смугу можна зробити вузькою або сховати біля краю за кнопкою, яку можна переставити.
 
 **Пошук за абеткою**
 Літери збоку меню застосунків: натисни літеру, і застосунки на неї з'являться в острівці. У острівця є свої налаштування (шестірня): вигляд, анімація, місце.
@@ -140,7 +140,7 @@
 
 ### 🔤 Новое в 1.9
 
-**Поиск по цвету**: радужный кружок над буквами показывает приложения по цвету значка (отдельный переключатель).
+**Поиск по цвету**: радужный кружок над буквами показывает приложения по цвету значка (отдельный переключатель). Полоску можно сделать узкой или спрятать у края за кнопкой, которую можно переставить.
 
 **Поиск по алфавиту**
 Буквы сбоку в меню приложений: нажми букву, и приложения на неё появятся в островке. У островка свои настройки (шестерня): вид, анимация, место.
@@ -244,7 +244,7 @@ A fork of the wonderful [Supernova](https://github.com/tanujnotes/Supernova) lau
 
 ### 🔤 New in 1.9
 
-**Search by colour**: a rainbow dot over the letters lists apps by the colour of their icon (its own switch).
+**Search by colour**: a rainbow dot over the letters lists apps by the colour of their icon (its own switch). The strip can be narrow, or hide at the edge behind a button you can move.
 
 **Search by alphabet**
 Letters at the side of the app drawer: tap one and its apps show up in an island. The island has its own settings (the gear): look, animation, place.
