@@ -185,11 +185,9 @@ class FolderPopup(private val context: Context) {
         binding.folderEditButton.imageTintList = android.content.res.ColorStateList.valueOf(text)
         binding.folderAction.setTextColor(text)
         binding.folderTitle.visibility = if (titleShown) View.VISIBLE else View.GONE
-        // Fork: cards are pooled, so the padding is set every time. A card with
-        // neither name nor labels takes the spacing's own.
-        binding.folderCard.context.dp(
-            if (!titleShown && !adapter.showLabels) adapter.spacing.cardPaddingDp else STOCK_CARD_PADDING_DP
-        ).let { binding.folderCard.setPadding(it, it, it, it) }
+        // Fork: the margins inside the card (fork/folders).
+        com.supernova.launcher.fork.folders.FolderPadding
+            .apply(binding, !titleShown && !adapter.showLabels, adapter.spacing)
         if (!titleEditable) {
             binding.folderTitle.apply {
                 isFocusable = false
@@ -596,7 +594,6 @@ class FolderPopup(private val context: Context) {
         context.getSystemService(WindowManager::class.java)?.updateViewLayout(decor, params)
     }
 
-
     // Real height of one member tile at the cell width, from a probe holder
     // bound off-screen with the longest label (the one most likely to wrap)
     // and its icon box sized as every member's is. Horizontal paging needs
@@ -746,9 +743,6 @@ class FolderPopup(private val context: Context) {
         // Fork: smaller icons narrow the cell with them, down to this share, so
         // the gaps between them do not grow; the label keeps the rest.
         private const val MIN_CELL_SCALE = 0.9f
-
-        // popup_folder.xml's space_ms.
-        private const val STOCK_CARD_PADDING_DP = 12 // Fork
 
         // Fork: the icon box, and what a folder without labels adds to it.
         private const val ICON_DP = 48
