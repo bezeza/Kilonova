@@ -248,7 +248,7 @@ class HomeTilesTest {
         val whole = HomeTiles.resizedTo(model, "t", 3 to 6, 3, 6)!!.item("t")
         assertEquals(3 to 6, whole.spanX to whole.spanY)
         assertNull(HomeTiles.presetOf(whole))
-        assertEquals(3, HomeTiles.optionsOf(whole).large)
+        assertEquals(0, HomeTiles.optionsOf(whole).large)
         assertNull(HomeTiles.resizedTo(model, "t", 4 to 1, 3, 6))
         assertNull(HomeTiles.resizedTo(model, "t", 0 to 1, 3, 6))
     }

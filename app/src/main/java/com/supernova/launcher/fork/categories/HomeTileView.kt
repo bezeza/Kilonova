@@ -244,7 +244,9 @@ internal class HomeTileView(
     private fun fitSlots(width: Int, height: Int) {
         val padding = CardGeometry({ slots }, { 0 }).padding(width, height)
         if (small) return fitSmall(width - 2 * padding, height - 2 * padding)
-        val grid = HomeSlots.grid(options, span, width - 2 * padding, height - 2 * padding, ownCells)
+        // Icons of one size are spread over the card whatever its shape, with their names.
+        val equal = options.size == CategorySize.NORMAL && options.large == 0
+        val grid = HomeSlots.grid(options, span, width - 2 * padding, height - 2 * padding, ownCells || equal)
         val inside = (width - 2 * padding) to (height - 2 * padding)
         if (grid == gridShown && (grid == null || inside == insideShown)) return
         gridShown = grid
