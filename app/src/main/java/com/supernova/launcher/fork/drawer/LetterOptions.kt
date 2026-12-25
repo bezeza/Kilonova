@@ -2,6 +2,7 @@ package com.supernova.launcher.fork.drawer
 
 import android.graphics.Color
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.LabelFont
 
 // What the letters' settings hold, saved as one line of numbers; [opacity], [dim] and [icon] in percent, [radius]
 // in dp.
@@ -23,7 +24,10 @@ data class LetterOptions(
     val strip: StripStyle = StripStyle.PLAIN,
     // How far out of focus the lists behind the island are, in dp; phones before Android 12 cannot do it.
     val blur: Int = 12,
-    val haptic: LetterHaptic = LetterHaptic.NORMAL
+    val haptic: LetterHaptic = LetterHaptic.NORMAL,
+    // The letters on the strip: their size in percent, and their font.
+    val size: Int = 100,
+    val font: LabelFont = LabelFont.DEFAULT
 ) {
     // The menu's icon scale at the island's own size.
     fun scaled(menu: Float): Float = menu * icon / PERCENT
@@ -34,7 +38,7 @@ data class LetterOptions(
     fun encode(): String = listOf(
         side.ordinal, columns, opacity, dim, place.ordinal,
         icon, if (labels) 1 else 0, radius, tint.ordinal, motion.ordinal, if (low) 1 else 0, if (full) 1 else 0,
-        strip.ordinal, blur, haptic.ordinal
+        strip.ordinal, blur, haptic.ordinal, size, font.ordinal
     ).joinToString(",")
 
     companion object {
@@ -44,6 +48,7 @@ data class LetterOptions(
         val ICON = 70..130
         val RADIUS = 8..36
         val BLUR = 0..24
+        val SIZE = 70..130
         private const val PERCENT = 100f
         private const val DEEP_DIM = 30
 
@@ -70,7 +75,9 @@ data class LetterOptions(
                 full = next() == 1,
                 strip = next(StripStyle.entries, none.strip),
                 blur = next(none.blur, BLUR),
-                haptic = next(LetterHaptic.entries, none.haptic)
+                haptic = next(LetterHaptic.entries, none.haptic),
+                size = next(none.size, SIZE),
+                font = next(LabelFont.entries, none.font)
             )
         }
 

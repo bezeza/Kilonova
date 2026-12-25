@@ -146,6 +146,10 @@ class DrawerLetters(
         second.style = options.strip
         main.haptic = options.haptic
         second.haptic = options.haptic
+        listOf(main, second).forEach {
+            it.size = options.size
+            it.font = options.font
+        }
         val names = apps.map { it.label }
         val own = names.map(Letters::of).toSet()
         val alphabet = container.context.getString(R.string.fork_cyrillic_alphabet)

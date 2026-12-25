@@ -18,6 +18,8 @@ import androidx.core.view.children
 import androidx.core.view.isNotEmpty
 import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.R
+import com.supernova.launcher.ui.LabelFont
+import com.supernova.launcher.ui.LabelStyler
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -45,6 +47,10 @@ internal class LetterStrip(
     var style = StripStyle.PLAIN
 
     var haptic = LetterHaptic.NORMAL
+
+    // The letters' size in percent and font; set before [show].
+    var size = PERCENT
+    var font = LabelFont.DEFAULT
 
     private val plate = Paint(Paint.ANTI_ALIAS_FLAG)
 
@@ -87,7 +93,7 @@ internal class LetterStrip(
 
     // [other]: the name of the other alphabet's switch, or null with only one alphabet.
     fun show(letters: List<Char>, picked: Char?, other: String?, color: Int) {
-        val state = listOf(letters, picked ?: ' ', other.orEmpty(), color, accent, absent, style)
+        val state = listOf(letters, picked ?: ' ', other.orEmpty(), color, accent, absent, style, size, font)
         if (shown == state) return
         shown = state
         removeAllViews()
@@ -124,6 +130,7 @@ internal class LetterStrip(
                 alpha = ABSENT_ALPHA
             }
             dress(style, text, chosen, accent)
+            restyle(font, if (text.length == 1) size else PERCENT)
             // Its full size, to come back to where the strip has the room again.
             tag = textSize
         }
@@ -209,6 +216,7 @@ internal class LetterStrip(
         private const val LOW_CELL_DP = 30
         private const val FOOT_DP = 40
         private const val TEXT_SP = 20f
+        const val PERCENT = 100
         private const val SHADOW = 3f
         private const val ABSENT_ALPHA = 0.35f
         private const val HALF = 0.5
@@ -230,6 +238,15 @@ private const val TEXT_SHARE = 0.78f
 
 private fun ViewGroup.cellAt(y: Float): View? = (0 until childCount).map(::getChildAt)
     .firstOrNull { y >= it.top && y < it.bottom }
+
+// The font and size picked for the letters, over what the style gave.
+private fun TextView.restyle(font: LabelFont, percent: Int) {
+    if (font != LabelFont.DEFAULT) {
+        val weight = if (typeface?.isBold == true) Typeface.BOLD else Typeface.NORMAL
+        setTypeface(Typeface.create(LabelStyler.typefaceFor(font), weight))
+    }
+    setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize * percent / LetterStrip.PERCENT)
+}
 
 // What a style of its own adds to a plain cell.
 private fun TextView.dress(style: StripStyle, text: String, chosen: Boolean, accent: Int) {
