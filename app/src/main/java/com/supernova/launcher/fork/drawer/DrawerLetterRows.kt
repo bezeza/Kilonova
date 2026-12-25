@@ -113,7 +113,14 @@ object DrawerLetterRows {
             subtitle = R.string.fork_letters_tucked_summary,
             visibleIf = shown
         )
-        return listOf(tucked, on, first)
+        val faint = SettingItem.Toggle(
+            R.string.fork_letters_faint,
+            get = { LetterOptions.of(it).faint },
+            set = { change(viewModel) { options -> options.copy(faint = it) } },
+            subtitle = R.string.fork_letters_faint_summary,
+            visibleIf = { shown(it) && LetterOptions.of(it).tucked }
+        )
+        return listOf(tucked, faint, on, first)
     }
 
     // The letters' size, font and vibration.

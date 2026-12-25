@@ -32,8 +32,10 @@ data class LetterOptions(
     val colours: Boolean = false,
     // The menu then opens with the colours, the letters behind their switch.
     val coloursFirst: Boolean = false,
-    // The strip takes no room of the menu's: a mark at the edge, and it comes out to a touch there.
-    val tucked: Boolean = false
+    // The strip takes no room of the menu's: a button at the edge, and it comes out to a touch there.
+    val tucked: Boolean = false,
+    // Tucked away it then shows itself small and faint, not as a button.
+    val faint: Boolean = false
 ) {
     // The menu's icon scale at the island's own size.
     fun scaled(menu: Float): Float = menu * icon / PERCENT
@@ -45,7 +47,8 @@ data class LetterOptions(
         side.ordinal, columns, opacity, dim, place.ordinal,
         icon, if (labels) 1 else 0, radius, tint.ordinal, motion.ordinal, if (low) 1 else 0, if (full) 1 else 0,
         strip.ordinal, blur, haptic.ordinal, size, font.ordinal,
-        if (colours) 1 else 0, if (coloursFirst) 1 else 0, if (tucked) 1 else 0
+        if (colours) 1 else 0, if (coloursFirst) 1 else 0, if (tucked) 1 else 0,
+        if (faint) 1 else 0
     ).joinToString(",")
 
     companion object {
@@ -87,7 +90,8 @@ data class LetterOptions(
                 font = next(LabelFont.entries, none.font),
                 colours = next() == 1,
                 coloursFirst = next() == 1,
-                tucked = next() == 1
+                tucked = next() == 1,
+                faint = next() == 1
             )
         }
 

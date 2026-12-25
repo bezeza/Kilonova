@@ -11,6 +11,7 @@ import android.view.Gravity
 import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -57,9 +58,17 @@ internal class LetterStrip(
     var font = LabelFont.DEFAULT
 
     private val plate = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var backing = 0
 
-    // Out of the way until touched: only a mark at its outer edge, the rest of the menu's taps passing through.
+    // Out of the way until touched: only a hint at its outer edge, the rest of the menu's taps passing through.
     var tucks = false
+        set(value) {
+            if (field != value) invalidate()
+            field = value
+        }
+
+    // The hint is the strip itself, small and faint, and not a button.
+    var faint = false
         set(value) {
             if (field != value) invalidate()
             field = value
@@ -71,7 +80,10 @@ internal class LetterStrip(
     private var out = false
     private val hidden: Boolean get() = tucks && !out
     private val tuckBack = Runnable { tuck() }
-    private val mark = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val hint = StripHint(context.resources.displayMetrics.density)
+
+    // The finger's place while the touch that brought the strip out has not moved: it picks nothing.
+    private var revealAt: Float? = null
 
     // Back behind the edge, unless a finger is on it.
     fun tuck() {
@@ -82,11 +94,18 @@ internal class LetterStrip(
 
     override fun dispatchDraw(canvas: Canvas) {
         if (!hidden) return super.dispatchDraw(canvas)
-        val density = resources.displayMetrics.density
-        val wide = MARK_DP * density
-        val from = if (inward < 0) width - wide else 0f
-        val half = MARK_HEIGHT_DP * density / 2
-        canvas.drawRoundRect(from, height / 2f - half, from + wide, height / 2f + half, wide, wide, mark)
+        val edge = if (inward < 0) width.toFloat() else 0f
+        if (!faint) return hint.draw(canvas, edge + inward * hint.radius, middle(), cells, accent)
+        val saved = canvas.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), FAINT_ALPHA)
+        canvas.scale(FAINT_SCALE, FAINT_SCALE, edge, middle())
+        super.dispatchDraw(canvas)
+        canvas.restoreToCount(saved)
+    }
+
+    // The middle of what stands on the strip.
+    private fun middle(): Float {
+        val first = getChildAt(0) ?: return height / 2f
+        return (first.top + getChildAt(childCount - 1).bottom) / 2f
     }
 
     // Which way is into the screen: 1 for a strip on the left, -1 on the right.
@@ -117,7 +136,8 @@ internal class LetterStrip(
     // The capsule behind the letters, no longer than they are.
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        plate.color = style.plate?.takeUnless { hidden } ?: return
+        // Come out over the menu's icons, the letters need something under them.
+        plate.color = (style.plate ?: backing.takeIf { tucks })?.takeUnless { hidden } ?: return
         val first = getChildAt(0) ?: return
         val last = getChildAt(childCount - 1)
         val half = PLATE_DP * resources.displayMetrics.density / 2
@@ -133,7 +153,7 @@ internal class LetterStrip(
         shown = state
         removeAllViews()
         val own = style.text ?: color
-        mark.color = accent and RGB or MARK_ALPHA
+        backing = if (ColorUtils.calculateLuminance(own) > HALF) DARK_PLATE else LIGHT_PLATE
         switches = others
         cells = letters
         others.forEach { other -> addCell(other, own, false) { onSwitch(other) } }
@@ -219,8 +239,13 @@ internal class LetterStrip(
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (event.actionMasked == MotionEvent.ACTION_DOWN && !comeOut(event.x)) return false
+        if (event.actionMasked == MotionEvent.ACTION_DOWN && !comeOut(event.x, event.y)) return false
         parent.requestDisallowInterceptTouchEvent(true)
+        if (!stillRevealing(event)) press(event)
+        return true
+    }
+
+    private fun press(event: MotionEvent) {
         val cell = cellAt(event.y)
         if (event.actionMasked == MotionEvent.ACTION_DOWN) downOnTop = cell != null && isSwitch(cell)
         // The switch is pressed and let go; the letters answer as the finger passes them.
@@ -229,7 +254,6 @@ internal class LetterStrip(
             MotionEvent.ACTION_UP -> if (downOnTop && cell != null && isSwitch(cell)) cell.performClick()
         }
         follow(event)
-        return true
     }
 
     // The wave under the finger; after it lifts, a tucking strip waits a moment before going back.
@@ -240,18 +264,34 @@ internal class LetterStrip(
         if (lifted) postDelayed(tuckBack, OUT_MS)
     }
 
-    // False for a touch that is not the strip's: tucked away, it answers only near its edge.
-    private fun comeOut(x: Float): Boolean {
-        if (hidden && !nearEdge(x)) return false
+    // False for a touch that is not the strip's: tucked away, it answers only at its hint.
+    private fun comeOut(x: Float, y: Float): Boolean {
         removeCallbacks(tuckBack)
-        out = true
-        invalidate()
-        return true
+        revealAt = null
+        val reveals = hidden && onHint(x, y)
+        if (reveals) {
+            revealAt = y
+            downOnTop = false
+            out = true
+            invalidate()
+        }
+        return reveals || !hidden
     }
 
-    private fun nearEdge(x: Float): Boolean {
+    // The touch that brought the strip out picks nothing until the finger moves along it.
+    private fun stillRevealing(event: MotionEvent): Boolean {
+        val from = revealAt ?: return false
+        val lifted = event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL
+        if (lifted) postDelayed(tuckBack, OUT_MS)
+        val moved = abs(event.y - from) > ViewConfiguration.get(context).scaledTouchSlop
+        if (lifted || moved) revealAt = null
+        return lifted || !moved
+    }
+
+    private fun onHint(x: Float, y: Float): Boolean {
         val zone = TOUCH_DP * resources.displayMetrics.density
-        return if (inward < 0) x >= width - zone else x <= zone
+        val near = if (inward < 0) x >= width - zone else x <= zone
+        return if (faint) near else abs(y - middle()) <= hint.radius * HINT_REACH
     }
 
     private fun slideOnto(cell: View) {
@@ -289,11 +329,13 @@ internal class LetterStrip(
         private const val ABSENT_ALPHA = 0.35f
         private const val HALF = 0.5
         private const val PLATE_DP = 36
+        private const val DARK_PLATE = 0xE6202020.toInt()
+        private const val LIGHT_PLATE = 0xE6F2F2F2.toInt()
         private const val RGB = 0x00FFFFFF
         private const val CHOSEN_ALPHA = 0x40000000
-        private const val MARK_DP = 4
-        private const val MARK_ALPHA = 0xB0000000.toInt()
-        private const val MARK_HEIGHT_DP = 72
+        private const val FAINT_ALPHA = 0x80
+        private const val FAINT_SCALE = 0.55f
+        private const val HINT_REACH = 1.5f
         private const val TOUCH_DP = 26
         private const val OUT_MS = 3000L
     }
