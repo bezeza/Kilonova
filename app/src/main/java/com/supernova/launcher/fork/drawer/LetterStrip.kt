@@ -13,7 +13,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
-import android.view.ViewTreeObserver
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.children
@@ -81,10 +80,6 @@ internal class LetterStrip(
     private val hidden: Boolean get() = tucks && !out
     private val tuckBack = Runnable { tuck() }
 
-    // A scroll anywhere in the window is the menu's: the strip is only on screen with it open.
-    private val onScroll = ViewTreeObserver.OnScrollChangedListener {
-        if (tucks && look == TuckedLook.SCROLL && isShown) comeForScroll()
-    }
     private val hint = StripHint(context.resources.displayMetrics.density)
 
     // The finger's place while the touch that brought the strip out has not moved: it picks nothing.
@@ -113,21 +108,13 @@ internal class LetterStrip(
         alpha = 1f
     }
 
-    private fun comeForScroll() {
+    // Out for a fast flick through the menu, where that is what brings it.
+    fun comeForScroll() {
+        if (!tucks || look != TuckedLook.SCROLL || !isShown) return
         stay()
         out = true
         invalidate()
         postDelayed(tuckBack, AFTER_SCROLL_MS)
-    }
-
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-        viewTreeObserver.addOnScrollChangedListener(onScroll)
-    }
-
-    override fun onDetachedFromWindow() {
-        viewTreeObserver.removeOnScrollChangedListener(onScroll)
-        super.onDetachedFromWindow()
     }
 
     override fun dispatchDraw(canvas: Canvas) {
@@ -136,7 +123,7 @@ internal class LetterStrip(
         when (look) {
             TuckedLook.BUTTON -> hint.draw(canvas, edge + inward * hint.radius, middle(), cells, accent)
             TuckedLook.FAINT -> drawFaint(canvas, edge)
-            // Nothing until the menu is scrolled.
+            // Nothing until a fast flick.
             TuckedLook.SCROLL -> Unit
         }
     }

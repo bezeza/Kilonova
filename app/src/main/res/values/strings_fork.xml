@@ -335,5 +335,5 @@
     <string name="fork_letters_look">Hidden strip</string>
     <string name="fork_look_button">Button at the edge</string>
     <string name="fork_look_faint">Faint alphabet</string>
-    <string name="fork_look_scroll">Appears on scroll</string>
+    <string name="fork_look_scroll">Appears on a fast flick</string>
 </resources>
