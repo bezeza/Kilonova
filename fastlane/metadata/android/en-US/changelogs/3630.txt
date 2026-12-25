@@ -1,5 +1,7 @@
 Kilonova v0.3.6-fork.1.9
-• Search by alphabet: letter strips at the side of the app menu, with an island of apps (off by default: App drawer → Search by alphabet)
-• The island has its own settings (the gear on it): look, animation, place; letters at the bottom or the whole alphabet; 4 letter looks
-• Dock: ready-made looks, glass, search bar inside, capsule ends
-• Fixed: search no longer opens by accident on a scroll
+• Search by alphabet, with an island of apps and its own look (App drawer → Search by alphabet)
+• Tiles: apps of one size with names, drag to swap or push aside, "Add to dock" and "Remove from category"
+• Dock: ready-made looks, glass, search bar inside
+• Switches: no icon pack background, compact recent row
+• Settings: sizes folded away, clearer wording
+• Fixed: folder padding, long menu off screen, scroll hangs, accidental search
