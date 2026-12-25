@@ -15,7 +15,8 @@
     android:orientation="vertical">
 
     <!-- The tabs double as the title. Long translations and large fonts
-         can scroll horizontally without pushing the search field down. -->
+         can scroll horizontally without pushing the search field down.
+         Fork: tabMaxWidth 0 lifts the 264dp cap, past which a long title was shrunk to small print. -->
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/settingsTabs"
         android:layout_width="match_parent"
@@ -27,6 +28,7 @@
         app:tabIndicator="@drawable/tab_indicator_drawer"
         app:tabIndicatorColor="?attr/colorAccent"
         app:tabIndicatorFullWidth="false"
+        app:tabMaxWidth="0dp"
         app:tabMinWidth="@dimen/touch_min"
         app:tabMode="scrollable"
         app:tabPaddingBottom="@dimen/space_ms"
