@@ -549,9 +549,12 @@ class CategoriesController(
             list.add(CategoryRow.Recent(recent, slots, recentSize, note, unplaced))
         }
         recentHidden = data.settings.recentHidden
+        val shrunk = ArrayList<Placed>()
         data.categories.mapTo(list) { entry ->
             val own = data.settings.options[entry.group.id] ?: CategoryOptions()
-            CategoryRow.Tile(entry, own.shownFor(empty = entry.apps.isEmpty(), note = entry.note != null))
+            val shown = own.shownFor(empty = entry.apps.isEmpty(), note = entry.note != null)
+            CellGrid.leftBelow(entry.group.id, own, shown)?.let(shrunk::add)
+            CategoryRow.Tile(entry, shown)
         }
         list.add(CategoryRow.NewCategory())
         if (data.loose.isNotEmpty()) {
@@ -561,7 +564,7 @@ class CategoriesController(
             data.loose.mapTo(list) { CategoryRow.Loose(it) }
         }
         if (data.settings.hidden.isNotEmpty()) list.add(CategoryRow.Hidden(data.settings.hidden))
-        rows.submitList(list, data.gone)
+        rows.submitList(list, data.gone + shrunk)
         hint.setLook(data.look.accent)
         updateHint()
     }
