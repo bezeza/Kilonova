@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.PressScale
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.ui.LabelStyler
 
 // The rows of the Categories drawer. A row's key says which row it is, its
 // content whether it changed, so a new list only rebinds what moved.
@@ -274,6 +275,9 @@ internal class CategoriesAdapter(
         fun applyEditing(on: Boolean)
     }
 
+    private fun looseLines(context: Context): Int =
+        if (context.resources.configuration.fontScale > LabelStyler.BIG_FONT_SCALE) 2 else 1
+
     private fun cardColor(): Int = if (look.plate) CategoryTint.cardColor(textColor, look.backdrop) else 0
 
     private fun label(context: Context, sizeSp: Float, centred: Boolean, lines: Int = 1): TextView =
@@ -512,7 +516,11 @@ internal class CategoriesAdapter(
 
     private inner class LooseHolder(context: Context) : RecyclerView.ViewHolder(LinearLayout(context)) {
         private val icon = ImageView(context)
-        private val name = label(context, LOOSE_LABEL_SP, centred = true)
+        // At a large system font one line is a few letters, so the name takes two; every cell keeps both, as
+        // cells of a kind are measured once (kindAt).
+        private val name = label(context, LOOSE_LABEL_SP, centred = true, lines = looseLines(context)).apply {
+            minLines = maxLines
+        }
 
         init {
             val column = itemView as LinearLayout
