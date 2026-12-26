@@ -2105,8 +2105,7 @@ object SettingsCatalogue {
                     // The newest one's date, as the list names them.
                     subtitle = { _ ->
                         viewModel.autoBackups().firstOrNull()
-                            ?.name?.removePrefix("layout-")?.removeSuffix(".json")
-                            ?.substringBefore('-')?.toLongOrNull() // Fork: rolling snapshots end in an id
+                            ?.let { com.supernova.launcher.data.autoBackupTime(it.name) }
                             ?.let {
                                 context.getString(
                                     R.string.auto_backups_latest,
