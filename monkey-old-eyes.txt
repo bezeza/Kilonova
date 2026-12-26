@@ -1,0 +1,1359 @@
+  bash arg: -p
+  bash arg: io.github.bezeza.kilonova
+  bash arg: -s
+  bash arg: 103
+  bash arg: --throttle
+  bash arg: 70
+  bash arg: --pct-syskeys
+  bash arg: 4
+  bash arg: --pct-appswitch
+  bash arg: 3
+  bash arg: --ignore-crashes
+  bash arg: --ignore-timeouts
+  bash arg: --ignore-security-exceptions
+  bash arg: --monitor-native-crashes
+  bash arg: -v
+  bash arg: 2000
+args: [-p, io.github.bezeza.kilonova, -s, 103, --throttle, 70, --pct-syskeys, 4, --pct-appswitch, 3, --ignore-crashes, --ignore-timeouts, --ignore-security-exceptions, --monitor-native-crashes, -v, 2000]
+ arg: "-p"
+ arg: "io.github.bezeza.kilonova"
+ arg: "-s"
+ arg: "103"
+ arg: "--throttle"
+ arg: "70"
+ arg: "--pct-syskeys"
+ arg: "4"
+ arg: "--pct-appswitch"
+ arg: "3"
+ arg: "--ignore-crashes"
+ arg: "--ignore-timeouts"
+ arg: "--ignore-security-exceptions"
+ arg: "--monitor-native-crashes"
+ arg: "-v"
+ arg: "2000"
+data="io.github.bezeza.kilonova"
+data="103"
+arg="--throttle" mCurArgData="null" mNextArg=5 argwas="--throttle" nextarg="70"
+data="70"
+arg="--pct-syskeys" mCurArgData="null" mNextArg=7 argwas="--pct-syskeys" nextarg="4"
+data="4"
+arg="--pct-appswitch" mCurArgData="null" mNextArg=9 argwas="--pct-appswitch" nextarg="3"
+data="3"
+arg="--ignore-crashes" mCurArgData="null" mNextArg=11 argwas="--ignore-crashes" nextarg="--ignore-timeouts"
+arg="--ignore-timeouts" mCurArgData="null" mNextArg=12 argwas="--ignore-timeouts" nextarg="--ignore-security-exceptions"
+arg="--ignore-security-exceptions" mCurArgData="null" mNextArg=13 argwas="--ignore-security-exceptions" nextarg="--monitor-native-crashes"
+arg="--monitor-native-crashes" mCurArgData="null" mNextArg=14 argwas="--monitor-native-crashes" nextarg="-v"
+:Monkey: seed=103 count=2000
+:AllowPackage: io.github.bezeza.kilonova
+:IncludeCategory: android.intent.category.LAUNCHER
+:IncludeCategory: android.intent.category.MONKEY
+// Event percentages:
+//   0: 14.53125%
+//   1: 9.6875%
+//   2: 1.9375%
+//   3: 14.53125%
+//   4: -0.0%
+//   5: -0.0%
+//   6: 24.21875%
+//   7: 14.53125%
+//   8: 4.0%
+//   9: 3.0%
+//   10: 0.96875%
+//   11: 12.59375%
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-4.0)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-4.0)
+:Sending Touch (ACTION_DOWN): 0:(524.0,1911.0)
+    // Rejecting start of Intent { act=android.intent.action.SHOW_ALARMS cmp=com.google.android.deskclock/com.android.deskclock.HandleApiCalls } in package com.google.android.deskclock
+:Sending Touch (ACTION_UP): 0:(531.74023,1915.6592)
+:Sending Touch (ACTION_DOWN): 0:(981.0,1608.0)
+:Sending Touch (ACTION_UP): 0:(915.93555,1591.419)
+:Sending Touch (ACTION_DOWN): 0:(512.0,857.0)
+:Sending Touch (ACTION_UP): 0:(501.07324,873.2051)
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.apps.youtube.music/.activities.MusicActivity } in package com.google.android.apps.youtube.music
+:Sending Touch (ACTION_DOWN): 0:(854.0,1167.0)
+:Sending Touch (ACTION_UP): 0:(864.8096,1168.376)
+:Sending Touch (ACTION_DOWN): 0:(996.0,987.0)
+:Sending Touch (ACTION_UP): 0:(910.18066,1014.4121)
+:Sending Touch (ACTION_DOWN): 0:(642.0,180.0)
+:Sending Touch (ACTION_UP): 0:(639.8887,181.81836)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,1.0)
+    //[calendar_time:2026-12-26 10:21:47.005  system_uptime:474801]
+    // Sending event #100
+:Sending Flip keyboardOpen=false
+Got IOException performing flipjava.io.FileNotFoundException: /dev/input/event0: open failed: EACCES (Permission denied)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(928.0,582.0)
+:Sending Touch (ACTION_UP): 0:(930.48926,570.55566)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,-2.0)
+:Sending Touch (ACTION_DOWN): 0:(946.0,1736.0)
+:Sending Touch (ACTION_UP): 0:(938.8779,1727.6406)
+:Sending Touch (ACTION_DOWN): 0:(509.0,353.0)
+:Sending Touch (ACTION_UP): 0:(539.8672,370.6494)
+:Sending Touch (ACTION_DOWN): 0:(800.0,722.0)
+:Sending Touch (ACTION_UP): 0:(789.0049,715.5654)
+:Sending Touch (ACTION_DOWN): 0:(1000.0,675.0)
+:Sending Touch (ACTION_UP): 0:(1009.31055,619.5869)
+:Sending Touch (ACTION_DOWN): 0:(5.0,25.0)
+:Sending Touch (ACTION_UP): 0:(3.4433594,17.208984)
+:Sending Touch (ACTION_DOWN): 0:(290.0,1425.0)
+:Sending Touch (ACTION_UP): 0:(294.23828,1425.1494)
+:Sending Touch (ACTION_DOWN): 0:(151.0,2030.0)
+:Sending Touch (ACTION_UP): 0:(148.7832,2023.8994)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,3.0)
+:Sending Flip keyboardOpen=true
+Got IOException performing flipjava.io.FileNotFoundException: /dev/input/event0: open failed: EACCES (Permission denied)
+    // Injection Failed
+    //[calendar_time:2026-12-26 10:21:52.737  system_uptime:480518]
+    // Sending event #200
+:Sending Touch (ACTION_DOWN): 0:(385.0,2009.0)
+:Sending Touch (ACTION_UP): 0:(384.44238,2003.0576)
+:Sending Touch (ACTION_DOWN): 0:(401.0,644.0)
+:Sending Touch (ACTION_UP): 0:(394.8369,638.27344)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,-2.0)
+:Sending Touch (ACTION_DOWN): 0:(539.0,2171.0)
+:Sending Touch (ACTION_UP): 0:(521.09766,2178.2012)
+:Sending Touch (ACTION_DOWN): 0:(815.0,851.0)
+:Sending Touch (ACTION_UP): 0:(866.9961,781.2168)
+:Sending Touch (ACTION_DOWN): 0:(850.0,2196.0)
+:Sending Touch (ACTION_UP): 0:(842.4033,2203.5186)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,-2.0)
+:Sending Touch (ACTION_DOWN): 0:(773.0,631.0)
+:Sending Touch (ACTION_UP): 0:(768.0088,657.8379)
+:Sending Touch (ACTION_DOWN): 0:(418.0,1124.0)
+:Sending Touch (ACTION_UP): 0:(404.1006,1123.8877)
+:Sending Touch (ACTION_DOWN): 0:(815.0,2211.0)
+:Sending Touch (ACTION_UP): 0:(811.9053,2208.8604)
+:Sending Touch (ACTION_DOWN): 0:(366.0,103.0)
+:Sending Touch (ACTION_UP): 0:(328.06836,153.0)
+:Sending Touch (ACTION_DOWN): 0:(154.0,1780.0)
+:Sending Touch (ACTION_UP): 0:(152.36719,1781.2588)
+:Sending Touch (ACTION_DOWN): 0:(1021.0,1230.0)
+:Sending Touch (ACTION_UP): 0:(1012.61816,1233.3672)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,4.0)
+    //[calendar_time:2026-12-26 10:21:56.042  system_uptime:483824]
+    // Sending event #300
+:Sending Touch (ACTION_DOWN): 0:(922.0,2078.0)
+:Sending Touch (ACTION_UP): 0:(922.95996,2090.8604)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-5.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Trackball (ACTION_MOVE): 0:(2.0,1.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(423.0,56.0)
+:Sending Touch (ACTION_UP): 0:(424.12793,47.67871)
+:Sending Touch (ACTION_DOWN): 0:(415.0,831.0)
+:Sending Touch (ACTION_UP): 0:(419.80566,814.6006)
+    // Rejecting start of Intent { act=android.intent.action.SHOW_ALARMS cmp=com.google.android.deskclock/com.android.deskclock.HandleApiCalls } in package com.google.android.deskclock
+:Sending Touch (ACTION_DOWN): 0:(586.0,2174.0)
+:Sending Touch (ACTION_UP): 0:(583.41895,2156.4092)
+:Sending Touch (ACTION_DOWN): 0:(544.0,783.0)
+:Sending Touch (ACTION_UP): 0:(544.9922,793.6455)
+:Sending Touch (ACTION_DOWN): 0:(573.0,470.0)
+:Sending Touch (ACTION_UP): 0:(569.59863,470.5459)
+:Sending Touch (ACTION_DOWN): 0:(673.0,157.0)
+:Sending Touch (ACTION_UP): 0:(672.33496,158.17871)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Trackball (ACTION_MOVE): 0:(0.0,1.0)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,-5.0)
+    //[calendar_time:2026-12-26 10:22:02.092  system_uptime:489872]
+    // Sending event #400
+:Sending Touch (ACTION_DOWN): 0:(603.0,1543.0)
+:Sending Touch (ACTION_UP): 0:(670.53516,1618.1016)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-2.0)
+:Sending Touch (ACTION_DOWN): 0:(593.0,1087.0)
+:Sending Touch (ACTION_UP): 0:(595.1299,1086.7363)
+:Sending Touch (ACTION_DOWN): 0:(1013.0,1675.0)
+:Sending Touch (ACTION_UP): 0:(1011.9043,1671.874)
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Touch (ACTION_DOWN): 0:(119.0,1314.0)
+:Sending Touch (ACTION_UP): 0:(231.76855,1249.3965)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,4.0)
+:Sending Touch (ACTION_DOWN): 0:(583.0,818.0)
+:Sending Touch (ACTION_UP): 0:(714.94824,724.9961)
+:Sending Touch (ACTION_DOWN): 0:(320.0,166.0)
+:Sending Touch (ACTION_UP): 0:(317.2422,167.55566)
+:Sending Touch (ACTION_DOWN): 0:(804.0,1374.0)
+:Sending Touch (ACTION_UP): 0:(792.1045,1367.4727)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.android.settings/.Settings } in package com.android.settings
+:Sending Trackball (ACTION_MOVE): 0:(3.0,0.0)
+    //[calendar_time:2026-12-26 10:22:05.307  system_uptime:493087]
+    // Sending event #500
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.documentsui/com.android.documentsui.LauncherActivity } in package com.google.android.documentsui
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-4.0)
+:Sending Touch (ACTION_DOWN): 0:(178.0,1873.0)
+:Sending Touch (ACTION_UP): 0:(180.60352,1873.0342)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.dialer/.extensions.GoogleDialtactsActivity } in package com.google.android.dialer
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,3.0)
+:Sending Touch (ACTION_DOWN): 0:(58.0,375.0)
+:Sending Touch (ACTION_UP): 0:(59.22168,375.42383)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(840.0,312.0)
+:Sending Touch (ACTION_UP): 0:(817.25,333.10156)
+    // Allowing start of Intent { cmp=io.github.bezeza.kilonova/com.supernova.launcher.SettingsLauncherAlias } in package io.github.bezeza.kilonova
+    //[calendar_time:2026-12-26 10:22:08.979  system_uptime:496759]
+    // Sending event #600
+:Sending Touch (ACTION_DOWN): 0:(829.0,620.0)
+:Sending Touch (ACTION_UP): 0:(840.6084,622.624)
+:Sending Touch (ACTION_DOWN): 0:(377.0,1737.0)
+:Sending Touch (ACTION_UP): 0:(372.04785,1726.1621)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(649.0,2081.0)
+:Sending Touch (ACTION_UP): 0:(686.5322,2157.1562)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,4.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-5.0)
+:Sending Touch (ACTION_DOWN): 0:(476.0,983.0)
+:Sending Touch (ACTION_UP): 0:(370.48242,971.01953)
+:Sending Touch (ACTION_DOWN): 0:(50.0,1236.0)
+:Sending Touch (ACTION_UP): 0:(82.19238,1199.1533)
+:Sending Touch (ACTION_DOWN): 0:(23.0,366.0)
+:Sending Touch (ACTION_UP): 0:(24.106445,382.6416)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,-2.0)
+:Sending Touch (ACTION_DOWN): 0:(162.0,735.0)
+:Sending Touch (ACTION_UP): 0:(159.33496,735.09375)
+:Sending Touch (ACTION_DOWN): 0:(640.0,568.0)
+:Sending Touch (ACTION_UP): 0:(646.4336,572.166)
+:Sending Touch (ACTION_DOWN): 0:(923.0,1760.0)
+:Sending Touch (ACTION_UP): 0:(920.36035,1759.9658)
+    //[calendar_time:2026-12-26 10:22:14.429  system_uptime:502209]
+    // Sending event #700
+    //[calendar_time:2026-12-26 10:22:14.504  system_uptime:502284]
+    // Sending event #700
+:Sending Trackball (ACTION_MOVE): 0:(3.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(358.0,834.0)
+:Sending Touch (ACTION_UP): 0:(360.52148,827.83984)
+:Sending Touch (ACTION_DOWN): 0:(441.0,93.0)
+:Sending Touch (ACTION_UP): 0:(493.51855,23.360352)
+:Sending Touch (ACTION_DOWN): 0:(737.0,2226.0)
+:Sending Touch (ACTION_UP): 0:(746.2119,2241.917)
+:Sending Touch (ACTION_DOWN): 0:(338.0,2171.0)
+:Sending Touch (ACTION_UP): 0:(279.36914,2171.412)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,-5.0)
+:Sending Touch (ACTION_DOWN): 0:(57.0,1377.0)
+:Sending Touch (ACTION_UP): 0:(93.4082,1345.8516)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,2.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Touch (ACTION_DOWN): 0:(424.0,342.0)
+:Sending Touch (ACTION_UP): 0:(425.55566,346.77832)
+:Sending Flip keyboardOpen=false
+Got IOException performing flipjava.io.FileNotFoundException: /dev/input/event0: open failed: EACCES (Permission denied)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(894.0,266.0)
+:Sending Touch (ACTION_UP): 0:(892.4209,261.3545)
+:Sending Touch (ACTION_DOWN): 0:(989.0,60.0)
+    //[calendar_time:2026-12-26 10:22:18.151  system_uptime:505931]
+    // Sending event #800
+:Sending Touch (ACTION_UP): 0:(921.2627,106.65234)
+    // Allowing start of Intent { cmp=io.github.bezeza.kilonova/com.supernova.launcher.SettingsLauncherAlias } in package io.github.bezeza.kilonova
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,1.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(1013.0,818.0)
+:Sending Touch (ACTION_UP): 0:(1010.28125,813.59766)
+:Sending Flip keyboardOpen=true
+Got IOException performing flipjava.io.FileNotFoundException: /dev/input/event0: open failed: EACCES (Permission denied)
+    // Injection Failed
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(291.0,2185.0)
+:Sending Touch (ACTION_UP): 0:(244.87793,2210.6309)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,0.0)
+:Sending Flip keyboardOpen=false
+Got IOException performing flipjava.io.FileNotFoundException: /dev/input/event0: open failed: EACCES (Permission denied)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(69.0,1922.0)
+:Sending Touch (ACTION_UP): 0:(64.28125,1917.6963)
+:Sending Touch (ACTION_DOWN): 0:(352.0,1575.0)
+:Sending Touch (ACTION_UP): 0:(390.59668,1545.9551)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-5.0)
+    // Rejecting start of Intent { act=android.settings.HARD_KEYBOARD_SETTINGS cmp=com.android.settings/.Settings$PhysicalKeyboardActivity } in package com.android.settings
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,0.0)
+    //[calendar_time:2026-12-26 10:22:22.931  system_uptime:510711]
+    // Sending event #900
+:Sending Touch (ACTION_DOWN): 0:(49.0,664.0)
+:Sending Touch (ACTION_UP): 0:(57.930664,647.0781)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(1063.0,2299.0)
+:Sending Touch (ACTION_UP): 0:(1066.8047,2283.792)
+:Sending Touch (ACTION_DOWN): 0:(591.0,2192.0)
+:Sending Touch (ACTION_UP): 0:(595.6328,2190.8848)
+:Sending Touch (ACTION_DOWN): 0:(851.0,1707.0)
+:Sending Touch (ACTION_UP): 0:(858.416,1674.4277)
+:Sending Touch (ACTION_DOWN): 0:(660.0,2007.0)
+:Sending Touch (ACTION_UP): 0:(661.99414,2002.7051)
+:Sending Touch (ACTION_DOWN): 0:(694.0,1035.0)
+:Sending Touch (ACTION_UP): 0:(689.05273,1026.8848)
+:Sending Touch (ACTION_DOWN): 0:(572.0,635.0)
+:Sending Touch (ACTION_UP): 0:(566.39453,625.58203)
+:Sending Touch (ACTION_DOWN): 0:(459.0,2283.0)
+:Sending Touch (ACTION_UP): 0:(489.74023,2267.9844)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,3.0)
+    //[calendar_time:2026-12-26 10:22:27.691  system_uptime:515471]
+    // Sending event #1000
+:Sending Touch (ACTION_DOWN): 0:(951.0,1208.0)
+:Sending Touch (ACTION_UP): 0:(1001.8467,1301.7656)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,3.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Touch (ACTION_DOWN): 0:(371.0,1144.0)
+:Sending Touch (ACTION_UP): 0:(422.54883,1086.3984)
+:Sending Touch (ACTION_DOWN): 0:(528.0,1286.0)
+:Sending Touch (ACTION_UP): 0:(532.5781,1288.9775)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,2.0)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(417.0,1261.0)
+:Sending Touch (ACTION_UP): 0:(478.4834,1224.4668)
+:Sending Touch (ACTION_DOWN): 0:(993.0,2211.0)
+:Sending Touch (ACTION_UP): 0:(939.6543,2230.296)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,3.0)
+    //[calendar_time:2026-12-26 10:22:33.016  system_uptime:520796]
+    // Sending event #1100
+:Sending Touch (ACTION_DOWN): 0:(167.0,2141.0)
+:Sending Touch (ACTION_UP): 0:(166.97168,2151.0703)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-2.0)
+:Sending Touch (ACTION_DOWN): 0:(1002.0,967.0)
+:Sending Touch (ACTION_UP): 0:(994.00684,974.63086)
+:Sending Touch (ACTION_DOWN): 0:(212.0,1871.0)
+:Sending Touch (ACTION_UP): 0:(210.22949,1870.8867)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.dialer/.extensions.GoogleDialtactsActivity } in package com.google.android.dialer
+:Sending Flip keyboardOpen=true
+Got IOException performing flipjava.io.FileNotFoundException: /dev/input/event0: open failed: EACCES (Permission denied)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(956.0,481.0)
+:Sending Touch (ACTION_UP): 0:(893.41895,540.1719)
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,0.0)
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Touch (ACTION_DOWN): 0:(349.0,499.0)
+:Sending Touch (ACTION_UP): 0:(348.3379,497.00293)
+:Sending Touch (ACTION_DOWN): 0:(1000.0,2323.0)
+:Sending Touch (ACTION_UP): 0:(883.8281,2293.0566)
+:Sending Touch (ACTION_DOWN): 0:(512.0,620.0)
+:Sending Touch (ACTION_UP): 0:(506.4336,616.28125)
+:Sending Touch (ACTION_DOWN): 0:(374.0,1071.0)
+:Sending Touch (ACTION_UP): 0:(374.59863,1055.3779)
+:Sending Touch (ACTION_DOWN): 0:(685.0,1404.0)
+:Sending Touch (ACTION_UP): 0:(728.6621,1347.3438)
+:Sending Touch (ACTION_DOWN): 0:(877.0,1913.0)
+:Sending Touch (ACTION_UP): 0:(849.6533,1936.502)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.android.chrome/com.google.android.apps.chrome.Main } in package com.android.chrome
+    //[calendar_time:2026-12-26 10:22:37.221  system_uptime:525001]
+    // Sending event #1200
+:Sending Trackball (ACTION_MOVE): 0:(4.0,3.0)
+:Sending Touch (ACTION_DOWN): 0:(52.0,1458.0)
+:Sending Touch (ACTION_UP): 0:(48.125977,1456.2373)
+:Sending Touch (ACTION_DOWN): 0:(633.0,714.0)
+:Sending Touch (ACTION_UP): 0:(636.4219,734.3252)
+:Sending Touch (ACTION_DOWN): 0:(706.0,1031.0)
+:Sending Touch (ACTION_UP): 0:(711.08887,1027.2803)
+:Sending Touch (ACTION_DOWN): 0:(789.0,922.0)
+:Sending Touch (ACTION_UP): 0:(788.23145,904.15625)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,0.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Touch (ACTION_DOWN): 0:(336.0,980.0)
+:Sending Touch (ACTION_UP): 0:(357.26465,1087.3809)
+:Sending Touch (ACTION_DOWN): 0:(436.0,265.0)
+:Sending Touch (ACTION_UP): 0:(429.2832,267.74805)
+:Sending Touch (ACTION_DOWN): 0:(975.0,1604.0)
+:Sending Touch (ACTION_UP): 0:(981.2451,1599.6816)
+:Sending Touch (ACTION_DOWN): 0:(835.0,1503.0)
+:Sending Touch (ACTION_UP): 0:(825.88965,1491.8809)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.latin.preference.SettingsActivity } in package com.google.android.inputmethod.latin
+:Sending Touch (ACTION_DOWN): 0:(649.0,252.0)
+:Sending Touch (ACTION_UP): 0:(632.4512,265.8379)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Touch (ACTION_DOWN): 0:(644.0,1691.0)
+:Sending Touch (ACTION_UP): 0:(641.874,1669.6582)
+:Sending Touch (ACTION_DOWN): 0:(671.0,98.0)
+:Sending Touch (ACTION_UP): 0:(659.51953,94.68164)
+:Sending Flip keyboardOpen=false
+Got IOException performing flipjava.io.FileNotFoundException: /dev/input/event0: open failed: EACCES (Permission denied)
+    // Injection Failed
+    //[calendar_time:2026-12-26 10:22:42.796  system_uptime:530576]
+    // Sending event #1300
+:Sending Touch (ACTION_DOWN): 0:(859.0,230.0)
+:Sending Touch (ACTION_UP): 0:(823.25684,225.74512)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,3.0)
+    // Allowing start of Intent { cmp=io.github.bezeza.kilonova/com.supernova.launcher.SettingsLauncherAlias } in package io.github.bezeza.kilonova
+    // Injection Failed
+// NOT RESPONDING: io.github.bezeza.kilonova (pid 4826)
+ANR in io.github.bezeza.kilonova (io.github.bezeza.kilonova/com.supernova.launcher.SettingsActivity)
+PID: 4826
+Reason: Input dispatching timed out (Application does not have a focused window).
+Parent: io.github.bezeza.kilonova/com.supernova.launcher.SettingsActivity
+ErrorId: ade4735c-82e3-49b7-ada2-51b62d44559e
+Frozen: false
+Load: 10.07 / 13.32 / 8.13
+----- Output from /proc/pressure/memory -----
+some avg10=2.11 avg60=1.48 avg300=3.69 total=37081011
+full avg10=0.05 avg60=0.04 avg300=0.11 total=2543996
+----- End output from /proc/pressure/memory -----
+----- Output from /proc/pressure/cpu -----
+some avg10=60.88 avg60=70.90 avg300=62.83 total=409433868
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+----- End output from /proc/pressure/cpu -----
+----- Output from /proc/pressure/io -----
+some avg10=6.40 avg60=8.95 avg300=11.22 total=81002174
+full avg10=0.18 avg60=0.16 avg300=0.22 total=2940471
+----- End output from /proc/pressure/io -----
+
+CPU usage from 202105ms to 0ms ago (2026-12-26 10:19:26.575 to 2026-12-26 10:22:48.680):
+  31% 399/android.hardware.graphics.composer3-service.ranchu: 0.3% user + 31% kernel / faults: 9 minor 1 major
+  16% 920/com.android.systemui: 2.6% user + 13% kernel / faults: 64904 minor 678 major
+  15% 4826/io.github.bezeza.kilonova: 2% user + 13% kernel / faults: 91632 minor 71 major
+  13% 438/surfaceflinger: 1.5% user + 11% kernel / faults: 2566 minor 61 major
+  8.5% 563/system_server: 5.6% user + 2.8% kernel / faults: 172802 minor 963 major
+  7.3% 1347/com.google.android.inputmethod.latin: 4.7% user + 2.6% kernel / faults: 204309 minor 309 major
+  3.1% 2649/com.google.android.apps.nexuslauncher: 1% user + 2% kernel / faults: 71370 minor 644 major
+  2.4% 488/logcat: 0.1% user + 2.2% kernel
+  0.8% 447/adbd: 0.3% user + 0.5% kernel / faults: 44843 minor 11 major
+  0.8% 41/kworker/1:1-kdmflush/254:46: 0% user + 0.8% kernel
+80% TOTAL: 16% user + 63% kernel + 0.8% iowait + 0.6% softirq
+CPU usage from 10ms to 261ms later (2026-12-26 10:22:48.690 to 2026-12-26 10:22:48.941):
+  12% 563/system_server: 4.2% user + 8.4% kernel / faults: 446 minor 3 major
+    12% 6127/AnrAuxiliaryTas: 4.2% user + 8.4% kernel
+  4% 54/kworker/0:1H-kverityd: 0% user + 4% kernel
+  4% 76/kworker/1:6H-kverityd: 0% user + 4% kernel
+  4.8% 4826/io.github.bezeza.kilonova: 0% user + 4.8% kernel / faults: 151 minor 90 major
+23% TOTAL: 7.8% user + 13% kernel + 1.9% iowait
+Package is 100% loaded.
+
+    // Injection Failed
+procrank:
+  PID       Vss      Rss      Pss      Uss     Swap    PSwap    USwap  cmdline
+ 6026  15684548K  134212K   58170K   51412K       0K       0K       0K  com.android.commands.monkey
+ 6134  10926276K    6516K    3656K    3624K       0K       0K       0K  procrank
+ 2284  10812268K    4176K     350K     320K     624K       1K       0K  abb
+ 2270  10917896K    3592K     275K     140K     584K       1K       0K  logcat
+  153  10768416K    2520K     158K       4K     664K       1K       0K  /system/bin/sh
+                           ------   ------   ------   ------   ------  ------
+                           62609K   55500K    1872K       3K       0K  TOTAL
+
+ZRAM: 0K physical used for 597760K in swap (1899308K total swap)
+ RAM: 2532420K total, 142804K free, 16760K buffers, 987548K cached, 53244K shmem, 197016K slab
+// procrank status was 0
+anr traces:
+// anr traces status was 1
+meminfo:
+Applications Memory Usage (in Kilobytes):
+Uptime: 546584 Realtime: 546584
+
+
+Total RSS by process:
+    390,976K: com.google.android.googlequicksearchbox:search (pid 1558)
+    287,552K: com.android.systemui (pid 920)
+    281,056K: system (pid 563)
+    268,864K: com.google.android.inputmethod.latin (pid 1347)
+    224,836K: com.google.android.gms.persistent (pid 1210)
+    220,932K: io.github.bezeza.kilonova (pid 4826 / activities)
+    200,124K: com.google.android.googlequicksearchbox:interactor (pid 1505)
+    185,980K: com.google.android.apps.messaging (pid 3513)
+    184,588K: com.google.android.gms (pid 1401)
+    171,556K: com.google.android.apps.nexuslauncher (pid 2649 / activities)
+    160,004K: com.google.android.as (pid 1466)
+    144,056K: com.google.android.gms.unstable (pid 2365)
+    134,336K: com.android.commands.monkey (pid 6026)
+    132,172K: com.google.android.apps.safetyhub (pid 3516)
+    131,116K: com.google.android.apps.messaging:rcs (pid 3785)
+    130,620K: com.android.settings (pid 1090)
+    129,964K: com.google.android.gms.ui (pid 3517)
+    119,716K: com.android.phone (pid 1089)
+    117,328K: com.google.android.apps.wellbeing (pid 1379)
+    115,848K: com.google.android.webview:webview_apk (pid 5278)
+    115,160K: zygote64 (pid 366)
+    112,680K: com.google.android.tts (pid 2239)
+    103,852K: com.google.android.providers.media.module (pid 1462)
+    103,692K: com.android.networkstack.process (pid 1016)
+    103,004K: com.google.android.settings.intelligence (pid 4129)
+     99,612K: com.android.chrome (pid 2454)
+     96,940K: android.process.acore (pid 1693)
+     96,132K: com.google.android.apps.wallpaper (pid 2171)
+     95,620K: com.google.android.rkpdapp (pid 2799)
+     94,968K: com.google.android.permissioncontroller (pid 921)
+     94,856K: com.google.android.documentsui (pid 2639)
+     94,416K: com.google.android.partnersetup (pid 1539)
+     92,944K: com.google.android.cellbroadcastreceiver (pid 1661)
+     92,456K: android.process.media (pid 1801)
+     91,472K: com.google.android.as.oss (pid 1902)
+     89,048K: com.google.android.marvin.talkback (pid 3519)
+     88,652K: com.google.android.webview:webview_service (pid 5227)
+     86,808K: com.google.android.ext.services (pid 4101)
+     85,912K: com.google.android.configupdater (pid 3162)
+     85,284K: com.android.providers.calendar (pid 2197)
+     81,776K: com.android.keychain (pid 4656)
+     81,756K: com.android.carrierdefaultapp (pid 3000)
+     81,040K: com.android.externalstorage (pid 4871)
+     80,820K: com.android.traceur (pid 2839)
+     80,060K: com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 (pid 5245)
+     79,708K: com.android.imsserviceentitlement (pid 2525)
+     79,164K: com.android.camera2 (pid 3054)
+     78,692K: com.android.emulator.multidisplay (pid 1523)
+     78,140K: com.google.android.healthconnect.controller (pid 3518)
+     77,448K: com.android.dynsystem:dynsystem (pid 3106)
+     77,328K: com.google.android.packageinstaller (pid 2576)
+     77,300K: com.android.se (pid 1071)
+     77,160K: com.google.android.ondevicepersonalization.services (pid 3241)
+     77,060K: com.android.shell (pid 3144)
+     76,888K: com.google.android.federatedcompute (pid 3192)
+     76,840K: com.android.dynsystem (pid 3080)
+     58,780K: webview_zygote (pid 964)
+     23,084K: surfaceflinger (pid 438)
+     18,920K: mediaserver (pid 510)
+     16,288K: audioserver (pid 434)
+     12,740K: media.extractor (pid 500)
+     12,068K: media.swcodec (pid 514)
+     11,556K: cameraserver (pid 494)
+      8,832K: netd (pid 365)
+      8,700K: media.metrics (pid 501)
+      8,228K: keystore2 (pid 176)
+      8,168K: android.hardware.graphics.composer3-service.ranchu (pid 399)
+      7,896K: adbd (pid 447)
+      7,728K: logd (pid 148)
+      7,420K: android.hardware.graphics.allocator@3.0-service.ranchu (pid 383)
+      7,068K: android.hardware.media.c2@1.0-service-goldfish (pid 385)
+      6,728K: libgoldfish-rild (pid 513)
+      6,508K: android.hardware.audio.service (pid 374)
+      6,472K: android.hardware.camera.provider.ranchu (pid 375)
+      5,860K: gpuservice (pid 436)
+      5,604K: vold (pid 166)
+      5,572K: android.hardware.wifi-service (pid 394)
+      5,392K: wificond (pid 512)
+      5,324K: installd (pid 498)
+      5,204K: android.hardware.security.keymint-service (pid 179)
+      5,184K: drmserver (pid 465)
+      5,096K: android.hardware.biometrics.face-service.example (pid 880)
+      5,084K: android.hardware.neuralnetworks-service-sample-all (pid 419)
+      5,076K: android.hardware.neuralnetworks-service-sample-limited (pid 421)
+      4,984K: android.hardware.health-service.example (pid 384)
+      4,888K: android.hardware.sensors-service.multihal (pid 386)
+      4,880K: storaged (pid 511)
+      4,780K: android.hardware.bluetooth-service.default (pid 395)
+      4,776K: init (pid 1)
+      4,748K: android.hardware.power-service.example (pid 411)
+      4,748K: android.hardware.neuralnetworks-shim-service-sample (pid 422)
+      4,728K: android.hardware.vibrator-service.example (pid 413)
+      4,696K: android.hardware.gnss-service.ranchu (pid 983)
+      4,688K: statsd (pid 364)
+      4,680K: android.system.suspend-service (pid 174)
+      4,596K: android.hardware.camera.provider@2.7-service-google (pid 376)
+      4,596K: credstore (pid 435)
+      4,548K: gatekeeperd (pid 515)
+      4,516K: android.hardware.power.stats-service.example (pid 412)
+      4,452K: dumpsys (pid 6141)
+      4,448K: lmkd (pid 149)
+      4,436K: android.hardware.biometrics.fingerprint-service.ranchu (pid 878)
+      4,432K: android.hardware.usb-service.example (pid 388)
+      4,356K: incidentd (pid 496)
+      4,196K: android.hardware.lights-service.example (pid 410)
+      4,180K: android.hardware.contexthub-service.example (pid 396)
+      4,176K: abb (pid 2284)
+      4,136K: android.hardware.identity-service.example (pid 401)
+      3,744K: android.hardware.drm-service.widevine (pid 433)
+      3,664K: android.hardware.thermal@2.0-service.mock (pid 387)
+      3,628K: android.hardware.authsecret-service.example (pid 415)
+      3,612K: android.hardware.cas-service.example (pid 417)
+      3,612K: traced (pid 472)
+      3,608K: android.hardware.rebootescrow-service.default (pid 430)
+      3,596K: logcat (pid 488)
+      3,592K: logcat (pid 2270)
+      3,548K: servicemanager (pid 150)
+      3,524K: android.hardware.gatekeeper@1.0-service.software (pid 377)
+      3,516K: android.hidl.allocator@1.0-service (pid 373)
+      3,488K: android.hardware.atrace@1.0-service (pid 178)
+      3,468K: bt_vhci_forwarder (pid 492)
+      3,332K: ueventd (pid 87)
+      3,332K: mdnsd (pid 459)
+      3,276K: iptables-restore (pid 380)
+      3,260K: ip6tables-restore (pid 381)
+      3,196K: prng_seeder (pid 143)
+      3,180K: dhcpclient (pid 356)
+      3,172K: hwservicemanager (pid 151)
+      3,108K: qemu-props (pid 157)
+      2,916K: tombstoned (pid 215)
+      2,748K: traced_probes (pid 471)
+      2,588K: init (pid 86)
+      2,520K: sh (pid 153)
+
+Total RSS by OOM adjustment:
+    732,968K: Native
+        134,336K: com.android.commands.monkey (pid 6026)
+        115,160K: zygote64 (pid 366)
+         58,780K: webview_zygote (pid 964)
+         23,084K: surfaceflinger (pid 438)
+         18,920K: mediaserver (pid 510)
+         16,288K: audioserver (pid 434)
+         12,740K: media.extractor (pid 500)
+         12,068K: media.swcodec (pid 514)
+         11,556K: cameraserver (pid 494)
+          8,832K: netd (pid 365)
+          8,700K: media.metrics (pid 501)
+          8,228K: keystore2 (pid 176)
+          8,168K: android.hardware.graphics.composer3-service.ranchu (pid 399)
+          7,896K: adbd (pid 447)
+          7,728K: logd (pid 148)
+          7,420K: android.hardware.graphics.allocator@3.0-service.ranchu (pid 383)
+          7,068K: android.hardware.media.c2@1.0-service-goldfish (pid 385)
+          6,728K: libgoldfish-rild (pid 513)
+          6,508K: android.hardware.audio.service (pid 374)
+          6,472K: android.hardware.camera.provider.ranchu (pid 375)
+          5,860K: gpuservice (pid 436)
+          5,604K: vold (pid 166)
+          5,572K: android.hardware.wifi-service (pid 394)
+          5,392K: wificond (pid 512)
+          5,324K: installd (pid 498)
+          5,204K: android.hardware.security.keymint-service (pid 179)
+          5,184K: drmserver (pid 465)
+          5,096K: android.hardware.biometrics.face-service.example (pid 880)
+          5,084K: android.hardware.neuralnetworks-service-sample-all (pid 419)
+          5,076K: android.hardware.neuralnetworks-service-sample-limited (pid 421)
+          4,984K: android.hardware.health-service.example (pid 384)
+          4,888K: android.hardware.sensors-service.multihal (pid 386)
+          4,880K: storaged (pid 511)
+          4,780K: android.hardware.bluetooth-service.default (pid 395)
+          4,776K: init (pid 1)
+          4,748K: android.hardware.power-service.example (pid 411)
+          4,748K: android.hardware.neuralnetworks-shim-service-sample (pid 422)
+          4,728K: android.hardware.vibrator-service.example (pid 413)
+          4,696K: android.hardware.gnss-service.ranchu (pid 983)
+          4,688K: statsd (pid 364)
+          4,680K: android.system.suspend-service (pid 174)
+          4,596K: android.hardware.camera.provider@2.7-service-google (pid 376)
+          4,596K: credstore (pid 435)
+          4,548K: gatekeeperd (pid 515)
+          4,516K: android.hardware.power.stats-service.example (pid 412)
+          4,452K: dumpsys (pid 6141)
+          4,448K: lmkd (pid 149)
+          4,436K: android.hardware.biometrics.fingerprint-service.ranchu (pid 878)
+          4,432K: android.hardware.usb-service.example (pid 388)
+          4,356K: incidentd (pid 496)
+          4,196K: android.hardware.lights-service.example (pid 410)
+          4,180K: android.hardware.contexthub-service.example (pid 396)
+          4,176K: abb (pid 2284)
+          4,136K: android.hardware.identity-service.example (pid 401)
+          3,744K: android.hardware.drm-service.widevine (pid 433)
+          3,664K: android.hardware.thermal@2.0-service.mock (pid 387)
+          3,628K: android.hardware.authsecret-service.example (pid 415)
+          3,612K: android.hardware.cas-service.example (pid 417)
+          3,612K: traced (pid 472)
+          3,608K: android.hardware.rebootescrow-service.default (pid 430)
+          3,596K: logcat (pid 488)
+          3,592K: logcat (pid 2270)
+          3,548K: servicemanager (pid 150)
+          3,524K: android.hardware.gatekeeper@1.0-service.software (pid 377)
+          3,516K: android.hidl.allocator@1.0-service (pid 373)
+          3,488K: android.hardware.atrace@1.0-service (pid 178)
+          3,468K: bt_vhci_forwarder (pid 492)
+          3,332K: ueventd (pid 87)
+          3,332K: mdnsd (pid 459)
+          3,276K: iptables-restore (pid 380)
+          3,260K: ip6tables-restore (pid 381)
+          3,196K: prng_seeder (pid 143)
+          3,180K: dhcpclient (pid 356)
+          3,172K: hwservicemanager (pid 151)
+          3,108K: qemu-props (pid 157)
+          2,916K: tombstoned (pid 215)
+          2,748K: traced_probes (pid 471)
+          2,588K: init (pid 86)
+          2,520K: sh (pid 153)
+    281,056K: System
+        281,056K: system (pid 563)
+    666,952K: Persistent
+        287,552K: com.android.systemui (pid 920)
+        119,716K: com.android.phone (pid 1089)
+        103,692K: com.android.networkstack.process (pid 1016)
+         78,692K: com.android.emulator.multidisplay (pid 1523)
+         77,300K: com.android.se (pid 1071)
+    103,852K: Persistent Service
+        103,852K: com.google.android.providers.media.module (pid 1462)
+    220,932K: Foreground
+        220,932K: io.github.bezeza.kilonova (pid 4826 / activities)
+  1,583,228K: Visible
+        390,976K: com.google.android.googlequicksearchbox:search (pid 1558)
+        268,864K: com.google.android.inputmethod.latin (pid 1347)
+        224,836K: com.google.android.gms.persistent (pid 1210)
+        200,124K: com.google.android.googlequicksearchbox:interactor (pid 1505)
+        171,556K: com.google.android.apps.nexuslauncher (pid 2649 / activities)
+        160,004K: com.google.android.as (pid 1466)
+         86,808K: com.google.android.ext.services (pid 4101)
+         80,060K: com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 (pid 5245)
+    131,116K: Perceptible
+        131,116K: com.google.android.apps.messaging:rcs (pid 3785)
+     96,940K: Previous
+         96,940K: android.process.acore (pid 1693)
+  3,582,740K: Cached
+        185,980K: com.google.android.apps.messaging (pid 3513)
+        184,588K: com.google.android.gms (pid 1401)
+        144,056K: com.google.android.gms.unstable (pid 2365)
+        132,172K: com.google.android.apps.safetyhub (pid 3516)
+        130,620K: com.android.settings (pid 1090)
+        129,964K: com.google.android.gms.ui (pid 3517)
+        117,328K: com.google.android.apps.wellbeing (pid 1379)
+        115,848K: com.google.android.webview:webview_apk (pid 5278)
+        112,680K: com.google.android.tts (pid 2239)
+        103,004K: com.google.android.settings.intelligence (pid 4129)
+         99,612K: com.android.chrome (pid 2454)
+         96,132K: com.google.android.apps.wallpaper (pid 2171)
+         95,620K: com.google.android.rkpdapp (pid 2799)
+         94,968K: com.google.android.permissioncontroller (pid 921)
+         94,856K: com.google.android.documentsui (pid 2639)
+         94,416K: com.google.android.partnersetup (pid 1539)
+         92,944K: com.google.android.cellbroadcastreceiver (pid 1661)
+         92,456K: android.process.media (pid 1801)
+         91,472K: com.google.android.as.oss (pid 1902)
+         89,048K: com.google.android.marvin.talkback (pid 3519)
+         88,652K: com.google.android.webview:webview_service (pid 5227)
+         85,912K: com.google.android.configupdater (pid 3162)
+         85,284K: com.android.providers.calendar (pid 2197)
+         81,776K: com.android.keychain (pid 4656)
+         81,756K: com.android.carrierdefaultapp (pid 3000)
+         81,040K: com.android.externalstorage (pid 4871)
+         80,820K: com.android.traceur (pid 2839)
+         79,708K: com.android.imsserviceentitlement (pid 2525)
+         79,164K: com.android.camera2 (pid 3054)
+         78,140K: com.google.android.healthconnect.controller (pid 3518)
+         77,448K: com.android.dynsystem:dynsystem (pid 3106)
+         77,328K: com.google.android.packageinstaller (pid 2576)
+         77,160K: com.google.android.ondevicepersonalization.services (pid 3241)
+         77,060K: com.android.shell (pid 3144)
+         76,888K: com.google.android.federatedcompute (pid 3192)
+         76,840K: com.android.dynsystem (pid 3080)
+
+Total RSS by category:
+  1,886,036K: .jar mmap
+  1,637,152K: .so mmap
+  1,140,860K: .art mmap
+    829,960K: .apk mmap
+    585,160K: .oat mmap
+    402,348K: Native
+    330,576K: Dalvik
+    178,352K: Dalvik Other
+    164,460K: Other mmap
+     97,924K: .dex mmap
+     50,348K: Unknown
+     35,192K: Other dev
+     32,252K: Ashmem
+     22,844K: Stack
+      6,320K: .ttf mmap
+          0K: Cursor
+          0K: Gfx dev
+          0K: EGL mtrack
+          0K: GL mtrack
+          0K: Other mtrack
+
+Total PSS by process:
+    211,963K: com.google.android.googlequicksearchbox:search (pid 1558)
+    162,395K: system (pid 563)
+    156,149K: com.android.systemui (pid 920)
+    135,026K: com.google.android.inputmethod.latin (pid 1347)
+     91,247K: io.github.bezeza.kilonova (pid 4826 / activities)
+     86,073K: com.google.android.gms.persistent (pid 1210)
+     71,655K: com.google.android.tts (pid 2239)
+     70,097K: com.google.android.apps.nexuslauncher (pid 2649 / activities)
+     66,336K: com.google.android.googlequicksearchbox:interactor (pid 1505)
+     63,240K: com.google.android.as (pid 1466)
+     62,979K: com.google.android.apps.messaging (pid 3513)
+     58,393K: com.android.commands.monkey (pid 6026)
+     57,162K: com.google.android.gms (pid 1401)
+     43,180K: com.google.android.gms.unstable (pid 2365)
+     38,471K: com.android.settings (pid 1090)
+     31,584K: com.google.android.apps.safetyhub (pid 3516)
+     30,223K: com.google.android.apps.messaging:rcs (pid 3785)
+     29,787K: com.google.android.apps.wellbeing (pid 1379)
+     26,412K: com.android.phone (pid 1089)
+     23,428K: surfaceflinger (pid 438)
+     23,278K: com.google.android.webview:webview_apk (pid 5278)
+     23,022K: com.google.android.gms.ui (pid 3517)
+     19,459K: com.google.android.providers.media.module (pid 1462)
+     18,995K: com.android.chrome (pid 2454)
+     15,161K: com.google.android.settings.intelligence (pid 4129)
+     13,801K: com.android.networkstack.process (pid 1016)
+     12,395K: com.google.android.as.oss (pid 1902)
+     12,008K: com.google.android.permissioncontroller (pid 921)
+     11,179K: android.process.acore (pid 1693)
+     11,066K: com.google.android.rkpdapp (pid 2799)
+     10,672K: com.google.android.documentsui (pid 2639)
+     10,604K: com.google.android.apps.wallpaper (pid 2171)
+     10,383K: android.process.media (pid 1801)
+      9,914K: com.google.android.marvin.talkback (pid 3519)
+      9,346K: com.google.android.partnersetup (pid 1539)
+      8,860K: com.google.android.cellbroadcastreceiver (pid 1661)
+      8,759K: audioserver (pid 434)
+      7,804K: com.google.android.webview:webview_service (pid 5227)
+      7,792K: mediaserver (pid 510)
+      7,691K: adbd (pid 447)
+      7,505K: com.google.android.ext.services (pid 4101)
+      7,173K: media.swcodec (pid 514)
+      6,862K: com.google.android.configupdater (pid 3162)
+      6,587K: zygote64 (pid 366)
+      6,350K: com.android.providers.calendar (pid 2197)
+      6,205K: android.hardware.graphics.composer3-service.ranchu (pid 399)
+      5,925K: com.android.keychain (pid 4656)
+      5,811K: com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 (pid 5245)
+      5,800K: com.google.android.healthconnect.controller (pid 3518)
+      5,679K: com.android.imsserviceentitlement (pid 2525)
+      5,570K: com.android.carrierdefaultapp (pid 3000)
+      5,570K: com.android.traceur (pid 2839)
+      5,558K: android.hardware.graphics.allocator@3.0-service.ranchu (pid 383)
+      5,393K: cameraserver (pid 494)
+      5,331K: logd (pid 148)
+      5,303K: media.extractor (pid 500)
+      5,292K: com.google.android.packageinstaller (pid 2576)
+      5,216K: com.android.camera2 (pid 3054)
+      5,193K: com.google.android.ondevicepersonalization.services (pid 3241)
+      5,177K: com.google.android.federatedcompute (pid 3192)
+      5,124K: com.android.dynsystem:dynsystem (pid 3106)
+      5,119K: com.android.externalstorage (pid 4871)
+      5,113K: com.android.emulator.multidisplay (pid 1523)
+      5,086K: com.android.se (pid 1071)
+      5,082K: com.android.shell (pid 3144)
+      5,046K: com.android.dynsystem (pid 3080)
+      4,664K: netd (pid 365)
+      4,514K: media.metrics (pid 501)
+      4,444K: init (pid 1)
+      3,814K: webview_zygote (pid 964)
+      3,736K: libgoldfish-rild (pid 513)
+      3,474K: android.hardware.audio.service (pid 374)
+      3,115K: android.hardware.media.c2@1.0-service-goldfish (pid 385)
+      3,094K: keystore2 (pid 176)
+      2,191K: vold (pid 166)
+      2,157K: android.hardware.camera.provider@2.7-service-google (pid 376)
+      2,042K: installd (pid 498)
+      1,944K: statsd (pid 364)
+      1,863K: ueventd (pid 87)
+      1,819K: android.hardware.wifi-service (pid 394)
+      1,749K: android.hardware.camera.provider.ranchu (pid 375)
+      1,746K: wificond (pid 512)
+      1,698K: android.hardware.security.keymint-service (pid 179)
+      1,670K: gpuservice (pid 436)
+      1,583K: init (pid 86)
+      1,511K: servicemanager (pid 150)
+      1,472K: drmserver (pid 465)
+      1,472K: traced (pid 472)
+      1,390K: android.hardware.neuralnetworks-service-sample-all (pid 419)
+      1,389K: android.hardware.neuralnetworks-shim-service-sample (pid 422)
+      1,374K: android.hardware.drm-service.widevine (pid 433)
+      1,322K: hwservicemanager (pid 151)
+      1,282K: android.hardware.sensors-service.multihal (pid 386)
+      1,279K: android.hardware.neuralnetworks-service-sample-limited (pid 421)
+      1,216K: lmkd (pid 149)
+      1,206K: android.system.suspend-service (pid 174)
+      1,184K: prng_seeder (pid 143)
+      1,171K: ip6tables-restore (pid 381)
+      1,166K: android.hardware.gnss-service.ranchu (pid 983)
+      1,166K: credstore (pid 435)
+      1,123K: android.hardware.lights-service.example (pid 410)
+      1,118K: storaged (pid 511)
+      1,117K: mdnsd (pid 459)
+      1,114K: android.hardware.biometrics.face-service.example (pid 880)
+      1,092K: iptables-restore (pid 380)
+      1,056K: gatekeeperd (pid 515)
+      1,050K: incidentd (pid 496)
+      1,031K: android.hardware.health-service.example (pid 384)
+      1,017K: android.hardware.power-service.example (pid 411)
+      1,011K: android.hardware.bluetooth-service.default (pid 395)
+        974K: abb (pid 2284)
+        962K: android.hardware.biometrics.fingerprint-service.ranchu (pid 878)
+        948K: android.hardware.vibrator-service.example (pid 413)
+        936K: android.hardware.usb-service.example (pid 388)
+        922K: android.hardware.power.stats-service.example (pid 412)
+        899K: android.hardware.atrace@1.0-service (pid 178)
+        898K: android.hardware.identity-service.example (pid 401)
+        866K: android.hardware.gatekeeper@1.0-service.software (pid 377)
+        857K: logcat (pid 488)
+        855K: logcat (pid 2270)
+        827K: dumpsys (pid 6141)
+        822K: sh (pid 153)
+        807K: android.hardware.contexthub-service.example (pid 396)
+        804K: android.hardware.thermal@2.0-service.mock (pid 387)
+        801K: traced_probes (pid 471)
+        799K: bt_vhci_forwarder (pid 492)
+        784K: android.hardware.cas-service.example (pid 417)
+        776K: tombstoned (pid 215)
+        754K: android.hidl.allocator@1.0-service (pid 373)
+        746K: qemu-props (pid 157)
+        740K: android.hardware.authsecret-service.example (pid 415)
+        735K: android.hardware.rebootescrow-service.default (pid 430)
+        615K: dhcpclient (pid 356)
+
+Total PSS by OOM adjustment:
+    248,386K: Native
+         58,393K: com.android.commands.monkey (pid 6026)
+         23,428K: surfaceflinger (pid 438)
+          8,759K: audioserver (pid 434)
+          7,792K: mediaserver (pid 510)
+          7,691K: adbd (pid 447)
+          7,173K: media.swcodec (pid 514)
+          6,587K: zygote64 (pid 366)
+          6,205K: android.hardware.graphics.composer3-service.ranchu (pid 399)
+          5,558K: android.hardware.graphics.allocator@3.0-service.ranchu (pid 383)
+          5,393K: cameraserver (pid 494)
+          5,331K: logd (pid 148)
+          5,303K: media.extractor (pid 500)
+          4,664K: netd (pid 365)
+          4,514K: media.metrics (pid 501)
+          4,444K: init (pid 1)
+          3,814K: webview_zygote (pid 964)
+          3,736K: libgoldfish-rild (pid 513)
+          3,474K: android.hardware.audio.service (pid 374)
+          3,115K: android.hardware.media.c2@1.0-service-goldfish (pid 385)
+          3,094K: keystore2 (pid 176)
+          2,191K: vold (pid 166)
+          2,157K: android.hardware.camera.provider@2.7-service-google (pid 376)
+          2,042K: installd (pid 498)
+          1,944K: statsd (pid 364)
+          1,863K: ueventd (pid 87)
+          1,819K: android.hardware.wifi-service (pid 394)
+          1,749K: android.hardware.camera.provider.ranchu (pid 375)
+          1,746K: wificond (pid 512)
+          1,698K: android.hardware.security.keymint-service (pid 179)
+          1,670K: gpuservice (pid 436)
+          1,583K: init (pid 86)
+          1,511K: servicemanager (pid 150)
+          1,472K: drmserver (pid 465)
+          1,472K: traced (pid 472)
+          1,390K: android.hardware.neuralnetworks-service-sample-all (pid 419)
+          1,389K: android.hardware.neuralnetworks-shim-service-sample (pid 422)
+          1,374K: android.hardware.drm-service.widevine (pid 433)
+          1,322K: hwservicemanager (pid 151)
+          1,282K: android.hardware.sensors-service.multihal (pid 386)
+          1,279K: android.hardware.neuralnetworks-service-sample-limited (pid 421)
+          1,216K: lmkd (pid 149)
+          1,206K: android.system.suspend-service (pid 174)
+          1,184K: prng_seeder (pid 143)
+          1,171K: ip6tables-restore (pid 381)
+          1,166K: android.hardware.gnss-service.ranchu (pid 983)
+          1,166K: credstore (pid 435)
+          1,123K: android.hardware.lights-service.example (pid 410)
+          1,118K: storaged (pid 511)
+          1,117K: mdnsd (pid 459)
+          1,114K: android.hardware.biometrics.face-service.example (pid 880)
+          1,092K: iptables-restore (pid 380)
+          1,056K: gatekeeperd (pid 515)
+          1,050K: incidentd (pid 496)
+          1,031K: android.hardware.health-service.example (pid 384)
+          1,017K: android.hardware.power-service.example (pid 411)
+          1,011K: android.hardware.bluetooth-service.default (pid 395)
+            974K: abb (pid 2284)
+            962K: android.hardware.biometrics.fingerprint-service.ranchu (pid 878)
+            948K: android.hardware.vibrator-service.example (pid 413)
+            936K: android.hardware.usb-service.example (pid 388)
+            922K: android.hardware.power.stats-service.example (pid 412)
+            899K: android.hardware.atrace@1.0-service (pid 178)
+            898K: android.hardware.identity-service.example (pid 401)
+            866K: android.hardware.gatekeeper@1.0-service.software (pid 377)
+            857K: logcat (pid 488)
+            855K: logcat (pid 2270)
+            827K: dumpsys (pid 6141)
+            822K: sh (pid 153)
+            807K: android.hardware.contexthub-service.example (pid 396)
+            804K: android.hardware.thermal@2.0-service.mock (pid 387)
+            801K: traced_probes (pid 471)
+            799K: bt_vhci_forwarder (pid 492)
+            784K: android.hardware.cas-service.example (pid 417)
+            776K: tombstoned (pid 215)
+            754K: android.hidl.allocator@1.0-service (pid 373)
+            746K: qemu-props (pid 157)
+            740K: android.hardware.authsecret-service.example (pid 415)
+            735K: android.hardware.rebootescrow-service.default (pid 430)
+            615K: dhcpclient (pid 356)
+    162,395K: System
+        162,395K: system (pid 563)
+    206,561K: Persistent
+        156,149K: com.android.systemui (pid 920)
+         26,412K: com.android.phone (pid 1089)
+         13,801K: com.android.networkstack.process (pid 1016)
+          5,113K: com.android.emulator.multidisplay (pid 1523)
+          5,086K: com.android.se (pid 1071)
+     19,459K: Persistent Service
+         19,459K: com.google.android.providers.media.module (pid 1462)
+     91,247K: Foreground
+         91,247K: io.github.bezeza.kilonova (pid 4826 / activities)
+    646,051K: Visible
+        211,963K: com.google.android.googlequicksearchbox:search (pid 1558)
+        135,026K: com.google.android.inputmethod.latin (pid 1347)
+         86,073K: com.google.android.gms.persistent (pid 1210)
+         70,097K: com.google.android.apps.nexuslauncher (pid 2649 / activities)
+         66,336K: com.google.android.googlequicksearchbox:interactor (pid 1505)
+         63,240K: com.google.android.as (pid 1466)
+          7,505K: com.google.android.ext.services (pid 4101)
+          5,811K: com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 (pid 5245)
+     30,223K: Perceptible
+         30,223K: com.google.android.apps.messaging:rcs (pid 3785)
+     11,179K: Previous
+         11,179K: android.process.acore (pid 1693)
+    601,331K: Cached
+         71,655K: com.google.android.tts (pid 2239)
+         62,979K: com.google.android.apps.messaging (pid 3513)
+         57,162K: com.google.android.gms (pid 1401)
+         43,180K: com.google.android.gms.unstable (pid 2365)
+         38,471K: com.android.settings (pid 1090)
+         31,584K: com.google.android.apps.safetyhub (pid 3516)
+         29,787K: com.google.android.apps.wellbeing (pid 1379)
+         23,278K: com.google.android.webview:webview_apk (pid 5278)
+         23,022K: com.google.android.gms.ui (pid 3517)
+         18,995K: com.android.chrome (pid 2454)
+         15,161K: com.google.android.settings.intelligence (pid 4129)
+         12,395K: com.google.android.as.oss (pid 1902)
+         12,008K: com.google.android.permissioncontroller (pid 921)
+         11,066K: com.google.android.rkpdapp (pid 2799)
+         10,672K: com.google.android.documentsui (pid 2639)
+         10,604K: com.google.android.apps.wallpaper (pid 2171)
+         10,383K: android.process.media (pid 1801)
+          9,914K: com.google.android.marvin.talkback (pid 3519)
+          9,346K: com.google.android.partnersetup (pid 1539)
+          8,860K: com.google.android.cellbroadcastreceiver (pid 1661)
+          7,804K: com.google.android.webview:webview_service (pid 5227)
+          6,862K: com.google.android.configupdater (pid 3162)
+          6,350K: com.android.providers.calendar (pid 2197)
+          5,925K: com.android.keychain (pid 4656)
+          5,800K: com.google.android.healthconnect.controller (pid 3518)
+          5,679K: com.android.imsserviceentitlement (pid 2525)
+          5,570K: com.android.carrierdefaultapp (pid 3000)
+          5,570K: com.android.traceur (pid 2839)
+          5,292K: com.google.android.packageinstaller (pid 2576)
+          5,216K: com.android.camera2 (pid 3054)
+          5,193K: com.google.android.ondevicepersonalization.services (pid 3241)
+          5,177K: com.google.android.federatedcompute (pid 3192)
+          5,124K: com.android.dynsystem:dynsystem (pid 3106)
+          5,119K: com.android.externalstorage (pid 4871)
+          5,082K: com.android.shell (pid 3144)
+          5,046K: com.android.dynsystem (pid 3080)
+
+Total PSS by category:
+    401,633K: .apk mmap
+    348,898K: Native
+    280,162K: Dalvik
+    123,942K: Dalvik Other
+     87,916K: .so mmap
+     78,216K: .jar mmap
+     69,310K: .art mmap
+     35,094K: .dex mmap
+     32,936K: Other mmap
+     25,091K: Unknown
+     22,172K: Stack
+     13,420K: .oat mmap
+      2,641K: Other dev
+      1,976K: .ttf mmap
+        995K: Ashmem
+          0K: Cursor
+          0K: Gfx dev
+          0K: EGL mtrack
+          0K: GL mtrack
+          0K: Other mtrack
+
+Total RAM: 2,532,420K (status normal)
+ Free RAM: 1,105,627K (  601,331K cached pss +   393,340K cached kernel +   110,956K free)
+DMA-BUF:         0K (        0K mapped +         0K unmapped)
+DMA-BUF Heaps:         0K
+DMA-BUF Heaps pool:         0K
+      GPU:         0K
+ Used RAM: 1,769,325K (1,415,501K used pss +   353,824K kernel)
+ Lost RAM:    -8,974K
+     ZRAM:   158,872K physical used for   545,280K in swap (1,899,308K total swap)
+   Tuning: 192 (large 576), oom   322,560K, restore limit   107,520K (high-end-gfx)
+// meminfo status was 0
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(640.0,111.0)
+:Sending Touch (ACTION_UP): 0:(639.9131,121.75781)
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(1045.0,772.0)
+:Sending Touch (ACTION_UP): 0:(1041.4053,761.5244)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,1.0)
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(1062.0,539.0)
+:Sending Touch (ACTION_UP): 0:(1075.9326,543.37695)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,4.0)
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-1.0)
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-2.0)
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(257.0,1598.0)
+:Sending Touch (ACTION_UP): 0:(269.12793,1588.6611)
+:Sending Touch (ACTION_DOWN): 0:(397.0,1738.0)
+:Sending Touch (ACTION_UP): 0:(408.75098,1765.2051)
+:Sending Touch (ACTION_DOWN): 0:(904.0,1845.0)
+:Sending Touch (ACTION_UP): 0:(913.376,1837.0273)
+:Sending Touch (ACTION_DOWN): 0:(836.0,120.0)
+    //[calendar_time:2026-12-26 10:28:26.713  system_uptime:874493]
+    // Sending event #1400
+:Sending Touch (ACTION_UP): 0:(927.7031,106.0957)
+    // Injection Failed
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(499.0,249.0)
+:Sending Touch (ACTION_UP): 0:(560.2119,227.12012)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,-2.0)
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-5.0)
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+:Sending Trackball (ACTION_MOVE): 0:(1.0,0.0)
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(136.0,69.0)
+:Sending Touch (ACTION_UP): 0:(139.69727,99.44141)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Touch (ACTION_DOWN): 0:(986.0,2038.0)
+:Sending Touch (ACTION_UP): 0:(1031.4395,2085.209)
+:Sending Touch (ACTION_DOWN): 0:(202.0,594.0)
+:Sending Touch (ACTION_UP): 0:(197.76367,595.14355)
+:Sending Touch (ACTION_DOWN): 0:(399.0,1128.0)
+:Sending Touch (ACTION_UP): 0:(396.01465,1127.6865)
+:Sending Touch (ACTION_DOWN): 0:(665.0,2127.0)
+:Sending Touch (ACTION_UP): 0:(685.0508,2238.1387)
+:Sending Touch (ACTION_DOWN): 0:(277.0,446.0)
+    //[calendar_time:2026-12-26 10:31:49.274  system_uptime:1077054]
+    // Sending event #1500
+:Sending Touch (ACTION_UP): 0:(286.41504,411.07812)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-5.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(952.0,175.0)
+:Sending Touch (ACTION_UP): 0:(896.6172,138.45312)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,3.0)
+:Sending Touch (ACTION_DOWN): 0:(122.0,1563.0)
+:Sending Touch (ACTION_UP): 0:(122.637695,1561.6924)
+    // Rejecting start of Intent { act=android.settings.NOTIFICATION_SETTINGS cmp=com.android.settings/.Settings$ConfigureNotificationSettingsActivity } in package com.android.settings
+:Sending Touch (ACTION_DOWN): 0:(510.0,324.0)
+:Sending Touch (ACTION_UP): 0:(507.46973,312.15527)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-1.0)
+:Sending Touch (ACTION_DOWN): 0:(210.0,1228.0)
+:Sending Touch (ACTION_UP): 0:(159.41309,1277.0684)
+:Sending Touch (ACTION_DOWN): 0:(92.0,426.0)
+:Sending Touch (ACTION_UP): 0:(95.41113,430.2002)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,0.0)
+    //[calendar_time:2026-12-26 10:31:52.870  system_uptime:1080650]
+    // Sending event #1600
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(496.0,718.0)
+:Sending Touch (ACTION_UP): 0:(495.16992,720.4404)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Touch (ACTION_DOWN): 0:(193.0,1933.0)
+:Sending Touch (ACTION_UP): 0:(183.35547,1947.248)
+:Sending Touch (ACTION_DOWN): 0:(871.0,206.0)
+:Sending Touch (ACTION_UP): 0:(871.73047,217.2041)
+:Sending Touch (ACTION_DOWN): 0:(404.0,2228.0)
+:Sending Touch (ACTION_UP): 0:(400.9756,2257.6445)
+:Sending Touch (ACTION_DOWN): 0:(211.0,2059.0)
+:Sending Touch (ACTION_UP): 0:(201.02051,2070.1934)
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Touch (ACTION_DOWN): 0:(419.0,588.0)
+:Sending Touch (ACTION_UP): 0:(418.69824,600.2461)
+:Sending Touch (ACTION_DOWN): 0:(1055.0,111.0)
+:Sending Touch (ACTION_UP): 0:(1080.0,105.7832)
+:Sending Touch (ACTION_DOWN): 0:(748.0,1281.0)
+:Sending Touch (ACTION_UP): 0:(744.9844,1282.2432)
+:Sending Touch (ACTION_DOWN): 0:(743.0,111.0)
+:Sending Touch (ACTION_UP): 0:(733.7617,103.22266)
+:Sending Touch (ACTION_DOWN): 0:(355.0,1068.0)
+:Sending Touch (ACTION_UP): 0:(358.40332,1067.4033)
+:Sending Touch (ACTION_DOWN): 0:(572.0,988.0)
+:Sending Touch (ACTION_UP): 0:(559.4619,987.0908)
+:Sending Touch (ACTION_DOWN): 0:(732.0,1671.0)
+:Sending Touch (ACTION_UP): 0:(734.6758,1667.2441)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(346.0,1031.0)
+:Sending Touch (ACTION_UP): 0:(298.36914,1071.3662)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,-4.0)
+:Sending Touch (ACTION_DOWN): 0:(330.0,1833.0)
+:Sending Touch (ACTION_UP): 0:(321.40332,1837.2129)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.apps.safetyhub/.LauncherActivity } in package com.google.android.apps.safetyhub
+:Sending Touch (ACTION_DOWN): 0:(157.0,1380.0)
+:Sending Touch (ACTION_UP): 0:(147.02832,1376.1953)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,4.0)
+    //[calendar_time:2026-12-26 10:31:58.024  system_uptime:1085804]
+    // Sending event #1700
+:Sending Trackball (ACTION_MOVE): 0:(4.0,-2.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-1.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(218.0,506.0)
+:Sending Touch (ACTION_UP): 0:(216.7539,496.40234)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(575.0,2398.0)
+:Sending Touch (ACTION_UP): 0:(577.0176,2400.0)
+:Sending Touch (ACTION_DOWN): 0:(648.0,1939.0)
+:Sending Touch (ACTION_UP): 0:(655.709,1956.7236)
+:Sending Touch (ACTION_DOWN): 0:(355.0,273.0)
+:Sending Touch (ACTION_UP): 0:(343.33203,282.81445)
+:Sending Touch (ACTION_DOWN): 0:(876.0,1625.0)
+:Sending Touch (ACTION_UP): 0:(782.51074,1722.3281)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Trackball (ACTION_MOVE): 0:(4.0,1.0)
+    //[calendar_time:2026-12-26 10:32:03.517  system_uptime:1091297]
+    // Sending event #1800
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-5.0)
+:Sending Touch (ACTION_DOWN): 0:(896.0,2102.0)
+:Sending Touch (ACTION_UP): 0:(892.0078,2106.5596)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(878.0,20.0)
+:Sending Touch (ACTION_UP): 0:(867.8291,14.743164)
+:Sending Touch (ACTION_DOWN): 0:(929.0,1965.0)
+:Sending Touch (ACTION_UP): 0:(916.001,1965.8525)
+:Sending Touch (ACTION_DOWN): 0:(844.0,1418.0)
+:Sending Touch (ACTION_UP): 0:(800.01855,1422.1543)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(103.0,2367.0)
+:Sending Touch (ACTION_UP): 0:(102.56836,2369.0244)
+:Sending Touch (ACTION_DOWN): 0:(659.0,1905.0)
+:Sending Touch (ACTION_UP): 0:(664.1172,1909.8574)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.apps.maps/com.google.android.maps.MapsActivity } in package com.google.android.apps.maps
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(607.0,1816.0)
+:Sending Touch (ACTION_UP): 0:(613.64844,1816.9863)
+    //[calendar_time:2026-12-26 10:32:10.279  system_uptime:1098059]
+    // Sending event #1900
+    //[calendar_time:2026-12-26 10:32:10.350  system_uptime:1098130]
+    // Sending event #1900
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.apps.maps/com.google.android.maps.MapsActivity } in package com.google.android.apps.maps
+:Sending Touch (ACTION_DOWN): 0:(338.0,79.0)
+:Sending Touch (ACTION_UP): 0:(339.02734,70.70703)
+:Sending Touch (ACTION_DOWN): 0:(875.0,247.0)
+:Sending Touch (ACTION_UP): 0:(876.8086,247.9541)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.calendar/com.android.calendar.AllInOneActivity } in package com.google.android.calendar
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,0.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+    // Allowing start of Intent { cmp=io.github.bezeza.kilonova/com.supernova.launcher.SettingsLauncherAlias } in package io.github.bezeza.kilonova
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.bezeza.kilonova/com.supernova.launcher.LauncherActivity } in package io.github.bezeza.kilonova
+:Sending Touch (ACTION_DOWN): 0:(715.0,1886.0)
+:Sending Touch (ACTION_UP): 0:(662.39746,1824.8506)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.apps.maps/com.google.android.maps.MapsActivity } in package com.google.android.apps.maps
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(345.0,736.0)
+:Sending Touch (ACTION_UP): 0:(356.75,738.0254)
+:Sending Touch (ACTION_DOWN): 0:(338.0,133.0)
+:Sending Touch (ACTION_UP): 0:(336.76953,132.48926)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(208.0,234.0)
+:Sending Touch (ACTION_UP): 0:(208.73145,234.25488)
+:Sending Touch (ACTION_DOWN): 0:(583.0,2279.0)
+:Sending Touch (ACTION_UP): 0:(597.8154,2278.7207)
+:Sending Touch (ACTION_DOWN): 0:(838.0,2041.0)
+:Sending Touch (ACTION_UP): 0:(836.9238,2042.0781)
+:Sending Touch (ACTION_DOWN): 0:(1007.0,1503.0)
+:Sending Touch (ACTION_UP): 0:(989.91895,1536.5723)
+:Sending Touch (ACTION_DOWN): 0:(751.0,1031.0)
+:Sending Touch (ACTION_UP): 0:(745.4092,1016.7119)
+Events injected: 2000
+:Sending rotation degree=0, persist=false
+:Dropped: keys=28 pointers=79 trackballs=0 flips=7 rotations=0
+## Network stats: elapsed time=634315ms (0ms mobile, 0ms wifi, 634315ms not connected)
+// Monkey finished

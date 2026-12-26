@@ -1,0 +1,84 @@
+10:14:39 sdk 35
+10:14:39 install 1.5
+10:15:43 monkey old-1.5 seed 15
+Events injected: 800
+10:16:58 update to new
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 618 ms
+10:17:16 fresh start
+10:17:32 monkey phone-light seed 101
+Events injected: 2500
+10:20:10 monkey phone-dark seed 102
+Events injected: 2000
+10:21:44 monkey old-eyes seed 103
+// NOT RESPONDING: io.github.bezeza.kilonova (pid 4826)
+Events injected: 2000
+10:32:29 monkey small seed 104
+Events injected: 2000
+10:34:05 monkey tablet-land seed 105
+Events injected: 2000
+10:35:42 monkey dont-keep-activities seed 200
+Events injected: 1500
+10:36:41 process death in Settings
+10:36:47 note: still running after am kill
+10:36:52 low memory
+10:36:56 tour
+10:36:59 tour uk-light
+Time: 162.404
+
+OK (1 test)
+
+
+10:39:45 tour ru-dark
+Time: 174.561
+
+OK (1 test)
+
+
+10:42:43 tour en-old-eyes
+Time: 177.228
+
+OK (1 test)
+
+
+10:45:46 tour uk-small
+Time: 143.451
+
+OK (1 test)
+
+
+10:48:15 tour uk-tablet-land
+Time: 197.645
+
+OK (1 test)
+
+
+10:51:38 tour pseudo-rtl
+Time: 190.949
+
+OK (1 test)
+
+
+10:54:54 tour power-uk
+Time: 157.457
+
+OK (1 test)
+
+
+10:57:35 tour power-small-dark
+Time: 119.381
+
+OK (1 test)
+
+
+10:59:39 tour power-tablet-land
+Time: 165.077
+
+OK (1 test)
+
+
+11:02:36 PROBLEM: 2 ANR(s) in the log
+11:02:36 done
