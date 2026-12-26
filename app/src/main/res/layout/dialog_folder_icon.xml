@@ -27,52 +27,49 @@
             android:importantForAccessibility="no" />
     </FrameLayout>
 
-    <LinearLayout
-        android:id="@+id/shapeRow"
+    <!-- Fork: the looks picked from pictures, the preview staying above. -->
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="?attr/selectableItemBackground"
-        android:gravity="center_vertical"
-        android:minHeight="56dp"
-        android:orientation="horizontal"
-        android:paddingStart="@dimen/space_lg"
-        android:paddingEnd="@dimen/space_sm">
+        android:layout_height="wrap_content">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
         <TextView
-            android:layout_width="0dp"
+            android:id="@+id/styleTitle"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:fontFamily="sans-serif-medium"
-            android:text="@string/folder_icon_shape"
-            android:textColor="@color/textPrimary"
-            android:textSize="@dimen/text_body" />
-
-        <TextView
-            android:id="@+id/shapeValue"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_md"
-            android:ellipsize="end"
-            android:maxWidth="140dp"
-            android:maxLines="1"
+            android:paddingHorizontal="@dimen/space_lg"
+            android:paddingTop="@dimen/space_sm"
+            android:text="@string/folder_preview_style"
             android:textColor="@color/textSecondary"
             android:textSize="@dimen/text_secondary" />
 
-        <ImageView
-            android:layout_width="48dp"
-            android:layout_height="20dp"
-            android:layout_marginStart="@dimen/space_sm"
-            android:importantForAccessibility="no"
-            android:paddingHorizontal="@dimen/space_md"
-            android:src="@drawable/ic_settings_chevron"
-            app:tint="@color/textSecondary" />
-    </LinearLayout>
+        <GridLayout
+            android:id="@+id/styleGrid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="4"
+            android:paddingHorizontal="@dimen/space_sm" />
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginStart="@dimen/space_lg"
-        android:background="@color/settingsDivider" />
+        <TextView
+            android:id="@+id/shapeTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="@dimen/space_lg"
+            android:paddingTop="@dimen/space_sm"
+            android:text="@string/folder_icon_shape"
+            android:textColor="@color/textSecondary"
+            android:textSize="@dimen/text_secondary" />
+
+        <GridLayout
+            android:id="@+id/shapeGrid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="4"
+            android:paddingHorizontal="@dimen/space_sm" />
 
     <LinearLayout
         android:id="@+id/outlineRow"
@@ -186,5 +183,7 @@
             android:src="@drawable/ic_settings_chevron"
             app:tint="@color/textSecondary" />
     </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
 
 </LinearLayout>
