@@ -348,4 +348,9 @@
     <string name="fork_folders_sorted">Folders arranged by name</string>
     <string name="fork_shape_shelf">Shelf</string>
     <string name="fork_shapes_more">More</string>
+    <string name="fork_discover_swipe">Discover by swipe</string>
+    <string name="fork_discover_swipe_summary">A swipe right opens the Google app with its feed</string>
+    <string name="fork_discover_swipe_explain">A swipe right on the home screen will open the Google app, where Discover is.\n\nThis turns off the launcher\'s own feed and endless page scrolling, which take the same swipe.</string>
+    <string name="fork_discover_swipe_done">Done. Swipe right on the home screen</string>
+    <string name="fork_discover_swipe_missing">The Google app is not installed</string>
 </resources>

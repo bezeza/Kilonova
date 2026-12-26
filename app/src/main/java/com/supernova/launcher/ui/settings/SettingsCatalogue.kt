@@ -1404,6 +1404,13 @@ object SettingsCatalogue {
                         set = { viewModel.set(Pref.feedEnabled, it) }
                     )
                 )
+                add( // Fork
+                    SettingItem.Row(
+                        R.string.fork_discover_swipe,
+                        subtitle = { context.getString(R.string.fork_discover_swipe_summary) },
+                        onClick = { com.supernova.launcher.fork.feed.DiscoverSwipe.ask(context, viewModel) }
+                    )
+                )
                 add(
                     SettingItem.Toggle(
                         R.string.feed_edge_swipe,
