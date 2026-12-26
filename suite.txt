@@ -1,0 +1,57 @@
+
+com.supernova.launcher.AppReturnAnimationTest:....
+com.supernova.launcher.BackupFilesTest:.......
+com.supernova.launcher.ContactShortcutTest:.
+com.supernova.launcher.DockPageDragTest:.
+com.supernova.launcher.DrawerSortToolbarTest:
+Error in sortToolbarStaysAboveAppsAcrossAllAndGamesAndCollapsesWhenDisabled(com.supernova.launcher.DrawerSortToolbarTest):
+java.lang.AssertionError: Disabling sort must not leave a row behind
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.supernova.launcher.DrawerSortToolbarTest.assertToolbarCollapsed(DrawerSortToolbarTest.kt:228)
+	at com.supernova.launcher.DrawerSortToolbarTest.sortToolbarStaysAboveAppsAcrossAllAndGamesAndCollapsesWhenDisabled(DrawerSortToolbarTest.kt:106)
+
+com.supernova.launcher.DrawerTileMeasurementTest:...
+com.supernova.launcher.FolderBadgeTest:.
+com.supernova.launcher.GridSettingsSearchTest:.
+com.supernova.launcher.IconLabelTest:.
+com.supernova.launcher.IconSizeTableTest:.......
+com.supernova.launcher.ImportBudgetTest:..
+com.supernova.launcher.LauncherAccessibilityTest:...
+Error in editHomeActionOpensTheWidgetSheet(com.supernova.launcher.LauncherAccessibilityTest):
+java.lang.IllegalStateException: Required value was null.
+	at com.supernova.launcher.LauncherAccessibilityTest.launcher(LauncherAccessibilityTest.kt:100)
+	at com.supernova.launcher.LauncherAccessibilityTest.editHomeActionOpensTheWidgetSheet(LauncherAccessibilityTest.kt:105)
+
+com.supernova.launcher.LauncherSystemTest:..
+com.supernova.launcher.LayoutEditTest:........
+com.supernova.launcher.PackPlateSizeTest:.
+com.supernova.launcher.SettingsTabsTest:..
+com.supernova.launcher.ShortcutSizeTest:.......
+com.supernova.launcher.SmokeTest:....
+com.supernova.launcher.fork.BackupFolderTest:....
+com.supernova.launcher.fork.HomeBadgeTest:..
+com.supernova.launcher.fork.HomeCategoriesBadgeTest:.
+com.supernova.launcher.fork.NotificationStackTest:.
+com.supernova.launcher.fork.SafeAlertTest:..
+com.supernova.launcher.fork.StepperLeakTest:..
+com.supernova.launcher.ui.PageTransformersContractTest:..
+com.supernova.launcher.ui.PageTransformersTest:.
+
+Time: 92.669
+There were 2 failures:
+1) sortToolbarStaysAboveAppsAcrossAllAndGamesAndCollapsesWhenDisabled(com.supernova.launcher.DrawerSortToolbarTest)
+java.lang.AssertionError: Disabling sort must not leave a row behind
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.supernova.launcher.DrawerSortToolbarTest.assertToolbarCollapsed(DrawerSortToolbarTest.kt:228)
+	at com.supernova.launcher.DrawerSortToolbarTest.sortToolbarStaysAboveAppsAcrossAllAndGamesAndCollapsesWhenDisabled(DrawerSortToolbarTest.kt:106)
+2) editHomeActionOpensTheWidgetSheet(com.supernova.launcher.LauncherAccessibilityTest)
+java.lang.IllegalStateException: Required value was null.
+	at com.supernova.launcher.LauncherAccessibilityTest.launcher(LauncherAccessibilityTest.kt:100)
+	at com.supernova.launcher.LauncherAccessibilityTest.editHomeActionOpensTheWidgetSheet(LauncherAccessibilityTest.kt:105)
+
+FAILURES!!!
+Tests run: 72,  Failures: 2
+
+

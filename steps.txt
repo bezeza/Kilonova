@@ -1,0 +1,96 @@
+10:14:47 sdk 28
+10:14:47 install 1.5
+10:15:50 monkey old-1.5 seed 15
+Events injected: 800
+10:16:23 update to new
+Performing Streamed Install
+Success
+10:16:40 fresh start
+10:16:53 monkey phone-light seed 101
+Events injected: 2500
+10:18:16 monkey phone-dark seed 102
+Events injected: 2000
+10:19:21 monkey old-eyes seed 103
+Events injected: 2000
+10:20:33 monkey small seed 104
+Events injected: 2000
+10:21:38 monkey tablet-land seed 105
+Events injected: 2000
+10:22:44 monkey dont-keep-activities seed 200
+Events injected: 1500
+10:23:26 process death in Settings
+10:23:32 note: still running after am kill
+10:23:36 low memory
+10:23:40 tour
+10:23:44 tour uk-light
+Time: 152.843
+
+OK (1 test)
+
+
+10:26:20 tour ru-dark
+Time: 166.123
+
+OK (1 test)
+
+
+10:29:10 tour en-old-eyes
+Time: 144.616
+
+OK (1 test)
+
+
+10:31:39 tour uk-small
+Time: 161,907
+
+OK (1 test)
+
+
+10:34:26 tour uk-tablet-land
+Time: 158.355
+
+OK (1 test)
+
+
+10:37:08 tour pseudo-rtl
+Time: 167.636
+
+OK (1 test)
+
+
+10:39:59 tour power-uk
+Time: 124.981
+
+OK (1 test)
+
+
+10:42:08 tour power-small-dark
+Time: 128.105
+
+OK (1 test)
+
+
+10:44:20 tour power-tablet-land
+Time: 133.906
+
+OK (1 test)
+
+
+10:46:38 instrumented suite
+1) sortToolbarStaysAboveAppsAcrossAllAndGamesAndCollapsesWhenDisabled(com.supernova.launcher.DrawerSortToolbarTest)
+java.lang.AssertionError: Disabling sort must not leave a row behind
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.supernova.launcher.DrawerSortToolbarTest.assertToolbarCollapsed(DrawerSortToolbarTest.kt:228)
+	at com.supernova.launcher.DrawerSortToolbarTest.sortToolbarStaysAboveAppsAcrossAllAndGamesAndCollapsesWhenDisabled(DrawerSortToolbarTest.kt:106)
+2) editHomeActionOpensTheWidgetSheet(com.supernova.launcher.LauncherAccessibilityTest)
+java.lang.IllegalStateException: Required value was null.
+	at com.supernova.launcher.LauncherAccessibilityTest.launcher(LauncherAccessibilityTest.kt:100)
+	at com.supernova.launcher.LauncherAccessibilityTest.editHomeActionOpensTheWidgetSheet(LauncherAccessibilityTest.kt:105)
+
+FAILURES!!!
+Tests run: 72,  Failures: 2
+
+
+10:48:12 PROBLEM: instrumented suite on API 28: 1) sortToolbarStaysAboveAppsAcrossAllAndGamesAndCollapsesWhenDisabled(com.supernova.launcher.DrawerSortToolbarTest) 2) editHomeActionOpensTheWidgetSheet(com.supernova.launcher.LauncherAccessibilityTest) 
+10:48:15 done
