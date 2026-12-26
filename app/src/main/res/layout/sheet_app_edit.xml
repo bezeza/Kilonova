@@ -238,18 +238,20 @@
                     android:orientation="horizontal"
                     android:paddingHorizontal="@dimen/space_ml">
 
+                    <!-- Fork: the value wraps, not the label, with a large font. -->
                     <TextView
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
                         android:text="@string/icon_shape"
                         android:textColor="@color/textPrimary"
                         android:textSize="@dimen/text_body" />
 
                     <TextView
                         android:id="@+id/shapeValue"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="end"
                         android:layout_marginStart="@dimen/space_ms"
                         android:textColor="@color/textSecondary"
                         android:textSize="@dimen/text_secondary" />
@@ -415,19 +417,21 @@
         android:gravity="end|center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="@dimen/space_ml"
-        tools:ignore="ButtonOrder">
+        tools:ignore="ButtonOrder,ButtonStyle">
 
         <Button
             android:id="@+id/resetButton"
             style="@style/Widget.Supernova.Button.Text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/reset" />
-
-        <Space
             android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
+            android:layout_height="@dimen/touch_min"
+            android:layout_weight="1"
+            android:gravity="start|center_vertical"
+            android:maxLines="1"
+            android:paddingHorizontal="@dimen/space_xs"
+            android:text="@string/reset"
+            app:autoSizeMaxTextSize="14sp"
+            app:autoSizeMinTextSize="8sp"
+            app:autoSizeTextType="uniform" />
 
         <Button
             android:id="@+id/cancelButton"
