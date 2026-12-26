@@ -39,7 +39,13 @@ class SettingsTabsTest {
         val context = instrumentation.targetContext
         val store = context.appGraph.preferences
         val before = store.snapshot()
-        fun tap(id: String) = requireNotNull(device.wait(Until.findObject(By.res(context.packageName, id)), 5000L)).click()
+        // Fork: each tap waits for the sheet to stand still, before it and after; on a slow emulator a button
+        // was pressed while the sheet still moved, and the change the test waits for never came.
+        fun tap(id: String) {
+            device.waitForIdle()
+            requireNotNull(device.wait(Until.findObject(By.res(context.packageName, id)), 5000L)).click()
+            device.waitForIdle()
+        }
         try {
             store.set(Pref.labelColor, "#FF123456")
             ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
