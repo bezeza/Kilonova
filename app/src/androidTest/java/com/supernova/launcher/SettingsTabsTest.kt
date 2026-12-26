@@ -55,6 +55,16 @@ class SettingsTabsTest {
             }
             tap(id)
         }
+        // Fork: a slot button can move as the sheet changes height, and the tap misses; tap until it is chosen.
+        fun choose(id: String) {
+            val chosen = By.res(context.packageName, id).checked(true)
+            repeat(2) {
+                tap(id)
+                if (device.wait(Until.hasObject(chosen), 2000L)) return
+            }
+            tap(id)
+            assertTrue(id, device.wait(Until.hasObject(chosen), 5000L))
+        }
         try {
             store.set(Pref.labelColor, "#FF123456")
             ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
@@ -67,14 +77,14 @@ class SettingsTabsTest {
                 // Fork: the sheet reads the model's settings as it opens; before they load it saw the old colour.
                 withTimeout(5000L) { model.state.first { it.prefs.labelColor == "#FF123456" } }
                 scenario.onActivity { StylePickerSheet.show(it, model, SurfaceId.HOME) }
-                tap("slotText")
+                choose("slotText")
                 // Fork: a late tap and its repeat are two steps, so take whatever opacity came of them.
                 tapFor("opacityDown") { it != "#FF123456" }
                 device.waitForIdle()
                 val stored = store.snapshot().labelColor
                 assertTrue(stored, stored.endsWith("123456") && stored != "#FF123456")
-                tap("slotSurface")
-                tap("slotText")
+                choose("slotSurface")
+                choose("slotText")
                 val alpha = stored.substring(1, 3).toInt(16)
                 val percent = context.getString(R.string.opacity_percent, Math.round(alpha * 100 / 255f))
                 // Fork: wait for the sheet to redraw; a slow emulator had not shown it yet.
