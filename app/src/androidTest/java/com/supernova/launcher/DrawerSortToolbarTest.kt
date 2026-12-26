@@ -221,11 +221,22 @@ class DrawerSortToolbarTest {
         return Geometry(button, firstRowTop - tabs.bottom)
     }
 
+    // The strip folds away with an animation, and with animations on (the pre-release check runs
+    // them) a slow Android 9 emulator read the rows before it had gone: wait for it to settle.
     private fun assertToolbarCollapsed(enabledGap: Int) {
-        assertTrue("Sort action still visible when disabled", DrawerSort.entries.none { device.hasObject(sortButton(it)) })
-        val firstRowTop = cells().minOf { it.bounds.top }
-        val tabsBottom = find(res("drawerTabs")).visibleBounds.bottom
-        assertTrue("Disabling sort must not leave a row behind", firstRowTop - tabsBottom <= enabledGap)
+        await("Sort action still visible when disabled") {
+            DrawerSort.entries.none { device.hasObject(sortButton(it)) }
+        }
+        var gap = Int.MAX_VALUE
+        val settled = runCatching {
+            await("rows settle") {
+                val firstRowTop = cells().minOfOrNull { it.bounds.top }
+                val tabsBottom = device.findObject(res("drawerTabs"))?.visibleBounds?.bottom
+                if (firstRowTop != null && tabsBottom != null) gap = firstRowTop - tabsBottom
+                gap <= enabledGap
+            }
+        }.isSuccess
+        assertTrue("Disabling sort must not leave a row behind: gap $gap, with the strip $enabledGap", settled)
     }
 
     // RecyclerView's accessibility tree can omit cells on a headless emulator.

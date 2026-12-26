@@ -1,6 +1,5 @@
 package com.supernova.launcher
 
-import android.content.Intent
 import android.os.SystemClock
 import android.view.ContextThemeWrapper
 import android.view.View
@@ -86,18 +85,22 @@ class LauncherAccessibilityTest {
         }
     }
 
+    // On a slow Android 9 emulator, with animations on (the pre-release check runs them), the
+    // launcher wasn't resumed yet when one idle wait ended: wait for it, with the first run done.
     private fun launcher(): LauncherActivity {
-        context.startActivity(
-            Intent(context, LauncherActivity::class.java).setAction(Intent.ACTION_MAIN)
-                .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        )
-        UiDevice.getInstance(instrumentation).waitForIdle()
+        finishFirstRun(context)
+        val device = UiDevice.getInstance(instrumentation)
+        check(launchHome(context, device, LAUNCH_WAIT_MS)) { "Could not open launcher: ${describeScreen(device)}" }
+        val deadline = SystemClock.uptimeMillis() + LAUNCH_WAIT_MS
         var activity: LauncherActivity? = null
-        instrumentation.runOnMainSync {
-            activity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
-                .filterIsInstance<LauncherActivity>().singleOrNull()
+        while (activity == null && SystemClock.uptimeMillis() < deadline) {
+            instrumentation.runOnMainSync {
+                activity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                    .filterIsInstance<LauncherActivity>().singleOrNull()
+            }
+            if (activity == null) SystemClock.sleep(POLL_MS)
         }
-        return checkNotNull(activity)
+        return checkNotNull(activity) { "The launcher was never resumed: ${describeScreen(device)}" }
     }
 
     @Test
@@ -167,5 +170,10 @@ class LauncherAccessibilityTest {
         } finally {
             instrumentation.runOnMainSync { (content.parent as ViewGroup).removeView(content) }
         }
+    }
+
+    private companion object {
+        const val LAUNCH_WAIT_MS = 15_000L
+        const val POLL_MS = 100L
     }
 }
