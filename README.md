@@ -20,10 +20,6 @@
 
 <sub>F-Droid: власне сховище Kilonova, не головний каталог · own repository, not the main catalogue</sub>
 
-<img src="docs/screenshots/1-mosaic.png" width="23%" alt="Category tiles in different sizes"> <img src="docs/screenshots/5-home-tiles.png" width="23%" alt="Tiles on the home screen"> <img src="docs/screenshots/2-tile-menu.png" width="23%" alt="A tile's menu: seven sizes and five icon layouts"> <img src="docs/screenshots/3-open-category.png" width="23%" alt="An open category">
-
-*Мозаїка плиток · плитки на робочому столі · розміри й вигляди · відкрита категорія*
-
 **No ads. No tracking. Open source.** AGPL-3.0 · Telegram **[@Bezeza](https://t.me/Bezeza)** · 💛 **[Monobank jar](https://send.monobank.ua/jar/8Hqt4ZL4oD)** · **[USDT TRC-20](https://bezeza.github.io/Kilonova/donate.html)**
 
 </div>
@@ -43,7 +39,7 @@
 
 > 👉 Типово вимкнено. Увімкнути: **Налаштування → Шухляда застосунків → Пошук за абеткою**.
 
-<img src="docs/screenshots/7-letters.png" width="30%" alt="Смуга літер збоку меню застосунків"> <img src="docs/screenshots/8-letter-island.png" width="30%" alt="Острівець із застосунками на літеру G"> <img src="docs/screenshots/9-island-settings.png" width="30%" alt="Налаштування острівця з попереднім переглядом">
+<img src="fastlane/metadata/android/uk/images/phoneScreenshots/1.jpg" width="32%" alt="Плитки, годинник і док"> <img src="fastlane/metadata/android/uk/images/phoneScreenshots/2.jpg" width="32%" alt="Чотири плитки на столі"> <img src="fastlane/metadata/android/uk/images/phoneScreenshots/3.jpg" width="32%" alt="Меню по категоріях"> <img src="fastlane/metadata/android/uk/images/phoneScreenshots/4.jpg" width="32%" alt="Пошук за кольором"> <img src="fastlane/metadata/android/uk/images/phoneScreenshots/5.jpg" width="32%" alt="Пошук за абеткою"> <img src="fastlane/metadata/android/uk/images/phoneScreenshots/6.jpg" width="32%" alt="Розмір і вигляд плитки">
 
 **А ще**
 - **Плитки на робочому столі** тягнуться за назву: відсувають інші або міняються місцями з такою ж за розміром.
@@ -147,7 +143,7 @@
 
 > 👉 По умолчанию выключено. Включить: **Настройки → Меню приложений → Поиск по алфавиту**.
 
-<img src="docs/screenshots/7-letters.png" width="30%" alt="Полоска букв сбоку в меню приложений"> <img src="docs/screenshots/8-letter-island.png" width="30%" alt="Островок с приложениями на букву G"> <img src="docs/screenshots/9-island-settings.png" width="30%" alt="Настройки островка с предпросмотром">
+<img src="fastlane/metadata/android/ru-RU/images/phoneScreenshots/1.jpg" width="32%" alt="Плитки, часы и док"> <img src="fastlane/metadata/android/ru-RU/images/phoneScreenshots/2.jpg" width="32%" alt="Четыре плитки на столе"> <img src="fastlane/metadata/android/ru-RU/images/phoneScreenshots/3.jpg" width="32%" alt="Меню по категориям"> <img src="fastlane/metadata/android/ru-RU/images/phoneScreenshots/4.jpg" width="32%" alt="Поиск по цвету"> <img src="fastlane/metadata/android/ru-RU/images/phoneScreenshots/5.jpg" width="32%" alt="Поиск по алфавиту"> <img src="fastlane/metadata/android/ru-RU/images/phoneScreenshots/6.jpg" width="32%" alt="Размер и вид плитки">
 
 **А ещё**
 - **Плитки на рабочем столе** тянутся за название: отодвигают другие или меняются местами с такой же по размеру.
@@ -251,7 +247,7 @@ Letters at the side of the app drawer: tap one and its apps show up in an island
 
 > 👉 Off by default. To switch it on: **Settings → App drawer → Search by alphabet**.
 
-<img src="docs/screenshots/7-letters.png" width="30%" alt="Letter strip at the side of the app drawer"> <img src="docs/screenshots/8-letter-island.png" width="30%" alt="An island with the apps under G"> <img src="docs/screenshots/9-island-settings.png" width="30%" alt="The island settings with a live preview">
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="32%" alt="Tiles, a clock and a dock"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" width="32%" alt="Four tiles on the home screen"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg" width="32%" alt="The drawer in categories"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.jpg" width="32%" alt="Search by colour"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.jpg" width="32%" alt="Search by alphabet"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.jpg" width="32%" alt="Size and look of a tile">
 
 **And also**
 - **Tiles on the home screen** drag by their name: they push others aside or swap with one of the same size.
