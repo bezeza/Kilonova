@@ -225,7 +225,7 @@ class DrawerSortToolbarTest {
         assertTrue("Sort action still visible when disabled", DrawerSort.entries.none { device.hasObject(sortButton(it)) })
         val firstRowTop = cells().minOf { it.bounds.top }
         val tabsBottom = find(res("drawerTabs")).visibleBounds.bottom
-        assertTrue("Disabling sort must not leave a row behind", firstRowTop - tabsBottom <= enabledGap)
+        assertTrue("Disabling sort must not leave a row behind: gap ${firstRowTop - tabsBottom} > on ${enabledGap}, density ${context.resources.displayMetrics.density}", firstRowTop - tabsBottom <= enabledGap)
     }
 
     // RecyclerView's accessibility tree can omit cells on a headless emulator.
