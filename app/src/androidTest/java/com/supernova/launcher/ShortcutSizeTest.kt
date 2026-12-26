@@ -76,7 +76,7 @@ class ShortcutSizeTest {
     fun aPaddedPhotoMatchesAnUnpaddedOneInEveryShape() {
         renderer.shadow = true
         renderer.glass = PaneGlass(50, Color.WHITE)
-        for (shape in IconShape.entries) {
+        for (shape in IconShape.forIcons) {
             fun listed(radius: Int) =
                 visible(renderer.renderShortcut(disc(radius).toDrawable(context.resources), shape, null))
             fun pinned(radius: Int) = visible(renderer.renderShortcutItem(disc(radius), shape, null))

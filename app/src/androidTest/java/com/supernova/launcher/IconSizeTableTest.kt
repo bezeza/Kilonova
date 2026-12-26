@@ -156,7 +156,7 @@ class IconSizeTableTest {
     // as an adaptive icon does, and a pack's glyphs keep their proportions.
     @Test
     fun everyShapeHoldsItsIconsToOneSize() {
-        val shapes = IconShape.entries - IconShape.SYSTEM - IconShape.CUSTOM
+        val shapes = IconShape.forIcons - IconShape.SYSTEM - IconShape.CUSTOM
         for (shape in shapes) {
             for (reshape in ReshapeLegacy.entries) {
                 val renderer = renderer(reshape = reshape)

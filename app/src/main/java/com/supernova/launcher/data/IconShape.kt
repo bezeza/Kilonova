@@ -24,6 +24,8 @@ enum class IconShape {
     CROP,
     FLOWER,
     PLATFORM,
+    // Fork: a low shelf the folder's apps stand on, as Nova's; folders only.
+    SHELF,
     CUSTOM;
 
     // Its name in the store and in a backup, read back leniently.
@@ -32,7 +34,16 @@ enum class IconShape {
     companion object {
         fun fromName(name: String): IconShape = Names.parse(name)
 
+        // Fork: what an app icon can be cut to.
+        val forIcons: List<IconShape> get() = entries - SHELF
+
         // Cubic handle length approximating a quarter circle.
+        // Fork: the shelf's shares of the box.
+        private const val SHELF_INSET = 0.14f
+        private const val SHELF_TOP = 0.56f
+        private const val SHELF_BOTTOM = 0.94f
+        private const val SHELF_CORNER = 0.07f
+
         private const val CIRCLE_HANDLE = 0.5523f
 
         // A squircle's handle, as a share of the way from a curve's end
@@ -69,6 +80,7 @@ enum class IconShape {
             CROP -> path.addRoundRect(rect, size * 0.08f, size * 0.08f, Path.Direction.CW)
             FLOWER -> addFlower(path, size)
             PLATFORM -> addPlatform(path, size)
+            SHELF -> addShelf(path, size) // Fork
             CUSTOM -> addCustom(path, size, custom ?: CustomShapeSpec())
             SYSTEM -> return null
         }
@@ -230,6 +242,18 @@ enum class IconShape {
 
     // Plinth: a rounded square whose top edge is slightly narrower than its
     // base, so the silhouette tapers wider toward the bottom.
+    // Fork
+    private fun addShelf(path: Path, size: Float) {
+        val inset = size * SHELF_INSET
+        val top = size * SHELF_TOP
+        val bottom = size * SHELF_BOTTOM
+        addRoundedPolygon(
+            path,
+            floatArrayOf(inset, top, size - inset, top, size, bottom, 0f, bottom),
+            size * SHELF_CORNER
+        )
+    }
+
     private fun addPlatform(path: Path, size: Float) {
         val inset = size * 0.07f
         addRoundedPolygon(
