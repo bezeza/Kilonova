@@ -1794,6 +1794,7 @@ class SettingsActivity : AppCompatActivity() {
         var shapeName = prefs.folderIconShape
         var plateColor = prefs.folderPlateColor
         var style = prefs.folderPreviewStyle // Fork
+        var allShapes = false // Fork
         dialogBinding.outlineCheck.isChecked = prefs.folderIconOutline
         dialogBinding.matchColorCheck.isChecked = prefs.folderMatchWindowColor
 
@@ -1848,9 +1849,21 @@ class SettingsActivity : AppCompatActivity() {
                 },
                 styles.indexOf(style)
             ) { style = styles[it]; refresh() }
+            // A few shapes and "More", unless the picked one is among the rest.
+            val few = shapeNames.filter { it in FIRST_SHAPES || it == shapeName }
+            val shapes = if (allShapes) shapeNames else few
+            val more = if (allShapes) {
+                null
+            } else {
+                val dots = android.widget.TextView(this)
+                dots.text = "⋯"
+                dots.textSize = MORE_SP
+                dots.gravity = android.view.Gravity.CENTER
+                LookTiles.Tile(getString(R.string.fork_shapes_more), dots)
+            }
             LookTiles.fill(
                 dialogBinding.shapeGrid,
-                shapeNames.map { name ->
+                shapes.map { name ->
                     val swatch = ShapeSwatchView(this)
                     swatch.shape = com.supernova.launcher.ui.FolderIconDrawable.plateShape(name, prefs)
                     swatch.custom = CustomShapeSpec.decode(prefs.iconShapeCustom)
@@ -1863,9 +1876,12 @@ class SettingsActivity : AppCompatActivity() {
                         getString(EnumLabels.of(IconShape.fromName(name)))
                     }
                     LookTiles.Tile(label, swatch)
-                },
-                shapeNames.indexOf(shapeName).coerceAtLeast(0)
-            ) { shapeName = shapeNames[it]; refresh() }
+                } + listOfNotNull(more),
+                shapes.indexOf(shapeName).coerceAtLeast(0)
+            ) {
+                if (it < shapes.size) shapeName = shapes[it] else allShapes = true
+                refresh()
+            }
         }
 
         dialogBinding.colorRow.setOnClickListener {
@@ -2690,6 +2706,8 @@ class SettingsActivity : AppCompatActivity() {
         private const val FOLDER_PREVIEW_DP = 80
         // Fork: the looks' pictures in the folder icon editor.
         private const val FOLDER_TILE_DP = 36
+        private const val MORE_SP = 24f
+        private val FIRST_SHAPES = listOf("", "CIRCLE", "SQUIRCLE", "ROUNDED_SQUARE", "FLOWER", "PLATFORM", "SHELF")
         private val SAMPLE_COLORS = listOf(
             0xFFEF5350, 0xFF42A5F5, 0xFF66BB6A, 0xFFFFCA28, 0xFFAB47BC, 0xFF26C6DA, 0xFFFF7043, 0xFF8D6E63, 0xFF78909C
         )

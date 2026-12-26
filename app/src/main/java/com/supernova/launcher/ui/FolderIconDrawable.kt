@@ -143,6 +143,12 @@ class FolderIconDrawable(
             drawPrioritized(canvas)
             return
         }
+        // Fork: a ring would hide the shelf, so there they stand in a row on it.
+        val ring = style == FolderPreviewStyle.RADIAL || style == FolderPreviewStyle.RADIAL_DENSE
+        if (ring && shape == IconShape.SHELF) {
+            drawOnShelf(canvas)
+            return
+        }
         when (style) {
             FolderPreviewStyle.GRID -> drawGrid(canvas)
             FolderPreviewStyle.STACK -> drawStack(canvas)
@@ -292,8 +298,9 @@ class FolderIconDrawable(
         val cy = bounds.exactCenterY()
         // Fork: up to six stand on the ring with none in the middle, larger
         // the fewer they are, as in Nova (4PDA).
+        // The dense ring keeps them smaller, so the two still look apart.
         FEW_RINGS[shown.size]?.let {
-            drawFew(canvas, shown, it)
+            drawFew(canvas, shown, it, if (style == FolderPreviewStyle.RADIAL_DENSE) DENSE_SCALE else 1f)
             return
         }
         val centerSize = (bounds.width() * centerScale).toInt()
@@ -322,8 +329,8 @@ class FolderIconDrawable(
     }
 
     // Fork
-    private fun drawFew(canvas: Canvas, shown: List<Drawable>, ring: FewRing) {
-        val size = (bounds.width() * ring.size).toInt()
+    private fun drawFew(canvas: Canvas, shown: List<Drawable>, ring: FewRing, scale: Float) {
+        val size = (bounds.width() * ring.size * scale).toInt()
         val radius = bounds.width() * ring.radius
         shown.forEachIndexed { index, drawable ->
             val angle = Math.toRadians(ring.start + index * (FULL_TURN / shown.size))
@@ -331,6 +338,21 @@ class FolderIconDrawable(
             val top = (bounds.exactCenterY() + radius * sin(angle).toFloat() - size / 2f).toInt()
             drawable.setBounds(left, top, left + size, top + size)
             drawable.draw(canvas)
+        }
+    }
+
+    // Fork: up to three, the dense ring up to four and smaller, their feet on the shelf.
+    private fun drawOnShelf(canvas: Canvas) {
+        val dense = style == FolderPreviewStyle.RADIAL_DENSE
+        val shown = if (dense) shownFour else shownThree
+        val gap = bounds.width() * SHELF_GAP
+        val size = (bounds.width() * if (dense) SHELF_ICON_DENSE else SHELF_ICON).toInt()
+        var left = bounds.exactCenterX() - (size * shown.size + gap * (shown.size - 1)) / 2f
+        val top = (bounds.top + bounds.height() * SHELF_FEET - size).toInt()
+        shown.forEach { drawable ->
+            drawable.setBounds(left.toInt(), top, left.toInt() + size, top + size)
+            drawable.draw(canvas)
+            left += size + gap
         }
     }
 
@@ -389,6 +411,11 @@ class FolderIconDrawable(
         // Fork: by the number of apps, the icon's and the ring's share of the
         // plate and the first one's angle, measured on Nova's folders.
         private const val FULL_TURN = 360.0
+        private const val DENSE_SCALE = 0.84f
+        private const val SHELF_ICON = 0.3f
+        private const val SHELF_ICON_DENSE = 0.23f
+        private const val SHELF_GAP = 0.03f
+        private const val SHELF_FEET = 0.8f
         private val FEW_RINGS = mapOf(
             2 to FewRing(size = 0.45f, radius = 0.25f, start = 180.0),
             3 to FewRing(size = 0.43f, radius = 0.27f, start = -90.0),

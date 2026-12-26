@@ -340,4 +340,5 @@
     <string name="fork_letters_compact_summary">Мелкие буквы у самого края, под пальцем растут</string>
     <string name="fork_folders_sorted">Папки расставлены по алфавиту</string>
     <string name="fork_shape_shelf">Полка</string>
+    <string name="fork_shapes_more">Ещё</string>
 </resources>
