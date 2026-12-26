@@ -131,7 +131,8 @@ class FolderIconDrawable(
         )
 
         if (members.isNotEmpty()) {
-            canvas.withClip(platePath) { drawMembers(this) }
+            // Fork: apps stand on a shelf, they aren't cut to it.
+            if (shape == IconShape.SHELF) drawMembers(canvas) else canvas.withClip(platePath) { drawMembers(this) }
         }
 
         outlinePaint?.let { canvas.drawPath(platePath, it) }

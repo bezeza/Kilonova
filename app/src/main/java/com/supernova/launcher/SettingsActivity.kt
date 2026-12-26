@@ -1522,7 +1522,7 @@ class SettingsActivity : AppCompatActivity() {
         val dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
             android.content.res.Configuration.UI_MODE_NIGHT_YES
         val corner = dp(SHAPE_TILE_CORNER_DP).toFloat()
-        IconShape.entries.forEach { shape ->
+        IconShape.forIcons.forEach { shape ->
             val tile = ItemIconShapeBinding.inflate(layoutInflater, sheetBinding.shapeGrid, false)
             val selected = shape == current
             tile.shapeLabel.setText(EnumLabels.of(shape))
