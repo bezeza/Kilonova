@@ -59,6 +59,8 @@ import com.supernova.launcher.notification.SupernovaNotificationListener
 import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.ChoiceMenu
 import com.supernova.launcher.ui.FolderIconDrawable
+import com.supernova.launcher.fork.folders.LookTiles
+import com.supernova.launcher.ui.ShapeSwatchView
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
@@ -1791,11 +1793,12 @@ class SettingsActivity : AppCompatActivity() {
         val prefs = viewModel.state.value.prefs
         var shapeName = prefs.folderIconShape
         var plateColor = prefs.folderPlateColor
+        var style = prefs.folderPreviewStyle // Fork
         dialogBinding.outlineCheck.isChecked = prefs.folderIconOutline
         dialogBinding.matchColorCheck.isChecked = prefs.folderMatchWindowColor
 
         // Placeholder members: colored tiles, so the preview needs no app icons.
-        val sampleIcons = listOf(0xFFEF5350, 0xFF42A5F5, 0xFF66BB6A, 0xFFFFCA28).map { color ->
+        val sampleIcons = SAMPLE_COLORS.map { color ->
             android.graphics.drawable.GradientDrawable().apply {
                 setColor(color.toInt())
                 cornerRadius = 8f * resources.displayMetrics.density
@@ -1803,51 +1806,68 @@ class SettingsActivity : AppCompatActivity() {
         }
         val resolved = Styles.resolve(this, prefs).of(SurfaceId.FOLDER)
 
+        fun icon(look: FolderPreviewStyle, shape: String, side: Int) =
+            com.supernova.launcher.ui.FolderIconDrawable(
+                sampleIcons,
+                side,
+                style = look,
+                plateColor = com.supernova.launcher.ui.FolderIconDrawable.plateColor(
+                    dialogBinding.matchColorCheck.isChecked, plateColor, resolved.surface
+                ),
+                shape = com.supernova.launcher.ui.FolderIconDrawable.plateShape(shape, prefs),
+                customSpec = CustomShapeSpec.decode(prefs.iconShapeCustom),
+                outlineColor = if (dialogBinding.outlineCheck.isChecked) resolved.accent else 0,
+                outlineWidthPx = 2f * resources.displayMetrics.density,
+                prioritizeFirst = prefs.folderPrioritizeFirst,
+                glass = com.supernova.launcher.ui.FolderIconDrawable.glassFor(prefs),
+                shadow = prefs.iconShadow
+            )
+
+        // Fork
+        val shapeNames = listOf("") + IconShape.entries.filter { it != IconShape.SYSTEM }.map { it.name }
+        // Its own arrangement takes every style's place, as in the settings list.
+        if (prefs.folderPrioritizeFirst) {
+            dialogBinding.styleTitle.visibility = View.GONE
+            dialogBinding.styleGrid.visibility = View.GONE
+        }
+
         fun refresh() {
-            dialogBinding.shapeValue.text = if (shapeName.isEmpty()) {
-                getString(R.string.folder_shape_match_icons)
-            } else {
-                getString(EnumLabels.of(IconShape.fromName(shapeName)))
-            }
             // The plate's own colour only counts while it doesn't match.
             val colorShown = if (dialogBinding.matchColorCheck.isChecked) View.GONE else View.VISIBLE
             dialogBinding.colorRow.visibility = colorShown
             dialogBinding.colorDivider.visibility = colorShown
             dialogBinding.colorValue.text = plateColorLabel(plateColor)
-            dialogBinding.folderIconPreview.setImageDrawable(
-                com.supernova.launcher.ui.FolderIconDrawable(
-                    sampleIcons,
-                    dp(FOLDER_PREVIEW_DP),
-                    style = prefs.folderPreviewStyle,
-                    plateColor = com.supernova.launcher.ui.FolderIconDrawable.plateColor(
-                        dialogBinding.matchColorCheck.isChecked, plateColor, resolved.surface
-                    ),
-                    shape = com.supernova.launcher.ui.FolderIconDrawable.plateShape(shapeName, prefs),
-                    customSpec = CustomShapeSpec.decode(prefs.iconShapeCustom),
-                    outlineColor = if (dialogBinding.outlineCheck.isChecked) resolved.accent else 0,
-                    outlineWidthPx = 2f * resources.displayMetrics.density,
-                    prioritizeFirst = prefs.folderPrioritizeFirst,
-                    glass = com.supernova.launcher.ui.FolderIconDrawable.glassFor(prefs),
-                    shadow = prefs.iconShadow
-                )
-            )
+            dialogBinding.folderIconPreview.setImageDrawable(icon(style, shapeName, dp(FOLDER_PREVIEW_DP)))
+            val styles = FolderPreviewStyle.entries
+            LookTiles.fill(
+                dialogBinding.styleGrid,
+                styles.map { look ->
+                    val picture = android.widget.ImageView(this).also(LookTiles::ring)
+                    picture.setImageDrawable(icon(look, shapeName, dp(FOLDER_TILE_DP)))
+                    LookTiles.Tile(getString(EnumLabels.of(look)), picture)
+                },
+                styles.indexOf(style)
+            ) { style = styles[it]; refresh() }
+            LookTiles.fill(
+                dialogBinding.shapeGrid,
+                shapeNames.map { name ->
+                    val swatch = ShapeSwatchView(this)
+                    swatch.shape = com.supernova.launcher.ui.FolderIconDrawable.plateShape(name, prefs)
+                    swatch.custom = CustomShapeSpec.decode(prefs.iconShapeCustom)
+                    swatch.outlined = name.isEmpty()
+                    swatch.fillColor = getColor(R.color.textSecondary)
+                    swatch.ringColor = resolved.accent
+                    val label = if (name.isEmpty()) {
+                        getString(R.string.folder_shape_match_icons)
+                    } else {
+                        getString(EnumLabels.of(IconShape.fromName(name)))
+                    }
+                    LookTiles.Tile(label, swatch)
+                },
+                shapeNames.indexOf(shapeName).coerceAtLeast(0)
+            ) { shapeName = shapeNames[it]; refresh() }
         }
 
-        dialogBinding.shapeRow.setOnClickListener { row ->
-            // Opened over the row's value, at its end, in the dialog's window.
-            val value = dialogBinding.shapeValue
-            val valueX = IntArray(2).also(value::getLocationInWindow)[0] + value.width / 2f
-            val shapes = IconShape.entries.filter { it != IconShape.SYSTEM }
-            val names = listOf("") + shapes.map { it.name }
-            val labels = listOf<CharSequence>(getString(R.string.folder_shape_match_icons)) +
-                shapes.map { getString(EnumLabels.of(it)) }
-            val current = names.indexOf(shapeName).coerceAtLeast(0)
-            val extras = MenuExtras(inDialog = row to valueX)
-            showChoice(getString(R.string.folder_icon_shape), labels, current, extras) { which ->
-                shapeName = names[which]
-                refresh()
-            }
-        }
         dialogBinding.colorRow.setOnClickListener {
             val palette = com.supernova.launcher.ui.theme.PaletteFactory.resolve(
                 this, prefs.paletteSource, prefs.paletteSeed,
@@ -1873,6 +1893,7 @@ class SettingsActivity : AppCompatActivity() {
                 viewModel.set(Pref.folderIconOutline, dialogBinding.outlineCheck.isChecked)
                 viewModel.set(Pref.folderMatchWindowColor, dialogBinding.matchColorCheck.isChecked)
                 viewModel.set(Pref.folderPlateColor, plateColor)
+                viewModel.set(Pref.folderPreviewStyle, style) // Fork
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
@@ -2667,6 +2688,11 @@ class SettingsActivity : AppCompatActivity() {
 
         // The folder icon dialog's live preview, on its 128dp card.
         private const val FOLDER_PREVIEW_DP = 80
+        // Fork: the looks' pictures in the folder icon editor.
+        private const val FOLDER_TILE_DP = 36
+        private val SAMPLE_COLORS = listOf(
+            0xFFEF5350, 0xFF42A5F5, 0xFF66BB6A, 0xFFFFCA28, 0xFFAB47BC, 0xFF26C6DA, 0xFFFF7043, 0xFF8D6E63, 0xFF78909C
+        )
 
 
         private const val STATE_SECTION = "settings_section"
