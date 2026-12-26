@@ -1,7 +1,6 @@
 package com.supernova.launcher.fork.folders
 
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -57,10 +56,12 @@ internal object FullFolderHeader {
         edit.setTag(EDIT_KEPT, arrayOf(edit.background, edit.layoutParams, edit.scaleType))
         binding.folderEditButton.layoutParams = LinearLayout.LayoutParams(size, size)
         binding.folderEditButton.scaleType = android.widget.ImageView.ScaleType.CENTER
-        binding.folderEditButton.background = disc(row, Color.WHITE)
+        binding.folderEditButton.background = disc(row, FullFolder.tone.text)
         binding.folderTitle.apply {
             setTypeface(Typeface.create(typeface, Typeface.BOLD))
-            setShadowLayer(SHADOW_RADIUS * density, 0f, SHADOW_DY * density, CategoryTint.shadowColor(Color.WHITE))
+            setShadowLayer(
+                SHADOW_RADIUS * density, 0f, SHADOW_DY * density, CategoryTint.shadowColor(FullFolder.tone.text)
+            )
         }
     }
 
@@ -84,8 +85,8 @@ internal object FullFolderHeader {
         ImageButton(row.context).apply {
             setTag(ADDED, true)
             setImageResource(icon)
-            imageTintList = ColorStateList.valueOf(Color.WHITE)
-            background = disc(row, Color.WHITE)
+            imageTintList = ColorStateList.valueOf(FullFolder.tone.text)
+            background = disc(row, FullFolder.tone.text)
             contentDescription = description
             setOnClickListener { onClick() }
         }

@@ -2,21 +2,29 @@
 <!-- The welcome page: the mark, "Welcome to" over the launcher's name and
      its line, and along the bottom the import line, Design my home screen,
      and the privacy line with its policy link. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Fork: the two blocks in one column that scrolls; laid over each other they collided on a small screen
+         with large text. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/onboardingBackground"
+    android:fillViewport="true"
     tools:ignore="Overdraw">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:layout_marginBottom="96dp"
-        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
         android:orientation="vertical"
-        android:paddingHorizontal="32dp">
+        android:paddingHorizontal="32dp"
+        android:paddingVertical="24dp">
 
         <ImageView
             android:layout_width="120dp"
@@ -54,7 +62,6 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
         android:orientation="vertical"
         android:paddingHorizontal="16dp"
         android:paddingBottom="12dp">
@@ -119,4 +126,5 @@
             android:textColor="@color/onboardingTextQuiet"
             android:textSize="13sp" />
     </LinearLayout>
-</FrameLayout>
+    </LinearLayout>
+</ScrollView>

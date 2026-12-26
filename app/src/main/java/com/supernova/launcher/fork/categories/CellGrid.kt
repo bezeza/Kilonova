@@ -108,12 +108,11 @@ internal object CellGrid {
     fun order(items: List<Placed>): List<String> =
         items.sortedWith(compareBy({ it.row }, { it.col })).map { it.id }
 
-    // The tiles placed: in their own cells when the grid is the usual one, in reading order otherwise (a wide
-    // screen has more columns, so a cell kept for four of them means nothing there). A tile never put in a cell
+    // The tiles placed: in their own cells where those hold, in reading order otherwise. A tile never put in a cell
     // takes the first free one; with no cells kept at all, the tiles stand as the lists before the mosaic set them.
     fun arrange(entries: List<Entry>, columns: Int = COLUMNS): List<Placed> {
         val kept = entries.filter { it.col != null && it.row != null }
-        if (kept.isEmpty() || columns != COLUMNS) {
+        if (!holds(kept, columns)) {
             val ordered = if (kept.isEmpty()) {
                 entries
             } else {
@@ -122,14 +121,42 @@ internal object CellGrid {
             return CellFlow.legacy(ordered, columns)
         }
         val fixed = kept.map {
-            val f = CellFlow.footprint(it.size)
+            val f = CellFlow.footprint(it.id, it.size, columns)
             Placed(it.id, it.col!!.coerceIn(0, columns - f.w), it.row!!.coerceAtLeast(0), f.w, f.h)
         }
         val settled = settle(emptyList(), fixed)
         return entries.filter { it.col == null || it.row == null }.fold(settled) { placed, entry ->
-            val f = CellFlow.footprint(entry.size)
+            val f = CellFlow.footprint(entry.id, entry.size, columns)
             val (col, row) = firstFree(placed, f, columns)
             placed + Placed(entry.id, col, row, f.w, f.h)
         }.sortedWith(compareBy({ it.row }, { it.col }))
     }
+}
+
+// Whether the kept cells mean something on [columns]: on the usual grid they do. A wider screen has more columns, so
+// they do there only once tiles were put on it: one of them stands past the usual four.
+private fun holds(kept: List<Entry>, columns: Int): Boolean = kept.isNotEmpty() && (
+    columns == CellGrid.COLUMNS ||
+        columns > CellGrid.COLUMNS &&
+        kept.any { (it.col ?: 0) + CellFlow.footprint(it.size).w > CellGrid.COLUMNS }
+    )
+
+// The tiles below the cells of [gone] (tiles not shown just now) moved up into them, each in its own columns.
+// Cells that were empty before stay so: a tile only moves into what [gone] or a tile moved up has left.
+internal fun CellGrid.closeUp(items: List<Placed>, gone: List<Placed>): List<Placed> {
+    val freed = gone.flatMapTo(HashSet()) { tile ->
+        (tile.col until tile.right).flatMap { col -> (tile.row until tile.bottom).map { col to it } }
+    }
+    val out = ArrayList<Placed>(items.size)
+    for (item in items.sortedWith(compareBy({ it.row }, { it.col }))) {
+        var at = item
+        while ((at.col until at.right).all { it to at.row - 1 in freed } &&
+            out.none { overlaps(at.copy(row = at.row - 1), it) }
+        ) {
+            for (col in at.col until at.right) freed.add(col to at.bottom - 1)
+            at = at.copy(row = at.row - 1)
+        }
+        out.add(at)
+    }
+    return out
 }

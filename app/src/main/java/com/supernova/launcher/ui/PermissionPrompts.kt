@@ -128,17 +128,16 @@ object PermissionPrompts {
         }
     }
 
-    // A gesture is bound to something only the accessibility service can do.
-    // Fork: the home button's action counts too.
-    fun gesturesNeedAccessibility(prefs: LauncherPrefs): Boolean =
-        (
-            GestureDefaults.decode(prefs.gestureBindings).values +
-                HomeButtonAction.effective(prefs.homeButtonAction, prefs.homeSearch)
-            ).any { binding ->
+    // A gesture, or the Home button pressed on the home screen (#586), is
+    // bound to something only the accessibility service can do.
+    fun gesturesNeedAccessibility(prefs: LauncherPrefs): Boolean {
+        val home = HomeButtonAction.effective(prefs.homeButtonAction, prefs.homeSearch)
+        return (GestureDefaults.decode(prefs.gestureBindings).values + home).any { binding ->
             when (binding.action) {
                 GestureAction.RECENTS, GestureAction.QUICK_SETTINGS -> true
-                GestureAction.LOCK_SCREEN -> prefs.lockMethod != LockMethod.DEVICE_ADMIN
+                GestureAction.LOCK_SCREEN -> prefs.lockMethod == LockMethod.ACCESSIBILITY
                 else -> false
             }
         }
+    }
 }

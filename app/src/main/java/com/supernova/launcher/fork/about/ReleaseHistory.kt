@@ -5,7 +5,9 @@ import java.util.Locale
 
 // The release notes the app carries, newest first, in the phone's language where the notes have it. The English ones
 // sit at the root of the assets (<versionCode>.txt, where the original's "What's new" reads them); the Ukrainian and
-// Russian ones are copied by Gradle into uk/ and ru/ (see app/build.gradle.kts).
+// Russian ones are copied by Gradle into uk/ and ru/ (see app/build.gradle.kts). A longer text for a version, written
+// for the app alone (the store keeps 500 characters), sits in release-notes/<en|uk|ru>/<versionCode>.txt and is read
+// first from full/<language>/.
 object ReleaseHistory {
 
     private val NOTE = Regex("""(\d+)\.txt""")
@@ -28,9 +30,14 @@ object ReleaseHistory {
         return notes.takeIf { it.isNotEmpty() }?.joinToString("\n\n")
     }
 
-    // The note in the phone's language, else the English one.
+    // The longer note in the phone's language, else the store's note in it, else the English ones.
     private fun read(context: Context, language: String?, code: Long): String? {
-        val names = listOfNotNull(language?.let { "$it/$code.txt" }, "$code.txt")
+        val names = listOfNotNull(
+            "full/${language ?: "en"}/$code.txt",
+            language?.let { "$it/$code.txt" },
+            "full/en/$code.txt",
+            "$code.txt"
+        )
         return names.firstNotNullOfOrNull { name ->
             runCatching { context.assets.open(name).bufferedReader().use { it.readText().trim() } }.getOrNull()
         }

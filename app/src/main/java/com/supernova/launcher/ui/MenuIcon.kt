@@ -22,9 +22,9 @@ sealed interface MenuIcon {
     class Art(val drawable: Drawable) : MenuIcon
 
     companion object {
-        private const val ALPHA = 0.5f
+        private const val ALPHA = 0.72f // Fork: was 0.5, too faint on a dark menu
         // ALPHA as an image's, for a glyph on a button of its own.
-        const val IMAGE_ALPHA = 0x80
+        const val IMAGE_ALPHA = 0xB8
 
         const val GLYPH_DP = 20
         private const val ART_DP = 24

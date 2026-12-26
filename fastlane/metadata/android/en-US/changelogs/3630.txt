@@ -1,0 +1,8 @@
+Kilonova v0.3.6-fork.1.9
+• Festive New Year icon
+• Search by alphabet, and by icon colour, with an island of apps (App drawer → Search by alphabet)
+• Tiles: apps of one size with names, drag to swap or push aside, "Add to dock" and "Remove from category"
+• Dock: ready-made looks, glass, search bar inside
+• Switches: no icon pack background, compact recent row
+• Settings: sizes folded away, clearer wording
+• Fixed: folder padding, long menu off screen, scroll hangs, accidental search

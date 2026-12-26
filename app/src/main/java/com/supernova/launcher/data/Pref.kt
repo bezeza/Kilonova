@@ -124,7 +124,8 @@ class ChoicePref<E : Enum<E>> internal constructor(
 // LauncherPreferences.set all follow from the two. The key strings are the
 // stored format: renaming one orphans what users have saved under it.
 object Pref {
-    private const val ICON_SCALE_MIN = 0.7f
+    const val ICON_PERCENT_MIN = 50
+    private const val ICON_SCALE_MIN = ICON_PERCENT_MIN / 100f
     private const val ICON_SCALE_MAX = 2f
     private const val BADGE_SCALE_MIN = 0.6f
     private const val BADGE_SCALE_MAX = 1.6f
@@ -132,7 +133,7 @@ object Pref {
     private const val DESKTOP_PADDING_MAX = 48
     private const val WIDGET_PADDING_MAX = 24
     private const val WIDGET_RADIUS_MAX = 32
-    private const val DOCK_BG_RADIUS_MAX = 24
+    const val DOCK_BG_RADIUS_MAX = 60 // Fork: far enough for round ends, a capsule
     private const val LABEL_SIZE_MIN = 9
     private const val LABEL_SIZE_MAX = 18
     private const val DAY_LAST_MINUTE = 1439
@@ -239,6 +240,7 @@ object Pref {
     val folderScreen = bool("folder_screen")
     val categoriesHomePage = bool("categories_home_page")
     val categoriesBlur = bool("categories_blur") // Fork
+    val categoriesLight = bool("categories_light") // Fork
     val categoriesTileNames = choice("categories_tile_names", TileNames.entries) // Fork
     val frequentEnabled = bool("frequent_enabled")
     val frequentExcluded = textSet("frequent_excluded")
@@ -246,6 +248,13 @@ object Pref {
     val folderOptions = text("folder_options")
     val drawerTabOptions = text("drawer_tab_options") // Fork
     val dockSpread = bool("dock_spread") // Fork
+    val dockGlass = bool("dock_glass") // Fork
+    val dockHousing = bool("dock_housing") // Fork
+    val dockShadow = bool("dock_shadow") // Fork
+    val drawerLetters = bool("drawer_letters") // Fork
+    val drawerLetterOptions = text("drawer_letter_options") // Fork
+    val forkExtras = text("fork_extras") // Fork
+    val dockJoinSearch = bool("dock_join_search") // Fork
     val popupNotificationCard = bool("popup_notification_card") // Fork
     val popupNotificationCardPosition = choice(
         "popup_notification_card_position", com.supernova.launcher.fork.notifications.NotificationCardPosition.entries

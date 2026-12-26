@@ -21,6 +21,7 @@ import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.data.GlassPrefs
+import com.supernova.launcher.fork.welcome.WholeWordTextView
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PaneGlass
 import kotlin.math.roundToInt
@@ -61,14 +62,14 @@ internal class OnboardingTiles(private val context: Context) {
         makeButton(tile)
         if (content != null) tile.addView(content, matchWrap())
         if (showLabel) {
-            tile.addView(TextView(context).apply {
+            tile.addView(WholeWordTextView(context).apply { // Fork
                 text = label
                 setTextColor(Color.WHITE)
                 textSize = labelSp
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                 gravity = Gravity.CENTER
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            }, wrap().apply { if (content != null) topMargin = dp(GAP_DP) })
+            }, matchWrap().apply { if (content != null) topMargin = dp(GAP_DP) }) // Fork: the card's width
         }
         tile.setOnClickListener { onPick() }
         choices += Choice(tile, label, isChosen, onChosen)
@@ -106,6 +107,7 @@ internal class OnboardingTiles(private val context: Context) {
         views.chunked(columns).forEachIndexed { rowIndex, chunk ->
             val row = LinearLayout(context)
             row.orientation = LinearLayout.HORIZONTAL
+            row.isBaselineAligned = false // Fork: a two-line name pushed its card down and cut the picture
             for (index in 0 until columns) {
                 val view = chunk.getOrNull(index) ?: Space(context)
                 val params = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)

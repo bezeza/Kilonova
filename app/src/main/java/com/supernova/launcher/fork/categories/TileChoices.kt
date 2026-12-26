@@ -20,6 +20,24 @@ internal object TileChoices {
         CategoryOptions.ONE_AND_FIVE to R.string.fork_menu_one_five
     )
 
+    // The pictures of a wide, a tall and a big tile's choices, in the order [CategoryOptions.bigChoices] gives them.
+    private val BIG_ICONS = mapOf(
+        CategorySize.WIDE to listOf(
+            R.drawable.ic_fork_wide_big_0, R.drawable.ic_fork_wide_big_1, R.drawable.ic_fork_wide_big_2
+        ),
+        CategorySize.TALL to listOf(
+            R.drawable.ic_fork_tall_big_0, R.drawable.ic_fork_tall_big_1, R.drawable.ic_fork_tall_big_2
+        ),
+        CategorySize.LARGE to listOf(
+            R.drawable.ic_fork_large_big_0, R.drawable.ic_fork_large_big_1, R.drawable.ic_fork_large_big_2,
+            R.drawable.ic_fork_large_big_4
+        )
+    )
+    private val BIG_LABELS = mapOf(
+        0 to R.string.fork_menu_large_0, 1 to R.string.fork_menu_large_1, 2 to R.string.fork_menu_large_2,
+        4 to R.string.fork_menu_large_4
+    )
+
     // Smallest to largest by area, so the eye can follow the row: 1, 2, 4, 4, 8, 8, 16 cells.
     fun sizes(context: Context): List<SizeChoice> = listOf(
         Triple(CategorySize.SMALL, R.drawable.ic_fork_size_small, R.string.fork_menu_size_small),
@@ -31,9 +49,12 @@ internal object TileChoices {
         Triple(CategorySize.LARGE, R.drawable.ic_fork_size_large, R.string.fork_menu_size_large)
     ).map { (size, icon, label) -> SizeChoice(size, icon, context.getString(label)) }
 
-    // How a tile lays out its icons: how many of them are large. Only a normal tile (3, 2, 1, none,
-    // or one and five) and a strip (4, 5 or 6 icons) have a choice; the other sizes have one layout.
+    // How a tile lays out its icons: how many of them are large. A normal tile (3, 2, 1, none, or one and five), a
+    // strip (4, 5 or 6 icons) and a wide, tall or big one (none, 1, 2, or 4 icons of two by two cells) have a choice;
+    // the small and the half tile have one layout.
     fun layouts(context: Context, options: CategoryOptions, onPick: (Int) -> Unit): LayoutRow {
+        val big = CategoryOptions.bigChoices(options.size)
+        if (big.isNotEmpty()) return bigLayouts(context, options, big, onPick)
         val counts = when (options.size) {
             CategorySize.NORMAL -> CategoryOptions.LARGE_CHOICES.reversed()
             CategorySize.STRIP -> CategoryOptions.STRIP_CHOICES
@@ -49,4 +70,14 @@ internal object TileChoices {
         }
         return if (choices.isEmpty()) LayoutRow.NONE else LayoutRow(choices, current, onPick)
     }
+
+    private fun bigLayouts(context: Context, options: CategoryOptions, values: List<Int>, onPick: (Int) -> Unit) =
+        LayoutRow(
+            values.mapIndexed { index, value ->
+                val label = BIG_LABELS.getValue(CategoryOptions.bigCount(value))
+                LayoutChoice(value, BIG_ICONS.getValue(options.size)[index], context.getString(label))
+            },
+            CategoryOptions.bigShown(options.size, options.large),
+            onPick
+        )
 }

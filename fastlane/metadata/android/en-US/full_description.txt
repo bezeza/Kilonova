@@ -8,6 +8,8 @@
 <li>A newly installed app gets a "+" to put it on the home screen or into a category.</li>
 <li>One app can sit in several categories.</li>
 <li>A dock of up to 15 icons (Labs, Big grid size).</li>
+<li>Search by alphabet: letters at the side of the app menu and an island with the apps (off by default).</li>
+<li>Ready-made dock looks: glass, capsule ends, search bar inside.</li>
 <li>Ukrainian, Russian and English.</li>
 </ul>
 <p>The rest is Supernova: an adjustable grid, icon size and labels, gestures, folders, widgets, icon packs and backups.</p>

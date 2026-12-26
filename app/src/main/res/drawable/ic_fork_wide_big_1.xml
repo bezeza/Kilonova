@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A wide tile's layout in the menu: 1 icon of two by two cells (filled), every other cell one icon (a dot). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M4.80,7.10h14.40a2.60,2.60 0 0 1 2.60,2.60v4.60a2.60,2.60 0 0 1 -2.60,2.60h-14.40a2.60,2.60 0 0 1 -2.60,-2.60v-4.60a2.60,2.60 0 0 1 2.60,-2.60z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.6" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M4.90,8.80h5.40a1.00,1.00 0 0 1 1.00,1.00v5.40a1.00,1.00 0 0 1 -1.00,1.00h-5.40a1.00,1.00 0 0 1 -1.00,-1.00v-5.40a1.00,1.00 0 0 1 1.00,-1.00z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M13.83,9.38h0.74a0.55,0.55 0 0 1 0.55,0.55v0.74a0.55,0.55 0 0 1 -0.55,0.55h-0.74a0.55,0.55 0 0 1 -0.55,-0.55v-0.74a0.55,0.55 0 0 1 0.55,-0.55z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M18.23,9.38h0.74a0.55,0.55 0 0 1 0.55,0.55v0.74a0.55,0.55 0 0 1 -0.55,0.55h-0.74a0.55,0.55 0 0 1 -0.55,-0.55v-0.74a0.55,0.55 0 0 1 0.55,-0.55z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M13.83,13.78h0.74a0.55,0.55 0 0 1 0.55,0.55v0.74a0.55,0.55 0 0 1 -0.55,0.55h-0.74a0.55,0.55 0 0 1 -0.55,-0.55v-0.74a0.55,0.55 0 0 1 0.55,-0.55z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M18.23,13.78h0.74a0.55,0.55 0 0 1 0.55,0.55v0.74a0.55,0.55 0 0 1 -0.55,0.55h-0.74a0.55,0.55 0 0 1 -0.55,-0.55v-0.74a0.55,0.55 0 0 1 0.55,-0.55z" />
+</vector>

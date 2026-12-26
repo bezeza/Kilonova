@@ -1,12 +1,12 @@
 package com.supernova.launcher.fork.folders
 
-import android.graphics.Color
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import androidx.core.view.doOnLayout
 import com.supernova.launcher.databinding.PopupFolderBinding
 
 // A category opened from its tile on the home screen, as the system launcher opens a folder: the tile grows into the
@@ -23,6 +23,7 @@ internal object FullFolder {
     private const val THREE = 3
     private const val FOUR = 4
     private const val TITLE_SP = 26f
+    private const val TITLE_LEAST_SP = 18f
     private const val TOP_DP = 72f
     private const val SIDE_DP = 16f
     private const val TITLE_BOTTOM_DP = 24f
@@ -42,6 +43,7 @@ internal object FullFolder {
     // Set by the tile that opens it, from the settings: whether what is behind is blurred (where the phone blurs),
     // and what its "+" does (null: no "+").
     var blur = true
+    var tone = OpenTone.DARK
     var onAdd: (() -> Unit)? = null
 
     fun blurPercent(): Int = if (blur) BLUR_PERCENT else 0
@@ -85,11 +87,12 @@ internal object FullFolder {
         binding.folderTitle.apply {
             gravity = Gravity.CENTER
             setTextSize(TypedValue.COMPLEX_UNIT_SP, TITLE_SP)
-            setTextColor(Color.WHITE)
+            setTextColor(tone.text)
         }
-        binding.folderEditButton.imageTintList = android.content.res.ColorStateList.valueOf(Color.WHITE)
+        binding.folderEditButton.imageTintList = android.content.res.ColorStateList.valueOf(tone.text)
         FullFolderHeader.attach(binding, onAdd)
         onAdd = null
+        binding.folderTitle.doOnLayout { FolderTitleRoom.shrink(binding.folderTitle, TITLE_LEAST_SP) }
     }
 
     // A folder opened the usual way after a full one: its card as the layout has it.

@@ -214,6 +214,7 @@ class CategoriesController(
                 actions.edits.onNewCategory(spot)
             },
             MenuRow(context.getString(R.string.fork_menu_arrange), R.drawable.ic_menu_widgets) { arranger.start() },
+            alphaRow(context),
             MenuRow(context.getString(R.string.fork_menu_compact), R.drawable.ic_fork_close_gaps) {
                 commitCells(CellGrid.compact(rows.placed()), null)
             },
@@ -268,6 +269,7 @@ class CategoriesController(
                 add(MenuRow(context.getString(R.string.fork_menu_arrange), R.drawable.ic_menu_widgets) {
                     arranger.start()
                 })
+                add(alphaRow(view.context))
             }
         }
         val layouts = TileChoices.layouts(context, tile.options) { count ->
@@ -284,6 +286,24 @@ class CategoriesController(
         focus.on(item)
     }
 
+    // Asked first: it moves every tile the user has placed by hand.
+    private fun alphaRow(context: Context) =
+        MenuRow(context.getString(R.string.fork_menu_alpha), R.drawable.ic_menu_widgets) {
+            MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.fork_menu_alpha)
+                .setMessage(R.string.fork_menu_alpha_message)
+                .setPositiveButton(R.string.fork_menu_alpha_ok) { _, _ -> arrangeByName() }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+        }
+
+    private fun arrangeByName() {
+        val tiles = rows.placed().mapNotNull { cell ->
+            rows.tile(cell.id)?.let { AlphaArrange.Named(cell.id, it.entry.group.name, it.options.size) }
+        }
+        commitCells(AlphaArrange.cells(tiles, rows.columns), null)
+    }
+
     // The apps taken off the Frequent tile or the newest-installs row come back, once the user has said yes.
     private fun confirmReset(context: Context, message: Int, reset: () -> Unit) {
         MaterialAlertDialogBuilder(context)
@@ -296,7 +316,7 @@ class CategoriesController(
 
     // A tile given another size: the tiles it now covers go down, and everything is kept in one change.
     private fun resizeTile(id: String, size: CategorySize) {
-        val cells = CellGrid.resize(rows.placed(), id, CellFlow.footprint(size))
+        val cells = CellGrid.resize(rows.placed(), id, CellFlow.footprint(id, size, rows.columns), rows.columns)
         commitCells(cells, id to size)
     }
 
@@ -508,8 +528,7 @@ class CategoriesController(
         if (menuOwner?.isShowing != true) menuOwner = null
         doneBar.setLook(data.look.textColor, CategoryTint.cardColor(data.look.textColor, data.look.backdrop))
         options = data.settings.options
-        // On its dark backdrop (ScreenBackdrop) the open screen's name, buttons and labels are white.
-        screen.setLook(android.graphics.Color.WHITE, data.look.showIcons, data.look.accent)
+        screen.setLook(com.supernova.launcher.fork.folders.FullFolder.tone, data.look.showIcons, data.look.accent)
         if (state.isOpen) {
             val open = data.categories.firstOrNull { it.group.id == state.openId }
             if (open != null && state.sync(data.categories.map { it.group.id })) screen.update(open.apps)
@@ -542,7 +561,7 @@ class CategoriesController(
             data.loose.mapTo(list) { CategoryRow.Loose(it) }
         }
         if (data.settings.hidden.isNotEmpty()) list.add(CategoryRow.Hidden(data.settings.hidden))
-        rows.submitList(list)
+        rows.submitList(list, data.gone)
         hint.setLook(data.look.accent)
         updateHint()
     }

@@ -1,15 +1,10 @@
 package com.supernova.launcher.fork.feed
 
-import android.graphics.Color
 import android.graphics.Rect
-import android.graphics.drawable.Drawable
-import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.LayerDrawable
 import android.graphics.Outline
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
-import androidx.core.graphics.drawable.toDrawable
 import kotlin.math.sin
 
 // The page effect "Cube" for the Feed. The categories on the right are a page of the home pager, so the effect chosen
@@ -25,10 +20,14 @@ internal class FeedCube {
     private val deskFace = Rect()
     private var radius = 0f
 
+    // Preserve host transforms: the cube is a temporary presentation effect, not layout state.
+    private var paneTransform: FloatArray? = null
+    private var pagerTransform: FloatArray? = null
+
     // Both faces wear the same frosted glass while they turn, rounded on their outer corners only: the hinge is a
     // shared edge, square on both, so the faces meet there without a notch at its ends.
-    private val feedGlass = Glass(roundLeft = true)
-    private val deskGlass = Glass(roundLeft = false)
+    private val feedGlass = CubeGlass(roundLeft = true)
+    private val deskGlass = CubeGlass(roundLeft = false)
 
     // [progress]: 0 = the Feed parked, 1 = open. Off, or at rest parked, it puts back what it turned.
     // [dockStays]: the panel ends above the dock and the dock stays; off, the panel fills the screen, the dock fades.
@@ -37,6 +36,10 @@ internal class FeedCube {
             clear(pane, pager)
             return
         }
+        if (!turned) {
+            pane?.let { paneTransform = it.captureTransform() }
+            pagerTransform = pager.captureTransform()
+        }
         pane?.let { if (dockStays) endAboveDock(it, pager) else backToFullHeight(it) }
         turned = true
         val centre = (pager.top + pager.bottom) / 2f
@@ -44,11 +47,17 @@ internal class FeedCube {
         val open = release(progress)
         radius = PLATE_RADIUS_DP * density * (1f - open)
         val shown = sin(Math.PI * progress).toFloat()
+        // A synchronized scale pulse adds depth without opening a gap at the shared hinge.
+        val faceScale = 1f - DEPTH_SCALE * shown
+        val cameraDistance = pager.height * CAMERA_DISTANCE_MULTIPLIER
         // The same see-through on both faces, so neither reads as the nearer or the larger.
         val see = 1f - GLASS * shown
         pane?.let {
             it.pivotX = it.width.toFloat()
             it.pivotY = centre - it.top
+            it.cameraDistance = cameraDistance
+            it.scaleX = faceScale
+            it.scaleY = faceScale
             it.rotationY = QUARTER_TURN * (progress - 1f)
             val top = pager.top + ((it.top - pager.top) * open).toInt()
             val bottom = pager.bottom + ((it.bottom - pager.bottom) * open).toInt()
@@ -59,6 +68,9 @@ internal class FeedCube {
         }
         pager.pivotX = -pager.left.toFloat()
         pager.pivotY = pager.height / 2f
+        pager.cameraDistance = cameraDistance
+        pager.scaleX = faceScale
+        pager.scaleY = faceScale
         pager.rotationY = QUARTER_TURN * progress
         clipTo(pager, deskOutline)
         deskFace.set(0, 0, pager.width, pager.height)
@@ -91,6 +103,15 @@ internal class FeedCube {
             pane.layoutParams = params
         }
         marginWas = NO_MARGIN
+    }
+
+    private fun View.captureTransform() = floatArrayOf(scaleX, scaleY, cameraDistance)
+
+    private fun View.restoreTransform(transform: FloatArray?) {
+        if (transform == null) return
+        scaleX = transform[0]
+        scaleY = transform[1]
+        cameraDistance = transform[2]
     }
 
     private fun clipTo(view: View, provider: ViewOutlineProvider) {
@@ -128,73 +149,36 @@ internal class FeedCube {
             it.clipToOutline = false
             it.alpha = 1f
             feedGlass.remove(it)
+            it.restoreTransform(paneTransform)
+            paneTransform = null
             backToFullHeight(it)
         }
         pager.outlineProvider = ViewOutlineProvider.BACKGROUND
         pager.clipToOutline = false
         deskGlass.remove(pager)
+        pager.restoreTransform(pagerTransform)
+        pagerTransform = null
         for (view in listOfNotNull(pane, pager)) {
             view.rotationY = 0f
             view.resetPivot()
         }
     }
 
-    // A pane of frosted glass behind a face's content, over its own background: a pale fill with a thin light rim,
-    // there for the middle of the turn and gone at both ends. The same for both faces.
-    private class Glass(private val roundLeft: Boolean) {
-        private var plate: GradientDrawable? = null
-        private var layers: LayerDrawable? = null
-        private var was: Drawable? = null
-        private var rounded = -1f
-
-        fun show(view: View, face: Rect, radius: Float, shown: Float, density: Float) {
-            val drawable = plate ?: GradientDrawable().also {
-                plate = it
-                was = view.background
-                it.setColor(Color.argb(PLATE_FILL, WHITE, WHITE, WHITE))
-                it.setStroke(density.toInt().coerceAtLeast(1), Color.argb(PLATE_RIM, WHITE, WHITE, WHITE))
-                val stack = LayerDrawable(arrayOf(was ?: Color.TRANSPARENT.toDrawable(), it))
-                layers = stack
-                view.background = stack
-            }
-            if (radius != rounded) {
-                rounded = radius
-                val left = if (roundLeft) radius else 0f
-                val right = if (roundLeft) 0f else radius
-                // Top-left, top-right, bottom-right, bottom-left, an x and a y each.
-                drawable.cornerRadii = floatArrayOf(left, left, right, right, right, right, left, left)
-            }
-            layers?.setLayerInset(1, face.left, face.top, view.width - face.right, view.height - face.bottom)
-            drawable.bounds = face
-            drawable.alpha = (OPAQUE * shown).toInt()
-        }
-
-        // Puts the view's own background back, unless something has replaced the glass meanwhile.
-        fun remove(view: View) {
-            if (plate == null) return
-            if (view.background === layers) view.background = was
-            plate = null
-            layers = null
-            was = null
-            rounded = -1f
-        }
-    }
-
     companion object {
         private const val QUARTER_TURN = 90f
+        // Higher camera distance keeps the turn legible instead of collapsing into harsh perspective.
+        private const val CAMERA_DISTANCE_MULTIPLIER = 2.5f
+        // Both faces breathe together around the hinge; scale returns to 1 at either end.
+        private const val DEPTH_SCALE = 0.014f
         private const val RELEASE_FROM = 0.85f
-        private const val PLATE_RADIUS_DP = 28f
-        private const val PLATE_FILL = 36
-        private const val PLATE_RIM = 90
-        private const val WHITE = 255
+        internal const val PLATE_RADIUS_DP = 28f
         private const val NO_MARGIN = Int.MIN_VALUE
-        private const val OPAQUE = 255
 
         // How see-through both faces get at the middle of the turn, so they read as glass like the category tiles.
-        private const val GLASS = 0.4f
+        internal const val GLASS = 0.4f
 
         // How far the cut and the dock's stay are let go, over the last of the way in.
-        private fun release(progress: Float) = ((progress - RELEASE_FROM) / (1f - RELEASE_FROM)).coerceIn(0f, 1f)
+        internal fun release(progress: Float) = ((progress - RELEASE_FROM) / (1f - RELEASE_FROM)).coerceIn(0f, 1f)
 
         // The dock, the search bar and the indicators stand still under the cube. The dock stays in the open Feed
         // too; the rest are gone as it comes to rest.

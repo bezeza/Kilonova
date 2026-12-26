@@ -390,14 +390,12 @@
     <string name="accent_green">Verde</string>
     <string name="accent_teal">Verde-azulado</string>
     <string name="accent_cyan">Ciano</string>
-    <string name="folder_desc">Pasta: %1$s</string>
     <string name="page_desc">Página %1$d de %2$d</string>
     <string name="auto_backups">Backups automáticos</string>
     <string name="no_auto_backups">Ainda não há backups automáticos</string>
     <string name="auto_backups_latest">Mais recente: %1$s</string>
     <string name="restore_backup_q">Restaurar este backup?</string>
     <string name="import_confirm_own">Sua tela inicial e todas as configurações serão substituídas pelas do backup. Antes disso, a configuração atual será salva em Backups automáticos.</string>
-    <string name="import_confirm_other">Sua tela inicial será substituída pelo layout do backup de outro launcher. As outras configurações serão mantidas. Antes disso, a configuração atual será salva em Backups automáticos.</string>
     <string name="restore">Restaurar</string>
     <string name="settings_section_backup">Backup</string>
     <string name="back">Voltar</string>
@@ -600,7 +598,6 @@
     <string name="section_feed_subtitle">A página antes da tela inicial e seus cartões</string>
     <string name="section_folders_subtitle">Janela, ícone e rótulos</string>
     <string name="section_icons_subtitle">Forma, pacotes, rótulos e emblemas</string>
-    <string name="section_style_subtitle">Tema, cores e superfícies</string>
     <string name="section_gestures_subtitle">Deslizar, tocar, pinçar e botão Início</string>
     <string name="section_backup_subtitle">Fazer backup, restaurar ou redefinir</string>
     <string name="advanced">Avançado</string>
@@ -734,7 +731,7 @@
     <string name="settings_group_customize">Personalização</string>
     <string name="style_group_theme">Tema</string>
     <string name="style_group_surfaces">Superfícies</string>
-    <string name="style_tab">Estilo</string>
+    <string name="style_tab">Estilos</string>
     <string name="color_palette">Paleta de cores</string>
     <string name="palette_system">Sistema</string>
     <string name="palette_wallpaper">Papel de parede</string>
@@ -1053,7 +1050,7 @@
     <string name="onboarding_names_hidden">Ocultos</string>
     <string name="onboarding_names_sample">Aa</string>
     <string name="onboarding_done_title">Sua tela inicial está pronta.</string>
-    <string name="onboarding_done_later">Mude o que quiser depois nas Configurações, em Início rápido.</string>
+    <string name="onboarding_done_later">Mude o que quiser depois nas Configurações, em Estilos.</string>
     <string name="onboarding_set_home">Definir como minha tela inicial</string>
     <string name="onboarding_done_rerun">Concluir</string>
     <string name="onboarding_selected">%1$s, opção selecionada</string>
@@ -1064,9 +1061,7 @@
     <string name="reset_to_default_message">O layout da tela inicial será apagado, e todas as preferências serão redefinidas. Antes disso, uma cópia será salva em Backups automáticos para que você possa restaurá-la.</string>
     <string name="reset_done">Launcher redefinido para o padrão</string>
     <string name="reset_failed">Falha ao redefinir: %1$s</string>
-    <string name="quick_start">Início rápido</string>
     <string name="quick_start_subtitle">Faça a configuração inicial de novo</string>
-    <string name="restart_supernova">Reiniciar o Supernova</string>
     <string name="restart_link">Reiniciar</string>
     <string name="restart_supernova_subtitle">Fecha e abre o launcher novamente</string>
     <string name="app_language">Idioma</string>
@@ -1118,15 +1113,6 @@
         <item quantity="other">%d atividades</item>
     </plurals>
     <string name="launch_failed">Não foi possível abrir o item</string>
-    <string name="a11y_move_left">Mover para a esquerda</string>
-    <string name="a11y_move_right">Mover para a direita</string>
-    <string name="a11y_move_up">Mover para cima</string>
-    <string name="a11y_move_down">Mover para baixo</string>
-    <string name="a11y_move_previous_page">Mover para a página anterior</string>
-    <string name="a11y_move_next_page">Mover para a próxima página</string>
-    <string name="a11y_move_to_dock">Mover para o dock</string>
-    <string name="a11y_move_to_home">Mover para a tela inicial</string>
-    <string name="a11y_moved">Item movido</string>
     <string name="a11y_swatch_tone">%1$s, tom %2$d</string>
     <string name="a11y_expanded">Expandido</string>
     <string name="a11y_collapsed">Recolhido</string>

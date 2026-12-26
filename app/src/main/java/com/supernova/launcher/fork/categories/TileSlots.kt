@@ -26,19 +26,26 @@ internal object TileSlots {
     private const val TALL_CORNER_X = 0.25f
     private const val FEW_MAX = 2
     private const val FEW_ONE = 0.66f
+    private const val HALF_THREE = 3
 
     // The layout a tile of these options has. A small tile of [apps] one or two apps shows them as large icons
     // under its name (see [smallFew]); the count makes no other size change.
     fun of(options: CategoryOptions, apps: Int = Int.MAX_VALUE): List<Slot> = when (options.size) {
         CategorySize.SMALL -> if (apps in 1..FEW_MAX) smallFew(apps) else small()
         CategorySize.NORMAL -> normal(CategoryOptions.normalLayout(options.large))
-        CategorySize.WIDE -> double()
+        CategorySize.WIDE -> withBig(options, DOUBLE_COLUMNS, GRID_TWO, apps) ?: double()
         // Without a count of apps, a strip's places alone (what its big icons and its shape are reckoned from).
         CategorySize.STRIP -> strip(CategoryOptions.stripCount(options.large), apps.takeIf { it != Int.MAX_VALUE } ?: 0)
-        CategorySize.LARGE -> big()
-        CategorySize.TALL -> tall()
-        CategorySize.HALF -> half()
+        CategorySize.LARGE -> withBig(options, CELLS, CELLS, apps) ?: big()
+        CategorySize.TALL -> withBig(options, GRID_TWO, CELLS, apps) ?: tall()
+        CategorySize.HALF -> half(apps)
     }
+
+    // A wide, tall or big tile of [cols] by [rows] cells with the icons of two by two cells its options ask for on
+    // top, then the other cells, and the last a corner of small icons when the apps need one; null with none asked,
+    // and the tile has its usual cells.
+    private fun withBig(options: CategoryOptions, cols: Int, rows: Int, apps: Int): List<Slot>? =
+        CategoryOptions.bigCount(options.large).takeIf { it > 0 }?.let { HomeSlots.of(cols, rows, it, apps) }
 
     // [large] 3 / 2 / 1 / 0 large icons, the rest of the card small icons; or one and five.
     fun normal(large: Int): List<Slot> = when (large) {
@@ -116,8 +123,12 @@ internal object TileSlots {
         slots.size >= GRID_TWO && slots.all { it.large && it.y == 0f && it.size == 1f }
 
     // A half tile is a normal one's width and half its height: two large icons in a row, each as large as the tile
-    // is high.
-    fun half(): List<Slot> = strip(GRID_TWO)
+    // is high. Of just three, the third is not left out: one large and two of half its size beside it, all launching.
+    fun half(apps: Int = 0): List<Slot> = if (apps == HALF_THREE) {
+        listOf(Slot(0f, 0f, 1f, true), Slot(1f, QUARTER, HALF, true), Slot(1f + HALF, QUARTER, HALF, true))
+    } else {
+        strip(GRID_TWO)
+    }
 
     // How many heights of the card the icons run across: 1 for a square tile, 2 for a double one.
     fun contentWidth(slots: List<Slot>): Float = slots.maxOfOrNull { it.x + it.size } ?: 1f

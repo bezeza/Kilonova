@@ -73,6 +73,31 @@ class WorkspaceReorderTest {
     }
 
     @Test
+    fun aTileOnTheMovePushesTheTilesUnderItDown() {
+        fun tile(id: String, x: Int, y: Int, w: Int) = LauncherItem(
+            id = id, itemType = ItemType.FOLDER, cellX = x, cellY = y, spanX = w, spanY = 2, categoryId = id
+        )
+        val wide = tile("frequent", 0, 4, 4)
+        val moves = WorkspaceGeometry.solveReorder(
+            model(tile("a", 0, 0, 2), tile("b", 2, 0, 2), wide), 0, WorkspaceGeometry.cellRect(0, 0, 4, 2), 5, 8,
+            setOf("frequent"), tilesGiveWay = true
+        )
+        assertEquals(listOf(ReorderMove("a", 0, 2), ReorderMove("b", 0, 2)), moves?.sortedBy { it.itemId })
+    }
+
+    @Test
+    fun aTileDroppedOnOneOfItsSizeChangesPlacesWithIt() {
+        fun tile(id: String, x: Int) = LauncherItem(
+            id = id, itemType = ItemType.FOLDER, cellX = x, cellY = 0, spanX = 2, spanY = 2, categoryId = id
+        )
+        val moves = WorkspaceGeometry.solveReorder(
+            model(tile("a", 0), tile("b", 2)), 0, WorkspaceGeometry.cellRect(2, 0, 2, 2), 6, 6,
+            setOf("a"), tilesGiveWay = true
+        )
+        assertEquals(listOf(ReorderMove("b", -2, 0)), moves)
+    }
+
+    @Test
     fun widgetBlockerIsPushed() {
         val moves = solve(model(widget("w", 1, 1, 2, 2)), cellX = 1, cellY = 1)
         assertEquals(listOf(ReorderMove("w", 1, 0)), moves)

@@ -27,6 +27,9 @@ import java.io.File
 class BackupTransfer(
     private val activity: ComponentActivity,
     private val viewModel: () -> LauncherViewModel,
+    // Once a backup has been restored, seen through like the restore itself:
+    // what has to land with it even if the screen goes.
+    private val onRestored: suspend () -> Unit = {},
     // After a backup has been restored, with the activity still alive.
     private val onImported: () -> Unit = {}
 ) {
@@ -109,7 +112,7 @@ class BackupTransfer(
             val (picked, name, summary) = preview.getOrNull() ?: return@launch
             if (activity.isFinishing || activity.isDestroyed) return@launch
             val effect = activity.getString(
-                if (picked is PickedBackup.Own) R.string.import_confirm_own else R.string.import_confirm_other
+                if (picked is PickedBackup.Own) R.string.import_confirm_own else R.string.import_confirm_other_look
             )
             val message = listOfNotNull(name, effect, summary).joinToString("\n\n")
             MaterialAlertDialogBuilder(activity)
@@ -132,7 +135,7 @@ class BackupTransfer(
         activity.lifecycleScope.launch {
             val outcome = withContext(NonCancellable) {
                 runCatching {
-                    viewModel().importPicked(picked)
+                    viewModel().importPicked(picked).also { onRestored() }
                 }
             }
             outcome.onSuccess { result ->

@@ -12,15 +12,18 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.drawable.toDrawable
 import com.supernova.launcher.R
-import com.supernova.launcher.fork.tabs.DrawerTabLabels
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.fork.categories.CategoriesPreview
+import com.supernova.launcher.fork.drawer.DrawerSample
+import com.supernova.launcher.fork.tabs.DrawerTabLabels
 import com.supernova.launcher.ui.BadgeLook
+import com.supernova.launcher.ui.BottomChrome
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.DockPages
+import com.supernova.launcher.ui.DrawerTabSlot
 import com.supernova.launcher.ui.FolderIconDrawable
 import com.supernova.launcher.ui.FolderPopup
 import com.supernova.launcher.ui.FolderPreviewStyle
@@ -33,6 +36,7 @@ import com.supernova.launcher.ui.SearchBarButtons
 import com.supernova.launcher.ui.SearchBarChip
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchBarView
+import com.supernova.launcher.ui.alignSearchBarDate
 import com.supernova.launcher.ui.cellSize
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.settings.PreviewKind
@@ -352,7 +356,13 @@ class SettingsPreviewView @JvmOverloads constructor(
     }
 
     private fun roundDock(radius: Float) {
-        val bg = surfaceBg as? GradientDrawable ?: return
+        // Fork: under glass there are two layers to round
+        val glassed = surfaceBg as? android.graphics.drawable.LayerDrawable
+        val layers = glassed?.let { (0 until it.numberOfLayers).map(it::getDrawable) } ?: listOfNotNull(surfaceBg)
+        layers.filterIsInstance<GradientDrawable>().forEach { roundLayer(it, radius) }
+    }
+
+    private fun roundLayer(bg: GradientDrawable, radius: Float) {
         if (dockSquareBottom) {
             bg.cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
         } else {
@@ -481,7 +491,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         if (prefs.popupNotifications && prefs.popupNotificationCard) {
             // Fork: the notification card, as the menu shows it.
             val made = com.supernova.launcher.notification.NotificationPreview(
-                apps.firstOrNull()?.first?.label?.toString().orEmpty(),
+                "preview", apps.firstOrNull()?.first?.label?.toString().orEmpty(),
                 context.getString(R.string.preview_popup_notification), contentIntent = null, postTime = 0L
             )
             val look = com.supernova.launcher.fork.notifications.CardLook(
@@ -606,6 +616,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             )
         }
         if (buttons.isNotEmpty()) field.setPaddingRelative(dp(SEARCH_BAR_INSET_DP), 0, dp(DRAWER_BUTTON_END_DP), 0)
+        alignSearchBarDate(field, dp(DRAWER_ICON_DP))
         drawerField = field
         drawerFieldPill = pill
         drawerFieldIcon = icon
@@ -753,9 +764,10 @@ class SettingsPreviewView @JvmOverloads constructor(
         styleAlpha = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.DOCK).alpha
 
         val bg = prefs.dockBgStyle != DockBgStyle.NONE
-        val behindNav = bg && prefs.dockBgBehindNav
-        val fullBleed = bg && !prefs.dockBgPadding && !behindNav
-        dockSquareBottom = behindNav || fullBleed
+        val slot = BottomChrome.barSlot(SearchBarConfig.decode(prefs.searchBarConfig).desktop, prefs.dockEnabled)
+        dockSquareBottom = BottomChrome.edgeToEdge(prefs, slot)
+        val behindNav = dockSquareBottom && prefs.dockBgBehindNav
+        val fullBleed = dockSquareBottom && !behindNav
         val nav = navBarInset()
         val bar = newRow()
         val bgPadV = if (bg) dp(DOCK_BG_PADDING_V_DP) else 0
@@ -763,9 +775,11 @@ class SettingsPreviewView @JvmOverloads constructor(
             dp(prefs.dockPaddingH), dp(prefs.dockPaddingV) + bgPadV,
             dp(prefs.dockPaddingH), dp(prefs.dockPaddingV) + bgPadV + if (behindNav) nav else 0
         )
+        // Fork: with the search bar inside it, the plate is behind both
+        val plate = com.supernova.launcher.fork.dock.DockPreview.plate(context, prefs, bar, slot)
         dockBackground(prefs, resolved)?.let { drawable ->
             surfaceBg = drawable
-            bar.background = drawable
+            plate.background = drawable
         }
         // Every slot the dock can have, Big grid's included; binding shows
         // dockCount of them.
@@ -774,15 +788,14 @@ class SettingsPreviewView @JvmOverloads constructor(
         val apps by lazy { sampleApps(viewModel, slots) }
         repeat(slots) { index ->
             val (label, icon) = dockSlot(index, own) { apps } ?: return@repeat
-            // A dock item's own padding, which its box stays inside, so a
-            // big icon stops growing where the dock's does.
+            // The whole slot width is available to the icon, as in the dock.
             val column = iconColumn(icon, label, keepInsideSlot = true)
             val padV = dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP)
-            column.setPadding(dp(DOCK_ITEM_PADDING_H_DP), padV, dp(DOCK_ITEM_PADDING_H_DP), padV)
+            column.setPadding(0, padV, 0, padV)
             slotViews += column
             bar.addView(column, slotParams())
         }
-        addDockContent(bar, side = if (!bg || dockSquareBottom) 0 else dp(DOCK_SIDE_MARGIN_DP), bottom = when {
+        addDockContent(plate, side = if (!bg || dockSquareBottom) 0 else dp(DOCK_SIDE_MARGIN_DP), bottom = when {
             behindNav -> 0
             fullBleed -> nav
             else -> nav + dp(DOCK_SIDE_MARGIN_DP)
@@ -897,9 +910,13 @@ class SettingsPreviewView @JvmOverloads constructor(
             DockBgStyle.ROUNDED -> dp(prefs.dockBgRadius).toFloat()
             DockBgStyle.SQUARE -> 0f
         }
-        return com.supernova.launcher.ui.theme.SurfaceShapes.background(
-            resolved.surface, if (dockSquareBottom) floatArrayOf(radius, radius, 0f, 0f) else null, radius
-        )
+        val radii = if (dockSquareBottom) floatArrayOf(radius, radius, 0f, 0f) else null
+        val plate = com.supernova.launcher.ui.theme.SurfaceShapes.background(resolved.surface, radii, radius)
+        // Fork
+        val density = resources.displayMetrics.density
+        val corners = radii ?: FloatArray(CORNERS) { radius }
+        val look = com.supernova.launcher.fork.dock.DockPlate.Look(prefs.dockGlass, prefs.dockHousing, prefs.dockShadow)
+        return com.supernova.launcher.fork.dock.DockPlate.dress(plate, corners, look, density)
     }
 
     // The navigation bar's height, which the dock clears or runs under.
@@ -965,7 +982,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 glass = FolderIconDrawable.glassFor(prefs),
                 shadow = prefs.iconShadow
             )
-        // Badge folders: the members' count on the folder's icon.
+        // Folder badges: the members' count on the folder's icon.
         val first = sample.firstOrNull()?.first
         image.setImageDrawable(
             if (prefs.badges && prefs.folderBadges && first != null) {
@@ -1178,11 +1195,10 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun searchMarks(prefs: LauncherPrefs, resolved: com.supernova.launcher.ui.theme.ResolvedSurface): View? {
         if (com.supernova.launcher.search.SearchChip.decode(prefs.searchChips).isEmpty()) return null
         val marks = com.supernova.launcher.ui.FrequentAppsRowView(context)
-        marks.bind(
+        marks.bindProviders(
             com.supernova.launcher.ui.SearchMarks.entries(
                 context, prefs, com.supernova.launcher.data.IconRenderer(context), resolved.accent
-            ) {},
-            com.supernova.launcher.ui.SearchMarks.MARK_DP
+            ) {}
         )
         return marks
     }
@@ -1346,25 +1362,25 @@ class SettingsPreviewView @JvmOverloads constructor(
         val list = prefs.drawerStyle == com.supernova.launcher.ui.DrawerStyle.VERTICAL_LIST
         val scale = if (prefs.drawerMatchDesktop) prefs.iconScale else prefs.drawerIconScale
         val columns = drawerColumns(prefs, scale)
-        val apps = sampleApps(viewModel, columns)
+        val apps = DrawerSample.of(context, viewModel, prefs, sampleApps(viewModel, columns)) // Fork
         val items = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             clipChildren = false
         }
         drawerItems = items
         if (list) {
-            apps.take(DRAWER_LIST_ROWS).forEach { (app, icon) ->
-                items.addView(drawerListRow(icon, app.label), matchWidth())
+            apps.take(DRAWER_LIST_ROWS).forEach { (label, icon) ->
+                items.addView(drawerListRow(icon, label), matchWidth())
             }
         } else if (prefs.drawerStyle == com.supernova.launcher.ui.DrawerStyle.CATEGORIES) { // Fork
             val icons = apps.map { it.second } // Fork
             items.addView(CategoriesPreview.row(context, icons, resolved.text, !prefs.tilesNoPlate), matchWidth())
         } else {
             val row = newRow()
-            apps.take(columns).forEach { (app, icon) ->
+            apps.take(columns).forEach { (label, icon) ->
                 // The drawer's labels wrap to two lines (item_drawer_app.xml)
                 // unless Single-line labels is on (#326).
-                row.addView(iconColumn(icon, app.label, labelLines = 2, keepInsideSlot = true), slotParams())
+                row.addView(iconColumn(icon, label, labelLines = 2, keepInsideSlot = true), slotParams())
             }
             items.addView(row, matchWidth())
         }
@@ -1420,6 +1436,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 LayoutParams(dp(FAST_SCROLL_WIDTH_DP), LayoutParams.MATCH_PARENT, Gravity.END)
             )
         }
+        com.supernova.launcher.fork.drawer.LetterPreview.addTo(frame, prefs, resolved) // Fork
         return frame
     }
 
@@ -1455,14 +1472,19 @@ class SettingsPreviewView @JvmOverloads constructor(
         val tabs = android.view.LayoutInflater.from(context)
             .inflate(R.layout.preview_drawer_tabs, this, false) as com.google.android.material.tabs.TabLayout
         styleTabs(tabs, prefs, resolved)
-        // All, Work and the group tabs, each with the group id it stands for.
+        // All, the group tabs and Work, in the drawer's order
+        // (DrawerTabSlot), each with the group id it stands for.
         val all = !prefs.drawerHideAllTab || groups.isEmpty()
         val glyph = com.supernova.launcher.ui.TabIcons
-        val entries = buildList {
-            val allName = DrawerTabLabels.all(context, prefs) // Fork
-            if (all) add(Triple(null, allName) { glyph.glyph(context, glyph.ALL) })
-            if (work) add(Triple(null, context.getString(R.string.drawer_work)) { glyph.glyph(context, glyph.WORK) })
-            groups.forEach { group -> add(Triple(group.id, group.name) { glyph.groupGlyph(context, group.name) }) }
+        val entries = DrawerTabSlot.order(all, groups, work, private = false).map { slot ->
+            when (slot) {
+                is DrawerTabSlot.Group ->
+                    Triple(slot.group.id, slot.group.name) { glyph.groupGlyph(context, slot.group.name) }
+                DrawerTabSlot.Work ->
+                    Triple(null, context.getString(R.string.drawer_work)) { glyph.glyph(context, glyph.WORK) }
+                // Fork: the renamed All tab.
+                else -> Triple(null, DrawerTabLabels.all(context, prefs)) { glyph.glyph(context, glyph.ALL) }
+            }
         }
         val content = prefs.drawerTabContent
         entries.forEach { (_, label, icon) ->
@@ -1835,8 +1857,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         // every surface's icon size scales, and the top of the icon size bars.
         const val ICON_BASE_DP = 48
         const val MAX_ICON_SCALE = 2f
-        // A dock item's side padding (LauncherActivity.DOCK_ITEM_PADDING_H_DP).
-        const val DOCK_ITEM_PADDING_H_DP = 2
         // The apps the closed icon shows, which the window's automatic
         // column count is worked out for.
         const val FOLDER_SAMPLE_APPS = 9
@@ -1870,6 +1890,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         // (LauncherActivity, BottomChrome); a navigation bar to stand in
         // before there are insets.
         const val DOCK_BG_PADDING_V_DP = 8
+        const val CORNERS = 4
         const val DOCK_ITEM_PADDING_V_DP = 4
         const val DOCK_SLOT_PADDING_V_DP = 2
         const val DOCK_SIDE_MARGIN_DP = 10

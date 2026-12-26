@@ -1,0 +1,29 @@
+Kilonova v0.3.6-fork.1.8
+
+Moving apps
+• In a category, an app's menu moves it to the start, up, down or to the end
+• Drawer tabs of your own (Games and the like) move apps the same way
+• In drawer folders, apps can also be sorted by hand
+
+Menus
+• The app menu starts with the app's icon and name, blocks are separated, Uninstall is red
+• «Make icon large» and «Make icon small» say what changes
+
+Looks and motion
+• With the Cube effect, home pages turn as glass, like the Feed
+• An app opens from the icon you tapped
+• The dock search bar grows into the app menu
+• The sort button sits at the end of the tab bar, and icons no longer jump between tabs
+
+First run
+• The preview keeps up with your choices and shows the accent colour
+• Cards no longer cut words, and the screens fit large fonts better
+
+From Supernova 0.3.6
+• Settings and Styles are tabs at the top, with swipes between them
+• Drag a contact from search to the home screen
+• Screen reader support is better; drawer search keeps its place
+
+Settings
+• The automatic backups row shows the date of the newest one
+• Two Style rows got icons; repeated rows left Backup

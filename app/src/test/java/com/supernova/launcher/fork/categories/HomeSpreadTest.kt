@@ -34,7 +34,7 @@ class HomeSpreadTest {
     @Test
     fun namesShowWhereTheRowsHaveRoomForThem() {
         assertNotNull(spread(12, 870, 1440, label = 40)!!.labelWidth)
-        assertNull("rows as high as their icons have none", spread(40, 870, 1180, label = 40)!!.labelWidth)
+        assertNull("icons too small once names take their room", spread(40, 870, 1180, label = 200)!!.labelWidth)
         assertNull("no line, no names", spread(12, 870, 1440)!!.labelWidth)
     }
 
@@ -64,6 +64,34 @@ class HomeSpreadTest {
             }
         }
         assertTrue(slots.first().size > slots.last().size * 1.5f)
+    }
+
+    @Test
+    fun aNarrowCardAskedForBigIconsStillShowsItsApps() {
+        // Room for two across and two down: an icon of two by two cells would be all the card.
+        val slots = spread(9, 300, 300, big = 3)!!.slots
+        assertEquals(3, TileSlots.largeCount(slots))
+        assertEquals(4, TileSlots.miniCount(slots))
+    }
+
+    @Test
+    fun threeAppsOnATallCardStandTwoOverOneInTheMiddle() {
+        val layout = spread(3, 380, 600, label = 45)!!
+        assertEquals(2 to 2, layout.cols to layout.rows)
+        val last = layout.slots.last()
+        assertEquals(380f / 600f / 2, last.x + last.size / 2, 0.001f)
+        assertNotNull(layout.labelWidth)
+    }
+
+    @Test
+    fun iconsGiveUpSomeSizeForTheirNames() {
+        val named = spread(7, 360, 580, label = 45)!!
+        assertNotNull(named.labelWidth)
+    }
+
+    @Test
+    fun aLoneRowIsLeftForTheCardToCentre() {
+        assertEquals(0f, spread(2, 870, 300)!!.slots.first().x, 0.001f)
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.supernova.launcher.fork.welcome
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.content.res.Resources
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -26,6 +27,7 @@ import androidx.core.view.updatePadding
 import com.supernova.launcher.R
 import com.supernova.launcher.onboarding.OnboardingActivity
 import com.supernova.launcher.ui.AppLanguage
+import java.util.Locale
 
 // The one screen before the original's first run: the language, so the wizard after it is read in it. It starts the
 // wizard itself once left. With another language picked it first lets the system recreate it in that language, and
@@ -36,6 +38,8 @@ class ForkLanguageActivity : AppCompatActivity() {
     private val rows = mutableMapOf<String, TextView>()
     private lateinit var preselected: String
     private lateinit var chosen: String
+    private lateinit var title: TextView
+    private lateinit var next: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -92,7 +96,8 @@ class ForkLanguageActivity : AppCompatActivity() {
                 bottomMargin = dp(SIDE_DP)
             }
         )
-        addView(text(R.string.fork_language_title, TITLE_SP), row(bottom = GAP_DP * 2))
+        title = text(R.string.fork_language_title, TITLE_SP)
+        addView(title, row(bottom = GAP_DP * 2))
         AppLanguage.choices.forEach { (tag, name) ->
             val choice = TextView(context).apply {
                 this.text = name
@@ -109,7 +114,7 @@ class ForkLanguageActivity : AppCompatActivity() {
             rows[tag] = choice
             addView(choice, row(bottom = GAP_DP))
         }
-        val next = TextView(context, null, 0, R.style.OnboardingPrimaryButton).apply {
+        next = TextView(context, null, 0, R.style.OnboardingPrimaryButton).apply {
             setText(R.string.fork_language_next)
             setOnClickListener { done(LanguageChoice.toApply(preselected, chosen)) }
         }
@@ -128,6 +133,11 @@ class ForkLanguageActivity : AppCompatActivity() {
 
     // The chosen language has a frame and says so to a screen reader.
     private fun mark() {
+        // The title and Next are read in the language marked, before it is applied to the app.
+        val config = Configuration(resources.configuration).apply { setLocale(Locale.forLanguageTag(chosen)) }
+        val words = createConfigurationContext(config)
+        title.text = words.getString(R.string.fork_language_title)
+        next.text = words.getString(R.string.fork_language_next)
         rows.forEach { (tag, view) ->
             val on = tag == chosen
             view.isSelected = on

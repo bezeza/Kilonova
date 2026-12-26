@@ -75,7 +75,8 @@ internal class CategoriesAdapter(
     var editing = false
         private set
 
-    private var columns = CellGrid.COLUMNS
+    var columns = CellGrid.COLUMNS
+        private set
 
     init {
         setHasStableIds(true)
@@ -86,8 +87,9 @@ internal class CategoriesAdapter(
     private fun getItem(position: Int): CategoryRow = items[position]
 
     // A new list: only the rows that changed are rebound.
-    fun submitList(list: List<CategoryRow>) {
+    fun submitList(list: List<CategoryRow>, emptied: List<Placed>) {
         base = list
+        gone = emptied
         show(mosaic(list))
     }
 
@@ -100,6 +102,7 @@ internal class CategoriesAdapter(
 
     // Where each tile stands in the mosaic, by folder id.
     private var cells: Map<String, Placed> = emptyMap()
+    private var gone: List<Placed> = emptyList()
 
     // The tiles as they stand, each in its cell, and the cells shown instead while a tile is dragged (null: as
     // they stand).
@@ -124,9 +127,11 @@ internal class CategoriesAdapter(
     // the list, so what the list holds in order is what the eye reads. The other rows stay where they are.
     private fun mosaic(list: List<CategoryRow>): List<CategoryRow> {
         val tiles = list.filterIsInstance<CategoryRow.Tile>()
-        val placed = CellGrid.arrange(
+        val kept = CellGrid.arrange(
             tiles.map { Entry(it.entry.group.id, it.options.size, it.options.col, it.options.row) }, columns
         )
+        // A wide screen's columns are filled anew, so there is nothing to close up there.
+        val placed = if (columns == CellGrid.COLUMNS) CellGrid.closeUp(kept, gone) else kept
         cells = placed.associateBy { it.id }
         val rank = CellGrid.order(placed).withIndex().associate { it.value to it.index }
         val ordered = tiles.sortedBy { rank[it.entry.group.id] ?: Int.MAX_VALUE }

@@ -1,0 +1,4 @@
+Kilonova v0.3.6-fork.1.9.1
+• Fixed: with the compact recents row, icons on other drawer tabs stood lower than on All
+• Launcher action shortcuts wear the four colours of the app icon
+• Everything from 1.9: search by alphabet and colour, new tiles (About → What's new)

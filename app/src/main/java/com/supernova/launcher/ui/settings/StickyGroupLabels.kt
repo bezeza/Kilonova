@@ -47,8 +47,10 @@ class StickyGroupLabels(context: Context, private val adapter: SettingsAdapter) 
         val nextTop = attached(parent)
             .filter { (at, _) -> at > position && adapter.isLabel(at) }
             .minOfOrNull { (_, child) -> child.top + child.translationY.toInt() }
-        val shift = if (nextTop != null && nextTop < strip) nextTop - strip else 0
-        coveredTo = strip + shift
+        // Fork: it leaves while some of its card still shows, not when the two labels already stand together.
+        val leaveAt = strip + view.height
+        val shift = if (nextTop != null && nextTop < leaveAt) nextTop - leaveAt else 0
+        coveredTo = (strip + shift).coerceAtLeast(0)
         canvas.withTranslation(0f, shift.toFloat()) {
             drawRect(0f, 0f, parent.width.toFloat(), strip.toFloat(), stripPaint)
             withTranslation(gutter.toFloat(), topPad.toFloat()) { view.draw(this) }

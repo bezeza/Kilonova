@@ -15,6 +15,18 @@ internal object HomeSpread {
     // The gap between an icon and its name, a share of the name's line.
     private const val LABEL_GAP = 0.15f
 
+    // Icons give up some of their size for names, down to cells this share of the smallest.
+    private const val NAMED_LEAST = 0.75f
+
+    // Grids with cells this close to the biggest count as as good: the one with most columns is taken, so that three
+    // apps stand two over one rather than in a column with empty sides.
+    private const val AS_GOOD = 0.9f
+
+    // What rounding may lose of a row's height.
+    private const val SLACK_PX = 0.5f
+
+    private class Grid(val cols: Int, val rows: Int, val cell: Float, val named: Boolean)
+
     // [slots] for the card; [labelWidth] the width a name has under its icon, as a fraction of the card's height,
     // or null when the rows have no room for names.
     class Layout(val cols: Int, val rows: Int, val slots: List<TileSlots.Slot>, val labelWidth: Float?)
@@ -27,13 +39,22 @@ internal object HomeSpread {
         if (minOf(apps, width, height, minCell) <= 0) return null
         val maxCols = maxOf(1, width / minCell)
         val maxRows = maxOf(1, height / minCell)
-        val best = (1..maxCols).mapNotNull { cols ->
+        val grids = (1..maxCols).mapNotNull { cols ->
             val rows = (1..maxRows).firstOrNull { holds(cols, it, big, apps) } ?: return@mapNotNull null
-            Triple(cols, rows, cell(width, height, cols, rows, maxCell))
-        }.maxWithOrNull(compareBy<Triple<Int, Int, Float>> { it.third }.thenBy { -it.first * it.second })
-        // No grid holds them all: as many cells as fit, the last a corner of small ones.
-        val (cols, rows) = best?.let { it.first to it.second } ?: (maxCols to maxRows)
-        return place(apps, big, width, height, cols, rows, cell(width, height, cols, rows, maxCell), labelPx)
+            val plain = cell(width, height, cols, rows, maxCell)
+            val withName = (height.toFloat() / rows - labelPx * (1 + LABEL_GAP)) / ICON_FILL
+            val named = labelPx > 0 && withName >= minCell * NAMED_LEAST
+            Grid(cols, rows, if (named) minOf(plain, withName) else plain, named)
+        }
+        val named = grids.filter { it.named }.ifEmpty { grids }
+        val biggest = named.maxOfOrNull { it.cell } ?: 0f
+        val best = named.filter { it.cell >= biggest * AS_GOOD }.maxByOrNull { it.cols }
+        // No grid holds them all: as many cells as fit, the last a corner of small ones. Big icons only where they
+        // leave a cell over: on a narrow card they took every one, and the other apps were gone from the tile.
+        val (cols, rows) = best?.let { it.cols to it.rows } ?: (maxCols to maxRows)
+        val kept = if (best != null || cols * rows > minOf(big, apps) * BIG * BIG) big else 0
+        val size = best?.cell ?: cell(width, height, cols, rows, maxCell)
+        return place(apps, kept, width, height, cols, rows, size, labelPx)
     }
 
     private fun cell(width: Int, height: Int, cols: Int, rows: Int, maxCell: Int): Float =
@@ -61,7 +82,7 @@ internal object HomeSpread {
         val pitchY = h / rows
         val icon = cellPx * ICON_FILL
         val block = icon + labelPx * (1 + LABEL_GAP)
-        val named = labelPx > 0 && block <= pitchY
+        val named = labelPx > 0 && block <= pitchY + SLACK_PX
         // Where a cell's square starts down: the icon and its name, or the icon alone, centred in the row.
         fun top(row: Int): Float {
             val start = row * pitchY
@@ -78,8 +99,14 @@ internal object HomeSpread {
         val corner = cells.lastOrNull()?.takeIf { apps > fitting + cells.size }
         val single = (if (corner == null) cells else cells.dropLast(1)).take(apps - fitting)
         val bigSize = (minOf(pitchX, pitchY) + cellPx) / h
+        // A last row not filled stands in the middle, where every icon is one size. A lone row does already: the
+        // card centres what its slots span.
+        val rest = if (fitting == 0 && corner == null && apps > cols) apps % cols else 0
         val slots = bigCells.map { (x, y) -> TileSlots.Slot(x * pitchX / h, top(y) / h, bigSize, true) } +
-            single.map { (x, y) -> TileSlots.Slot(x * pitchX / h, top(y) / h, size, true) } +
+            single.map { (x, y) ->
+                val shift = if (rest > 0 && y == (apps - 1) / cols) (cols - rest) * pitchX / 2 else 0f
+                TileSlots.Slot((x * pitchX + shift) / h, top(y) / h, size, true)
+            } +
             corner?.let { (x, y) -> mini(x * pitchX / h, top(y) / h, size) }.orEmpty()
         return Layout(cols, rows, slots, (pitchX / h).takeIf { named })
     }

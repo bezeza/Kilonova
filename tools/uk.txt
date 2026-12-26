@@ -308,13 +308,11 @@ accent_amber|Бурштиновий
 accent_green|Зелений
 accent_teal|Бірюзовий
 accent_cyan|Блакитний
-folder_desc|Папка: %1$s
 page_desc|Сторінка %1$d з %2$d
 auto_backups|Автоматичні копії
 no_auto_backups|Автоматичних копій ще немає
 restore_backup_q|Відновити цю копію?
 import_confirm_own|Це замінить ваш головний екран і всі налаштування тими, що в копії. Спершу ваше поточне налаштування буде збережено в «Автоматичних копіях».
-import_confirm_other|Це замінить ваш головний екран розкладом із копії іншого лаунчера. Інші налаштування залишаться. Спершу ваше поточне налаштування буде збережено в «Автоматичних копіях».
 restore|Відновити
 settings_section_backup|Резервна копія
 back|Назад
@@ -492,7 +490,6 @@ section_search_subtitle|Постачальники й вікно пошуку
 section_feed_subtitle|Сторінка перед головним екраном і її картки
 section_folders_subtitle|Вікно, іконка й підписи
 section_icons_subtitle|Форма, пакети, підписи та значки
-section_style_subtitle|Тема, кольори й поверхні
 section_gestures_subtitle|Свайпи, дотики, зведення пальців і кнопка «Додому»
 section_backup_subtitle|Резервне копіювання, відновлення чи скидання
 advanced|Додатково
@@ -881,23 +878,23 @@ onboarding_shape_title|Оберіть форму іконок
 onboarding_finish_title|Виберіть оздоблення
 onboarding_finish_summary|Скло дозволяє шпалерам просвічувати.
 onboarding_finish_original|Оригінал
-onboarding_finish_tinted|Тоноване
+onboarding_finish_tinted|В тон
 onboarding_density_title|Скільки вміщується на сторінці?
 onboarding_density_summary|Менше, але більших іконок, чи більше, але менших.
 onboarding_density_roomy|Просторо
-onboarding_density_balanced|Збалансовано
+onboarding_density_balanced|Помірно
 onboarding_density_packed|Щільно
 onboarding_grid_size|%1$d × %2$d
 onboarding_names_title|Підписи застосунків
 onboarding_names_summary|Виберіть шрифт або приховайте назви.
-onboarding_names_standard|Стандартний
+onboarding_names_standard|Звичайний
 onboarding_names_narrow|Вузький
-onboarding_names_serif|З засічками
-onboarding_names_mono|Моноширинний
+onboarding_names_serif|Антиква
+onboarding_names_mono|Моно
 onboarding_names_hidden|Приховано
 onboarding_names_sample|Аа
 onboarding_done_title|Ось ваш головний екран.
-onboarding_done_later|Змінити будь-що можна пізніше в налаштуваннях, у «Швидкому старті».
+onboarding_done_later|Змінити будь-що можна пізніше в налаштуваннях, на вкладці «Стиль».
 onboarding_set_home|Зробити моїм головним екраном
 onboarding_done_rerun|Готово
 onboarding_selected|%1$s, вибрано
@@ -908,9 +905,7 @@ reset_to_default_subtitle|Очистити розкладку й усі нала
 reset_to_default_message|Це очищає розкладку головного екрана й скидає всі налаштування. Спершу знімок зберігається в «Автоматичних копіях», тож його можна відновити.
 reset_done|Лаунчер скинуто до типових налаштувань
 reset_failed|Не вдалося скинути: %1$s
-quick_start|Швидкий старт
 quick_start_subtitle|Запустити початкове налаштування ще раз
-restart_supernova|Перезапустити Kilonova
 restart_launcher_q|Перезапустити Kilonova?
 restart_launcher_message|Налаштування й головний екран закриються та відкриються знову. Нічого не втратиться.
 restart|Перезапустити
@@ -946,15 +941,6 @@ no_activities|Немає активностей
 search_activities_hint|Пошук активностей
 activity_count|%d активність|%d активності|%d активностей|%d активності
 launch_failed|Не вдалося це запустити
-a11y_move_left|Перемістити ліворуч
-a11y_move_right|Перемістити праворуч
-a11y_move_up|Перемістити вгору
-a11y_move_down|Перемістити вниз
-a11y_move_previous_page|Перемістити на попередню сторінку
-a11y_move_next_page|Перемістити на наступну сторінку
-a11y_move_to_dock|Перемістити в док-панель
-a11y_move_to_home|Перемістити на головний екран
-a11y_moved|Переміщено
 a11y_swatch_tone|%1$s, тон %2$d
 a11y_expanded|Розгорнуто
 a11y_collapsed|Згорнуто
@@ -1077,8 +1063,46 @@ desktop_auto_relock_off|Розкладка лишається розблоков
 remove_empty_pages_one_summary|Одна порожня сторінка може лишитися, решта зникають, коли ви з них ідете
 search_recent_searches|Недавні пошуки
 search_recent_searches_summary|Зберігаються, лише поки вимкнено приватний режим клавіатури
-search_recent_apps|Недавні застосунки
 needs_phone_animations|Анімації вимкнено в налаштуваннях телефона
 feed_bg_blur|Розмиття фону
 feed_shade_color|Колір затемнення
 onboarding_finish_glass|Скло
+action_shortcut_label|Дія Kilonova
+popup_menu_title|%1$s: меню
+folder_named_desc|%1$s, папка
+icon_notifications_desc|%1$s, %2$d сповіщення|%1$s, %2$d сповіщення|%1$s, %2$d сповіщень|%1$s, %2$d сповіщення
+folder_notifications_desc|%1$s, папка, %2$d сповіщення|%1$s, папка, %2$d сповіщення|%1$s, папка, %2$d сповіщень|%1$s, папка, %2$d сповіщення
+home_page_pane_title|Головний екран, сторінка %1$d з %2$d
+folder_opened_pane_title|Папку «%1$s» відкрито
+folder_opened_pane_title_page|Папку «%1$s» відкрито, сторінка %2$d з %3$d
+folder_opened_pane_title_unnamed|Папку відкрито
+folder_opened_pane_title_page_unnamed|Папку відкрито, сторінка %1$d з %2$d
+folder_closed|Папку закрито
+drawer_pane_title_page|Меню застосунків, сторінка %1$d з %2$d
+import_confirm_other_look|Це замінить ваш головний екран розкладкою з копії іншого лаунчера: сітки, вигляд папок, розміри іконок, підписи й набір іконок. Решта налаштувань залишиться. Спершу поточне налаштування збережеться в «Автоматичних копіях».
+search_suggested_apps|Рекомендовані застосунки
+search_suggested_apps_summary|Нещодавні застосунки або вкладки «Часті», «Нещодавні» й «Нові/Оновлені» у стилі «Вікно»
+search_tab_frequent|Часті
+search_tab_recent|Нещодавні
+search_tab_new_updated|Нові/Оновлені
+lock_method_root|Root
+root_asking|Запитуємо root-доступ…
+root_granted|Root-доступ надано
+root_unavailable|Root на цьому пристрої недоступний
+root_denied|У root-доступі відмовлено
+root_timed_out|Час очікування запиту root вичерпано
+a11y_edit_home|Редагувати головний екран
+a11y_move_item|Перемістити елемент
+a11y_cancel_move|Скасувати переміщення
+a11y_move_cancelled|Переміщення скасовано
+a11y_moving|Переміщення: %1$s. Виберіть місце або поверніться назад, щоб скасувати.
+a11y_spot_cell|Рядок %1$d, стовпець %2$d
+a11y_moved_to_cell|Переміщено: рядок %1$d, стовпець %2$d
+a11y_spot_dock|Позиція в панелі %1$d
+a11y_moved_to_dock|Переміщено на позицію %1$d панелі
+a11y_spot_new_folder|Створити папку з %1$s
+a11y_folder_created|Папку створено з %1$s
+a11y_spot_into_folder|Додати до папки %1$s
+a11y_added_to_folder|Додано до папки %1$s
+a11y_spot_position|Позиція %1$d з %2$d
+a11y_moved_to_position|Переміщено на позицію %1$d з %2$d

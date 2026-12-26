@@ -34,10 +34,12 @@ internal object HomeTiles {
 
     // The tile's size and its choice of large icons, as the drawer's tiles keep them.
     fun optionsOf(item: LauncherItem): CategoryOptions {
-        // A tile of its own cells that is one wide or one high has no large icons unless asked for.
+        // A home tile's icons are all one size unless large ones are asked for: a normal tile, and one of its own
+        // cells that is one wide or one high. The other sizes read their default as their own usual layout.
+        val size = sizeOf(item)
         val thin = presetOf(item) == null && minOf(item.spanX, item.spanY) < SPAN
-        val large = item.tileLarge ?: if (thin) 0 else CategoryOptions.LARGE_DEFAULT
-        return CategoryOptions(size = sizeOf(item), large = large)
+        val large = item.tileLarge ?: if (thin || size == CategorySize.NORMAL) 0 else CategoryOptions.LARGE_DEFAULT
+        return CategoryOptions(size = size, large = large)
     }
 
     // The tile [itemId] given [size], as [resizedTo] does with its cells.

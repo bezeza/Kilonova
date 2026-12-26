@@ -20,10 +20,6 @@
 
 <sub>F-Droid: власне сховище Kilonova, не головний каталог · own repository, not the main catalogue</sub>
 
-<img src="docs/screenshots/1-mosaic.png" width="23%" alt="Category tiles in different sizes"> <img src="docs/screenshots/5-home-tiles.png" width="23%" alt="Tiles on the home screen"> <img src="docs/screenshots/2-tile-menu.png" width="23%" alt="A tile's menu: seven sizes and five icon layouts"> <img src="docs/screenshots/3-open-category.png" width="23%" alt="An open category">
-
-*Мозаїка плиток · плитки на робочому столі · розміри й вигляди · відкрита категорія*
-
 **No ads. No tracking. Open source.** AGPL-3.0 · Telegram **[@Bezeza](https://t.me/Bezeza)** · 💛 **[Monobank jar](https://send.monobank.ua/jar/8Hqt4ZL4oD)** · **[USDT TRC-20](https://bezeza.github.io/Kilonova/donate.html)**
 
 </div>
@@ -32,7 +28,26 @@
 
 ## 🇺🇦 Українською
 
-Це форк чудового лаунчера [Supernova](https://github.com/tanujnotes/Supernova) (база: **v0.3.5**). Я зробив з меню застосунків те, чого мені не вистачало: **категорії-плитки, які можна розкласти як мозаїку**, як на твоїй особистій дошці, а не нудний список.
+Це форк чудового лаунчера [Supernova](https://github.com/tanujnotes/Supernova) (база: **v0.3.6**). Я зробив з меню застосунків те, чого мені не вистачало: **категорії-плитки, які можна розкласти як мозаїку**, як на твоїй особистій дошці, а не нудний список.
+
+### 🔤 Нове у 1.9
+
+**Пошук за кольором**: райдужний кружечок над літерами показує застосунки за кольором значка (окремий перемикач). Смугу можна зробити вузькою або сховати біля краю за кнопкою, яку можна переставити.
+
+**Пошук за абеткою**
+Літери збоку меню застосунків: натисни літеру, і застосунки на неї з'являться в острівці. У острівця є свої налаштування (шестірня): вигляд, анімація, місце.
+
+> 👉 Типово вимкнено. Увімкнути: **Налаштування → Шухляда застосунків → Пошук за абеткою**.
+
+<img src="fastlane/metadata/android/uk/images/phoneScreenshots/1.jpg" width="32%" alt="Плитки, годинник і док"> <img src="fastlane/metadata/android/uk/images/phoneScreenshots/2.jpg" width="32%" alt="Чотири плитки на столі"> <img src="fastlane/metadata/android/uk/images/phoneScreenshots/3.jpg" width="32%" alt="Меню по категоріях"> <img src="fastlane/metadata/android/uk/images/phoneScreenshots/4.jpg" width="32%" alt="Пошук за кольором"> <img src="fastlane/metadata/android/uk/images/phoneScreenshots/5.jpg" width="32%" alt="Пошук за абеткою"> <img src="fastlane/metadata/android/uk/images/phoneScreenshots/6.jpg" width="32%" alt="Розмір і вигляд плитки">
+
+**А ще**
+- **Плитки на робочому столі** тягнуться за назву: відсувають інші або міняються місцями з такою ж за розміром.
+- **Значки одного розміру з назвами** у плитці.
+- **Довгий натиск на застосунок**: «Додати в док-панель» і «Прибрати з категорії».
+- **Док**: готові вигляди, скло, пошук усередині панелі.
+- **Перемикачі**: без фону набору значків, компактний ряд нещодавніх.
+- **Виправлено**: зайві поля в папках, довге меню за краєм екрана, зависання під час гортання, випадковий пошук.
 
 ### ✨ Що вже зроблено
 
@@ -49,6 +64,14 @@
 **🏠 Не лише в меню застосунків**
 - **Плитки категорій на робочому столі**: тягни за кут від 1×1 до всього столу, вигляд з меню зберігається.
 - **Сторінка категорій** поряд з головним екраном.
+
+**👆 Категорії та меню**
+- **Категорія відкривається однаково всюди**: зі столу й з «Категорій», на весь екран, із розмитим тлом і великою назвою.
+- **Утримання на плитці**: де завгодно по ній меню плитки, на значку всередині меню самого застосунку, з чатами й швидкими діями (їх можна вимкнути).
+- **Великі плитки заповнюються** великими значками; повна смуга закінчується квадратиком 2×2 замість «+N».
+- **Кинь застосунок на плитку**, і він у категорії; плитки тримають своє місце, значки обтікають їх.
+- **Меню застосунку**: шість значків дій у рядок.
+- **«Що нового»** у застосунку за всіма версіями вашою мовою; налаштування «Система й анімації» окремим розділом.
 
 **⚡ Менше шукати**
 - **Часті**: застосунки, які ти відкриваєш найчастіше. Значки не стрибають, склад оновлюється раз на добу, зайве можна прибрати. Вмикається там само, в налаштуваннях шухляди.
@@ -79,6 +102,20 @@
 
 ⚠️ **Якщо в тебе стоїть форк до `v0.3.0-fork.4`** (пакет `com.supernova.launcher`), оновитись поверх не вийде: пакет новий. Зроби **Налаштування → Резервна копія → Експортувати**, встанови Kilonova, імпортуй копію, потім видали старий форк. Домашнім лаунчером і доступами до сповіщень та спецможливостей доведеться вибрати наново, віджети, ймовірно, додати знову.
 
+<details>
+<summary>Не вмикається доступ до сповіщень (Android 13 і новіший)</summary>
+
+Якщо APK встановлено з файла (браузер, GitHub, Telegram, файловий менеджер), Android блокує перемикач «Доступ до сповіщень» («Обмежені налаштування»). Це потрібно для картки сповіщень у меню застосунку.
+
+1. Один раз торкніться неактивного перемикача Kilonova в «Доступі до сповіщень» і закрийте повідомлення. На Pixel та чистому Android без цього потрібного пункту в меню нема.
+2. Відкрийте **Налаштування → Застосунки → Kilonova** («Про застосунок»), торкніться меню **⋮** угорі праворуч і оберіть **«Дозволити обмежені налаштування»**. На Xiaomi, Redmi, POCO цей пункт стоїть у самому низу екрана «Про застосунок».
+3. Поверніться в «Доступ до сповіщень» і ввімкніть Kilonova.
+
+З комп'ютера, з увімкненим налагодженням USB: `adb shell appops set io.github.bezeza.kilonova ACCESS_RESTRICTED_SETTINGS allow`. Цю команду на телефоні ще не перевіряли.
+
+Підказка з тією самою порадою є й у самому застосунку.
+</details>
+
 Зібрати самому: `./gradlew assembleRelease` (потрібен JDK 17 і Android SDK). Питання: Telegram **[@Bezeza](https://t.me/Bezeza)**.
 
 ### 💛 Підтримати
@@ -95,7 +132,26 @@
 
 ## 🇷🇺 По-русски
 
-Это форк отличного лаунчера [Supernova](https://github.com/tanujnotes/Supernova) (база: **v0.3.5**). Я сделал из меню приложений то, чего мне не хватало: **категории-плитки, которые можно разложить мозаикой**, как на личной доске, а не скучный список.
+Это форк отличного лаунчера [Supernova](https://github.com/tanujnotes/Supernova) (база: **v0.3.6**). Я сделал из меню приложений то, чего мне не хватало: **категории-плитки, которые можно разложить мозаикой**, как на личной доске, а не скучный список.
+
+### 🔤 Новое в 1.9
+
+**Поиск по цвету**: радужный кружок над буквами показывает приложения по цвету значка (отдельный переключатель). Полоску можно сделать узкой или спрятать у края за кнопкой, которую можно переставить.
+
+**Поиск по алфавиту**
+Буквы сбоку в меню приложений: нажми букву, и приложения на неё появятся в островке. У островка свои настройки (шестерня): вид, анимация, место.
+
+> 👉 По умолчанию выключено. Включить: **Настройки → Меню приложений → Поиск по алфавиту**.
+
+<img src="fastlane/metadata/android/ru-RU/images/phoneScreenshots/1.jpg" width="32%" alt="Плитки, часы и док"> <img src="fastlane/metadata/android/ru-RU/images/phoneScreenshots/2.jpg" width="32%" alt="Четыре плитки на столе"> <img src="fastlane/metadata/android/ru-RU/images/phoneScreenshots/3.jpg" width="32%" alt="Меню по категориям"> <img src="fastlane/metadata/android/ru-RU/images/phoneScreenshots/4.jpg" width="32%" alt="Поиск по цвету"> <img src="fastlane/metadata/android/ru-RU/images/phoneScreenshots/5.jpg" width="32%" alt="Поиск по алфавиту"> <img src="fastlane/metadata/android/ru-RU/images/phoneScreenshots/6.jpg" width="32%" alt="Размер и вид плитки">
+
+**А ещё**
+- **Плитки на рабочем столе** тянутся за название: отодвигают другие или меняются местами с такой же по размеру.
+- **Значки одного размера с названиями** в плитке.
+- **Долгое нажатие на приложение**: «Добавить в док-панель» и «Убрать из категории».
+- **Док**: готовые виды, стекло, поиск внутри панели.
+- **Переключатели**: без фона набора значков, компактный ряд недавних.
+- **Исправлено**: лишние поля в папках, длинное меню за краем экрана, зависания при листании, случайный поиск.
 
 ### ✨ Что уже сделано
 
@@ -112,6 +168,14 @@
 **🏠 Не только в меню приложений**
 - **Плитки категорий на рабочем столе**: тяни за угол от 1×1 до всего стола, вид из меню сохраняется.
 - **Страница категорий** рядом с главным экраном.
+
+**👆 Категории и меню**
+- **Категория открывается одинаково везде**: со стола и из «Категорий», на весь экран, с размытым фоном и большим названием.
+- **Удержание на плитке**: где угодно по ней меню плитки, на значке внутри меню самого приложения, с чатами и быстрыми действиями (их можно отключить).
+- **Большие плитки заполняются** большими значками; полная полоса заканчивается квадратиком 2×2 вместо «+N».
+- **Брось приложение на плитку**, и оно в категории; плитки держат своё место, значки обтекают их.
+- **Меню приложения**: шесть значков действий в строку.
+- **«Что нового»** в приложении по всем версиям на вашем языке; настройки «Система и анимации» отдельным разделом.
 
 **⚡ Меньше искать**
 - **Частые**: приложения, которые ты открываешь чаще всего. Значки не прыгают, состав обновляется раз в сутки, лишнее можно убрать. Включается там же, в настройках меню.
@@ -142,6 +206,20 @@
 
 ⚠️ **Если стоит форк до `v0.3.0-fork.4`** (пакет `com.supernova.launcher`), обновиться поверх не получится: пакет новый. Сделайте **Настройки → Резервная копия → Экспорт**, установите Kilonova, импортируйте копию, затем удалите старый форк. Домашний лаунчер и доступы к уведомлениям и спецвозможностям придётся выбрать заново, виджеты, вероятно, добавить снова.
 
+<details>
+<summary>Не включается доступ к уведомлениям (Android 13 и новее)</summary>
+
+Если APK установлен из файла (браузер, GitHub, Telegram, файловый менеджер), Android блокирует переключатель «Доступ к уведомлениям» («Ограниченные настройки»). Он нужен для карточки уведомлений в меню приложений.
+
+1. Один раз нажмите на неактивный переключатель Kilonova в «Доступе к уведомлениям» и закройте сообщение. На Pixel и чистом Android без этого нужного пункта в меню нет.
+2. Откройте **Настройки → Приложения → Kilonova** («О приложении»), нажмите меню **⋮** вверху справа и выберите **«Разрешить ограниченные настройки»**. На Xiaomi, Redmi, POCO этот пункт находится в самом низу экрана «О приложении».
+3. Вернитесь в «Доступ к уведомлениям» и включите Kilonova.
+
+С компьютера, при включённой отладке по USB: `adb shell appops set io.github.bezeza.kilonova ACCESS_RESTRICTED_SETTINGS allow`. Эту команду на телефоне ещё не проверяли.
+
+Подсказка с тем же советом есть и в самом приложении.
+</details>
+
 Собрать самому: `./gradlew assembleRelease` (нужны JDK 17 и Android SDK). Вопросы: Telegram **[@Bezeza](https://t.me/Bezeza)**.
 
 ### 💛 Поддержать
@@ -158,7 +236,26 @@
 
 ## 🇬🇧 In English
 
-A fork of the wonderful [Supernova](https://github.com/tanujnotes/Supernova) launcher (based on **v0.3.5**). I turned the app drawer into what I always missed: **category tiles you can lay out as a mosaic**, like your own board, instead of a boring list.
+A fork of the wonderful [Supernova](https://github.com/tanujnotes/Supernova) launcher (based on **v0.3.6**). I turned the app drawer into what I always missed: **category tiles you can lay out as a mosaic**, like your own board, instead of a boring list.
+
+### 🔤 New in 1.9
+
+**Search by colour**: a rainbow dot over the letters lists apps by the colour of their icon (its own switch). The strip can be narrow, or hide at the edge behind a button you can move.
+
+**Search by alphabet**
+Letters at the side of the app drawer: tap one and its apps show up in an island. The island has its own settings (the gear): look, animation, place.
+
+> 👉 Off by default. To switch it on: **Settings → App drawer → Search by alphabet**.
+
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="32%" alt="Tiles, a clock and a dock"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" width="32%" alt="Four tiles on the home screen"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg" width="32%" alt="The drawer in categories"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.jpg" width="32%" alt="Search by colour"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.jpg" width="32%" alt="Search by alphabet"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.jpg" width="32%" alt="Size and look of a tile">
+
+**And also**
+- **Tiles on the home screen** drag by their name: they push others aside or swap with one of the same size.
+- **Icons of one size, with names** in a tile.
+- **Long press an app**: "Add to dock" and "Remove from category".
+- **Dock**: ready-made looks, glass, search bar inside.
+- **Switches**: no icon pack background, compact recent row.
+- **Fixed**: extra padding in folders, a long menu running off the screen, hangs on page swipes, accidental search.
 
 ### ✨ What's done so far
 
@@ -175,6 +272,14 @@ A fork of the wonderful [Supernova](https://github.com/tanujnotes/Supernova) lau
 **🏠 Not only in the app drawer**
 - **Category tiles on the home screen**: drag the corner from 1×1 to the whole screen; the look you chose comes along.
 - **A categories page** next to the home screen.
+
+**👆 Categories and menus**
+- **A category opens the same way everywhere**: from the home screen and from Categories, full screen, with a blurred backdrop and a big title.
+- **Hold a tile**: anywhere on it for the tile's menu, on an icon inside for that app's own menu, with its chats and quick actions (you can switch them off).
+- **Big tiles fill up** with large icons; a full strip ends in a 2×2 corner instead of "+N".
+- **Drop an app on a tile** and it joins the category; tiles keep their place and icons go around them.
+- **App menu**: six action icons to a line.
+- **"What's new"** in the app for every version, in your language; "System and animations" is a section of its own in Settings.
 
 **⚡ Less searching**
 - **Frequent**: the apps you open most. Icons stay put, the list updates once a day, anything can be taken off. Switch it on in the same drawer settings.
@@ -204,6 +309,20 @@ Nova marks these as “Prime” (paid); in Kilonova they are free:
 ✅ **The original Supernova and Kilonova can live side by side**: they are different apps with different package names.
 
 ⚠️ **If you have a fork older than `v0.3.0-fork.4`** (package `com.supernova.launcher`), it cannot be updated in place: the package is new. **Settings → Backup → Export**, install Kilonova, import the backup, then remove the old fork. You will pick the home app and the notification and accessibility access again, and probably re-add widgets.
+
+<details>
+<summary>Notification access will not turn on (Android 13 and newer)</summary>
+
+If the APK was installed from a file (browser, GitHub, Telegram, a file manager), Android locks the "Notification access" switch ("Restricted settings"). The notification card in the app menu needs it.
+
+1. Tap Kilonova's greyed switch under "Notification access" once and dismiss the message. On Pixel and stock Android the menu item below is not there until you do.
+2. Open **Settings → Apps → Kilonova** ("App info"), tap the **⋮** menu at the top right and choose **"Allow restricted settings"**. On Xiaomi, Redmi and POCO the item is at the very bottom of the "App info" screen.
+3. Go back to "Notification access" and turn Kilonova on.
+
+From a computer with USB debugging on: `adb shell appops set io.github.bezeza.kilonova ACCESS_RESTRICTED_SETTINGS allow`. This command has not been tried on a phone yet.
+
+The app itself shows a line with the same advice.
+</details>
 
 Build it yourself: `./gradlew assembleRelease` (needs JDK 17 and the Android SDK). Questions: Telegram **[@Bezeza](https://t.me/Bezeza)**.
 
