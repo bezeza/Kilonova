@@ -252,6 +252,16 @@ class CellGridTest {
     }
 
     @Test
+    fun tilesMoveUpUnderAFrequentTileThatIsStillEmpty() {
+        val own = CategoryOptions(size = CategorySize.LARGE, col = 0, row = 0)
+        val rest = CellGrid.leftBelow("frequent", own, own.shownFor(empty = true, note = true))
+        val tiles = listOf(Placed("frequent", 0, 0, 4, 1), Placed("a", 0, 4, 2, 2), Placed("b", 2, 4, 2, 2))
+        val out = CellGrid.closeUp(tiles, listOfNotNull(rest))
+        assertEquals(listOf(tiles[0], tiles[1].copy(row = 1), tiles[2].copy(row = 1)), out)
+        assertEquals(null, CellGrid.leftBelow("frequent", own, own))
+    }
+
+    @Test
     fun emptyCellsLeftOnPurposeStay() {
         val tiles = listOf(Placed("a", 2, 0, 2, 2), Placed("b", 0, 3, 4, 2))
         assertEquals(tiles, CellGrid.closeUp(tiles, emptyList()))

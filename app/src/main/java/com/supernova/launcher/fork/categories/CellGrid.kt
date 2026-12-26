@@ -141,6 +141,17 @@ private fun holds(kept: List<Entry>, columns: Int): Boolean = kept.isNotEmpty() 
         kept.any { (it.col ?: 0) + CellFlow.footprint(it.size).w > CellGrid.COLUMNS }
     )
 
+// The cells a tile shown smaller than its own size leaves under itself (Frequent while it collects launches, a
+// category with no app), for closeUp; null when it is shown at its own size or was never put anywhere.
+internal fun CellGrid.leftBelow(id: String, own: CategoryOptions, shown: CategoryOptions): Placed? {
+    val full = CellFlow.footprint(own.size)
+    val small = CellFlow.footprint(shown.size)
+    val cell = own.col?.let { col -> own.row?.let { row -> col to row } }
+    return cell?.takeIf { full.h > small.h }?.let { (col, row) ->
+        Placed(id, col, row + small.h, full.w, full.h - small.h)
+    }
+}
+
 // The tiles below the cells of [gone] (tiles not shown just now) moved up into them, each in its own columns.
 // Cells that were empty before stay so: a tile only moves into what [gone] or a tile moved up has left.
 internal fun CellGrid.closeUp(items: List<Placed>, gone: List<Placed>): List<Placed> {
