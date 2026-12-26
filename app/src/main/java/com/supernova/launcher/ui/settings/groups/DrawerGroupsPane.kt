@@ -12,6 +12,7 @@ import com.supernova.launcher.fork.tabs.DrawerTabRows
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
+import com.supernova.launcher.data.LabelOrder
 import com.supernova.launcher.databinding.PaneDrawerGroupsBinding
 import com.supernova.launcher.ui.GroupChecklist
 import com.supernova.launcher.ui.ItemIcons
@@ -168,6 +169,17 @@ class DrawerGroupsPane(
             pickAppsFor = created.id
             refresh()
         }
+    }
+
+    // Fork: the folders in the order of their names, done at once, with Undo as a delete has.
+    override fun sortFolders() {
+        val folders = viewModel.drawerGroups().filter { it.type == DrawerGroupType.FOLDER }
+        val sorted = LabelOrder.sorted(folders) { it.name }
+        if (sorted == folders) return
+        viewModel.setGroupOrder(DrawerGroupType.FOLDER, sorted.map { it.id })
+        Snackbar.make(container, R.string.fork_folders_sorted, Snackbar.LENGTH_LONG)
+            .setAction(R.string.undo) { viewModel.setGroupOrder(DrawerGroupType.FOLDER, folders.map { it.id }) }
+            .show()
     }
 
     // Both cards' order stored, and a group dragged onto the other card

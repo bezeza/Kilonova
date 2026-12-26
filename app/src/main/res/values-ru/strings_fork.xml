@@ -338,4 +338,5 @@
     <string name="fork_flick_hard">Резкий взмах</string>
     <string name="fork_letters_compact">Узкая полоска</string>
     <string name="fork_letters_compact_summary">Мелкие буквы у самого края, под пальцем растут</string>
+    <string name="fork_folders_sorted">Папки расставлены по алфавиту</string>
 </resources>
