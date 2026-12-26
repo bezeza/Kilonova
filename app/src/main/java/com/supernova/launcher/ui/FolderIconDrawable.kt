@@ -289,6 +289,11 @@ class FolderIconDrawable(
     private fun drawRadial(canvas: Canvas, shown: List<Drawable>, ringScale: Float, centerScale: Float) {
         val cx = bounds.exactCenterX()
         val cy = bounds.exactCenterY()
+        // Fork: two apps stand one above the other, both ring-sized (4PDA).
+        if (shown.size == 2) {
+            drawPair(canvas, shown, (bounds.width() * ringScale).toInt())
+            return
+        }
         val centerSize = (bounds.width() * centerScale).toInt()
         val first = shown.first()
         first.setBounds(
@@ -310,6 +315,17 @@ class FolderIconDrawable(
                 (ix - ringSize / 2f).toInt(), (iy - ringSize / 2f).toInt(),
                 (ix + ringSize / 2f).toInt(), (iy + ringSize / 2f).toInt()
             )
+            drawable.draw(canvas)
+        }
+    }
+
+    // Fork
+    private fun drawPair(canvas: Canvas, shown: List<Drawable>, size: Int) {
+        val left = (bounds.exactCenterX() - size / 2f).toInt()
+        shown.forEachIndexed { index, drawable ->
+            val offset = bounds.width() * if (index == 0) -PAIR_OFFSET else PAIR_OFFSET
+            val top = (bounds.exactCenterY() + offset - size / 2f).toInt()
+            drawable.setBounds(left, top, left + size, top + size)
             drawable.draw(canvas)
         }
     }
@@ -366,6 +382,8 @@ class FolderIconDrawable(
 
         private const val SHADOW_COLOR = 0x4D000000
         private const val BASE_SIZE = 48f
+        // Fork: each of a pair, this share of the plate away from its middle.
+        private const val PAIR_OFFSET = 0.17f
         private const val SHADOW_BLUR = 2f
         private const val SHADOW_DROP = 1f
         private val CLEAR = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
