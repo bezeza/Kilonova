@@ -289,9 +289,10 @@ class FolderIconDrawable(
     private fun drawRadial(canvas: Canvas, shown: List<Drawable>, ringScale: Float, centerScale: Float) {
         val cx = bounds.exactCenterX()
         val cy = bounds.exactCenterY()
-        // Fork: two apps stand one above the other, both ring-sized (4PDA).
-        if (shown.size == 2) {
-            drawPair(canvas, shown, (bounds.width() * ringScale).toInt())
+        // Fork: up to six stand on the ring with none in the middle, larger
+        // the fewer they are, as in Nova (4PDA).
+        FEW_RINGS[shown.size]?.let {
+            drawFew(canvas, shown, it)
             return
         }
         val centerSize = (bounds.width() * centerScale).toInt()
@@ -320,11 +321,13 @@ class FolderIconDrawable(
     }
 
     // Fork
-    private fun drawPair(canvas: Canvas, shown: List<Drawable>, size: Int) {
-        val left = (bounds.exactCenterX() - size / 2f).toInt()
+    private fun drawFew(canvas: Canvas, shown: List<Drawable>, ring: FewRing) {
+        val size = (bounds.width() * ring.size).toInt()
+        val radius = bounds.width() * ring.radius
         shown.forEachIndexed { index, drawable ->
-            val offset = bounds.width() * if (index == 0) -PAIR_OFFSET else PAIR_OFFSET
-            val top = (bounds.exactCenterY() + offset - size / 2f).toInt()
+            val angle = Math.toRadians(ring.start + index * (FULL_TURN / shown.size))
+            val left = (bounds.exactCenterX() + radius * cos(angle).toFloat() - size / 2f).toInt()
+            val top = (bounds.exactCenterY() + radius * sin(angle).toFloat() - size / 2f).toInt()
             drawable.setBounds(left, top, left + size, top + size)
             drawable.draw(canvas)
         }
@@ -382,8 +385,16 @@ class FolderIconDrawable(
 
         private const val SHADOW_COLOR = 0x4D000000
         private const val BASE_SIZE = 48f
-        // Fork: each of a pair, this share of the plate away from its middle.
-        private const val PAIR_OFFSET = 0.17f
+        // Fork: by the number of apps, the icon's and the ring's share of the
+        // plate and the first one's angle, measured on Nova's folders.
+        private const val FULL_TURN = 360.0
+        private val FEW_RINGS = mapOf(
+            2 to FewRing(size = 0.45f, radius = 0.25f, start = 180.0),
+            3 to FewRing(size = 0.43f, radius = 0.27f, start = -90.0),
+            4 to FewRing(size = 0.39f, radius = 0.29f, start = -135.0),
+            5 to FewRing(size = 0.36f, radius = 0.31f, start = -90.0),
+            6 to FewRing(size = 0.32f, radius = 0.33f, start = -90.0)
+        )
         private const val SHADOW_BLUR = 2f
         private const val SHADOW_DROP = 1f
         private val CLEAR = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
@@ -391,3 +402,6 @@ class FolderIconDrawable(
         private val painter = GlassPainter()
     }
 }
+
+// Fork
+private class FewRing(val size: Float, val radius: Float, val start: Double)
