@@ -27,6 +27,7 @@ class GroupListAdapter(
         fun open(group: DrawerGroup)
         fun add(type: DrawerGroupType)
         fun renameAllTab() // Fork
+        fun sortFolders() // Fork
         // A step up or down among its own kind, for a screen reader, which
         // cannot drag.
         fun step(group: DrawerGroup, delta: Int)
@@ -45,7 +46,10 @@ class GroupListAdapter(
 
     // A row on a card: a group, or its card's New row.
     fun isCardRow(position: Int): Boolean =
-        row(position).let { it is GroupListRow.Group || it is GroupListRow.Add || it is GroupListRow.AllTab }
+        row(position).let {
+            it is GroupListRow.Group || it is GroupListRow.Add || it is GroupListRow.AllTab ||
+                it == GroupListRow.SortFolders
+        }
 
     fun submit(next: List<GroupListRow>) {
         val diff = DiffUtil.calculateDiff(RowDiff(rows, next))
@@ -94,6 +98,7 @@ class GroupListAdapter(
         is GroupListRow.Group -> R.layout.item_group_row
         is GroupListRow.Add -> R.layout.item_group_add
         is GroupListRow.AllTab -> R.layout.item_group_all_tab // Fork
+        GroupListRow.SortFolders -> VIEW_SORT // Fork
         is GroupListRow.Caption -> R.layout.item_group_caption
         is GroupListRow.Empty -> R.layout.item_group_empty
     }
@@ -108,6 +113,7 @@ class GroupListAdapter(
             R.layout.item_group_row ->
                 GroupRowHolder(ItemGroupRowBinding.inflate(inflater, parent, false), icons, listener)
             R.layout.item_group_all_tab -> AllTabHolder.create(parent) { listener.renameAllTab() } // Fork
+            VIEW_SORT -> GroupAddHolder(ItemGroupAddBinding.inflate(inflater, parent, false), listener) // Fork
             R.layout.item_group_add -> GroupAddHolder(ItemGroupAddBinding.inflate(inflater, parent, false), listener)
             R.layout.item_group_caption ->
                 GroupCaptionHolder(ItemGroupCaptionBinding.inflate(inflater, parent, false))
@@ -122,9 +128,15 @@ class GroupListAdapter(
             is GroupListRow.Group -> (holder as GroupRowHolder).bind(row)
             is GroupListRow.Add -> (holder as GroupAddHolder).bind(row)
             is GroupListRow.AllTab -> (holder as AllTabHolder).bind(row.name) // Fork
+            GroupListRow.SortFolders -> (holder as GroupAddHolder).bindSort() // Fork
             is GroupListRow.Caption -> (holder as GroupCaptionHolder).bind(row)
             is GroupListRow.Empty -> (holder as GroupEmptyHolder).bind(row, cardColor)
         }
+    }
+
+    private companion object {
+        // Fork: the New row's layout under its own type; no layout id is this low.
+        const val VIEW_SORT = 1
     }
 
     private class RowDiff(

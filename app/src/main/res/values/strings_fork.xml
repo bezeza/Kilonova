@@ -345,4 +345,5 @@
     <string name="fork_flick_hard">Hard flick</string>
     <string name="fork_letters_compact">Narrow strip</string>
     <string name="fork_letters_compact_summary">Small letters close to the edge, growing under the finger</string>
+    <string name="fork_folders_sorted">Folders arranged by name</string>
 </resources>
