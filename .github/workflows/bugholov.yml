@@ -5,6 +5,8 @@
 name: Bugholov
 
 on:
+  push:
+    branches: [ci/bugholov-19] # temporary, ci branch only
   workflow_dispatch:
     inputs:
       ref:
@@ -15,7 +17,7 @@ on:
         default: ''
 
 permissions:
-  contents: read
+  contents: write # temporary, ci branch only: results pushed to a branch
 
 jobs:
   build:
@@ -30,7 +32,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ inputs.ref || 'v0.3.6-fork.1.9' }}
           path: src
           fetch-depth: 0
           persist-credentials: false
@@ -139,3 +141,14 @@ jobs:
           [ -f out/summary.md ] || { echo "no summary: the hunt didn't finish" | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; }
           cat out/summary.md >> "$GITHUB_STEP_SUMMARY"
           ! grep -q "VERDICT: FAIL" out/summary.md
+      - name: Push results to a throwaway branch (temporary, ci branch only)
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p out && cd out
+          git init -q
+          git add .
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m "bugholov api ${{ matrix.api }}" --allow-empty
+          git push -f "https://x-access-token:${TOKEN}@github.com/${REPO}" "HEAD:refs/heads/ci/bugholov-19-out-${{ matrix.api }}"
