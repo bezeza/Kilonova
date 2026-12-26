@@ -911,8 +911,10 @@ class SettingsPreviewView @JvmOverloads constructor(
             DockBgStyle.SQUARE -> 0f
         }
         val radii = if (dockSquareBottom) floatArrayOf(radius, radius, 0f, 0f) else null
-        val plate = com.supernova.launcher.ui.theme.SurfaceShapes.background(resolved.surface, radii, radius)
         // Fork
+        val plate = com.supernova.launcher.fork.dock.DockPicture.plate(
+            context, prefs, radii, radius, android.graphics.Color.alpha(resolved.surface)
+        ) ?: com.supernova.launcher.ui.theme.SurfaceShapes.background(resolved.surface, radii, radius)
         val density = resources.displayMetrics.density
         val corners = radii ?: FloatArray(CORNERS) { radius }
         val look = com.supernova.launcher.fork.dock.DockPlate.Look(prefs.dockGlass, prefs.dockHousing, prefs.dockShadow)

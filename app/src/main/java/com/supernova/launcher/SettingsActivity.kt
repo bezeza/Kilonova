@@ -902,7 +902,7 @@ class SettingsActivity : AppCompatActivity() {
         if (onGroupsPage()) binding.settingsTitle.text = groupsPane?.title ?: getString(R.string.drawer_groups)
     }
 
-    private fun pickPhoto(fromFiles: Boolean, onPicked: (android.net.Uri?) -> Unit) {
+    fun pickPhoto(fromFiles: Boolean, onPicked: (android.net.Uri?) -> Unit) {
         photoPickCallback = onPicked
         runLogged("open photo picker") {
             if (fromFiles) {

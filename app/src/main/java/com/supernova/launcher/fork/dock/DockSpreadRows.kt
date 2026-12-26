@@ -33,7 +33,7 @@ object DockSpreadRows {
             )
         )
         val after = items.indexOfFirst { it is SettingItem.Slider && it.title == R.string.dock_bg_radius }
-        if (after >= 0) items.addAll(after + 1, plateRows(viewModel, openColour))
+        if (after >= 0) items.addAll(after + 1, plateRows(context, viewModel, openColour))
         val switch = items.indexOfFirst { it is SettingItem.Toggle && it.title == R.string.dock_bg_style }
         // The looks take the switch's place, "None" being one of them: one way in, the background's rows under it.
         if (switch >= 0) items[switch] = lookRow(context, viewModel)
@@ -46,11 +46,22 @@ object DockSpreadRows {
         onClick = { DockStyleSheet.show(context, viewModel) }
     ).waitsOn(R.string.dock_enabled) { !it.dockEnabled }
 
-    private fun plateRows(viewModel: LauncherViewModel, openColour: (SurfaceId) -> Unit): List<SettingItem> = listOf(
+    private fun plateRows(
+        context: Context,
+        viewModel: LauncherViewModel,
+        openColour: (SurfaceId) -> Unit
+    ): List<SettingItem> = listOf(
         SettingItem.Row(
             R.string.fork_dock_color,
             onClick = { openColour(SurfaceId.DOCK) },
             visibleIf = { it.dockEnabled && it.dockBgStyle != DockBgStyle.NONE }
+        ).nested(),
+        // Not hidden with the background off: picking a picture turns it on.
+        SettingItem.Row(
+            R.string.fork_dock_picture,
+            subtitle = { DockPicture.label(context, it) },
+            onClick = { DockPicture.choose(context, viewModel) },
+            visibleIf = { it.dockEnabled }
         ).nested(),
         SettingItem.Toggle(
             R.string.fork_dock_shadow,
