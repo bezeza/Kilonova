@@ -931,3 +931,7 @@ CI (`.github/workflows/ci.yml`): upstream v0.3.3 не пускає `connectedDeb
 ## Знімки для крамниць і README (1.9)
 
 Шість карток із підписами на en-US, uk та ru-RU в `fastlane/metadata/android/*/images/phoneScreenshots`, нова афіша й `featureGraphic.png`. Зняті на емуляторі лише з вільними застосунками (без значків Google, WhatsApp і кнопки Play Store), щоб не було претензій у F-Droid. Усе збирає `tools/make_store_images.py`.
+
+## Значки дій у чотирьох кольорах (2026-12-26)
+
+17 значків `res/drawable/ic_action_*.xml` (файли upstream) замість синьо-червоного зрізу мають чотири кольори плиток значка форка: синій, червоний, бірюзовий, жовтий, по чверті. Під час синхронізації з upstream зберегти; новий значок дії з upstream перефарбувати так само.
