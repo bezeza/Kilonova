@@ -3210,7 +3210,7 @@ class LauncherActivity :
             DockBgStyle.ROUNDED, DockBgStyle.SQUARE ->
                 // Fork: the picture, where one is chosen, instead of the colour.
                 com.supernova.launcher.fork.dock.DockPicture.plate(
-                    this, prefs, dockRadii, dockRadius, android.graphics.Color.alpha(resolvedDock.surface)
+                    this, prefs, dockRadii, dockRadius, resolvedDock.surface
                 ) ?: com.supernova.launcher.ui.theme.SurfaceShapes.background(
                     resolvedDock.surface, dockRadii, dockRadius
                 )
