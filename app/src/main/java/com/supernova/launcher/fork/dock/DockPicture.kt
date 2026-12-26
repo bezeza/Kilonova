@@ -17,28 +17,49 @@ import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.widget.Toast
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.SettingsActivity
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
-import com.supernova.launcher.runLogged
 import com.supernova.launcher.fork.ForkExtras
+import com.supernova.launcher.runLogged
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.settings.SurfaceOpacity
 import com.supernova.launcher.ui.theme.SurfaceId
-import java.io.File
 import kotlin.math.max
+import java.io.File
 
-// A picture as the dock's background: the one the app carries, or the person's own, copied into the app's files.
+// The app's own pictures. [key] is what ForkExtras.dockPicture holds for one.
+internal enum class Carried(val key: String, @StringRes val label: Int, @DrawableRes val picture: Int) {
+    METAL("metal", R.string.fork_dock_picture_metal, R.drawable.fork_dock_metal),
+    GOLD("gold", R.string.fork_dock_picture_gold, R.drawable.fork_dock_gold),
+    ROSE_GOLD("rose_gold", R.string.fork_dock_picture_rose_gold, R.drawable.fork_dock_rose_gold),
+    COPPER("copper", R.string.fork_dock_picture_copper, R.drawable.fork_dock_copper),
+    BRONZE("bronze", R.string.fork_dock_picture_bronze, R.drawable.fork_dock_bronze),
+    BLACK_STEEL("black_steel", R.string.fork_dock_picture_black_steel, R.drawable.fork_dock_black_steel),
+    PLATE("plate", R.string.fork_dock_picture_plate, R.drawable.fork_dock_plate),
+    RUST("rust", R.string.fork_dock_picture_rust, R.drawable.fork_dock_rust),
+    CARBON("carbon", R.string.fork_dock_picture_carbon, R.drawable.fork_dock_carbon),
+    WOOD_DARK("wood_dark", R.string.fork_dock_picture_wood_dark, R.drawable.fork_dock_wood_dark),
+    WOOD_LIGHT("wood_light", R.string.fork_dock_picture_wood_light, R.drawable.fork_dock_wood_light),
+    PINE("pine", R.string.fork_dock_picture_pine, R.drawable.fork_dock_pine),
+    LINDEN("linden", R.string.fork_dock_picture_linden, R.drawable.fork_dock_linden),
+    PEAR("pear", R.string.fork_dock_picture_pear, R.drawable.fork_dock_pear),
+    MERCURY("mercury", R.string.fork_dock_picture_mercury, R.drawable.fork_dock_mercury),
+    ICE("ice", R.string.fork_dock_picture_ice, R.drawable.fork_dock_ice),
+    CHEESE("cheese", R.string.fork_dock_picture_cheese, R.drawable.fork_dock_cheese),
+    SILAGE("silage", R.string.fork_dock_picture_silage, R.drawable.fork_dock_silage)
+}
+
+// A picture as the dock's background: one the app carries, or the person's own, copied into the app's files.
 // The copy stays on the phone and is no part of a backup.
 object DockPicture {
 
-    // What ForkExtras.dockPicture holds: nothing, BUILT_IN, or OWN and the time it was picked (a new one is a
-    // change of the setting, and so redraws).
-    private const val BUILT_IN = "b"
+    // The person's own: OWN and the time it was picked (a new one is a change of the setting, and so redraws).
     private const val OWN = "u"
     private const val FILE = "dock_picture.png"
     private const val MAX_WIDTH = 1440
@@ -49,11 +70,8 @@ object DockPicture {
     // The picture's name under its settings row.
     fun label(context: Context, prefs: LauncherPrefs): String {
         val token = ForkExtras.of(prefs).dockPicture
-        val name = when {
-            token == BUILT_IN -> R.string.fork_dock_picture_ours
-            token.startsWith(OWN) -> R.string.fork_dock_picture_own
-            else -> R.string.fork_dock_picture_none
-        }
+        val own = R.string.fork_dock_picture_own.takeIf { token.startsWith(OWN) }
+        val name = Carried.entries.firstOrNull { it.key == token }?.label ?: own ?: R.string.fork_dock_picture_none
         return context.getString(name)
     }
 
@@ -68,23 +86,7 @@ object DockPicture {
     private fun picture(context: Context, token: String): Bitmap? =
         cached?.takeIf { it.first == token }?.second ?: load(context, token)?.also { cached = token to it }
 
-    fun choose(context: Context, viewModel: LauncherViewModel) {
-        val names = listOf(
-            R.string.fork_dock_picture_ours, R.string.fork_dock_picture_pick, R.string.fork_dock_picture_none
-        ).map(context::getString).toTypedArray()
-        MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.fork_dock_picture)
-            .setItems(names) { _, which ->
-                when (which) {
-                    0 -> set(viewModel, BUILT_IN)
-                    1 -> pick(context, viewModel)
-                    else -> set(viewModel, "")
-                }
-            }
-            .show()
-    }
-
-    private fun pick(context: Context, viewModel: LauncherViewModel) {
+    fun pick(context: Context, viewModel: LauncherViewModel) {
         (context as? SettingsActivity)?.pickPhoto(fromFiles = false) { uri ->
             if (uri == null) return@pickPhoto
             if (copy(context, uri)) {
@@ -96,7 +98,7 @@ object DockPicture {
     }
 
     // A picture needs a background to be on, and is picked to be seen: the background comes on, solid.
-    private fun set(viewModel: LauncherViewModel, token: String) {
+    fun set(viewModel: LauncherViewModel, token: String) {
         val extras = ForkExtras.of(viewModel.state.value.prefs).copy(dockPicture = token)
         val writes = mutableListOf<PrefWrite<*>>(PrefWrite(Pref.forkExtras, extras.encode()))
         if (token.isNotEmpty() && viewModel.state.value.prefs.dockBgStyle == DockBgStyle.NONE) {
@@ -118,16 +120,18 @@ object DockPicture {
     }.getOrDefault(false)
 
     private fun load(context: Context, token: String): Bitmap? = runLogged("read dock picture") {
-        if (token == BUILT_IN) {
-            val options = BitmapFactory.Options().apply { inScaled = false }
-            BitmapFactory.decodeResource(context.resources, R.drawable.fork_dock_aurora, options)
-        } else {
-            BitmapFactory.decodeFile(File(context.filesDir, FILE).path)
+        val carried = Carried.entries.firstOrNull { it.key == token }
+        when {
+            carried != null -> BitmapFactory.decodeResource(
+                context.resources, carried.picture, BitmapFactory.Options().apply { inScaled = false }
+            )
+            token.startsWith(OWN) -> BitmapFactory.decodeFile(File(context.filesDir, FILE).path)
+            else -> null
         }
     }.getOrNull()
 
     // Fills the bounds with the middle of the picture, keeping its shape.
-    private class Cover(private val bitmap: Bitmap, private val corners: FloatArray, alpha: Int) : Drawable() {
+    internal class Cover(private val bitmap: Bitmap, private val corners: FloatArray, alpha: Int) : Drawable() {
         private val shader = BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).also {
             it.shader = shader
