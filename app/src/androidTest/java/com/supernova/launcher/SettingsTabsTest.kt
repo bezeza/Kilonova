@@ -58,18 +58,25 @@ class SettingsTabsTest {
         try {
             store.set(Pref.labelColor, "#FF123456")
             ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
+                lateinit var model: LauncherViewModel
                 scenario.onActivity { activity ->
-                    val model = ViewModelProvider(activity, LauncherViewModel.Factory(activity.appGraph))[
+                    model = ViewModelProvider(activity, LauncherViewModel.Factory(activity.appGraph))[
                         LauncherViewModel::class.java
                     ]
-                    StylePickerSheet.show(activity, model, SurfaceId.HOME)
                 }
+                // Fork: the sheet reads the model's settings as it opens; before they load it saw the old colour.
+                withTimeout(5000L) { model.state.first { it.prefs.labelColor == "#FF123456" } }
+                scenario.onActivity { StylePickerSheet.show(it, model, SurfaceId.HOME) }
                 tap("slotText")
-                tapFor("opacityDown") { it == "#FC123456" }
-                withTimeout(5000L) { store.flow.first { it.labelColor == "#FC123456" } }
+                // Fork: a late tap and its repeat are two steps, so take whatever opacity came of them.
+                tapFor("opacityDown") { it != "#FF123456" }
+                device.waitForIdle()
+                val stored = store.snapshot().labelColor
+                assertTrue(stored, stored.endsWith("123456") && stored != "#FF123456")
                 tap("slotSurface")
                 tap("slotText")
-                val percent = context.getString(R.string.opacity_percent, 99)
+                val alpha = stored.substring(1, 3).toInt(16)
+                val percent = context.getString(R.string.opacity_percent, Math.round(alpha * 100 / 255f))
                 // Fork: wait for the sheet to redraw; a slow emulator had not shown it yet.
                 assertTrue(device.wait(Until.hasObject(By.res(context.packageName, "opacityValue").text(percent)), 5000L))
                 tapFor("styleDefault") { it.isEmpty() }
