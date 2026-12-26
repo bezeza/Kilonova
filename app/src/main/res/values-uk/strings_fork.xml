@@ -346,4 +346,10 @@
     <string name="fork_discover_swipe_explain">Свайп вправо по робочому столу відкриватиме застосунок Google, де є Discover.\n\nПри цьому вимкнуться власна стрічка лаунчера й нескінченне гортання сторінок: вони займають той самий свайп.</string>
     <string name="fork_discover_swipe_done">Готово. Проведіть по робочому столу вправо</string>
     <string name="fork_discover_swipe_missing">Застосунок Google не встановлений</string>
+    <string name="fork_dock_picture">Картинка фоном</string>
+    <string name="fork_dock_picture_ours">Наша: північне сяйво</string>
+    <string name="fork_dock_picture_own">Своя</string>
+    <string name="fork_dock_picture_pick">Вибрати з галереї</string>
+    <string name="fork_dock_picture_none">Без картинки</string>
+    <string name="fork_dock_picture_failed">Не вдалося відкрити картинку</string>
 </resources>

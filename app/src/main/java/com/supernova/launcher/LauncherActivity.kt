@@ -2996,6 +2996,7 @@ class LauncherActivity :
             // What a landscape dock's width is worked out from.
             prefs.dockCount, prefs.iconScale, prefs.dockIconScale, prefs.dockMatchDesktop,
             prefs.dockSpread, // Fork: the switch changes that width too
+            prefs.forkExtras, // Fork: the dock's picture
             prefs.dockGlass, prefs.dockJoinSearch, prefs.dockHousing, prefs.dockShadow, // Fork
             swipeArrowWanted(prefs), prefs.labelColor,
             prefs.pageIndicatorStyle != IndicatorStyle.NONE, prefs.desktopPaddingV,
@@ -3207,7 +3208,12 @@ class LauncherActivity :
         binding.dockBar.background = when (prefs.dockBgStyle) {
             DockBgStyle.NONE -> null
             DockBgStyle.ROUNDED, DockBgStyle.SQUARE ->
-                com.supernova.launcher.ui.theme.SurfaceShapes.background(resolvedDock.surface, dockRadii, dockRadius)
+                // Fork: the picture, where one is chosen, instead of the colour.
+                com.supernova.launcher.fork.dock.DockPicture.plate(
+                    this, prefs, dockRadii, dockRadius, android.graphics.Color.alpha(resolvedDock.surface)
+                ) ?: com.supernova.launcher.ui.theme.SurfaceShapes.background(
+                    resolvedDock.surface, dockRadii, dockRadius
+                )
         }
         // Fork: glass, a rim and a shadow, and the search bar inside it
         DockDress.dress(
@@ -3230,6 +3236,8 @@ class LauncherActivity :
             prefs, com.supernova.launcher.ui.theme.SurfaceId.DOCK
         )
         val none = prefs.dockBgStyle == DockBgStyle.NONE || prefs.dockBgBlur <= 0 || opaque ||
+            // Fork: the blur would take the picture's place.
+            com.supernova.launcher.fork.ForkExtras.of(prefs).dockPicture.isNotEmpty() ||
             !com.supernova.launcher.ui.SamsungBlur.isSupported(this)
         if (none) return 0
         val share = prefs.dockBgBlur.coerceAtMost(com.supernova.launcher.data.Pref.BG_BLUR_MAX) /

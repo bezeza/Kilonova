@@ -353,4 +353,10 @@
     <string name="fork_discover_swipe_explain">A swipe right on the home screen will open the Google app, where Discover is.\n\nThis turns off the launcher\'s own feed and endless page scrolling, which take the same swipe.</string>
     <string name="fork_discover_swipe_done">Done. Swipe right on the home screen</string>
     <string name="fork_discover_swipe_missing">The Google app is not installed</string>
+    <string name="fork_dock_picture">Background picture</string>
+    <string name="fork_dock_picture_ours">Ours: northern lights</string>
+    <string name="fork_dock_picture_own">Your own</string>
+    <string name="fork_dock_picture_pick">Pick from the gallery</string>
+    <string name="fork_dock_picture_none">No picture</string>
+    <string name="fork_dock_picture_failed">The picture could not be opened</string>
 </resources>
