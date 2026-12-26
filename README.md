@@ -4,25 +4,129 @@
 
 *A fork of [Supernova](https://github.com/tanujnotes/Supernova) with category tiles, by [bezeza](https://github.com/bezeza)*
 
-**🇺🇦 [Українською](#-українською) · 🇷🇺 [По-русски](#-по-русски) · 🇬🇧 [In English](#-in-english)**
+**🇬🇧 [In English](#-in-english) · 🇺🇦 [Українською](#-українською) · 🇷🇺 [По-русски](#-по-русски)**
 
 <img src="docs/screenshots/hero.png" alt="Kilonova: tiles of every size on the home screen and in the app drawer" width="100%">
 
-### Меню застосунків, яке складаєш сам, як мозаїку
-**Плитки 7 розмірів · міняй місцями одним рухом · «Часті» · UA / RU / EN**
+### An app drawer you lay out yourself, like a mosaic
+**Tiles in 7 sizes · swap them in one move · "Frequent" · EN / UA / RU**
 
-> 🧩 Не список і не папки. Дошка, де кожна категорія займає стільки місця, скільки заслужила.
-> 🔒 Без реклами, без трекерів, **без дозволу на інтернет**. Відкритий код.
+> 🧩 Not a list and not folders. A board where each category takes as much room as it earned.
+> 🔒 No ads, no trackers, **no internet permission**. Open source.
 
-[⬇ **Завантажити APK**](https://github.com/bezeza/Kilonova/releases/latest) · [📲 **Obtainium**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova) · [▶ **Інтерактивна презентація**](https://bezeza.github.io/Kilonova/presentation/) · [📦 **F-Droid**](https://bezeza.github.io/Kilonova/fdroid/repo?fingerprint=D84BF74BC51A00C1AA0525691522D46E736208D57C11BE6CCB3736DCCFE86F99)
+[⬇ **Download APK**](https://github.com/bezeza/Kilonova/releases/latest) · [📲 **Obtainium**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova) · [▶ **Interactive presentation**](https://bezeza.github.io/Kilonova/presentation/) · [📦 **F-Droid**](https://bezeza.github.io/Kilonova/fdroid/repo?fingerprint=D84BF74BC51A00C1AA0525691522D46E736208D57C11BE6CCB3736DCCFE86F99)
 
 <a href="https://bezeza.github.io/Kilonova/fdroid/repo?fingerprint=D84BF74BC51A00C1AA0525691522D46E736208D57C11BE6CCB3736DCCFE86F99"><img src="https://f-droid.org/badge/get-it-on.png" height="64" alt="Власне сховище F-Droid / Own F-Droid repository"></a> <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" height="44" alt="Obtainium"></a>
 
-<sub>F-Droid: власне сховище Kilonova, не головний каталог · own repository, not the main catalogue</sub>
+<sub>F-Droid: own repository, not the main catalogue · власне сховище Kilonova, не головний каталог</sub>
 
 **No ads. No tracking. Open source.** AGPL-3.0 · Telegram **[@Bezeza](https://t.me/Bezeza)** · 💛 **[Monobank jar](https://send.monobank.ua/jar/8Hqt4ZL4oD)** · **[USDT TRC-20](https://bezeza.github.io/Kilonova/donate.html)**
 
 </div>
+
+---
+
+## 🇬🇧 In English
+
+A fork of the wonderful [Supernova](https://github.com/tanujnotes/Supernova) launcher (based on **v0.3.6**). I turned the app drawer into what I always missed: **category tiles you can lay out as a mosaic**, like your own board, instead of a boring list.
+
+### 🔤 New in 1.9
+
+**Search by colour**: a rainbow dot over the letters lists apps by the colour of their icon (its own switch). The strip can be narrow, or hide at the edge behind a button you can move.
+
+**Search by alphabet**
+Letters at the side of the app drawer: tap one and its apps show up in an island. The island has its own settings (the gear): look, animation, place.
+
+> 👉 Off by default. To switch it on: **Settings → App drawer → Search by alphabet**.
+
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="32%" alt="Tiles, a clock and a dock"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" width="32%" alt="Four tiles on the home screen"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg" width="32%" alt="The drawer in categories"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.jpg" width="32%" alt="Search by colour"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.jpg" width="32%" alt="Search by alphabet"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.jpg" width="32%" alt="Size and look of a tile">
+
+**And also**
+- **Tiles on the home screen** drag by their name: they push others aside or swap with one of the same size.
+- **Icons of one size, with names** in a tile.
+- **Long press an app**: "Add to dock" and "Remove from category".
+- **Dock**: ready-made looks, glass, search bar inside.
+- **Switches**: no icon pack background, compact recent row.
+- **Fixed**: extra padding in folders, a long menu running off the screen, hangs on page swipes, accidental search.
+
+### ✨ What's done so far
+
+> 👉 To switch it on: **Settings → App drawer → “Categories” style**.
+
+**🧩 Tiles you shape your own way**
+- **Seven sizes**, from a tiny 1×1 to a huge 4×4. Make what matters big, keep the rest small.
+- **Five looks for a normal tile**: all small icons, 1, 2 or 3 large ones, or **1 large + 5 small**.
+- **Drag it anywhere.** Drop a tile onto one of the same size and they swap. Otherwise the neighbours glide out of the way.
+- **Four small tiles in a square** move together as one big one.
+- Tiles spring back under your finger, and "**Close gaps**" tidies the board.
+- Not a fan of grey cards? Turn on **tiles without a plate**.
+
+**🏠 Not only in the app drawer**
+- **Category tiles on the home screen**: drag the corner from 1×1 to the whole screen; the look you chose comes along.
+- **A categories page** next to the home screen.
+
+**👆 Categories and menus**
+- **A category opens the same way everywhere**: from the home screen and from Categories, full screen, with a blurred backdrop and a big title.
+- **Hold a tile**: anywhere on it for the tile's menu, on an icon inside for that app's own menu, with its chats and quick actions (you can switch them off).
+- **Big tiles fill up** with large icons; a full strip ends in a 2×2 corner instead of "+N".
+- **Drop an app on a tile** and it joins the category; tiles keep their place and icons go around them.
+- **App menu**: six action icons to a line.
+- **"What's new"** in the app for every version, in your language; "System and animations" is a section of its own in Settings.
+
+**⚡ Less searching**
+- **Frequent**: the apps you open most. Icons stay put, the list updates once a day, anything can be taken off. Switch it on in the same drawer settings.
+- **Recently installed** with a "+" badge: put a new app on the home screen or into a category right away.
+- **"Add to category…"**: one app can live in several categories.
+- Search forgives the **wrong keyboard layout**: *вайбер* finds Viber.
+
+**🛡 Peace of mind**
+- **Settings backups** in the app, plus a weekly copy to a folder you choose.
+- Everything stays on the phone: **no internet permission**.
+- **Ukrainian and Russian** out of the box.
+
+### 🆓 Looking for a Nova Launcher alternative?
+Nova marks these as “Prime” (paid); in Kilonova they are free:
+- swipe gestures on the home screen
+- hiding apps
+- tabs and folders in the app drawer
+- notification badges
+
+<sub>Checked on Nova Launcher 8.0.18 (3 December 2026); other versions may differ. Kilonova is not affiliated with Nova Launcher.</sub>
+
+### 📲 Install
+1. Download the APK from the **[latest release](https://github.com/bezeza/Kilonova/releases/latest)** (Android 9 and newer).
+2. Or add it to [Obtainium](https://github.com/ImranR98/Obtainium) to get updates: **[Add to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova)**.
+3. Or add the fork's **own F-Droid repository**: [https://bezeza.github.io/Kilonova/fdroid/repo](https://bezeza.github.io/Kilonova/fdroid/repo?fingerprint=D84BF74BC51A00C1AA0525691522D46E736208D57C11BE6CCB3736DCCFE86F99) (open the link on the phone, or in the F-Droid client: Settings → Repositories → "+"). It is Kilonova's own repository, not the main F-Droid catalogue; it serves the APK signed by the author; the repository key fingerprint is `D84BF74BC51A00C1AA0525691522D46E736208D57C11BE6CCB3736DCCFE86F99`.
+
+✅ **The original Supernova and Kilonova can live side by side**: they are different apps with different package names.
+
+⚠️ **If you have a fork older than `v0.3.0-fork.4`** (package `com.supernova.launcher`), it cannot be updated in place: the package is new. **Settings → Backup → Export**, install Kilonova, import the backup, then remove the old fork. You will pick the home app and the notification and accessibility access again, and probably re-add widgets.
+
+<details>
+<summary>Notification access will not turn on (Android 13 and newer)</summary>
+
+If the APK was installed from a file (browser, GitHub, Telegram, a file manager), Android locks the "Notification access" switch ("Restricted settings"). The notification card in the app menu needs it.
+
+1. Tap Kilonova's greyed switch under "Notification access" once and dismiss the message. On Pixel and stock Android the menu item below is not there until you do.
+2. Open **Settings → Apps → Kilonova** ("App info"), tap the **⋮** menu at the top right and choose **"Allow restricted settings"**. On Xiaomi, Redmi and POCO the item is at the very bottom of the "App info" screen.
+3. Go back to "Notification access" and turn Kilonova on.
+
+From a computer with USB debugging on: `adb shell appops set io.github.bezeza.kilonova ACCESS_RESTRICTED_SETTINGS allow`. This command has not been tried on a phone yet.
+
+The app itself shows a line with the same advice.
+</details>
+
+Build it yourself: `./gradlew assembleRelease` (needs JDK 17 and the Android SDK). Questions: Telegram **[@Bezeza](https://t.me/Bezeza)**.
+
+### 💛 Support
+The fork is free and ad-free. If it helped you, you can toss in for coffee and further work via a [Monobank jar](https://send.monobank.ua/jar/8Hqt4ZL4oD). Thank you, it really keeps me going!
+
+**USDT (TRON network, TRC-20):** `TPgnqxC4VuKwbFXtJAjd9JEarvongrYfuM`
+
+<sub>Check it: starts with `TPgnqx`, ends with `grYfuM`. USDT on the **TRON** network only; other networks are lost. QR and details: [support page](https://bezeza.github.io/Kilonova/donate.html).</sub>
+
+### 🤝 Credits & license
+The best of it is the base, the work of [@tanujnotes](https://github.com/tanujnotes) and the Supernova community. This fork stays close to the original (synced with upstream, its own code in the `fork` package). License **AGPL-3.0**, see [LICENSE](LICENSE). How it is built: [FORK.md](FORK.md).
 
 ---
 
@@ -231,110 +335,6 @@
 
 ### 🤝 Благодарность и лицензия
 Всё лучшее в основе, это работа [@tanujnotes](https://github.com/tanujnotes) и сообщества Supernova. Форк держится рядом с оригиналом (синхронизация с upstream, отдельный код в пакете `fork`). Лицензия **AGPL-3.0**, см. [LICENSE](LICENSE). Как всё устроено: [FORK.md](FORK.md).
-
----
-
-## 🇬🇧 In English
-
-A fork of the wonderful [Supernova](https://github.com/tanujnotes/Supernova) launcher (based on **v0.3.6**). I turned the app drawer into what I always missed: **category tiles you can lay out as a mosaic**, like your own board, instead of a boring list.
-
-### 🔤 New in 1.9
-
-**Search by colour**: a rainbow dot over the letters lists apps by the colour of their icon (its own switch). The strip can be narrow, or hide at the edge behind a button you can move.
-
-**Search by alphabet**
-Letters at the side of the app drawer: tap one and its apps show up in an island. The island has its own settings (the gear): look, animation, place.
-
-> 👉 Off by default. To switch it on: **Settings → App drawer → Search by alphabet**.
-
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="32%" alt="Tiles, a clock and a dock"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" width="32%" alt="Four tiles on the home screen"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg" width="32%" alt="The drawer in categories"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.jpg" width="32%" alt="Search by colour"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.jpg" width="32%" alt="Search by alphabet"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.jpg" width="32%" alt="Size and look of a tile">
-
-**And also**
-- **Tiles on the home screen** drag by their name: they push others aside or swap with one of the same size.
-- **Icons of one size, with names** in a tile.
-- **Long press an app**: "Add to dock" and "Remove from category".
-- **Dock**: ready-made looks, glass, search bar inside.
-- **Switches**: no icon pack background, compact recent row.
-- **Fixed**: extra padding in folders, a long menu running off the screen, hangs on page swipes, accidental search.
-
-### ✨ What's done so far
-
-> 👉 To switch it on: **Settings → App drawer → “Categories” style**.
-
-**🧩 Tiles you shape your own way**
-- **Seven sizes**, from a tiny 1×1 to a huge 4×4. Make what matters big, keep the rest small.
-- **Five looks for a normal tile**: all small icons, 1, 2 or 3 large ones, or **1 large + 5 small**.
-- **Drag it anywhere.** Drop a tile onto one of the same size and they swap. Otherwise the neighbours glide out of the way.
-- **Four small tiles in a square** move together as one big one.
-- Tiles spring back under your finger, and "**Close gaps**" tidies the board.
-- Not a fan of grey cards? Turn on **tiles without a plate**.
-
-**🏠 Not only in the app drawer**
-- **Category tiles on the home screen**: drag the corner from 1×1 to the whole screen; the look you chose comes along.
-- **A categories page** next to the home screen.
-
-**👆 Categories and menus**
-- **A category opens the same way everywhere**: from the home screen and from Categories, full screen, with a blurred backdrop and a big title.
-- **Hold a tile**: anywhere on it for the tile's menu, on an icon inside for that app's own menu, with its chats and quick actions (you can switch them off).
-- **Big tiles fill up** with large icons; a full strip ends in a 2×2 corner instead of "+N".
-- **Drop an app on a tile** and it joins the category; tiles keep their place and icons go around them.
-- **App menu**: six action icons to a line.
-- **"What's new"** in the app for every version, in your language; "System and animations" is a section of its own in Settings.
-
-**⚡ Less searching**
-- **Frequent**: the apps you open most. Icons stay put, the list updates once a day, anything can be taken off. Switch it on in the same drawer settings.
-- **Recently installed** with a "+" badge: put a new app on the home screen or into a category right away.
-- **"Add to category…"**: one app can live in several categories.
-- Search forgives the **wrong keyboard layout**: *вайбер* finds Viber.
-
-**🛡 Peace of mind**
-- **Settings backups** in the app, plus a weekly copy to a folder you choose.
-- Everything stays on the phone: **no internet permission**.
-- **Ukrainian and Russian** out of the box.
-
-### 🆓 Looking for a Nova Launcher alternative?
-Nova marks these as “Prime” (paid); in Kilonova they are free:
-- swipe gestures on the home screen
-- hiding apps
-- tabs and folders in the app drawer
-- notification badges
-
-<sub>Checked on Nova Launcher 8.0.18 (3 December 2026); other versions may differ. Kilonova is not affiliated with Nova Launcher.</sub>
-
-### 📲 Install
-1. Download the APK from the **[latest release](https://github.com/bezeza/Kilonova/releases/latest)** (Android 9 and newer).
-2. Or add it to [Obtainium](https://github.com/ImranR98/Obtainium) to get updates: **[Add to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/bezeza/Kilonova)**.
-3. Or add the fork's **own F-Droid repository**: [https://bezeza.github.io/Kilonova/fdroid/repo](https://bezeza.github.io/Kilonova/fdroid/repo?fingerprint=D84BF74BC51A00C1AA0525691522D46E736208D57C11BE6CCB3736DCCFE86F99) (open the link on the phone, or in the F-Droid client: Settings → Repositories → "+"). It is Kilonova's own repository, not the main F-Droid catalogue; it serves the APK signed by the author; the repository key fingerprint is `D84BF74BC51A00C1AA0525691522D46E736208D57C11BE6CCB3736DCCFE86F99`.
-
-✅ **The original Supernova and Kilonova can live side by side**: they are different apps with different package names.
-
-⚠️ **If you have a fork older than `v0.3.0-fork.4`** (package `com.supernova.launcher`), it cannot be updated in place: the package is new. **Settings → Backup → Export**, install Kilonova, import the backup, then remove the old fork. You will pick the home app and the notification and accessibility access again, and probably re-add widgets.
-
-<details>
-<summary>Notification access will not turn on (Android 13 and newer)</summary>
-
-If the APK was installed from a file (browser, GitHub, Telegram, a file manager), Android locks the "Notification access" switch ("Restricted settings"). The notification card in the app menu needs it.
-
-1. Tap Kilonova's greyed switch under "Notification access" once and dismiss the message. On Pixel and stock Android the menu item below is not there until you do.
-2. Open **Settings → Apps → Kilonova** ("App info"), tap the **⋮** menu at the top right and choose **"Allow restricted settings"**. On Xiaomi, Redmi and POCO the item is at the very bottom of the "App info" screen.
-3. Go back to "Notification access" and turn Kilonova on.
-
-From a computer with USB debugging on: `adb shell appops set io.github.bezeza.kilonova ACCESS_RESTRICTED_SETTINGS allow`. This command has not been tried on a phone yet.
-
-The app itself shows a line with the same advice.
-</details>
-
-Build it yourself: `./gradlew assembleRelease` (needs JDK 17 and the Android SDK). Questions: Telegram **[@Bezeza](https://t.me/Bezeza)**.
-
-### 💛 Support
-The fork is free and ad-free. If it helped you, you can toss in for coffee and further work via a [Monobank jar](https://send.monobank.ua/jar/8Hqt4ZL4oD). Thank you, it really keeps me going!
-
-**USDT (TRON network, TRC-20):** `TPgnqxC4VuKwbFXtJAjd9JEarvongrYfuM`
-
-<sub>Check it: starts with `TPgnqx`, ends with `grYfuM`. USDT on the **TRON** network only; other networks are lost. QR and details: [support page](https://bezeza.github.io/Kilonova/donate.html).</sub>
-
-### 🤝 Credits & license
-The best of it is the base, the work of [@tanujnotes](https://github.com/tanujnotes) and the Supernova community. This fork stays close to the original (synced with upstream, its own code in the `fork` package). License **AGPL-3.0**, see [LICENSE](LICENSE). How it is built: [FORK.md](FORK.md).
 
 <div align="center">
 

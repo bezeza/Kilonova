@@ -70,7 +70,8 @@ class SettingsTabsTest {
                 tap("slotSurface")
                 tap("slotText")
                 val percent = context.getString(R.string.opacity_percent, 99)
-                assertTrue(device.hasObject(By.res(context.packageName, "opacityValue").text(percent)))
+                // Fork: wait for the sheet to redraw; a slow emulator had not shown it yet.
+                assertTrue(device.wait(Until.hasObject(By.res(context.packageName, "opacityValue").text(percent)), 5000L))
                 tapFor("styleDefault") { it.isEmpty() }
                 val reset = withTimeout(5000L) { store.flow.first { it.labelColor.isEmpty() } }
                 assertEquals(before.styleConfig, reset.styleConfig)

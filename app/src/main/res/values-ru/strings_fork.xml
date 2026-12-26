@@ -341,4 +341,9 @@
     <string name="fork_folders_sorted">Папки расставлены по алфавиту</string>
     <string name="fork_shape_shelf">Полка</string>
     <string name="fork_shapes_more">Ещё</string>
+    <string name="fork_discover_swipe">Discover по свайпу</string>
+    <string name="fork_discover_swipe_summary">Свайп вправо открывает приложение Google с лентой</string>
+    <string name="fork_discover_swipe_explain">Свайп вправо по рабочему столу будет открывать приложение Google, где есть Discover.\n\nПри этом выключатся своя лента лаунчера и бесконечная прокрутка страниц: они занимают тот же свайп.</string>
+    <string name="fork_discover_swipe_done">Готово. Проведите по рабочему столу вправо</string>
+    <string name="fork_discover_swipe_missing">Приложение Google не установлено</string>
 </resources>
