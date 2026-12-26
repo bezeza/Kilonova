@@ -2818,12 +2818,15 @@ class DrawerController(
     // differs from where a grid tile puts its icon (fork/tabs/TabHeader).
     private fun tabAlign(prefs: LauncherPrefs): TabHeader.Align {
         val underTabs = underTopTabs(prefs)
+        // A compact top row has neither the margin over it nor its own padding.
+        val compact = ForkExtras.of(prefs).compactRecents
         return TabHeader.align(
             topRowShown = currentStyle == DrawerStyle.VERTICAL_GRID && !binding.drawerTabs.isGone &&
                 allTopRowShows(prefs),
-            baseGapPx = if (underTabs) context.resources.getDimensionPixelSize(R.dimen.space_ms) else 0,
+            baseGapPx = if (underTabs && !compact) context.resources.getDimensionPixelSize(R.dimen.space_ms) else 0,
             defaultGapPx = if (underTabs) context.dp(TabHeader.GAP_DP) else 0,
-            topRowIconPx = context.dp(TabHeader.TOP_ROW_PAD_DP) + context.dp(TabHeader.TOP_ROW_CELL_PAD_DP),
+            topRowIconPx = (if (compact) 0 else context.dp(TabHeader.TOP_ROW_PAD_DP)) +
+                context.dp(TabHeader.TOP_ROW_CELL_PAD_DP),
             gridIconPx = TabHeader.gridIconTopPx(
                 adapter.tileHeightPx, context.dp(AppDrawerAdapter.TILE_PADDING_V_DP),
                 adapter.tileContentPx, adapter.tileCompactPx

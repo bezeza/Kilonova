@@ -20,10 +20,6 @@
 
 <sub>F-Droid: власне сховище Kilonova, не головний каталог · own repository, not the main catalogue</sub>
 
-<img src="docs/screenshots/1-mosaic.png" width="23%" alt="Category tiles in different sizes"> <img src="docs/screenshots/5-home-tiles.png" width="23%" alt="Tiles on the home screen"> <img src="docs/screenshots/2-tile-menu.png" width="23%" alt="A tile's menu: seven sizes and five icon layouts"> <img src="docs/screenshots/3-open-category.png" width="23%" alt="An open category">
-
-*Мозаїка плиток · плитки на робочому столі · розміри й вигляди · відкрита категорія*
-
 **No ads. No tracking. Open source.** AGPL-3.0 · Telegram **[@Bezeza](https://t.me/Bezeza)** · 💛 **[Monobank jar](https://send.monobank.ua/jar/8Hqt4ZL4oD)** · **[USDT TRC-20](https://bezeza.github.io/Kilonova/donate.html)**
 
 </div>
@@ -32,14 +28,26 @@
 
 ## 🇺🇦 Українською
 
-Це форк чудового лаунчера [Supernova](https://github.com/tanujnotes/Supernova) (база: **v0.3.5**). Я зробив з меню застосунків те, чого мені не вистачало: **категорії-плитки, які можна розкласти як мозаїку**, як на твоїй особистій дошці, а не нудний список.
+Це форк чудового лаунчера [Supernova](https://github.com/tanujnotes/Supernova) (база: **v0.3.6**). Я зробив з меню застосунків те, чого мені не вистачало: **категорії-плитки, які можна розкласти як мозаїку**, як на твоїй особистій дошці, а не нудний список.
 
-### 🔤 Нове у 1.9: пошук за абеткою
+### 🔤 Нове у 1.9
+
+**Пошук за кольором**: райдужний кружечок над літерами показує застосунки за кольором значка (окремий перемикач). Смугу можна зробити вузькою або сховати біля краю за кнопкою, яку можна переставити.
+
+**Пошук за абеткою**
 Літери збоку меню застосунків: натисни літеру, і застосунки на неї з'являться в острівці. У острівця є свої налаштування (шестірня): вигляд, анімація, місце.
 
 > 👉 Типово вимкнено. Увімкнути: **Налаштування → Шухляда застосунків → Пошук за абеткою**.
 
-<img src="docs/screenshots/7-letters.png" width="30%" alt="Смуга літер збоку меню застосунків"> <img src="docs/screenshots/8-letter-island.png" width="30%" alt="Острівець із застосунками на літеру G"> <img src="docs/screenshots/9-island-settings.png" width="30%" alt="Налаштування острівця з попереднім переглядом">
+<img src="fastlane/metadata/android/uk/images/phoneScreenshots/1.jpg" width="32%" alt="Плитки, годинник і док"> <img src="fastlane/metadata/android/uk/images/phoneScreenshots/2.jpg" width="32%" alt="Чотири плитки на столі"> <img src="fastlane/metadata/android/uk/images/phoneScreenshots/3.jpg" width="32%" alt="Меню по категоріях"> <img src="fastlane/metadata/android/uk/images/phoneScreenshots/4.jpg" width="32%" alt="Пошук за кольором"> <img src="fastlane/metadata/android/uk/images/phoneScreenshots/5.jpg" width="32%" alt="Пошук за абеткою"> <img src="fastlane/metadata/android/uk/images/phoneScreenshots/6.jpg" width="32%" alt="Розмір і вигляд плитки">
+
+**А ще**
+- **Плитки на робочому столі** тягнуться за назву: відсувають інші або міняються місцями з такою ж за розміром.
+- **Значки одного розміру з назвами** у плитці.
+- **Довгий натиск на застосунок**: «Додати в док-панель» і «Прибрати з категорії».
+- **Док**: готові вигляди, скло, пошук усередині панелі.
+- **Перемикачі**: без фону набору значків, компактний ряд нещодавніх.
+- **Виправлено**: зайві поля в папках, довге меню за краєм екрана, зависання під час гортання, випадковий пошук.
 
 ### ✨ Що вже зроблено
 
@@ -57,7 +65,7 @@
 - **Плитки категорій на робочому столі**: тягни за кут від 1×1 до всього столу, вигляд з меню зберігається.
 - **Сторінка категорій** поряд з головним екраном.
 
-**🆕 Нове у 1.7**
+**👆 Категорії та меню**
 - **Категорія відкривається однаково всюди**: зі столу й з «Категорій», на весь екран, із розмитим тлом і великою назвою.
 - **Утримання на плитці**: де завгодно по ній меню плитки, на значку всередині меню самого застосунку, з чатами й швидкими діями (їх можна вимкнути).
 - **Великі плитки заповнюються** великими значками; повна смуга закінчується квадратиком 2×2 замість «+N».
@@ -124,14 +132,26 @@
 
 ## 🇷🇺 По-русски
 
-Это форк отличного лаунчера [Supernova](https://github.com/tanujnotes/Supernova) (база: **v0.3.5**). Я сделал из меню приложений то, чего мне не хватало: **категории-плитки, которые можно разложить мозаикой**, как на личной доске, а не скучный список.
+Это форк отличного лаунчера [Supernova](https://github.com/tanujnotes/Supernova) (база: **v0.3.6**). Я сделал из меню приложений то, чего мне не хватало: **категории-плитки, которые можно разложить мозаикой**, как на личной доске, а не скучный список.
 
-### 🔤 Новое в 1.9: поиск по алфавиту
+### 🔤 Новое в 1.9
+
+**Поиск по цвету**: радужный кружок над буквами показывает приложения по цвету значка (отдельный переключатель). Полоску можно сделать узкой или спрятать у края за кнопкой, которую можно переставить.
+
+**Поиск по алфавиту**
 Буквы сбоку в меню приложений: нажми букву, и приложения на неё появятся в островке. У островка свои настройки (шестерня): вид, анимация, место.
 
 > 👉 По умолчанию выключено. Включить: **Настройки → Меню приложений → Поиск по алфавиту**.
 
-<img src="docs/screenshots/7-letters.png" width="30%" alt="Полоска букв сбоку в меню приложений"> <img src="docs/screenshots/8-letter-island.png" width="30%" alt="Островок с приложениями на букву G"> <img src="docs/screenshots/9-island-settings.png" width="30%" alt="Настройки островка с предпросмотром">
+<img src="fastlane/metadata/android/ru-RU/images/phoneScreenshots/1.jpg" width="32%" alt="Плитки, часы и док"> <img src="fastlane/metadata/android/ru-RU/images/phoneScreenshots/2.jpg" width="32%" alt="Четыре плитки на столе"> <img src="fastlane/metadata/android/ru-RU/images/phoneScreenshots/3.jpg" width="32%" alt="Меню по категориям"> <img src="fastlane/metadata/android/ru-RU/images/phoneScreenshots/4.jpg" width="32%" alt="Поиск по цвету"> <img src="fastlane/metadata/android/ru-RU/images/phoneScreenshots/5.jpg" width="32%" alt="Поиск по алфавиту"> <img src="fastlane/metadata/android/ru-RU/images/phoneScreenshots/6.jpg" width="32%" alt="Размер и вид плитки">
+
+**А ещё**
+- **Плитки на рабочем столе** тянутся за название: отодвигают другие или меняются местами с такой же по размеру.
+- **Значки одного размера с названиями** в плитке.
+- **Долгое нажатие на приложение**: «Добавить в док-панель» и «Убрать из категории».
+- **Док**: готовые виды, стекло, поиск внутри панели.
+- **Переключатели**: без фона набора значков, компактный ряд недавних.
+- **Исправлено**: лишние поля в папках, длинное меню за краем экрана, зависания при листании, случайный поиск.
 
 ### ✨ Что уже сделано
 
@@ -149,7 +169,7 @@
 - **Плитки категорий на рабочем столе**: тяни за угол от 1×1 до всего стола, вид из меню сохраняется.
 - **Страница категорий** рядом с главным экраном.
 
-**🆕 Новое в 1.7**
+**👆 Категории и меню**
 - **Категория открывается одинаково везде**: со стола и из «Категорий», на весь экран, с размытым фоном и большим названием.
 - **Удержание на плитке**: где угодно по ней меню плитки, на значке внутри меню самого приложения, с чатами и быстрыми действиями (их можно отключить).
 - **Большие плитки заполняются** большими значками; полная полоса заканчивается квадратиком 2×2 вместо «+N».
@@ -216,14 +236,26 @@
 
 ## 🇬🇧 In English
 
-A fork of the wonderful [Supernova](https://github.com/tanujnotes/Supernova) launcher (based on **v0.3.5**). I turned the app drawer into what I always missed: **category tiles you can lay out as a mosaic**, like your own board, instead of a boring list.
+A fork of the wonderful [Supernova](https://github.com/tanujnotes/Supernova) launcher (based on **v0.3.6**). I turned the app drawer into what I always missed: **category tiles you can lay out as a mosaic**, like your own board, instead of a boring list.
 
-### 🔤 New in 1.9: search by alphabet
+### 🔤 New in 1.9
+
+**Search by colour**: a rainbow dot over the letters lists apps by the colour of their icon (its own switch). The strip can be narrow, or hide at the edge behind a button you can move.
+
+**Search by alphabet**
 Letters at the side of the app drawer: tap one and its apps show up in an island. The island has its own settings (the gear): look, animation, place.
 
 > 👉 Off by default. To switch it on: **Settings → App drawer → Search by alphabet**.
 
-<img src="docs/screenshots/7-letters.png" width="30%" alt="Letter strip at the side of the app drawer"> <img src="docs/screenshots/8-letter-island.png" width="30%" alt="An island with the apps under G"> <img src="docs/screenshots/9-island-settings.png" width="30%" alt="The island settings with a live preview">
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="32%" alt="Tiles, a clock and a dock"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" width="32%" alt="Four tiles on the home screen"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg" width="32%" alt="The drawer in categories"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.jpg" width="32%" alt="Search by colour"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.jpg" width="32%" alt="Search by alphabet"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.jpg" width="32%" alt="Size and look of a tile">
+
+**And also**
+- **Tiles on the home screen** drag by their name: they push others aside or swap with one of the same size.
+- **Icons of one size, with names** in a tile.
+- **Long press an app**: "Add to dock" and "Remove from category".
+- **Dock**: ready-made looks, glass, search bar inside.
+- **Switches**: no icon pack background, compact recent row.
+- **Fixed**: extra padding in folders, a long menu running off the screen, hangs on page swipes, accidental search.
 
 ### ✨ What's done so far
 
@@ -241,7 +273,7 @@ Letters at the side of the app drawer: tap one and its apps show up in an island
 - **Category tiles on the home screen**: drag the corner from 1×1 to the whole screen; the look you chose comes along.
 - **A categories page** next to the home screen.
 
-**🆕 New in 1.7**
+**👆 Categories and menus**
 - **A category opens the same way everywhere**: from the home screen and from Categories, full screen, with a blurred backdrop and a big title.
 - **Hold a tile**: anywhere on it for the tile's menu, on an icon inside for that app's own menu, with its chats and quick actions (you can switch them off).
 - **Big tiles fill up** with large icons; a full strip ends in a 2×2 corner instead of "+N".
