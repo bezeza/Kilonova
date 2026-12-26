@@ -11,7 +11,7 @@ on:
         description: Branch, tag or commit to hunt in
         default: main
       baseline:
-        description: Release to update from (empty = the last v* tag before ref)
+        description: Release to update from (empty = the last v* tag before ref, ref's own tag left out)
         default: ''
 
 permissions:
@@ -39,7 +39,8 @@ jobs:
         env:
           WANT: ${{ inputs.baseline }}
         run: |
-          TAG=${WANT:-$(git -C src describe --tags --abbrev=0 --match 'v*')}
+          # From the parent: when ref is a release tag itself, the release before it.
+          TAG=${WANT:-$(git -C src describe --tags --abbrev=0 --match 'v*' HEAD^)}
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "hunting in $(git -C src rev-parse --short HEAD), updating from $TAG"
       # A clone of its own: the release build refuses a git worktree.
