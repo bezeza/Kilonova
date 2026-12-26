@@ -12,7 +12,10 @@ import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
+import com.supernova.launcher.data.Pref
 import com.supernova.launcher.fixture.ConfigurableWidget
+import com.supernova.launcher.ui.DesktopSearchBarConfig
+import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.WidgetController
 import com.supernova.launcher.widget.SupernovaWidgetHost
 import kotlinx.coroutines.delay
@@ -98,6 +101,8 @@ class LauncherSystemTest {
         val finish = By.text(Pattern.compile("Finish widget configuration", Pattern.CASE_INSENSITIVE))
         shell("appwidget grantbind --package ${context.packageName} --user 0")
         try {
+            val bar = DesktopSearchBarConfig(placement = "TOP")
+            store.set(Pref.searchBarConfig, SearchBarConfig(bar).encode())
             assertShown(launchHome(context, device, WAIT_MS)) // Fork
             val original = resumedLauncher()
             instrumentation.runOnMainSync { original.widgets.bind(info, WidgetController.Target.SearchBar) }
@@ -114,7 +119,13 @@ class LauncherSystemTest {
             }
             val saved = store.snapshot().searchBarWidgetId
             assertTrue(saved !in originalIds && manager.getAppWidgetInfo(saved)?.provider == provider)
+            withTimeout(WAIT_MS) {
+                while (manager.getAppWidgetOptions(saved).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT) !in 1..56) {
+                    delay(50)
+                }
+            }
         } finally {
+            store.set(Pref.searchBarConfig, before.searchBarConfig)
             store.setSearchBarWidget(before.searchBarWidgetId, before.searchBarWidgetProvider)
             host.appWidgetIds.filterNot(originalIds::contains).forEach(host::deleteAppWidgetId)
             shell("appwidget revokebind --package ${context.packageName} --user 0")
