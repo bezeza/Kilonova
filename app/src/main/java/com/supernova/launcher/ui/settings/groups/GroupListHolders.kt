@@ -171,6 +171,12 @@ internal class GroupAddHolder(
         )
         binding.groupAdd.setOnClickListener { listener.add(row.type) }
     }
+
+    // Fork
+    fun bindSort() {
+        binding.groupAdd.setText(R.string.fork_menu_alpha)
+        binding.groupAdd.setOnClickListener { listener.sortFolders() }
+    }
 }
 
 internal class GroupCaptionHolder(private val binding: ItemGroupCaptionBinding) :

@@ -69,6 +69,11 @@ sealed class GroupListRow {
         override val key: String get() = "allTab"
     }
 
+    // Fork: puts the folders in the order of their names, above the card's New row.
+    data object SortFolders : GroupListRow() {
+        override val key: String get() = "sortFolders"
+    }
+
     // New tab / New folder, the last row of its card.
     data class Add(val type: DrawerGroupType) : GroupListRow() {
         override val key: String get() = "add:$type"
