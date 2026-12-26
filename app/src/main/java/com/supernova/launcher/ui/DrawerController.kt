@@ -1456,8 +1456,13 @@ class DrawerController(
                 }
                 // Let go and on its way down. One that comes back up says
                 // so as it settles open (STATE_EXPANDED).
-                if (state == BottomSheetBehavior.STATE_SETTLING && open < progress) openStateChanged(false)
-                if (transition == DrawerTransition.SLIDE_UP) {
+                val closing = state == BottomSheetBehavior.STATE_SETTLING && open < progress
+                if (closing) openStateChanged(false)
+                // Fork: the sheet's own settle runs whatever the animation
+                // settings say; with them off, close at once on the let-go.
+                if (closing && !Animations.enabled(viewModel.state.value.prefs)) {
+                    bottomSheet.post { hide(instant = true) }
+                } else if (transition == DrawerTransition.SLIDE_UP) {
                     setProgress(open, translate = false)
                 } else {
                     dragInPlace(bottomSheet, open)
