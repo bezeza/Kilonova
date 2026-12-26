@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A tall tile's layout in the menu: 2 icons of two by two cells (filled), every other cell one icon (a dot). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M9.70,2.20h4.60a2.60,2.60 0 0 1 2.60,2.60v14.40a2.60,2.60 0 0 1 -2.60,2.60h-4.60a2.60,2.60 0 0 1 -2.60,-2.60v-14.40a2.60,2.60 0 0 1 2.60,-2.60z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.6" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M9.80,3.90h4.40a1.00,1.00 0 0 1 1.00,1.00v4.40a1.00,1.00 0 0 1 -1.00,1.00h-4.40a1.00,1.00 0 0 1 -1.00,-1.00v-4.40a1.00,1.00 0 0 1 1.00,-1.00z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M9.80,11.70h4.40a1.00,1.00 0 0 1 1.00,1.00v4.40a1.00,1.00 0 0 1 -1.00,1.00h-4.40a1.00,1.00 0 0 1 -1.00,-1.00v-4.40a1.00,1.00 0 0 1 1.00,-1.00z" />
+</vector>

@@ -296,7 +296,7 @@ class CategoriesController(
 
     // A tile given another size: the tiles it now covers go down, and everything is kept in one change.
     private fun resizeTile(id: String, size: CategorySize) {
-        val cells = CellGrid.resize(rows.placed(), id, CellFlow.footprint(size))
+        val cells = CellGrid.resize(rows.placed(), id, CellFlow.footprint(id, size, rows.columns), rows.columns)
         commitCells(cells, id to size)
     }
 
@@ -508,8 +508,7 @@ class CategoriesController(
         if (menuOwner?.isShowing != true) menuOwner = null
         doneBar.setLook(data.look.textColor, CategoryTint.cardColor(data.look.textColor, data.look.backdrop))
         options = data.settings.options
-        // On its dark backdrop (ScreenBackdrop) the open screen's name, buttons and labels are white.
-        screen.setLook(android.graphics.Color.WHITE, data.look.showIcons, data.look.accent)
+        screen.setLook(com.supernova.launcher.fork.folders.FullFolder.tone, data.look.showIcons, data.look.accent)
         if (state.isOpen) {
             val open = data.categories.firstOrNull { it.group.id == state.openId }
             if (open != null && state.sync(data.categories.map { it.group.id })) screen.update(open.apps)
@@ -542,7 +541,7 @@ class CategoriesController(
             data.loose.mapTo(list) { CategoryRow.Loose(it) }
         }
         if (data.settings.hidden.isNotEmpty()) list.add(CategoryRow.Hidden(data.settings.hidden))
-        rows.submitList(list)
+        rows.submitList(list, data.gone)
         hint.setLook(data.look.accent)
         updateHint()
     }

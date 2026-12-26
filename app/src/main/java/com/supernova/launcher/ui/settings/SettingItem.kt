@@ -135,13 +135,24 @@ sealed class SettingItem {
         val titleText: CharSequence? = null,
         val look: RowLook = RowLook()
     ) : SettingItem() {
+        override var searchTitles: List<Int> = emptyList()
+            private set
+
+        fun withSearchTitles(@StringRes vararg titles: Int): Row = apply { searchTitles = titles.toList() }
+
         // A long press, for a row that also offers it (About's version
         // copies the device details, #279); null for none.
         var onLongClick: (() -> Unit)? = null
             private set
 
         fun withLook(look: RowLook): Row =
-            Row(title, subtitle, onClick, visibleIf, titleText, look).also { it.onLongClick = onLongClick }
+            Row(title, subtitle, onClick, visibleIf, titleText, look).also {
+                it.searchTitles = searchTitles
+                it.onLongClick = onLongClick
+            }
+
+        // Fork: an icon on a row that already has its look, a colour's dot kept.
+        fun withIcon(@DrawableRes icon: Int): Row = withLook(RowLook(icon, look.swatch, look.end))
 
         fun onLongPress(action: () -> Unit): Row = apply { onLongClick = action }
     }

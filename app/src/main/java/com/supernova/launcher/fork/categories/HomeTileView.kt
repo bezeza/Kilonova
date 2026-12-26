@@ -48,6 +48,11 @@ internal fun homeTileContent(
     item: LauncherItem
 ): Pair<DrawerGroup, List<LaunchableApp>>? {
     val group = viewModel.drawerGroups().firstOrNull { it.id == item.categoryId } ?: return null
+    return group to categoryAppsInOrder(viewModel, group)
+}
+
+// A category's apps as its tile and its screen show them: its own sort, the large icons first.
+internal fun categoryAppsInOrder(viewModel: LauncherViewModel, group: DrawerGroup): List<LaunchableApp> {
     val apps = viewModel.drawerFolderApps(group)
     val own = CategoryOptionsStore.decode(viewModel.state.value.prefs.categoriesOptions)[group.id]
         ?: CategoryOptions()
@@ -57,7 +62,7 @@ internal fun homeTileContent(
         byUse = { DrawerOrder.sorted(it, DrawerSort.MOST_USED, usage) },
         keyOf = viewModel::hiddenKey
     )
-    return group to CategoryOrder.apply(apps, own.sort, group.members.toList(), orderings, own.big)
+    return CategoryOrder.apply(apps, own.sort, group.members.toList(), orderings, own.big)
 }
 
 // What a page compares to know that a tile must be drawn again: the category, its apps and its own order.
@@ -100,7 +105,7 @@ internal class HomeTileView(
     private val options = HomeTiles.optionsOf(item)
     private var slots = TileSlots.of(options)
 
-    // A small tile has its name inside the card, as in the drawer, and none under it.
+    // A small tile is laid out by how many apps it has (HomeSlots.small).
     private val small = options.size == CategorySize.SMALL
 
     private val frequent = FrequentTile.isFrequent(item.categoryId)
@@ -152,7 +157,6 @@ internal class HomeTileView(
         card.setSlots(slots)
         // As large as the cells: a card with its own shape left a strip of them that looked free and was not.
         card.fillHeight = true
-        if (small) name.visibility = View.GONE
         addView(card)
         addView(name)
         if (frequent) {
@@ -170,7 +174,6 @@ internal class HomeTileView(
     // The name, the apps and what a tap on the rest of the tile does; again when the Frequent apps change.
     private fun show(title: String, apps: List<LaunchableApp>, empty: String?, open: (View) -> Unit) {
         name.text = title
-        card.setName(title)
         card.setEmptyText(empty ?: context.getString(R.string.fork_home_tile_empty))
         val hold = { _: View -> actions.onHold() }
         val taps = CategoriesActions(
@@ -182,8 +185,12 @@ internal class HomeTileView(
         )
         shown = Shown(apps, open)
         gridShown?.let { slots = tall(it, apps.size) }
+        if (small) slots = smallSlots(insideShown, apps.size)
         // A strip with more apps than places ends in a corner of small icons.
-        if (gridShown == null && options.size == CategorySize.STRIP) slots = TileSlots.of(options, apps.size)
+        // A half tile of three shows all three.
+        if (gridShown == null && (options.size == CategorySize.STRIP || options.size == CategorySize.HALF)) {
+            slots = TileSlots.of(options, apps.size)
+        }
         card.setSlots(slots)
         val icons = CategoryIcons(viewModel.appCatalog(), decorate)
         bindCard = { card.bind(CategoryLayout.tile(apps, slots), icons, taps, open, hold) }
@@ -237,7 +244,9 @@ internal class HomeTileView(
     private fun fitSlots(width: Int, height: Int) {
         val padding = CardGeometry({ slots }, { 0 }).padding(width, height)
         if (small) return fitSmall(width - 2 * padding, height - 2 * padding)
-        val grid = HomeSlots.grid(options, span, width - 2 * padding, height - 2 * padding, ownCells)
+        // Icons of one size are spread over the card whatever its shape, with their names.
+        val equal = options.size == CategorySize.NORMAL && options.large == 0
+        val grid = HomeSlots.grid(options, span, width - 2 * padding, height - 2 * padding, ownCells || equal)
         val inside = (width - 2 * padding) to (height - 2 * padding)
         if (grid == gridShown && (grid == null || inside == insideShown)) return
         gridShown = grid
@@ -256,11 +265,11 @@ internal class HomeTileView(
         }
     }
 
-    // A 1x1 tile on a tall cell takes more rows of miniatures.
+    // The card's size decides how many miniatures a small tile holds: given again when that changes.
     private fun fitSmall(width: Int, height: Int) {
-        val fitted = HomeSlots.small(width, height) ?: TileSlots.small()
-        if (fitted.size == slots.size) return
-        slots = fitted
+        insideShown = width to height
+        val count = shown?.apps?.size ?: 0
+        if (smallSlots(insideShown, count).size == slots.size) return
         val state = frequentState
         if (frequent && state != null) {
             showFrequent(state)
@@ -272,7 +281,8 @@ internal class HomeTileView(
     private fun showFrequent(state: FrequentState) {
         frequentState = state
         val byKey = viewModel.visibleApps().associateBy(viewModel::hiddenKey)
-        val places = slots.size.coerceAtMost(FrequentConfig.MAX_SLOTS)
+        // A small Frequent tile asks for as many apps as it has miniatures, whatever it showed before.
+        val places = (if (small) smallSlots(insideShown, 0) else slots).size.coerceAtMost(FrequentConfig.MAX_SLOTS)
         val excluded = viewModel.state.value.prefs.frequentExcluded
         val apps = FrequentEngine.visible(state, FrequentClock.now(context), places, byKey.keys, excluded)
             .mapNotNull(byKey::get)
@@ -300,7 +310,7 @@ internal class HomeTileView(
         )
     }
 
-    private fun labelHeight(): Int = if (small) 0 else name.measuredHeight
+    private fun labelHeight(): Int = name.measuredHeight
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val width = r - l
@@ -318,6 +328,10 @@ internal class HomeTileView(
         const val MIN_CELL_DP = 55f
     }
 }
+
+// A small tile's icons for [apps] apps on a card whose inside is [inside], not yet measured when null.
+private fun smallSlots(inside: Pair<Int, Int>?, apps: Int): List<TileSlots.Slot> =
+    HomeSlots.small(apps, inside?.first ?: 0, inside?.second ?: 0)
 
 // A home tile's name reads as a heading over its icons: a third larger than the home screen's names (at least 14 sp),
 // semi-bold, with the soft shadow of the category page's title so it shows on any wallpaper.

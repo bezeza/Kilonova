@@ -130,9 +130,11 @@ internal object CategoryMotion {
     }
 
     // The apps of [now] that were not large at the last bind, while the card still shows the same category (some of
-    // its large apps are the same): a card bound to another category, or for the first time, grows nothing.
+    // its large apps are the same) in as many large places: a card bound to another category, or for the first time,
+    // grows nothing, and neither does one laid out anew with more or fewer places (a home tile measured to its cells
+    // as its page is built, again and again while the pages are swiped through).
     fun <T> newlyLarge(before: List<T>, now: List<T>): Set<T> {
-        if (before.isEmpty() || now.none { it in before }) return emptySet()
+        if (before.size != now.size || now.none { it in before }) return emptySet()
         return now.filterNot { it in before }.toSet()
     }
 

@@ -116,7 +116,7 @@ class AppCatalog(
             }
         }.let { apps -> LabelOrder.sorted(OwnSettings.addedTo(apps, OwnSettings.app(context, ownSerial))) { it.label } }
         activityInfoByKey = infoCache
-        return apps
+        return pm.withUpdateTimes(apps)
     }
 
     // Per-app overrides pushed from the model; cache keys stay pure identity
@@ -295,7 +295,7 @@ class AppCatalog(
         "$DISK_FORMAT|${context.resources.displayMetrics.densityDpi}|$iconShape|${customShapeSpec?.encode()}|" +
             "${iconRenderer.reshapeLegacy}|${iconRenderer.normalizeSize}|${iconRenderer.shadow}|" +
             "${iconRenderer.glass}|$themedIcons|" +
-            "$themedIconsAutogen|${iconPacks.loadedPack()}|$packStamp|${iconPacks.themeKey()}"
+            "$themedIconsAutogen|${iconPacks.loadedPack()}|$packStamp|${iconPacks.themeKey()}|${iconPacks.plain}"
 
     // The loaded pack's own install time: an updated pack draws afresh.
     private var packStamp = 0L
@@ -452,6 +452,15 @@ class AppCatalog(
     // draws again from its other half. Or Android's palette changed, which
     // any pack may draw in (SystemColors). Before the pack is loaded this
     // only sets what the load reads it in.
+    // Fork: true when the icons drawn so far are out of date.
+    fun applyPackPlates(off: Boolean): Boolean = synchronized(renderLock) {
+        if (iconPacks.plain == off) return false
+        iconPacks.plain = off
+        iconCache.evictAll()
+        dominantColors.clear()
+        true
+    }
+
     fun applyNight(night: Boolean, systemColors: String): Boolean = synchronized(renderLock) {
         if (!(iconPacks.setNight(night) or iconPacks.setSystemColors(systemColors))) return false
         iconCache.evictAll()
@@ -965,4 +974,13 @@ class AppCatalog(
         // The size charged for a cached icon that reports none of its own.
         private const val FALLBACK_ICON_PX = 192
     }
+}
+
+// Each app with its package's last update, read in one call: LauncherActivityInfo
+// has only the install time. Read in the launcher's own profile, so an app only
+// in the work profile or the private space keeps its install time.
+private fun android.content.pm.PackageManager.withUpdateTimes(apps: List<LaunchableApp>): List<LaunchableApp> {
+    val updated = runCatching { getInstalledPackages(0).associate { it.packageName to it.lastUpdateTime } }
+        .getOrDefault(emptyMap())
+    return apps.map { it.copy(updateTime = maxOf(it.installTime, updated[it.packageName] ?: 0L)) }
 }

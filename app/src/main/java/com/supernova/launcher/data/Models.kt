@@ -311,6 +311,7 @@ data class LauncherPrefs(
     val categoriesHomePage: Boolean = false,
     // Fork: an open category blurs what is behind it, where the phone blurs; and how its home tile shows its name.
     val categoriesBlur: Boolean = true,
+    val categoriesLight: Boolean = false,
     val categoriesTileNames: com.supernova.launcher.fork.categories.TileNames =
         com.supernova.launcher.fork.categories.TileNames.LARGE,
     // Fork: the Frequent category (fork/frequent) is on, and the apps the user took off it, by app key.
@@ -322,6 +323,14 @@ data class LauncherPrefs(
     val folderOptions: String = "",
     val drawerTabOptions: String = "", // Fork
     val dockSpread: Boolean = false, // Fork
+    val dockGlass: Boolean = false, // Fork
+    val dockHousing: Boolean = false, // Fork
+    val dockShadow: Boolean = false, // Fork
+    val drawerLetters: Boolean = false, // Fork
+    // Fork: LetterOptions. One field for them all: the constructor is at the JVM's limit of arguments.
+    val drawerLetterOptions: String = "",
+    val forkExtras: String = "", // Fork: ForkExtras
+    val dockJoinSearch: Boolean = false, // Fork
     val popupNotificationCard: Boolean = true, // Fork
     val popupNotificationCardPosition: com.supernova.launcher.fork.notifications.NotificationCardPosition =
         com.supernova.launcher.fork.notifications.NotificationCardPosition.BOTTOM, // Fork
@@ -421,7 +430,7 @@ data class LauncherPrefs(
     // Synthesize a monochrome layer for apps that ship none (D8). On, so
     // Themed icons alone themes every app.
     val themedIconsAutogen: Boolean = true,
-    // Screen-lock mechanism: ACCESSIBILITY (default) or DEVICE_ADMIN.
+    // Screen-lock mechanism: ACCESSIBILITY (default), DEVICE_ADMIN or ROOT.
     val lockMethod: LockMethod = LockMethod.ACCESSIBILITY,
     val badgeColor: String = "",
     val badgePosition: BadgePosition = BadgePosition.TOP_RIGHT,
@@ -725,7 +734,9 @@ data class DrawerGroup(
     val manualOrder: Boolean = false,
     // A folder's Hide label, as a placed folder has (LauncherItem.hideLabel).
     // Never set on a tab.
-    val hideLabel: Boolean = false
+    val hideLabel: Boolean = false,
+    // Keys in manual order after a drag. Unranked members follow in drawer order.
+    val memberOrder: List<String> = emptyList()
 ) {
     // As LauncherItem.shownLabel.
     val shownLabel: String get() = if (hideLabel) "" else name
@@ -756,7 +767,8 @@ data class DrawerGroup(
     // name, "raw" and photo after it; none of them can hold a "|". An id
     // other than the name comes next; an entry without one has its name as
     // its id, so groups stored before ids keep the identity tabs hold them by.
-    // "hide" comes last for a folder whose label is hidden, always after an id.
+    // "hide" follows the id. An optional manual order uses the same keys
+    // as membership, dropping removed members on any group edit.
     fun encode(): String {
         val mark = if (smart) SMART_MARKER else if (manualOrder) MANUAL_MARKER else ""
         val base = "$name|${members.joinToString(",")}|$order|${type.name}|$mark"
@@ -767,7 +779,9 @@ data class DrawerGroup(
         }
         val raw = if (iconRaw) RAW_MARKER else ""
         val icon = "${iconPack.orEmpty()}|${iconName.orEmpty()}|$raw|${iconBase64.orEmpty()}"
+        val manual = memberOrder.filter { it in members }.joinToString(",")
         return when {
+            manual.isNotEmpty() -> "$base|$keep|$icon|$id|${if (hideLabel) HIDE_MARKER else ""}|$manual"
             hideLabel -> "$base|$keep|$icon|$id|$HIDE_MARKER"
             // An id other than the name follows the segments before it.
             id != name -> "$base|$keep|$icon|$id"
@@ -789,6 +803,7 @@ data class DrawerGroup(
         private const val ICON_PHOTO_FIELD = 9
         private const val ID_FIELD = 10
         private const val HIDE_LABEL_FIELD = 11
+        private const val MEMBER_ORDER_FIELD = 12
         private const val RAW_MARKER = "raw"
         private const val HIDE_MARKER = "hide"
         private const val ID_PREFIX = "#"
@@ -823,7 +838,9 @@ data class DrawerGroup(
                 iconRaw = parts.getOrNull(ICON_RAW_FIELD) == RAW_MARKER,
                 id = parts.getOrNull(ID_FIELD)?.takeIf { it.isNotBlank() } ?: name,
                 manualOrder = parts.getOrNull(4) == MANUAL_MARKER,
-                hideLabel = parts.getOrNull(HIDE_LABEL_FIELD) == HIDE_MARKER
+                hideLabel = parts.getOrNull(HIDE_LABEL_FIELD) == HIDE_MARKER,
+                memberOrder = parts.getOrNull(MEMBER_ORDER_FIELD)?.split(',')
+                    ?.filter { it in members }?.distinct().orEmpty()
             )
         }
     }
@@ -845,6 +862,9 @@ data class LaunchableApp(
     val label: String,
     val userSerial: Long = 0L,
     val installTime: Long = 0L,
+    // When the package was last installed or updated (equal to installTime
+    // for one never updated): search's New/Updated tab.
+    val updateTime: Long = 0L,
     // Resolved from the app's override so list surfaces can honor it.
     val hideLabel: Boolean = false,
     // In the private space: drawer and search only, never the home screen.

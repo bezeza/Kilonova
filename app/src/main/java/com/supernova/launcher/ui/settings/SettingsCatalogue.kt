@@ -10,6 +10,7 @@ import com.supernova.launcher.fork.notifications.NotificationTextLines
 import com.supernova.launcher.fork.notifications.notificationCardPositionLabel
 import com.supernova.launcher.fork.notifications.notificationTextLinesLabel
 import com.supernova.launcher.fork.drawer.DrawerHeightRows
+import com.supernova.launcher.fork.drawer.DrawerLetterRows
 import com.supernova.launcher.fork.drawer.PrivateSpaceRow
 import com.supernova.launcher.fork.tabs.DrawerTabRows
 import com.supernova.launcher.SupernovaApp
@@ -442,7 +443,7 @@ object SettingsCatalogue {
                 // follow both unless they are given their own.
                 SettingItem.Slider(
                     R.string.icon_size,
-                    min = 70, max = 200,
+                    min = Pref.ICON_PERCENT_MIN, max = 200,
                     step = 5,
                     get = { (it.iconScale * 100f).roundToInt() },
                     set = { viewModel.set(Pref.iconScale, it / 100f) },
@@ -478,7 +479,7 @@ object SettingsCatalogue {
                     R.string.desktop_grid,
                     subtitle = { context.getString(R.string.grid_value, it.gridRows, it.gridCols) },
                     onClick = actions.pickDesktopGrid
-                ),
+                ).withSearchTitles(R.string.grid_rows, R.string.grid_cols, R.string.subgrid),
                 barPageLink(R.string.desktop_search_bar) {
                     EnumLabels.of(SearchBarPlacement.fromName(SearchBarPrefs.desktopBar(it).placement))
                 },
@@ -728,7 +729,7 @@ object SettingsCatalogue {
                 ).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
                 SettingItem.Slider(
                     R.string.dock_bg_radius,
-                    min = 0, max = 24,
+                    min = 0, max = Pref.DOCK_BG_RADIUS_MAX, // Fork
                     get = { if (it.dockBgStyle == DockBgStyle.SQUARE) 0 else it.dockBgRadius },
                     // A square dock from before the switch becomes a rounded
                     // one at the radius picked.
@@ -764,7 +765,7 @@ object SettingsCatalogue {
                 ).waitsOn(R.string.dock_enabled, dockOff),
                 SettingItem.Slider(
                     R.string.dock_icon_scale,
-                    min = 70, max = 200,
+                    min = Pref.ICON_PERCENT_MIN, max = 200,
                     step = 5,
                     get = { (it.dockIconScale * 100f).roundToInt() },
                     set = { viewModel.set(Pref.dockIconScale, it / 100f) },
@@ -780,9 +781,9 @@ object SettingsCatalogue {
                     // own whatever those are, and hiding the switch with
                     // them left no way to turn the dock's off.
                 ).waitsOn(R.string.dock_enabled, dockOff),
-                *labelOverrideItems(context, viewModel, actions, LabelContext.DOCK) {
-                    needsOn(R.string.dock_labels, !it.dockLabels)
-                }.map { it.waitsOn(R.string.dock_enabled, dockOff) }.toTypedArray(),
+            ) + labelOverrideItems(context, viewModel, actions, LabelContext.DOCK) {
+                needsOn(R.string.dock_labels, !it.dockLabels)
+            }.map { it.waitsOn(R.string.dock_enabled, dockOff) } + listOf(
                 SettingItem.Slider(
                     R.string.dock_padding_h,
                     min = 0, max = 48,
@@ -871,6 +872,8 @@ object SettingsCatalogue {
                         }
                     },
                     onClick = actions.pickDrawerGrid
+                ).withSearchTitles(
+                    R.string.grid_rows, R.string.grid_cols, R.string.grid_portrait, R.string.grid_landscape
                 ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST) },
                 // A field that hands its taps to global search takes no
                 // typing, so no keyboard comes with the drawer: the switch
@@ -942,7 +945,7 @@ object SettingsCatalogue {
                 ),
                 SettingItem.Slider(
                     R.string.drawer_icon_scale,
-                    min = 70, max = 200,
+                    min = Pref.ICON_PERCENT_MIN, max = 200,
                     step = 5,
                     get = { (it.drawerIconScale * 100f).roundToInt() },
                     set = { viewModel.set(Pref.drawerIconScale, it / 100f) },
@@ -997,11 +1000,9 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.drawerLabels, it) }
                 ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST) },
                 // The list style always shows its labels, and has no grid rows.
-                *labelOverrideItems(context, viewModel, actions, LabelContext.DRAWER) {
-                    needsOn(
-                        R.string.drawer_labels, !it.drawerLabels && it.drawerStyle != DrawerStyle.VERTICAL_LIST
-                    )
-                }.toTypedArray(),
+            ) + labelOverrideItems(context, viewModel, actions, LabelContext.DRAWER) {
+                needsOn(R.string.drawer_labels, !it.drawerLabels && it.drawerStyle != DrawerStyle.VERTICAL_LIST)
+            } + listOf(
                 evenRowsItem(viewModel, LabelContext.DRAWER) {
                     dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST)
                         ?: needsOn(R.string.drawer_labels, !it.drawerLabels)
@@ -1265,10 +1266,13 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.searchHistory, it) },
                     subtitle = R.string.search_recent_searches_summary
                 ),
+                // Kept under its old key and field: the recent apps row, and
+                // in WINDOW mode the tabs that took its place (#590).
                 SettingItem.Toggle(
-                    R.string.search_recent_apps,
+                    R.string.search_suggested_apps,
                     get = { it.searchRecentApps },
-                    set = { viewModel.set(Pref.searchRecentApps, it) }
+                    set = { viewModel.set(Pref.searchRecentApps, it) },
+                    subtitle = R.string.search_suggested_apps_summary
                 ),
                 SettingItem.Toggle(
                     R.string.search_contact_cards,
@@ -1572,7 +1576,7 @@ object SettingsCatalogue {
                 ),
                 SettingItem.Slider(
                     R.string.folder_icon_scale,
-                    min = 70, max = 200,
+                    min = Pref.ICON_PERCENT_MIN, max = 200,
                     step = 5,
                     get = { (it.folderIconScale * 100f).roundToInt() },
                     set = { viewModel.set(Pref.folderIconScale, it / 100f) },
@@ -1584,9 +1588,9 @@ object SettingsCatalogue {
                     get = { it.folderLabels },
                     set = { viewModel.set(Pref.folderLabels, it) }
                 ),
-                *labelOverrideItems(context, viewModel, actions, LabelContext.FOLDER) {
-                    needsOn(R.string.folder_labels, !it.folderLabels)
-                }.toTypedArray(),
+            ) + labelOverrideItems(context, viewModel, actions, LabelContext.FOLDER) {
+                needsOn(R.string.folder_labels, !it.folderLabels)
+            } + listOf(
                 evenRowsItem(viewModel, LabelContext.FOLDER) { needsOn(R.string.folder_labels, !it.folderLabels) },
                 SettingItem.Toggle(
                     R.string.folder_close_on_launch,
@@ -2044,9 +2048,11 @@ object SettingsCatalogue {
                     R.string.lock_method,
                     subtitle = {
                         context.getString(
-                            if (it.lockMethod == LockMethod.DEVICE_ADMIN)
-                                R.string.lock_method_device_admin
-                            else R.string.lock_method_accessibility
+                            when (it.lockMethod) {
+                                LockMethod.DEVICE_ADMIN -> R.string.lock_method_device_admin
+                                LockMethod.ROOT -> R.string.lock_method_root
+                                LockMethod.ACCESSIBILITY -> R.string.lock_method_accessibility
+                            }
                         )
                     },
                     onClick = actions.pickLockMethod
@@ -2077,7 +2083,8 @@ object SettingsCatalogue {
                     // The newest one's date, as the list names them.
                     subtitle = { _ ->
                         viewModel.autoBackups().firstOrNull()
-                            ?.name?.removePrefix("layout-")?.removeSuffix(".json")?.toLongOrNull()
+                            ?.name?.removePrefix("layout-")?.removeSuffix(".json")
+                            ?.substringBefore('-')?.toLongOrNull() // Fork: rolling snapshots end in an id
                             ?.let {
                                 context.getString(
                                     R.string.auto_backups_latest,
@@ -2093,15 +2100,7 @@ object SettingsCatalogue {
                     subtitle = { context.getString(R.string.reset_to_default_subtitle) },
                     onClick = actions.resetToDefaults
                 ).describedBy(R.string.reset_to_default_subtitle),
-                // Maintenance rows kept in Backup rather than a one-off
-                // "Advanced" section: they're recovery/setup tools like the
-                // rows above, and a two-row section wouldn't earn its header.
-                SettingItem.Row(
-                    R.string.quick_start,
-                    subtitle = { context.getString(R.string.quick_start_subtitle) },
-                    onClick = actions.quickStart
-                ).describedBy(R.string.quick_start_subtitle),
-                SettingItem.Row(R.string.restart_supernova, onClick = actions.restartLauncher)
+                // Fork: the wizard is on top of Style and restart on the root list, so neither is repeated here.
             )
         ),
         SettingsSection(
@@ -2224,9 +2223,11 @@ object SettingsCatalogue {
             visibleIf = { p -> p.popupNotifications && p.popupNotificationCard },
             onPick = { lines -> viewModel.set(Pref.popupNotificationTextLines, lines) }
         )
-        NotificationCardRows.addTo(DockSpreadRows.addTo(tabs, viewModel), viewModel, position, textLines)
+        val docked = DockSpreadRows.addTo(tabs, context, viewModel, actions.openStylePicker)
+        NotificationCardRows.addTo(docked, viewModel, position, textLines)
     } // Fork
         .map { DrawerHeightRows.addTo(it, context, viewModel) } // Fork
+        .map { DrawerLetterRows.addTo(it, context, viewModel, actions.pickChoice) } // Fork
         .map { PrivateSpaceRow.addTo(it, viewModel) } // Fork
     }
 
@@ -2242,19 +2243,17 @@ object SettingsCatalogue {
         return SettingsSection(
         R.string.style_tab,
         listOf(
-            // Fork: the first-run wizard, again, at the top of Style (it stays in Backup too).
+            // Fork: the first-run wizard, again, at the top of Style.
             SettingItem.Row(
                 R.string.fork_change_style,
                 subtitle = { context.getString(R.string.quick_start_subtitle) },
-                onClick = actions.quickStart
+                onClick = actions.quickStart, look = SettingItem.RowLook(R.drawable.ic_settings_restart)
             ).describedBy(R.string.quick_start_subtitle),
             // A grouped page: Theme and Surfaces cards, each under its label.
             SettingItem.Header(R.string.style_group_theme),
             SettingItem.Row(
                 R.string.color_palette,
-                subtitle = {
-                    context.getString(EnumLabels.of(it.paletteSource))
-                },
+                subtitle = { context.getString(EnumLabels.of(it.paletteSource)) },
                 onClick = actions.openPaletteDialog,
                 look = SettingItem.RowLook(R.drawable.ic_tab_style)
             ),
@@ -2281,7 +2280,8 @@ object SettingsCatalogue {
             // Home labels sit on the wallpaper, not on the Home surface, so
             // their colour is Label color (Icons & labels): the same setting,
             // here beside the other surfaces' text colours (#473).
-            rows.color(R.string.style_home_label_color, { it.labelColor }) { viewModel.set(Pref.labelColor, it) },
+            rows.color(R.string.style_home_label_color, { it.labelColor }) { viewModel.set(Pref.labelColor, it) }
+                .withIcon(R.drawable.ic_settings_icons), // Fork: in line with its neighbours
             SettingItem.StyleTarget(R.string.settings_section_drawer, SurfaceId.DRAWER, { actions.openStylePicker(SurfaceId.DRAWER) }),
             SettingItem.StyleTarget(R.string.settings_section_dock, SurfaceId.DOCK, { actions.openStylePicker(SurfaceId.DOCK) }),
             SettingItem.StyleTarget(R.string.settings_section_folders, SurfaceId.FOLDER, { actions.openStylePicker(SurfaceId.FOLDER) }),

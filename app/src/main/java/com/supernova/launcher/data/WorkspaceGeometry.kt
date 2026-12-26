@@ -428,13 +428,15 @@ object WorkspaceGeometry {
     // cascading whole-cell steps - the push direction that most agrees with
     // where the blockers already sit is tried first - and blockers that cannot
     // be pushed are relocated to their nearest free cells instead.
+    @Suppress("LongParameterList", "ReturnCount", "CyclomaticComplexMethod") // Fork: more than detekt's baseline has
     fun solveReorder(
         model: LauncherModel,
         page: Int,
         target: CellRect,
         cols: Int,
         rows: Int,
-        excludeIds: Set<String>
+        excludeIds: Set<String>,
+        tilesGiveWay: Boolean = false // Fork: a tile dragged pushes the other tiles
     ): List<ReorderMove>? {
         if (target.left < -EPSILON || target.top < -EPSILON ||
             target.right > cols + EPSILON || target.bottom > rows + EPSILON
@@ -452,8 +454,10 @@ object WorkspaceGeometry {
         val rects = statics.associate { it.id to itemRect(it, cols, rows) }
         val blockers = statics.filter { overlaps(rects.getValue(it.id), target) }
         if (blockers.isEmpty()) return emptyList()
+        // Fork: a tile dropped onto one of its own size changes places with it.
+        if (tilesGiveWay) swapWith(model, page, blockers, target, excludeIds, cols, rows)?.let { return listOf(it) }
         // Fork: what nothing here may move (a category's tile; a widget, for a tile on the move).
-        val fixed = fixedIn(model, statics, excludeIds)
+        val fixed = fixedIn(model, statics, excludeIds, tilesGiveWay)
         if (blockers.any { it.id in fixed }) return null
 
         for (dir in pushDirections(target, blockers, rects)) {
@@ -464,12 +468,20 @@ object WorkspaceGeometry {
         return relocateBlockers(statics, blockers, rects, target, cols, rows)
     }
 
-    // Fork: a category's tile keeps its place: an icon, a widget or another tile goes around it rather than push it.
-    // A tile on the move pushes icons only: a widget stays where it was put too.
-    private fun fixedIn(model: LauncherModel, statics: List<LauncherItem>, excludeIds: Set<String>): Set<String> {
+    // Fork: a category's tile keeps its place: an icon, a widget or a tile being resized goes around it. A tile
+    // being dragged ([tilesGiveWay]) pushes the other tiles; no tile on the move pushes a widget.
+    private fun fixedIn(
+        model: LauncherModel,
+        statics: List<LauncherItem>,
+        excludeIds: Set<String>,
+        tilesGiveWay: Boolean
+    ): Set<String> {
         fun tile(item: LauncherItem) = item.itemType == ItemType.FOLDER && item.categoryId != null
         val tileMoving = model.items.any { it.id in excludeIds && tile(it) }
-        return statics.filter { tile(it) || tileMoving && it.itemType == ItemType.WIDGET }.mapTo(HashSet()) { it.id }
+        val fixed = statics.filter {
+            tile(it) && !(tileMoving && tilesGiveWay) || tileMoving && it.itemType == ItemType.WIDGET
+        }
+        return fixed.mapTo(HashSet()) { it.id }
     }
 
     // The four cardinal directions, best-aligned with the blockers first: a
@@ -598,4 +610,29 @@ object WorkspaceGeometry {
         }
         return moves
     }
+}
+
+// Fork: the only tile in the way, of the dragged tile's size and on its page, goes where the dragged one was; null
+// when that is not the case, or the drop still covers the place left.
+@Suppress("LongParameterList")
+private fun swapWith(
+    model: LauncherModel,
+    page: Int,
+    blockers: List<LauncherItem>,
+    target: WorkspaceGeometry.CellRect,
+    excludeIds: Set<String>,
+    cols: Int,
+    rows: Int
+): WorkspaceGeometry.ReorderMove? {
+    val moving = model.items.singleOrNull { it.id in excludeIds }
+    val other = blockers.singleOrNull()
+    val pair = moving != null && other != null && moving.categoryId != null && other.categoryId != null &&
+        moving.container == ContainerType.WORKSPACE && moving.page == page &&
+        moving.spanX == other.spanX && moving.spanY == other.spanY
+    if (!pair) return null
+    val left = WorkspaceGeometry.itemRect(moving!!, cols, rows)
+    val covered = left.left < target.right && target.left < left.right &&
+        left.top < target.bottom && target.top < left.bottom
+    return WorkspaceGeometry.ReorderMove(other!!.id, moving.cellX - other.cellX, moving.cellY - other.cellY)
+        .takeUnless { covered }
 }

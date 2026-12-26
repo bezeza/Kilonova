@@ -51,16 +51,17 @@ internal object WhereToPut {
             if (chosen.isNotEmpty()) viewModel.setAppFolders(app, chosen)
             if (homeRows == 1 && ticked[0]) toHome(viewModel, app)
         }
-        MaterialAlertDialogBuilder(context)
+        MaterialAlertDialogBuilder(context, R.style.ThemeOverlay_Fork_CapsuleDialog)
             .setTitle(context.getString(R.string.fork_where_title, app.label))
             .setMultiChoiceItems(rows.toTypedArray(), ticked) { _, which, checked -> ticked[which] = checked }
             .setPositiveButton(android.R.string.ok) { _, _ -> apply() }
-            .setNeutralButton(R.string.fork_new_category_button) { _, _ ->
+            .setNeutralButton(R.string.fork_new_category_dialog_button) { _, _ ->
                 apply()
                 newCategory(context, viewModel, app)
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+            .keepButtonsInView()
     }
 
     private fun toHome(viewModel: LauncherViewModel, app: LaunchableApp) {

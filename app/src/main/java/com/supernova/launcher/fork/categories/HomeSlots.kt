@@ -18,34 +18,46 @@ internal object HomeSlots {
     private const val SEVEN = 7
     private const val FIFTEEN = 15
     private const val SMALL_ROWS = 6
+    private const val THREE = 3
 
     // The columns and rows of the grid for a card of [width] by [height] inside its padding; null where the card is
     // about its own shape (or smaller), which then keeps the drawer's layout. A small tile always does; one of its
     // [own] cells has no shape in the drawer and always takes the grid.
     fun grid(options: CategoryOptions, spanX: Int, width: Int, height: Int, own: Boolean = false): Pair<Int, Int>? {
-        // One and five is that picture or nothing: on a taller card of a drawer size it stays three by three, centred.
-        val fixed = !own && options.size == CategorySize.NORMAL && options.large == CategoryOptions.ONE_AND_FIVE
-        if (options.size == CategorySize.SMALL || width <= 0 || fixed) return null
+        if (options.size == CategorySize.SMALL || width <= 0 || keepsPicture(options, spanX, own)) return null
         val taller = own || height.toFloat() / width > ownShape(options) * TALLER
         val cols = spanX * PER_CELL
         val rows = (cols * height.toFloat() / width + SLACK).toInt()
         return (cols to maxOf(rows, if (own) 1 else 0)).takeIf { taller && it.second >= 1 }
     }
 
-    // A 1x1 tile on a tall cell: the name's strip, as high as in a square card, and under it as many rows of two
-    // miniatures as the height holds. Null where that is no more than the square card's two.
-    fun small(width: Int, height: Int): List<TileSlots.Slot>? {
-        val name = TileSlots.SMALL_NAME * width
-        val rows = if (width <= 0) 0 else minOf(SMALL_ROWS, ((height - name) * MINI_ACROSS / width + SLACK).toInt())
-        return if (rows <= MINI_ACROSS) null else miniatures(width, name, rows)
+    // A tile that keeps the drawer's picture on a taller card. One and five is that picture or nothing: on a taller
+    // card of a drawer size it stays three by three, centred. A strip of more icons than the tile has cells across
+    // keeps its row too, every icon smaller, as many as were chosen: the grid has room for one icon a cell. A wide,
+    // tall or big tile with large icons chosen looks the same on the home screen as in the drawer.
+    private fun keepsPicture(options: CategoryOptions, spanX: Int, own: Boolean): Boolean = when (options.size) {
+        CategorySize.NORMAL -> !own && options.large == CategoryOptions.ONE_AND_FIVE
+        CategorySize.STRIP -> CategoryOptions.stripCount(options.large) > spanX
+        CategorySize.WIDE, CategorySize.TALL, CategorySize.LARGE -> CategoryOptions.bigCount(options.large) > 0
+        else -> false
     }
 
-    private fun miniatures(width: Int, name: Float, rows: Int): List<TileSlots.Slot> {
-        val total = name + rows * width / MINI_ACROSS.toFloat()
-        val top = name / total
-        val cell = (1f - top) / rows
+    // A 1x1 tile on the home screen, its name under the card as every other tile's. One app stands large, two side
+    // by side, three as one large over two, all of them launching; more are miniatures, as many rows of two as the
+    // card of [width] by [height] holds.
+    fun small(apps: Int, width: Int, height: Int): List<TileSlots.Slot> = when (apps) {
+        1 -> listOf(TileSlots.Slot(0f, 0f, 1f, true))
+        2 -> TileSlots.half()
+        THREE -> of(BIG, THREE, 1, THREE)
+        else -> miniatures(width, height)
+    }
+
+    private fun miniatures(width: Int, height: Int): List<TileSlots.Slot> {
+        val fitting = if (width <= 0) 0 else (height * MINI_ACROSS / width.toFloat() + SLACK).toInt()
+        val rows = fitting.coerceIn(MINI_ACROSS, SMALL_ROWS)
+        val cell = 1f / rows
         return (0 until rows).flatMap { y ->
-            (0 until MINI_ACROSS).map { x -> TileSlots.Slot(x * cell, top + y * cell, cell, false) }
+            (0 until MINI_ACROSS).map { x -> TileSlots.Slot(x * cell, y * cell, cell, false) }
         }
     }
 

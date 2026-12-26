@@ -1,0 +1,19 @@
+Kilonova v0.3.5-fork.1.7
+
+Categories
+• A category opens the same way from the home screen and from Categories: full screen, a dark blurred backdrop, a big title, ← + and ⋮ buttons
+• Hold anywhere on a tile for its menu; «Name and apps» opens its page; hold an icon in a tile for that app's menu
+• Big tiles fill with big icons; a full strip ends in a 2×2 corner instead of «+N»; large icons are kept in a backup
+• Tiles on the home screen: a bigger semi-bold name with a soft shadow, readable on a light wallpaper; a setting «Names on category tiles»
+• An app dropped on a tile's middle joins its category; tiles keep their place and icons go around them
+
+Menus
+• Six action icons to a line, names never break inside a word
+• A switch for the app's own chats and quick actions in its menu, next to «Notifications in menu»
+• Notifications in an app menu: a bigger count button, and the word opens the list too
+• The Notifications card in an app menu says "Clear" instead of ×, then "Clear all" on the second tap
+
+Settings
+• «System and animations» is a section of its own; the scroll effect stays with Pages
+• «What's new» lists every version, in your language
+• The Settings icon says «Kilonova» first; the «Bold» chip fits; the tile hint goes away by itself

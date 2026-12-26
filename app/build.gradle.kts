@@ -32,8 +32,8 @@ android {
         minSdk = 28
         targetSdk = 36
         // Fork: upstream's code times 100 plus the fork's own number; the name says both.
-        versionCode = 3526
-        versionName = "v0.3.5-fork.1.6"
+        versionCode = 3630
+        versionName = "v0.3.6-fork.1.9"
         // For app/src/androidTest (SmokeTest): read its warning before
         // running it on a phone in use.
         testInstrumentationRunner = "com.supernova.launcher.LauncherTestRunner"
@@ -85,7 +85,7 @@ android {
         // Keep the app's own ones (and the debug pseudo-locales); a new
         // translation has to be listed here too (ForkLocaleFiltersTest).
         localeFilters += listOf(
-            "en", "de", "es", "fr", "it", "pl", "pt-rBR", "ru", "uk", "zh-rCN",
+            "en", "de", "es", "fr", "it", "pl", "pt-rBR", "tr", "el", "ru", "uk", "ja", "zh-rCN",
             "en-rXA", "ar-rXB"
         )
     }
@@ -150,6 +150,7 @@ val localizedChangelogs = layout.buildDirectory.dir("generated/localizedChangelo
 val copyLocalizedChangelogs = tasks.register<Sync>("copyLocalizedChangelogs") {
     from(rootProject.file("fastlane/metadata/android/uk/changelogs")) { into("uk") }
     from(rootProject.file("fastlane/metadata/android/ru-RU/changelogs")) { into("ru") }
+    from(rootProject.file("release-notes")) { into("full") }
     into(localizedChangelogs)
 }
 // The assets are read by merge*Assets, by lint's model and by others: those that make the folder wait for the copy

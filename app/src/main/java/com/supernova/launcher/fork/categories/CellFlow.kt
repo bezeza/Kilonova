@@ -1,5 +1,7 @@
 package com.supernova.launcher.fork.categories
 
+import com.supernova.launcher.fork.frequent.FrequentTile
+
 // How tiles stand when nobody has put them anywhere: in reading order, row after row, as the lists did before the
 // mosaic. Two small tiles in a row stand one over the other, as the pairs did.
 internal object CellFlow {
@@ -18,10 +20,17 @@ internal object CellFlow {
         CategorySize.HALF -> Footprint(HALF, 1)
     }
 
+    // On [columns]: the thin wide tile of the apps opened most runs the whole width of a wider screen, as it does
+    // of a phone's.
+    fun footprint(id: String, size: CategorySize, columns: Int): Footprint {
+        val whole = size == CategorySize.STRIP && columns > CellGrid.COLUMNS && FrequentTile.isFrequent(id)
+        return if (whole) Footprint(columns, 1) else footprint(size)
+    }
+
     // A unit is what stands in a row as one: a tile, or two small tiles one over the other.
     private class Unit(val parts: List<Entry>, val w: Int, val h: Int)
 
-    private fun units(entries: List<Entry>): List<Unit> {
+    private fun units(entries: List<Entry>, columns: Int): List<Unit> {
         val out = ArrayList<Unit>()
         var at = 0
         while (at < entries.size) {
@@ -31,7 +40,7 @@ internal object CellFlow {
                 out.add(Unit(listOf(first, second), 1, 2))
                 at += 2
             } else {
-                val f = footprint(first.size)
+                val f = footprint(first.id, first.size, columns)
                 out.add(Unit(listOf(first), f.w, f.h))
                 at += 1
             }
@@ -44,11 +53,11 @@ internal object CellFlow {
     // later, smaller unit fills the room a tall one left beside it, so the mosaic has no holes.
     fun legacy(entries: List<Entry>, columns: Int): List<Placed> {
         val out = ArrayList<Placed>(entries.size)
-        for (unit in units(entries)) {
+        for (unit in units(entries, columns)) {
             val width = minOf(unit.w, columns)
             val (col, row) = CellGrid.firstFree(out, Footprint(width, unit.h), columns)
             unit.parts.forEachIndexed { index, part ->
-                val f = footprint(part.size)
+                val f = footprint(part.id, part.size, columns)
                 out.add(Placed(part.id, col, row + index * f.h, minOf(f.w, columns), f.h))
             }
         }

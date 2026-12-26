@@ -11,6 +11,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.updateLayoutParams
+import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.databinding.ActivityLauncherBinding
@@ -96,8 +97,14 @@ class FeedController(
 
     private val context get() = binding.root.context
 
+    var onOpenStateChanged: ((Boolean) -> Unit)? = null
     var isOpen = false
-        private set
+        private set(value) {
+            if (field == value) return
+            field = value
+            ui?.root?.accessibilityPaneTitle = if (value) context.getString(R.string.settings_section_feed) else null
+            onOpenStateChanged?.invoke(value)
+        }
 
     private var ui: ViewFeedPaneBinding? = null
     private var shown = false
@@ -137,6 +144,7 @@ class FeedController(
     private var dragging = false
     // translationX at the drag's start (0 open, -width closed).
     private var dragOrigin = 0f
+    private var dragStartedOpen = false
     private var downX = 0f
     private var downY = 0f
     private var velocityTracker: VelocityTracker? = null
@@ -158,15 +166,9 @@ class FeedController(
             if (Animations.enabled(viewModel.state.value.prefs)) {
                 if (pane.translationX == 0f) pane.translationX = -paneWidth().toFloat()
                 val duration = Animations.duration(viewModel.state.value.prefs, OPEN_MS)
-                pane.animate()
-                    .translationX(0f)
-                    .setDuration(duration)
-                    .setInterpolator(Motion.OUT)
-                    .start()
-                animateHomeFade(1f, duration, Motion.OUT)
+                animateTransition(1f, duration, Motion.OUT)
             } else {
-                pane.translationX = 0f
-                applyHomeFade(1f)
+                setTransitionProgress(1f)
             }
         }
     }
@@ -188,21 +190,13 @@ class FeedController(
         pane.animate().cancel()
         if (Animations.enabled(viewModel.state.value.prefs)) {
             val duration = Animations.duration(viewModel.state.value.prefs, CLOSE_MS)
-            // Said outright: the view's animator keeps whichever interpolator
-            // it was last given, and that may be a swipe's settle.
-            pane.animate()
-                .translationX(-width)
-                .setDuration(duration)
-                .setInterpolator(Motion.OUT)
-                .withEndAction {
-                    if (!isOpen && !dragging) pane.visibility = View.GONE
-                }
-                .start()
-            animateHomeFade(0f, duration, Motion.OUT)
+            animateTransition(0f, duration, Motion.OUT)
+            pane.postDelayed({
+                if (!isOpen && !dragging && homeShown <= 0f) pane.visibility = View.GONE
+            }, duration)
         } else {
-            pane.translationX = -width
+            setTransitionProgress(0f)
             pane.visibility = View.GONE
-            applyHomeFade(0f)
         }
     }
 
@@ -218,16 +212,57 @@ class FeedController(
             binding.dockSwipeIndicator, binding.desktopSearchBar, binding.desktopSearchWidget
         )
     }
-    private var homeAnimator: android.animation.ValueAnimator? = null
+    // One transition clock drives the pane, desktop, cube and card reveal. A drag writes the same progress directly.
+    private var transitionAnimator: android.animation.ValueAnimator? = null
+    private val cardBaseAlpha = java.util.IdentityHashMap<View, Float>()
 
     // Fork: how far in the page is as last drawn (0 = parked, 1 = open). The animations start from it; the desktop's
     // alpha no longer says, since it stays opaque while it slides.
     private var homeShown = 0f
     private val feedCube = com.supernova.launcher.fork.feed.FeedCube() // Fork
 
-    private fun applyHomeFade(shown: Float) {
-        homeAnimator?.cancel()
-        drawShown(shown)
+    private fun setTransitionProgress(shown: Float) {
+        val progress = shown.coerceIn(0f, 1f)
+        val pane = ui?.root
+        if (pane != null) pane.translationX = (progress - 1f) * paneWidth()
+        drawShown(progress)
+    }
+
+    private fun animateTransition(
+        target: Float,
+        duration: Long,
+        interpolator: android.view.animation.Interpolator
+    ) {
+        transitionAnimator?.cancel()
+        if (duration == 0L) {
+            setTransitionProgress(target)
+            return
+        }
+        val from = homeShown
+        transitionAnimator = android.animation.ValueAnimator.ofFloat(from, target).apply {
+            this.duration = duration
+            this.interpolator = interpolator
+            addUpdateListener { animator ->
+                setTransitionProgress(animator.animatedValue as Float)
+            }
+            start()
+        }
+    }
+
+    // Stagger the visible card surfaces from the same progress as the cube.
+    // This is alpha-only: it does not interfere with RecyclerView layout, scrolling or drag transforms.
+    private fun applyCardReveal(progress: Float) {
+        val recycler = ui?.feedRecycler ?: return
+        for (index in 0 until recycler.childCount) {
+            val child = recycler.getChildAt(index)
+            val base = cardBaseAlpha.getOrPut(child) { child.alpha }
+            val local = ((progress - index * CARD_STAGGER) / CARD_REVEAL_SPAN).coerceIn(0f, 1f)
+            child.alpha = base * local
+        }
+        if (progress <= 0f) {
+            cardBaseAlpha.forEach { (view, alpha) -> view.alpha = alpha }
+            cardBaseAlpha.clear()
+        }
     }
 
     // How far the page is in: the desktop fades out under it and the
@@ -254,22 +289,8 @@ class FeedController(
             }
         }
         feedCube.set(ui?.root, binding.workspacePager, progress, cube, prefs.feedDockStays)
-        wallpaperBlur?.setProgress(shown)
-    }
-
-    private fun animateHomeFade(shown: Float, duration: Long, interpolator: android.view.animation.Interpolator) {
-        homeAnimator?.cancel()
-        if (duration == 0L) {
-            applyHomeFade(shown)
-            return
-        }
-        val from = homeShown
-        homeAnimator = android.animation.ValueAnimator.ofFloat(from, shown).apply {
-            this.duration = duration
-            this.interpolator = interpolator
-            addUpdateListener { animator -> drawShown(animator.animatedValue as Float) }
-            start()
-        }
+        applyCardReveal(progress)
+        wallpaperBlur?.setProgress(progress)
     }
 
     // ---- Left-edge swipe (fed by LauncherActivity.dispatchTouchEvent) ----
@@ -371,16 +392,16 @@ class FeedController(
     }
 
     private fun startDrag(currentX: Float) {
+        transitionAnimator?.cancel()
         dragging = true
         edgeTracking = false
         pullTracking = false
         closeTracking = false
         val pane = ensureInflated().root
         pane.animate().cancel()
-        if (isOpen) {
-            dragOrigin = 0f
-        } else {
-            dragOrigin = -paneWidth().toFloat()
+        dragOrigin = pane.translationX
+        dragStartedOpen = isOpen || homeShown >= OPEN_STATE_THRESHOLD
+        if (!isOpen) {
             beginShown()
             pane.visibility = View.VISIBLE
         }
@@ -390,8 +411,8 @@ class FeedController(
     private fun dragTo(x: Float) {
         val pane = ui?.root ?: return
         val width = paneWidth().toFloat()
-        pane.translationX = (dragOrigin + (x - downX)).coerceIn(-width, 0f)
-        applyHomeFade((width + pane.translationX) / width)
+        val translation = (dragOrigin + (x - downX)).coerceIn(-width, 0f)
+        setTransitionProgress((width + translation) / width)
     }
 
     private fun settle(cancelled: Boolean) {
@@ -408,7 +429,7 @@ class FeedController(
         val width = paneWidth().toFloat()
         val shouldOpen = when {
             // A cancelled stream leaves things as they were.
-            cancelled -> dragOrigin == 0f
+            cancelled -> dragStartedOpen
             xVelocity > minFlingVelocity -> true
             xVelocity < -minFlingVelocity -> false
             else -> pane.translationX > -width / 2f
@@ -416,40 +437,31 @@ class FeedController(
         // The pane carries on from the finger's own speed rather than leaping
         // into a fixed slide (SwipeSettle).
         val nominal = Animations.duration(viewModel.state.value.prefs, SwipeSettle.NOMINAL_MS)
+        val current = homeShown
         val settle = if (shouldOpen) {
-            SwipeSettle.of(-pane.translationX, xVelocity, nominal)
+            SwipeSettle.of((1f - current) * width, xVelocity, nominal)
         } else {
-            SwipeSettle.of(width + pane.translationX, -xVelocity, nominal)
+            SwipeSettle.of(current * width, -xVelocity, nominal)
         }
         val duration = settle.durationMs
         if (shouldOpen) {
             isOpen = true
             if (Animations.enabled(viewModel.state.value.prefs)) {
-                pane.animate()
-                    .translationX(0f)
-                    .setDuration(duration)
-                    .setInterpolator(settle)
-                    .start()
-                animateHomeFade(1f, duration, settle)
+                animateTransition(1f, duration, settle)
             } else {
-                pane.translationX = 0f
-                applyHomeFade(1f)
+                setTransitionProgress(1f)
             }
         } else {
             isOpen = false
             endShown()
             if (Animations.enabled(viewModel.state.value.prefs)) {
-                pane.animate()
-                    .translationX(-width)
-                    .setDuration(duration)
-                    .setInterpolator(settle)
-                    .withEndAction { if (!isOpen && !dragging) pane.visibility = View.GONE }
-                    .start()
-                animateHomeFade(0f, duration, settle)
+                animateTransition(0f, duration, settle)
+                pane.postDelayed({
+                    if (!isOpen && !dragging && homeShown <= 0f) pane.visibility = View.GONE
+                }, duration)
             } else {
-                pane.translationX = -width
+                setTransitionProgress(0f)
                 pane.visibility = View.GONE
-                applyHomeFade(0f)
             }
         }
     }
@@ -632,6 +644,16 @@ class FeedController(
 
         pane.feedRecycler.adapter = adapter
         pane.feedRecycler.itemAnimator = null
+        pane.feedRecycler.addOnChildAttachStateChangeListener(
+            object : androidx.recyclerview.widget.RecyclerView.OnChildAttachStateChangeListener {
+                override fun onChildViewAttachedToWindow(view: View) {
+                    if (homeShown > 0f) applyCardReveal(homeShown)
+                }
+                override fun onChildViewDetachedFromWindow(view: View) {
+                    cardBaseAlpha.remove(view)?.let { view.alpha = it }
+                }
+            }
+        )
         fillPages = FeedFillPages(
             adapter,
             cardBinder,
@@ -852,6 +874,9 @@ class FeedController(
         const val LIST_BOTTOM_DP = 24
         const val OPEN_MS = 220L
         const val CLOSE_MS = 180L
+        const val CARD_STAGGER = 0.055f
+        const val CARD_REVEAL_SPAN = 0.42f
+        const val OPEN_STATE_THRESHOLD = 0.5f
         // Pane text darker than this can't be read on a dark shade, and a
         // shade lighter than this needs dark text.
         const val DARK_TEXT_LUMINANCE = 0.5

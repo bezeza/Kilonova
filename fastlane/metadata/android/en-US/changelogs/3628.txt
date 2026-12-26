@@ -1,0 +1,10 @@
+Kilonova v0.3.6-fork.1.8
+• Based on Supernova 0.3.6
+• Move apps inside categories and drawer tabs
+• Clearer app menu with the app on top
+• Glass cube for home pages and Feed
+• Apps open from their icon; search bar turns into the menu
+• Drag a contact from search to the home screen
+• Sort apps in folders by hand
+• First-run wizard: smoother preview and accent colour
+• Settings fixes, including the date of automatic backups

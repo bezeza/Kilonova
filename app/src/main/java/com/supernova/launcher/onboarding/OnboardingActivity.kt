@@ -45,6 +45,8 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.databinding.ActivityOnboardingBinding
+import com.supernova.launcher.fork.welcome.Dissolve
+import com.supernova.launcher.fork.welcome.WizardPlace
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LauncherViewModel
@@ -55,6 +57,9 @@ import com.supernova.launcher.ui.settings.EnumLabels
 import com.supernova.launcher.ui.settings.preview.MiniGridView
 import com.supernova.launcher.ui.theme.AccentColor
 import com.supernova.launcher.ui.theme.ThemeEngine
+import kotlin.math.min
+import kotlin.math.roundToInt
+import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -66,9 +71,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.math.min
-import kotlin.math.roundToInt
-import kotlin.random.Random
 
 // The first-run wizard. A welcome page (the import line, Design my home
 // screen, the privacy policy), then six choices - a starting look, a colour, the
@@ -81,11 +83,15 @@ import kotlin.random.Random
 //
 // The fresh-install home screen is planted as the wizard opens, so it is
 // there under the first run and in the preview; picking another grid
-// plants it again on that grid. Finishing, skipping or restoring a backup
-// writes onboarding_done and homePromptShown together, so the launcher's own
-// home prompt never asks again. Settings' "Quick start" re-runs it with
-// EXTRA_RERUN: the same pages over the current setup, back to Settings at
-// the end.
+// plants it again on that grid. Only the run that planted it does either,
+// with its starting picks: a run that opens again, after one left unfinished,
+// shows the home screen as it now is and changes nothing until something is
+// picked (#583). Finishing, skipping or restoring a backup writes
+// onboarding_done and homePromptShown together, so the launcher's own home
+// prompt never asks again; a restore writes them as it lands, not once the
+// home-role prompt answers, which a process restart loses. Settings' "Quick
+// start" re-runs it with EXTRA_RERUN: the same pages over the current setup,
+// back to Settings at the end.
 class OnboardingActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityOnboardingBinding
@@ -94,6 +100,10 @@ class OnboardingActivity : AppCompatActivity() {
     private val profile by lazy { DeviceProfile.forDevice(this) }
     private val accents by lazy { AccentColor.entries.associateWith { ThemeEngine.accentColor(this, it) } }
     private var seedJob: Job? = null
+
+    // This run planted the fresh-install layout, so a new grid may plant it
+    // again. Not a run that opened again over a home screen in use.
+    private var plantedHere = false
 
     private var step = STEP_WELCOME
 
@@ -111,7 +121,12 @@ class OnboardingActivity : AppCompatActivity() {
     // The backup brought its own home screen and settings: nothing is left
     // to set up but making it the home app, as the last page would.
     private val backup = com.supernova.launcher.ui.BackupTransfer(
-        this, { viewModel }, onImported = { askHomeRoleThen(::finishOnboarding) }
+        this, { viewModel },
+        onRestored = { viewModel.markOnboardingComplete() },
+        onImported = {
+            plantedHere = false
+            askHomeRoleThen(::finishOnboarding)
+        }
     )
 
     // What Set as my home screen does once the default-home prompt answers
@@ -139,8 +154,11 @@ class OnboardingActivity : AppCompatActivity() {
         ThemeEngine.applyAccent(this, viewModel.state.value.prefs.accentColor)
         binding = ActivityOnboardingBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        step = savedInstanceState?.getInt(KEY_STEP, STEP_WELCOME) ?: STEP_WELCOME
+        // Fork: a first run cleared away opens again on its page.
+        step = savedInstanceState?.getInt(KEY_STEP, STEP_WELCOME)
+            ?: if (isRerun) STEP_WELCOME else WizardPlace.read(this, STEP_WELCOME)
         shuffled = savedInstanceState?.getBoolean(KEY_SHUFFLED, false) ?: false
+        plantedHere = savedInstanceState?.getBoolean(KEY_PLANTED, false) ?: false
         setUpWindow()
         setUpPreview()
 
@@ -171,15 +189,7 @@ class OnboardingActivity : AppCompatActivity() {
         }
         showStep(animate = false)
 
-        if (!isRerun) {
-            seedJob = lifecycleScope.launch {
-                withContext(NonCancellable) { viewModel.seedDefaultLayout() }
-            }
-            // The first run starts on the wallpaper's colours and on Roomy, so
-            // those are the colour and density steps' picks until another is
-            // tapped. Once per run: a rotation keeps whatever was picked since.
-            if (savedInstanceState == null) choose(OnboardingChoices.start(wallpaperColors?.first, accents, profile))
-        }
+        if (!isRerun) seedJob = lifecycleScope.launch { plantFirstRun() }
         // The preview and the chosen tiles follow the settings and the layout
         // as they change.
         lifecycleScope.launch {
@@ -197,7 +207,8 @@ class OnboardingActivity : AppCompatActivity() {
                         refreshChoices(prefs)
                         val icons = withContext(Dispatchers.Default) { iconsFor(model) }
                         lastPreview = Triple(prefs, model, icons)
-                        binding.onboardingPreview.bind(prefs, model, icons + drawnIcons(prefs).orEmpty())
+                        val drawn = previewIcons.shown(previewComponents, prefs)
+                        binding.onboardingPreview.bind(prefs, model, icons + drawn)
                         if (prefetchStep != step) startPrefetch()
                     }
             }
@@ -208,6 +219,19 @@ class OnboardingActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
         outState.putInt(KEY_STEP, step)
         outState.putBoolean(KEY_SHUFFLED, shuffled)
+        outState.putBoolean(KEY_PLANTED, plantedHere)
+    }
+
+    // The fresh-install layout, and the first run's starting picks: the
+    // wallpaper's colours and Roomy, the colour and density steps' picks
+    // until another is tapped. Only with the layout just planted: a run
+    // opening again over a home screen in use (an import, days of edits)
+    // wrote its Roomy grid and replanted the default layout over it (#583).
+    private suspend fun plantFirstRun() {
+        val planted = withContext(NonCancellable) { viewModel.seedDefaultLayout() }
+        if (!planted) return
+        plantedHere = true
+        choose(OnboardingChoices.start(wallpaperColors?.first, accents, profile))
     }
 
     // Edge to edge: light system bar icons on the dark page, the pages clear
@@ -287,8 +311,9 @@ class OnboardingActivity : AppCompatActivity() {
         val x: Float
         val y: Float
         if (step in CLOSE_STEPS) {
-            scale = pane.width / homeW
-            x = 0f
+            // Fork: a short pane showed the dock alone; the rows above it stay in view, smaller
+            scale = min(pane.width / homeW, pane.height / (homeH * CLOSE_SHARE))
+            x = (pane.width - homeW * scale) / 2f
             y = pane.height - homeH * scale
         } else {
             scale = min(pane.width / homeW, pane.height / homeH) * FIT_MARGIN
@@ -349,29 +374,24 @@ class OnboardingActivity : AppCompatActivity() {
     private var prefetchJob: Job? = null
     private var prefetchStep = -1
 
-    // The preview's icons as PreviewIcons drew them for these settings, by
-    // item id; null while any is still to draw.
-    private fun drawnIcons(prefs: LauncherPrefs): Map<String, Drawable>? {
-        val components = previewComponents
-        val byComponent = previewIcons.cached(components.values, prefs) ?: return null
-        return components.mapNotNull { (id, component) -> byComponent[component]?.let { id to it } }.toMap()
-    }
-
     // Draws every option of the step ahead of its tap, one after another.
     private fun startPrefetch() {
         prefetchJob?.cancel()
-        prefetchStep = step
         val components = previewComponents.values.toList()
         if (components.isEmpty()) return
+        prefetchStep = step // Fork: only once there is something to draw, or the step was never tried again
         val base = prefs
         val night = night()
+        // Fork: the shapes are drawn before their step is reached, or the later ones were still to draw when tapped.
+        val shapes = OnboardingChoices.SHAPES.map { OnboardingChoices.shapeWrites(it) }
         val options = when (step) {
-            STEP_LOOK -> OnboardingChoices.Look.entries.map { it.writes(base, profile, night) }
-            STEP_SHAPE -> OnboardingChoices.SHAPES.map { OnboardingChoices.shapeWrites(it) }
+            // Fork: on the welcome page too, so the looks are drawn before the first of them can be tapped
+            STEP_WELCOME, STEP_LOOK -> OnboardingChoices.Look.entries.map { it.writes(base, profile, night) } + shapes
+            STEP_COLOR, STEP_SHAPE -> shapes
             STEP_FINISH -> OnboardingChoices.Finish.entries.map { it.writes(base, night) }
             else -> return
         }.map { com.supernova.launcher.data.LauncherPreferences.applied(base, it) }
-        prefetchJob = lifecycleScope.launch(Dispatchers.Default) {
+        prefetchJob = lifecycleScope.launch(PreviewIcons.thread) { // Fork
             for (option in options) previewIcons.render(components, option) { isActive }
         }
     }
@@ -382,8 +402,8 @@ class OnboardingActivity : AppCompatActivity() {
         val components = previewComponents.values.toList()
         if (components.isEmpty() || !previewIcons.handles(expected)) return
         prefetchJob = lifecycleScope.launch {
-            withContext(Dispatchers.Default) { previewIcons.render(components, expected) { isActive } }
-            if (prefs == expected) rebindPreview()
+            withContext(PreviewIcons.thread) { previewIcons.render(components, expected) { isActive } }
+            rebindPreview() // Fork: always; a later tap would have cancelled this
             startPrefetch()
         }
     }
@@ -392,12 +412,14 @@ class OnboardingActivity : AppCompatActivity() {
     // the drawn icons over the launcher's.
     private fun rebindPreview() {
         val (_, model, icons) = lastPreview ?: return
-        binding.onboardingPreview.bind(prefs, model, icons + drawnIcons(prefs).orEmpty())
+        val drawn = icons + previewIcons.shown(previewComponents, prefs)
+        Dissolve.over(binding.onboardingPreview) { binding.onboardingPreview.bind(prefs, model, drawn) } // Fork
     }
 
     private fun goTo(target: Int) {
         if (target !in STEP_WELCOME..STEP_DONE || target == step) return
         step = target
+        if (!isRerun) WizardPlace.save(this, step) // Fork
         showStep(animate = true)
     }
 
@@ -475,6 +497,9 @@ class OnboardingActivity : AppCompatActivity() {
             choice.onChosen(chosen)
         }
         liveText?.let { (view, text) -> view.text = text(prefs) }
+        val accent = ThemeEngine.accentColor(this, prefs.accentColor) // Fork
+        com.supernova.launcher.fork.welcome.WizardAccent
+            .paint(binding.onboardingNext, binding.onboardingProgress, accent, step)
     }
 
     // Writes a choice. A new grid on the first run plants the home screen
@@ -486,7 +511,7 @@ class OnboardingActivity : AppCompatActivity() {
                 it.spec == Pref.gridRows && it.value != current.gridRows ||
                 it.spec == Pref.dockCount && it.value != current.dockCount
         }
-        viewModel.setAll(writes, replant = gridMoves && !isRerun)
+        viewModel.setAll(writes, replant = gridMoves && !isRerun && plantedHere)
         // Shown now: the chosen tile, and the preview with the icons it has
         // (re-rendered ones follow as they come). Should the write not come
         // back as worked out, the stored settings take over after a moment.
@@ -495,11 +520,11 @@ class OnboardingActivity : AppCompatActivity() {
         binding.root.removeCallbacks(clearPending)
         binding.root.postDelayed(clearPending, PENDING_MS)
         refreshChoices(expected)
-        val drawn = drawnIcons(expected)
         lastPreview?.let { (_, model, icons) ->
-            binding.onboardingPreview.bind(expected, model, icons + drawn.orEmpty())
+            val drawn = icons + previewIcons.shown(previewComponents, expected)
+            Dissolve.over(binding.onboardingPreview) { binding.onboardingPreview.bind(expected, model, drawn) } // Fork
         }
-        if (drawn == null) drawNow(expected)
+        if (previewIcons.cached(previewComponents.values, expected) == null) drawNow(expected) // Fork
     }
 
     // Look ---------------------------------------------------------------
@@ -730,7 +755,7 @@ class OnboardingActivity : AppCompatActivity() {
                 choose(names.writes())
             }
         }
-        return tiles.grid(views.size, views)
+        return tiles.grid(NAMES_COLUMNS, views) // Fork: five across left no room for the names
     }
 
     // Done ---------------------------------------------------------------
@@ -770,6 +795,7 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     private fun finishRun() {
+        WizardPlace.clear(this) // Fork
         finish()
         OnboardingHomeHandover.finished(this)
     }
@@ -803,6 +829,7 @@ class OnboardingActivity : AppCompatActivity() {
 
         private const val KEY_STEP = "step"
         private const val KEY_SHUFFLED = "shuffled"
+        private const val KEY_PLANTED = "planted"
 
         private const val STEP_WELCOME = 0
         private const val STEP_LOOK = 1
@@ -814,9 +841,10 @@ class OnboardingActivity : AppCompatActivity() {
         private const val STEP_DONE = 7
         private const val CHOICE_STEPS = 6
 
-        // The steps that look closely at the icons in the dock (the names
-        // step needs the page, where the names are).
-        private val CLOSE_STEPS = setOf(STEP_COLOR, STEP_SHAPE, STEP_FINISH)
+        // The steps that look closely at the icons. Fork: the look and the names too, so the preview does not
+        // jump between sizes; only the grid and the last step need the whole screen.
+        private val CLOSE_STEPS = setOf(STEP_LOOK, STEP_COLOR, STEP_SHAPE, STEP_FINISH, STEP_NAMES)
+        private const val CLOSE_SHARE = 0.45f // Fork: of the screen's height, from the bottom
 
         private const val CAMERA_MS = 450L
         private const val PENDING_MS = 2000L
@@ -867,7 +895,8 @@ class OnboardingActivity : AppCompatActivity() {
         private const val GRID_H_DP = 66
         private const val MINI_GRID = 0x99FFFFFF.toInt()
 
-        private const val NAMES_TILE_DP = 104
+        private const val NAMES_TILE_DP = 88 // Fork: two rows of them
+        private const val NAMES_COLUMNS = 3
         private const val SAMPLE_SP = 28f
         private const val HIDDEN_ALPHA = 0.45f
 

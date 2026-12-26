@@ -8,7 +8,7 @@ import com.supernova.launcher.ui.settings.Choice
 import com.supernova.launcher.ui.settings.SettingItem
 import com.supernova.launcher.ui.settings.SettingsCatalogue
 
-// The two settings of how a category looks, beside its columns: the blur behind it when it is open, and how its
+// The settings of how a category looks, beside its columns: the blur and the tone behind it when open, and how its
 // home tile shows its name. Everything else of its look follows the home screen's labels, so it adds no more.
 internal object CategoryLookSettings {
 
@@ -19,6 +19,11 @@ internal object CategoryLookSettings {
                 get = { it.categoriesBlur },
                 set = { viewModel.set(Pref.categoriesBlur, it) },
                 subtitle = R.string.fork_category_blur_summary
+            ),
+            SettingItem.Toggle(
+                R.string.fork_category_light,
+                get = { it.categoriesLight },
+                set = { viewModel.set(Pref.categoriesLight, it) }
             ),
             namesRow(context, viewModel, actions)
         )

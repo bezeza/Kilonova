@@ -5,4 +5,20 @@
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
     </style>
+
+    <!-- A category dialog: its three buttons as capsules. -->
+    <style name="ThemeOverlay.Fork.CapsuleDialog" parent="ThemeOverlay.Supernova.Dialog">
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Fork.Button.Capsule</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Fork.Button.Capsule</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Fork.Button.Capsule</item>
+    </style>
+
+    <style name="Widget.Fork.Button.Capsule" parent="Widget.Supernova.Button.Dialog">
+        <item name="backgroundTint">@color/fork_capsule_fill</item>
+        <item name="android:insetLeft">2dp</item>
+        <item name="android:insetRight">2dp</item>
+        <item name="android:paddingLeft">10dp</item>
+        <item name="android:paddingRight">10dp</item>
+        <item name="android:minWidth">56dp</item>
+    </style>
 </resources>

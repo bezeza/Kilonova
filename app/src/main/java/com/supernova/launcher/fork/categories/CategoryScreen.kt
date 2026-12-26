@@ -8,6 +8,7 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.fork.folders.OpenTone
 import com.supernova.launcher.ui.AppDrawerAdapter
 
 // How the drawer's own grid is laid out, which the category's screen copies so
@@ -34,7 +35,7 @@ class ScreenLook(
 // swipe to the right all return to the tiles.
 internal class CategoryScreen(
     container: FrameLayout,
-    cells: AppDrawerAdapter,
+    private val cells: AppDrawerAdapter,
     onBack: () -> Unit,
     // The apps chosen as large icons, in the order chosen.
     onPicked: (List<LaunchableApp>) -> Unit,
@@ -48,7 +49,7 @@ internal class CategoryScreen(
     private val root = page.view.apply { visibility = View.GONE }
 
     // A dark backdrop of its own, the dock faded, the labels as the home screen's: as one opened from its home tile.
-    private val backdrop = ScreenBackdrop(root)
+    private val backdrop = ScreenBackdrop(root, onBack)
 
     // The apps' grid; the controller hangs the drawer's tab swipe on it.
     val grid: RecyclerView get() = page.grid
@@ -90,7 +91,12 @@ internal class CategoryScreen(
 
     fun rebind() = page.rebind()
 
-    fun setLook(textColor: Int, showIcon: Boolean, accent: Int) = page.setLook(textColor, showIcon, accent)
+    // The backdrop and, with it, what is written on it; the home screen's label style is made for the dark one.
+    fun setLook(tone: OpenTone, showIcon: Boolean, accent: Int) {
+        backdrop.tone = tone
+        cells.desktopLabels = tone == OpenTone.DARK
+        page.setLook(tone.text, showIcon, accent)
+    }
 
     // True while choosing, whatever the tap was: it is the choosing's, not a launch.
     fun handleTap(app: LaunchableApp): Boolean = page.handleTap(app)

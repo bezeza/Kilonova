@@ -11,6 +11,7 @@ import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.PopupWindow
@@ -19,11 +20,35 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.doOnPreDraw
 import androidx.recyclerview.widget.GridLayoutManager
+import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.fork.folders.ForkFolders
 import kotlin.math.ceil
 import kotlin.math.min
 import kotlin.math.sqrt
+
+// Back is handled by PopupWindow itself. Speak while its content still
+// has focus, before dismiss hands the window back to the launcher (#650).
+private class FolderWindow(private val content: View, private var announceClose: Boolean) :
+    PopupWindow(content, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, true) {
+
+    override fun dismiss() {
+        if (announceClose && isShowing) {
+            content.announceForAccessibility(content.context.getString(R.string.folder_closed))
+        }
+        super.dismiss()
+    }
+
+    fun dismissSilently(animate: Boolean) {
+        announceClose = false
+        dismiss(animate)
+    }
+}
+
+// Launches, replacements and cleanup are not a manual return to the launcher.
+internal fun PopupWindow.dismissForAction(animate: Boolean = true) {
+    if (this is FolderWindow) dismissSilently(animate) else dismiss(animate)
+}
 
 // Opens a folder in place over the workspace instead of in a modal dialog.
 // WINDOW mode is the classic anchored card; IMMERSIVE fills the screen over a
@@ -111,7 +136,9 @@ class FolderPopup(private val context: Context) {
         val binding = parts.takeCard()
         com.supernova.launcher.fork.folders.FullFolder.restore(binding) // Fork
         adapter.newTile = parts::takeTile
-        adapter.wallpaperLabels = full // Fork
+        val tone = com.supernova.launcher.fork.folders.FullFolder.tone // Fork
+        adapter.wallpaperLabels = full && tone == com.supernova.launcher.fork.folders.OpenTone.DARK // Fork
+        adapter.labelTextColor = if (full && !adapter.wallpaperLabels) tone.text else null // Fork
         binding.folderTitle.setText(title)
 
         if (cornerRadiiDp != null) {
@@ -158,11 +185,9 @@ class FolderPopup(private val context: Context) {
         binding.folderEditButton.imageTintList = android.content.res.ColorStateList.valueOf(text)
         binding.folderAction.setTextColor(text)
         binding.folderTitle.visibility = if (titleShown) View.VISIBLE else View.GONE
-        // Fork: cards are pooled, so the padding is set every time. A card with
-        // neither name nor labels takes the spacing's own.
-        binding.folderCard.context.dp(
-            if (!titleShown && !adapter.showLabels) adapter.spacing.cardPaddingDp else STOCK_CARD_PADDING_DP
-        ).let { binding.folderCard.setPadding(it, it, it, it) }
+        // Fork: the margins inside the card (fork/folders).
+        com.supernova.launcher.fork.folders.FolderPadding
+            .apply(binding, !titleShown && !adapter.showLabels, adapter.spacing)
         if (!titleEditable) {
             binding.folderTitle.apply {
                 isFocusable = false
@@ -184,7 +209,14 @@ class FolderPopup(private val context: Context) {
         // Cells are wide enough for a typical label at 12sp, and the grid
         // width is fixed so GridLayoutManager centres each tile in its span
         // instead of packing wrap_content tiles against the left edge.
-        val gridWidth = gridWidthPx(context, columns, adapter.iconScale, adapter.showLabels, adapter.spacing) // Fork
+        var gridWidth = gridWidthPx(context, columns, adapter.iconScale, adapter.showLabels, adapter.spacing) // Fork
+        if (titleShown) { // Fork: room for the whole name
+            val count = binding.folderCount to com.supernova.launcher.AppFormat.number(context, adapter.itemCount)
+            gridWidth = com.supernova.launcher.fork.folders.FolderTitleRoom.width(
+                gridWidth, metrics.widthPixels, binding.folderTitle,
+                count.takeIf { showCount }, binding.folderEditButton.takeIf { onMenu != null }
+            )
+        }
         val rowsNeeded = ceil(members.size / columns.toFloat()).toInt().coerceAtLeast(1)
         // Window folders cap at ~60% of the screen so long folders scroll;
         // immersive gets most of the height. Over the dock, no more than
@@ -206,6 +238,7 @@ class FolderPopup(private val context: Context) {
         } ?: 0
         adapter.cellWidthPx = gridWidth / columns
 
+        var closing = false
         when (scroll) {
             FolderScroll.VERTICAL -> {
                 binding.folderGrid.layoutManager = GridLayoutManager(context, columns)
@@ -225,9 +258,31 @@ class FolderPopup(private val context: Context) {
                     width = gridWidth
                     height = visibleRows * cellHeight
                 }
-                attachColumnPaging(binding.folderGrid, gridWidth, smooth = animate)
+                attachColumnPaging(binding.folderGrid, gridWidth, smooth = animate) { page, pages ->
+                    if (!closing && binding.folderCard.hasWindowFocus()) {
+                        val description = context.getString(R.string.page_desc, page + 1, pages)
+                        binding.folderCard.announceForAccessibility(description)
+                    }
+                }
             }
         }
+        // A screen reader says it as the card shows, and its page as that
+        // changes (#605). Set once its window has focus: set any sooner, the
+        // window was not yet the screen reader's, the card never appeared to
+        // it, and the window's own title ("Popup Window") was said instead.
+        // A card used before still has its last one. The pages are counted
+        // before the grid has laid out.
+        val perPage = (binding.folderGrid.layoutManager as? PagedGridLayoutManager)?.perPage ?: members.size
+        val pages = ceil(members.size / perPage.coerceAtLeast(1).toFloat()).toInt()
+        binding.folderCard.accessibilityPaneTitle = null
+        val nameOnFocus = object : ViewTreeObserver.OnWindowFocusChangeListener {
+            override fun onWindowFocusChanged(hasFocus: Boolean) {
+                if (!hasFocus) return
+                binding.folderCard.viewTreeObserver.removeOnWindowFocusChangeListener(this)
+                binding.folderCard.accessibilityPaneTitle = context.folderOpenedPaneTitle(title, pages)
+            }
+        }
+        binding.folderCard.viewTreeObserver.addOnWindowFocusChangeListener(nameOnFocus)
 
         if (!shadow || glass != null) binding.folderCard.elevation = 0f
         if (full) com.supernova.launcher.fork.folders.FullFolder.apply(binding, anchor) // Fork
@@ -259,12 +314,7 @@ class FolderPopup(private val context: Context) {
             binding.folderEditButton.setOnClickListener { onMenu(it) }
         }
 
-        val popup = PopupWindow(
-            binding.root,
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            true
-        ).apply {
+        val popup = FolderWindow(binding.root, announceClose = titleEditable).apply {
             setBackgroundDrawable(ColorDrawable(0))
             elevation = 16f
             isOutsideTouchable = true
@@ -310,7 +360,7 @@ class FolderPopup(private val context: Context) {
         binding.folderCard.isClickable = true
         if (full) { // Fork: the whole screen is the card, over a lighter scrim where the phone blurs behind it
             val fullFolder = com.supernova.launcher.fork.folders.FullFolder
-            val scrim = if (blur != null) fullFolder.SCRIM_BLURRED else fullFolder.SCRIM_PLAIN
+            val scrim = if (blur != null) fullFolder.tone.blurred else fullFolder.tone.plain
             binding.folderScrim.setBackgroundColor(scrim)
             binding.folderCard.layoutParams = fullFolder.layoutParams()
         }
@@ -322,7 +372,6 @@ class FolderPopup(private val context: Context) {
         // Out of the folder icon and back into it, set once the card is laid
         // out. Closed before that, there is nothing to see go.
         var reveal: FolderReveal? = null
-        var closing = false
 
         // The blur onto the card as it is drawn now: its outline's box, through
         // its scale and move, on screen. Out of its icon and back into it,
@@ -545,7 +594,6 @@ class FolderPopup(private val context: Context) {
         context.getSystemService(WindowManager::class.java)?.updateViewLayout(decor, params)
     }
 
-
     // Real height of one member tile at the cell width, from a probe holder
     // bound off-screen with the longest label (the one most likely to wrap)
     // and its icon box sized as every member's is. Horizontal paging needs
@@ -555,15 +603,31 @@ class FolderPopup(private val context: Context) {
     // centred a single column instead, so with an even column count the
     // tiles at both edges were cut in half after every swipe, and a fling
     // moved one column.
+    // onPage: the page come to rest, and how many there are.
     private fun attachColumnPaging(
         grid: androidx.recyclerview.widget.RecyclerView,
         pageWidth: Int,
-        smooth: Boolean
+        smooth: Boolean,
+        onPage: (page: Int, pages: Int) -> Unit
     ) {
         if (pageWidth <= 0) return
-        // With animations off a page lands at once.
-        fun scrollBy(rv: androidx.recyclerview.widget.RecyclerView, dx: Int) =
-            if (smooth) rv.smoothScrollBy(dx, 0) else rv.scrollBy(dx, 0)
+        val announcements = PageAnnouncements(initialPage = 0)
+        fun settled(offset: Int) {
+            val page = offset / pageWidth
+            val pages = (grid.computeHorizontalScrollRange() + pageWidth - 1) / pageWidth
+            if (announcements.select(page, pages) == PageAnnouncements.Change.TURN) onPage(page, pages)
+        }
+        fun snap(offset: Int, target: Int) {
+            if (offset == target) {
+                settled(offset)
+            } else if (smooth) {
+                grid.smoothScrollBy(target - offset, 0)
+            } else {
+                // An instant fling or snap need not send another idle callback.
+                grid.scrollBy(target - offset, 0)
+                if (grid.computeHorizontalScrollOffset() == target) settled(target)
+            }
+        }
         fun maxOffset(rv: androidx.recyclerview.widget.RecyclerView) =
             (rv.computeHorizontalScrollRange() - rv.computeHorizontalScrollExtent()).coerceAtLeast(0)
         grid.onFlingListener = object : androidx.recyclerview.widget.RecyclerView.OnFlingListener() {
@@ -571,7 +635,7 @@ class FolderPopup(private val context: Context) {
                 val offset = grid.computeHorizontalScrollOffset()
                 val page = offset / pageWidth
                 val target = (if (velocityX > 0) page + 1 else page) * pageWidth
-                scrollBy(grid, target.coerceIn(0, maxOffset(grid)) - offset)
+                snap(offset, target.coerceIn(0, maxOffset(grid)))
                 return true
             }
         }
@@ -581,7 +645,7 @@ class FolderPopup(private val context: Context) {
                 // A drag let go without a fling settles on the nearer page.
                 val offset = rv.computeHorizontalScrollOffset()
                 val target = (((offset + pageWidth / 2) / pageWidth) * pageWidth).coerceIn(0, maxOffset(rv))
-                if (target != offset) scrollBy(rv, target - offset)
+                snap(offset, target)
             }
         })
     }
@@ -679,9 +743,6 @@ class FolderPopup(private val context: Context) {
         // Fork: smaller icons narrow the cell with them, down to this share, so
         // the gaps between them do not grow; the label keeps the rest.
         private const val MIN_CELL_SCALE = 0.9f
-
-        // popup_folder.xml's space_ms.
-        private const val STOCK_CARD_PADDING_DP = 12 // Fork
 
         // Fork: the icon box, and what a folder without labels adds to it.
         private const val ICON_DP = 48
