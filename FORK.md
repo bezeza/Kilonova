@@ -931,3 +931,7 @@ CI (`.github/workflows/ci.yml`): upstream v0.3.3 не пускає `connectedDeb
 ## Знімки для крамниць і README (1.9)
 
 Шість карток із підписами на en-US, uk та ru-RU в `fastlane/metadata/android/*/images/phoneScreenshots`, нова афіша й `featureGraphic.png`. Зняті на емуляторі лише з вільними застосунками (без значків Google, WhatsApp і кнопки Play Store), щоб не було претензій у F-Droid. Усе збирає `tools/make_store_images.py`.
+
+## Вкладки з компактним рядом (2026-12-26)
+
+З «Компактний ряд зверху» верхній ряд «Усі» не має ні відступу над собою, ні власного поля 12 dp, а сусідні вкладки вирівнювалися так, ніби мав: значки на них стояли нижче. `DrawerController.tabAlign` тепер це враховує.
