@@ -22,6 +22,7 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -46,6 +47,14 @@ class SettingsTabsTest {
             requireNotNull(device.wait(Until.findObject(By.res(context.packageName, id)), 5000L)).click()
             device.waitForIdle()
         }
+        // Fork: a tap can still be lost on a slow emulator; tap again only while nothing changed.
+        suspend fun tapFor(id: String, changed: (String) -> Boolean) {
+            repeat(2) {
+                tap(id)
+                if (withTimeoutOrNull(5000L) { store.flow.first { changed(it.labelColor) } } != null) return
+            }
+            tap(id)
+        }
         try {
             store.set(Pref.labelColor, "#FF123456")
             ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
@@ -56,13 +65,13 @@ class SettingsTabsTest {
                     StylePickerSheet.show(activity, model, SurfaceId.HOME)
                 }
                 tap("slotText")
-                tap("opacityDown")
+                tapFor("opacityDown") { it == "#FC123456" }
                 withTimeout(5000L) { store.flow.first { it.labelColor == "#FC123456" } }
                 tap("slotSurface")
                 tap("slotText")
                 val percent = context.getString(R.string.opacity_percent, 99)
                 assertTrue(device.hasObject(By.res(context.packageName, "opacityValue").text(percent)))
-                tap("styleDefault")
+                tapFor("styleDefault") { it.isEmpty() }
                 val reset = withTimeout(5000L) { store.flow.first { it.labelColor.isEmpty() } }
                 assertEquals(before.styleConfig, reset.styleConfig)
                 device.pressBack()
