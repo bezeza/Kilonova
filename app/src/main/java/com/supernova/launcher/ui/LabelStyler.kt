@@ -163,5 +163,6 @@ object LabelStyler {
     fun parseColor(raw: String, fallback: Int = Color.WHITE): Int =
         if (raw.isEmpty()) fallback else runCatching { Color.parseColor(raw) }.getOrDefault(fallback)
 
-    private const val BIG_FONT_SCALE = 1.3f
+    // Fork: also the categories' own list of other apps.
+    const val BIG_FONT_SCALE = 1.3f
 }
