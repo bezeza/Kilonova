@@ -140,7 +140,7 @@ class BugholovTour {
 
     private fun settings() {
         context.startActivity(Intent(context, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        check(device.wait(Until.hasObject(By.res(appId, "settingsCoordinator")), WAIT_MS), "Settings didn't open")
+        check(device.wait(Until.hasObject(By.res(appId, "settingsRecycler")), WAIT_MS), "Settings didn't open")
         Thread.sleep(SETTLE_MS)
         shot("settings")
         val seen = linkedSetOf<String>()
@@ -170,12 +170,12 @@ class BugholovTour {
                     device.pressBack()
                     Thread.sleep(SWIPE_PAUSE_MS)
                 }
-                if (!device.hasObject(By.res(appId, "settingsCoordinator"))) {
+                if (!device.hasObject(By.res(appId, "settingsRecycler"))) {
                     problems += "settings «$title»: Back left Settings"
                     context.startActivity(
                         Intent(context, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     )
-                    device.wait(Until.hasObject(By.res(appId, "settingsCoordinator")), WAIT_MS)
+                    device.wait(Until.hasObject(By.res(appId, "settingsRecycler")), WAIT_MS)
                 }
             }
             val list = device.findObject(By.res(appId, "settingsRecycler")) ?: return@repeat

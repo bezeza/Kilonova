@@ -53,7 +53,8 @@ first_run() {
     elif grep -q ':id/workspacePager' <<<"$xml"; then
       tap_in "$xml" text:Close || return 0
     else
-      tap_in "$xml" id:onboardingSkip text:Skip text:Done text:Close id:onboardingNext text:Next ||
+      # The welcome page lies over the wizard, whose Skip is in the tree behind it: its own button first.
+      tap_in "$xml" id:welcomeGetStarted id:onboardingSkip text:Skip text:Done text:Close id:onboardingNext text:Next ||
         adb shell input keyevent KEYCODE_BACK
     fi
     sleep 2
