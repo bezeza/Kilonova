@@ -214,6 +214,7 @@ class CategoriesController(
                 actions.edits.onNewCategory(spot)
             },
             MenuRow(context.getString(R.string.fork_menu_arrange), R.drawable.ic_menu_widgets) { arranger.start() },
+            alphaRow(context),
             MenuRow(context.getString(R.string.fork_menu_compact), R.drawable.ic_fork_close_gaps) {
                 commitCells(CellGrid.compact(rows.placed()), null)
             },
@@ -268,6 +269,7 @@ class CategoriesController(
                 add(MenuRow(context.getString(R.string.fork_menu_arrange), R.drawable.ic_menu_widgets) {
                     arranger.start()
                 })
+                add(alphaRow(view.context))
             }
         }
         val layouts = TileChoices.layouts(context, tile.options) { count ->
@@ -282,6 +284,24 @@ class CategoriesController(
             resizeTile(id, size)
         }
         focus.on(item)
+    }
+
+    // Asked first: it moves every tile the user has placed by hand.
+    private fun alphaRow(context: Context) =
+        MenuRow(context.getString(R.string.fork_menu_alpha), R.drawable.ic_menu_widgets) {
+            MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.fork_menu_alpha)
+                .setMessage(R.string.fork_menu_alpha_message)
+                .setPositiveButton(R.string.fork_menu_alpha_ok) { _, _ -> arrangeByName() }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+        }
+
+    private fun arrangeByName() {
+        val tiles = rows.placed().mapNotNull { cell ->
+            rows.tile(cell.id)?.let { AlphaArrange.Named(cell.id, it.entry.group.name, it.options.size) }
+        }
+        commitCells(AlphaArrange.cells(tiles, rows.columns), null)
     }
 
     // The apps taken off the Frequent tile or the newest-installs row come back, once the user has said yes.

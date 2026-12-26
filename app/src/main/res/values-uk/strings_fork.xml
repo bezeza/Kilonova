@@ -65,6 +65,9 @@
     <string name="fork_size_tall">Висока (2×4): дві плитки одна над одною</string>
     <string name="fork_menu_options">Налаштування категорії</string>
     <string name="fork_menu_arrange">Розставити плитки</string>
+    <string name="fork_menu_alpha">Розставити за абеткою</string>
+    <string name="fork_menu_alpha_message">Усі плитки стануть за абеткою. Розміри не зміняться, потім їх можна переставити вручну.</string>
+    <string name="fork_menu_alpha_ok">Розставити</string>
     <string name="fork_menu_compact">Прибрати проміжки</string>
     <string name="fork_menu_size_small">Мала</string>
     <string name="fork_menu_size_normal">Звичайна</string>
