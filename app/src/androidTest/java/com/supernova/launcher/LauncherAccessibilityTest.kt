@@ -92,10 +92,15 @@ class LauncherAccessibilityTest {
                 .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
         UiDevice.getInstance(instrumentation).waitForIdle()
+        // Fork: a slow emulator can be idle before the launcher is resumed, so wait for it.
         var activity: LauncherActivity? = null
-        instrumentation.runOnMainSync {
-            activity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
-                .filterIsInstance<LauncherActivity>().singleOrNull()
+        val deadline = SystemClock.uptimeMillis() + 15_000L
+        while (activity == null && SystemClock.uptimeMillis() < deadline) {
+            instrumentation.runOnMainSync {
+                activity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                    .filterIsInstance<LauncherActivity>().singleOrNull()
+            }
+            if (activity == null) SystemClock.sleep(100)
         }
         return checkNotNull(activity)
     }
