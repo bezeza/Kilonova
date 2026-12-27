@@ -6,7 +6,7 @@
 
 **🇬🇧 [In English](#-in-english) · 🇺🇦 [Українською](#-українською) · 🇷🇺 [По-русски](#-по-русски)**
 
-<img src="docs/screenshots/hero.png" alt="Kilonova: tiles of every size on the home screen and in the app drawer" width="100%">
+<img src="docs/screenshots/demo.webp" alt="Kilonova: tiles on the home screen, categories, search by colour and by letter, tile sizes" width="360">
 
 ### An app drawer you lay out yourself, like a mosaic
 **Tiles in 7 sizes · swap them in one move · "Frequent" · EN / UA / RU**
@@ -30,14 +30,18 @@
 
 A fork of the wonderful [Supernova](https://github.com/tanujnotes/Supernova) launcher (based on **v0.3.6**). I turned the app drawer into what I always missed: **category tiles you can lay out as a mosaic**, like your own board, instead of a boring list.
 
-### 🔤 New in 1.9
+### Why Kilonova
 
-**Search by colour**: a rainbow dot over the letters lists apps by the colour of their icon (its own switch). The strip can be narrow, or hide at the edge behind a button you can move.
+- 🧩 **You shape the app drawer.** Category tiles in 7 sizes, on the home screen too.
+- 🔍 **Find an app without typing its name:** by the first letter or by the colour of its icon.
+- 🔒 **No internet permission.** No ads, no trackers; your data stays on the phone.
+- 🎛 **A dock that looks your way:** patterns, your own picture, glass, the search bar inside.
+- 🆓 **Free and open source**, AGPL-3.0. In English, Ukrainian and Russian.
 
-**Search by alphabet**
-Letters at the side of the app drawer: tap one and its apps show up in an island. The island has its own settings (the gear): look, animation, place.
+### 🆕 New in 1.10
+Dock backgrounds (seven patterns or your own picture), five date formats for the search bar, folder icon looks and shapes, drawer folders arranged by name, and "Discover by swipe".
 
-> 👉 Off by default. To switch it on: **Settings → App drawer → Search by alphabet**.
+> 👉 Search by letter is off by default: **Settings → App drawer → Search by alphabet**.
 
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="32%" alt="Tiles, a clock and a dock"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" width="32%" alt="Four tiles on the home screen"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg" width="32%" alt="The drawer in categories"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.jpg" width="32%" alt="Search by colour"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.jpg" width="32%" alt="Search by alphabet"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.jpg" width="32%" alt="Size and look of a tile">
 
