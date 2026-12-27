@@ -232,6 +232,10 @@
     <string name="fork_dock_islands_one">Один</string>
     <string name="fork_dock_islands_two">Дві половини</string>
     <string name="fork_dock_islands_three">Крайні окремо</string>
+    <string name="fork_dock_shape">Форма острівців</string>
+    <string name="fork_dock_shape_plain">Звичайна</string>
+    <string name="fork_dock_shape_arch">Арка</string>
+    <string name="fork_dock_shape_shelf">Поличка</string>
     <string name="fork_dock_look">Вигляд фону</string>
     <string name="fork_dock_color">Колір фону</string>
     <string name="fork_dock_shadow">Тінь фону</string>

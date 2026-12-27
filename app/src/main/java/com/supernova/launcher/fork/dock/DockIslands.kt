@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.PixelFormat
+import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.LayerDrawable
 import android.view.ViewGroup
@@ -23,10 +24,15 @@ import kotlin.math.roundToInt
 
 // The dock's background cut into islands: the one plate, drawn once per group of icons. [bar]'s slots say where the
 // islands lie, so a spread dock cuts between the icons it shows, and an empty end slot gets no island of its own.
-internal class DockIslands(private val plate: Drawable, private val bar: ViewGroup, private val count: Int) :
-    Drawable(), Drawable.Callback {
+internal class DockIslands(
+    private val plate: Drawable,
+    private val bar: ViewGroup,
+    private val count: Int,
+    private val shape: IslandShape
+) : Drawable(), Drawable.Callback {
 
-    private val gap = bar.resources.displayMetrics.density * GAP_DP
+    private val density = bar.resources.displayMetrics.density
+    private val gap = density * GAP_DP
     private var drawing = false
 
     // A picture or pattern runs on across the islands, placed by the whole background.
@@ -52,8 +58,12 @@ internal class DockIslands(private val plate: Drawable, private val bar: ViewGro
     }
 
     private fun piece(canvas: Canvas, left: Float, right: Float) {
-        plate.setBounds(left.roundToInt(), bounds.top, right.roundToInt(), bounds.bottom)
-        plate.draw(canvas)
+        val area = RectF(left.roundToInt().toFloat(), bounds.top.toFloat(), right.roundToInt().toFloat(),
+            bounds.bottom.toFloat())
+        // A shelf has a straight front: the plate's lower corners are left below it, outside the layer.
+        val below = if (shape == IslandShape.SHELF) bounds.height() else 0
+        plate.setBounds(area.left.toInt(), bounds.top, area.right.toInt(), bounds.bottom + below)
+        shape.draw(canvas, area, density) { plate.draw(canvas) }
     }
 
     // The plate is the picture itself, or the layers DockPlate dressed it in.
@@ -102,6 +112,31 @@ internal class DockIslands(private val plate: Drawable, private val bar: ViewGro
         }
 
         fun of(prefs: LauncherPrefs): Int = ForkExtras.of(prefs).dockIslands
+
+        fun shapeOf(prefs: LauncherPrefs): IslandShape =
+            IslandShape.entries.getOrElse(ForkExtras.of(prefs).islandShape) { IslandShape.PLAIN }
+
+        fun shapeRow(
+            context: Context,
+            viewModel: LauncherViewModel,
+            pick: (Choice) -> Unit,
+            shown: (LauncherPrefs) -> Boolean
+        ): SettingItem {
+            val names = listOf(R.string.fork_dock_shape_plain, R.string.fork_dock_shape_arch,
+                R.string.fork_dock_shape_shelf)
+            return SettingItem.Row(
+                R.string.fork_dock_shape,
+                subtitle = { context.getString(names[shapeOf(it).ordinal]) },
+                onClick = {
+                    val now = shapeOf(viewModel.state.value.prefs).ordinal
+                    pick(Choice(R.string.fork_dock_shape, names.map(context::getString), now, { index ->
+                        val extras = ForkExtras.of(viewModel.state.value.prefs).copy(islandShape = index)
+                        viewModel.set(Pref.forkExtras, extras.encode())
+                    }))
+                },
+                visibleIf = shown
+            )
+        }
 
         fun row(context: Context, viewModel: LauncherViewModel, pick: (Choice) -> Unit): SettingItem {
             val names = listOf(R.string.fork_dock_islands_one, R.string.fork_dock_islands_two,

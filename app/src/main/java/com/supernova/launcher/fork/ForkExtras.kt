@@ -18,7 +18,9 @@ data class ForkExtras(
     // DateLook's place in its list, for each DateBar in order.
     val dateLooks: List<Int> = List(BARS) { 0 },
     // DockIslands: how many pieces the dock's background is cut into.
-    val dockIslands: Int = 1
+    val dockIslands: Int = 1,
+    // DockIslands: the islands' shape, 0 for the plate's own.
+    val islandShape: Int = 0
 ) {
     // One digit when the bars agree, none for the first look, so older values read as they did.
     fun encode(): String {
@@ -29,27 +31,32 @@ data class ForkExtras(
         }
         val flags = listOf(noPackPlates, compactRecents).joinToString("") { if (it) "1" else "0" }
         val islands = if (dockIslands > 1) "$ISLANDS$dockIslands" else ""
-        return flags + islands + dates + dockPicture
+        val shape = if (islandShape > 0) "$SHAPE$islandShape" else ""
+        return flags + islands + shape + dates + dockPicture
     }
 
     companion object {
         private const val FLAGS = 2
         private const val BARS = 3 // DateBar's size
         private const val ISLANDS = '+' // before the islands' count, after the flags
-        private const val ISLANDS_LENGTH = 2
+        private const val SHAPE = '^' // before the islands' shape, after their count
+        private const val MARKED = 2 // a mark and its digit
 
         fun of(prefs: LauncherPrefs): ForkExtras = decode(prefs.forkExtras)
 
         fun decode(stored: String): ForkExtras {
             // A dock picture's token starts with a letter, so the digits before it are the date's looks.
             val cut = stored.getOrNull(FLAGS) == ISLANDS
-            val rest = stored.drop(if (cut) FLAGS + ISLANDS_LENGTH else FLAGS)
+            val counted = stored.drop(if (cut) FLAGS + MARKED else FLAGS)
+            val shaped = counted.firstOrNull() == SHAPE
+            val rest = counted.drop(if (shaped) MARKED else 0)
             val dates = rest.takeWhile { it.isDigit() }
             return ForkExtras(
                 noPackPlates = stored.getOrNull(0) == '1',
                 compactRecents = stored.getOrNull(1) == '1',
                 dockPicture = rest.drop(dates.length),
                 dockIslands = stored.getOrNull(FLAGS + 1).takeIf { cut }?.digitToIntOrNull() ?: 1,
+                islandShape = counted.getOrNull(1).takeIf { shaped }?.digitToIntOrNull() ?: 0,
                 dateLooks = List(BARS) { (dates.getOrNull(it) ?: dates.firstOrNull())?.digitToInt() ?: 0 }
             )
         }
