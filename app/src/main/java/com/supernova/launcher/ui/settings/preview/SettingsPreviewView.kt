@@ -47,6 +47,8 @@ import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 
+private const val EMPTY_SLOT = "empty" // Fork: an empty place in the dock's preview
+
 // Renders one PreviewKind from a LauncherPrefs snapshot. bind() rebuilds the
 // tree and resolves surface colors (committed prefs only); tick() runs on
 // every slider drag frame and may only mutate cheap view properties - no
@@ -337,7 +339,11 @@ class SettingsPreviewView @JvmOverloads constructor(
         // The radius bar ticks here too.
         if (prefs.dockBgStyle == DockBgStyle.ROUNDED) roundDock(dp(prefs.dockBgRadius).toFloat())
         slotViews.forEachIndexed { index, slot ->
-            slot.visibility = if (index < prefs.dockCount) VISIBLE else GONE
+            slot.visibility = when {
+                index >= prefs.dockCount -> GONE
+                slot.tag == EMPTY_SLOT -> INVISIBLE // Fork: no island for a gap
+                else -> VISIBLE
+            }
         }
         applyDockPageDots(prefs)
         sizeIcons(
@@ -804,6 +810,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             val column = iconColumn(icon, label, keepInsideSlot = true)
             val padV = dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP)
             column.setPadding(0, padV, 0, padV)
+            markGap(column, own, index) // Fork
             slotViews += column
             bar.addView(column, slotParams())
         }
@@ -812,6 +819,11 @@ class SettingsPreviewView @JvmOverloads constructor(
             fullBleed -> nav
             else -> nav + dp(DOCK_SIDE_MARGIN_DP)
         })
+    }
+
+    // Fork: an empty place of the user's own dock draws nothing and gets no island.
+    private fun markGap(column: View, own: Map<Int, *>?, index: Int) {
+        if (own != null && index !in own) column.tag = EMPTY_SLOT
     }
 
     // The dock's own first page when it has anything on it, an empty slot

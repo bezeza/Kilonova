@@ -5,9 +5,12 @@ import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.LayerDrawable
 import android.view.ViewGroup
 import androidx.core.view.children
 import androidx.core.view.isGone
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
@@ -18,13 +21,16 @@ import com.supernova.launcher.ui.settings.Choice
 import com.supernova.launcher.ui.settings.SettingItem
 import kotlin.math.roundToInt
 
-// The dock's background cut into islands: the one plate, drawn once per group of slots. [bar]'s slots say where the
-// cuts fall, so a spread dock cuts between the icons it shows.
+// The dock's background cut into islands: the one plate, drawn once per group of icons. [bar]'s slots say where the
+// islands lie, so a spread dock cuts between the icons it shows, and an empty end slot gets no island of its own.
 internal class DockIslands(private val plate: Drawable, private val bar: ViewGroup, private val count: Int) :
     Drawable(), Drawable.Callback {
 
     private val gap = bar.resources.displayMetrics.density * GAP_DP
     private var drawing = false
+
+    // A picture or pattern runs on across the islands, placed by the whole background.
+    private val picture = picture(plate)
 
     init {
         plate.callback = this
@@ -32,16 +38,29 @@ internal class DockIslands(private val plate: Drawable, private val bar: ViewGro
 
     override fun draw(canvas: Canvas) {
         val slots = bar.children.filterNot { it.isGone }.toList()
-        val cuts = cuts(slots.size, count).map { (slots[it - 1].right + slots[it].left) / 2f }
-        val lefts = listOf(bounds.left.toFloat()) + cuts.map { it + gap / 2 }
-        val rights = cuts.map { it - gap / 2 } + bounds.right.toFloat()
+        val spans = spans(slots.map { it.isVisible && (it as? ViewGroup)?.isNotEmpty() == true }, count)
+        picture?.frame = bounds
         drawing = true
-        lefts.zip(rights).forEach { (left, right) ->
-            plate.setBounds(left.roundToInt(), bounds.top, right.roundToInt(), bounds.bottom)
-            plate.draw(canvas)
+        if (spans.isEmpty()) piece(canvas, bounds.left.toFloat(), bounds.right.toFloat())
+        spans.forEach { span ->
+            val left = if (span.first == 0) bounds.left.toFloat() else slots[span.first].left + gap / 2
+            val atEnd = span.last == slots.lastIndex
+            val right = if (atEnd) bounds.right.toFloat() else slots[span.last].right - gap / 2
+            piece(canvas, left, right)
         }
         drawing = false
     }
+
+    private fun piece(canvas: Canvas, left: Float, right: Float) {
+        plate.setBounds(left.roundToInt(), bounds.top, right.roundToInt(), bounds.bottom)
+        plate.draw(canvas)
+    }
+
+    // The plate is the picture itself, or the layers DockPlate dressed it in.
+    private fun picture(drawable: Drawable): DockPicture.Fill? = drawable as? DockPicture.Fill
+        ?: (drawable as? LayerDrawable)?.let { layers ->
+            (0 until layers.numberOfLayers).firstNotNullOfOrNull { picture(layers.getDrawable(it)) }
+        }
 
     override fun setAlpha(alpha: Int) {
         plate.alpha = alpha
@@ -67,7 +86,15 @@ internal class DockIslands(private val plate: Drawable, private val bar: ViewGro
         const val MOST = 3
         private const val GAP_DP = 8
 
-        // Before which of [slots] the background is cut: two halves, or the end ones on their own.
+        // The slots each island runs over, from its first icon to its last; none for a dock with no icons.
+        fun spans(filled: List<Boolean>, islands: Int): List<IntRange> {
+            val icons = filled.indices.filter { filled[it] }
+            if (icons.isEmpty()) return emptyList()
+            val edges = listOf(0) + cuts(icons.size, islands) + icons.size
+            return edges.zipWithNext { from, to -> icons[from]..icons[to - 1] }
+        }
+
+        // Before which of [slots] icons the background is cut: two halves, or the end ones on their own.
         fun cuts(slots: Int, islands: Int): List<Int> = when {
             islands <= 1 || slots < 2 -> emptyList()
             islands == 2 || slots < MOST -> listOf(slots / 2)

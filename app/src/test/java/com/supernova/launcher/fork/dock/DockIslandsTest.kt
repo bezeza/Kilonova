@@ -14,4 +14,13 @@ class DockIslandsTest {
         assertEquals(listOf(1, 3), DockIslands.cuts(4, 3))
         assertEquals(listOf(1), DockIslands.cuts(2, 3))
     }
+
+    @Test
+    fun anEmptySlotGetsNoIslandOfItsOwn() {
+        val gapAtTheEnd = listOf(true, true, true, true, false)
+        assertEquals(listOf(0..0, 1..2, 3..3), DockIslands.spans(gapAtTheEnd, 3))
+        assertEquals(listOf(0..1, 2..3), DockIslands.spans(gapAtTheEnd, 2))
+        assertEquals(listOf(0..0, 2..4), DockIslands.spans(listOf(true, false, true, false, true), 2))
+        assertEquals(emptyList<IntRange>(), DockIslands.spans(listOf(false, false), 3))
+    }
 }
