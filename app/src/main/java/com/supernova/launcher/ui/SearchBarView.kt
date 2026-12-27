@@ -92,7 +92,7 @@ class SearchBarView @JvmOverloads constructor(
 
     private fun addChip(chip: SearchBarChip, color: Int) {
         lateinit var view: View
-        view = SearchBarButtons.view(context, chip, color) {
+        view = SearchBarButtons.view(context, chip, color, prefs?.invoke()) {
             if (interactive && onChip?.invoke(chip) != true) SearchBarButtons.run(view, chip, prefs?.invoke())
         }
         view.tag = CHIP_TAG
@@ -165,9 +165,9 @@ class SearchBarView @JvmOverloads constructor(
         if (visibility == VISIBLE) refreshDate()
     }
 
-    private fun refreshDate() {
+    fun refreshDate() { // Fork: the settings preview calls it too
         val chip = dateChip ?: return
-        val text = SearchBarButtons.dateText(context)
+        val text = SearchBarButtons.dateText(context, prefs?.invoke())
         if (chip.text != text) chip.text = text
     }
 

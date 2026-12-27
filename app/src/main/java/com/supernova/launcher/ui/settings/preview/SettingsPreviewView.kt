@@ -213,6 +213,8 @@ class SettingsPreviewView @JvmOverloads constructor(
                         com.supernova.launcher.ui.SearchBarPlacement.NONE
                     ) INVISIBLE else VISIBLE
                 searchBar?.apply(config, surface)
+                searchBar?.prefs = { prefs } // Fork: the date's look
+                searchBar?.refreshDate()
             }
             PreviewKind.DRAWER_SEARCH_BAR -> styleDrawerField(prefs)
             null -> Unit
@@ -555,6 +557,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             isClickable = false
             isLongClickable = false
         }
+        bar.prefs = { prefs } // Fork: the date's look
         searchBar = bar
         addView(
             bar,
@@ -611,7 +614,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         buttons.forEach { button ->
             val width = if (button == SearchBarChip.DATE) LayoutParams.WRAP_CONTENT else dp(DRAWER_BUTTON_DP)
             field.addView(
-                SearchBarButtons.view(context, button, surface.text, onClick = null),
+                SearchBarButtons.view(context, button, surface.text, prefs, onClick = null),
                 LinearLayout.LayoutParams(width, dp(DRAWER_BUTTON_DP))
             )
         }

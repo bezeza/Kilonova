@@ -1579,7 +1579,7 @@ class DrawerController(
     // Everything an open needs ready before the sheet shows: list current,
     // scroll parked. Shared by open() and the finger pull.
     private fun prepareContent(prefs: LauncherPrefs) {
-        dateButton?.text = SearchBarButtons.dateText(context)
+        dateButton?.text = SearchBarButtons.dateText(context, prefs)
         cats.openFrequent(prefs) // Fork
         // Neighbour and spare pages for the paged style (stockSparePages).
         if (spareTiles > 0) stockSparePages(spareTiles)
@@ -3229,7 +3229,7 @@ class DrawerController(
         dateButton = null
         actionButtons.forEach { button ->
             lateinit var view: View
-            view = SearchBarButtons.view(context, button, resolvedField.text) {
+            view = SearchBarButtons.view(context, button, resolvedField.text, viewModel.state.value.prefs) {
                 SearchBarButtons.run(view, button, viewModel.state.value.prefs)
             }
             view.tag = actionTag

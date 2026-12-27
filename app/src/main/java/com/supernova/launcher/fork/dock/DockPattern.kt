@@ -17,12 +17,9 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
-import kotlin.math.sqrt
 
 private const val HALF = 0.5f
 private const val QUARTER = 0.25f
-private const val PEAK = 0.2f
-private const val TROUGH = 0.8f
 private const val HEX_R = 9f
 private const val SIDES = 6
 private const val TURN = 6
@@ -39,38 +36,6 @@ internal class PatternTile(val canvas: Canvas, val paint: Paint, val w: Float, v
 // [key] is what ForkExtras.dockPicture holds for one; [wide] and [high] are the tile's size in dp.
 internal enum class DockPattern(val key: String, @StringRes val label: Int, private val wide: Float,
     private val high: Float) {
-    DOTS("dots", R.string.fork_dock_pattern_dots, 16f, 28f) {
-        override fun PatternTile.draw() {
-            val r = dp * DOT_DP
-            listOf(0f to 0f, w to 0f, w * HALF to h * HALF, 0f to h, w to h).forEach { (x, y) ->
-                canvas.drawCircle(x, y, r, paint)
-            }
-        }
-    },
-    STRIPES("stripes", R.string.fork_dock_pattern_stripes, 14f, 14f) {
-        override fun PatternTile.draw() {
-            paint.strokeWidth = w * HALF * HALF * sqrt(2f)
-            listOf(-w, 0f, w).forEach { canvas.drawLine(it - w * HALF, h * TOP, it + w * TOP, -h * HALF, paint) }
-        }
-    },
-    CHECKS("checks", R.string.fork_dock_pattern_checks, 20f, 20f) {
-        override fun PatternTile.draw() {
-            canvas.drawRect(0f, 0f, w * HALF, h * HALF, paint)
-            canvas.drawRect(w * HALF, h * HALF, w, h, paint)
-        }
-    },
-    ZIGZAG("zigzag", R.string.fork_dock_pattern_zigzag, 16f, 14f) {
-        override fun PatternTile.draw() {
-            line(paint, dp * THICK_DP)
-            val path = Path()
-            path.moveTo(-w * HALF, h * PEAK)
-            path.lineTo(0f, h * TROUGH)
-            path.lineTo(w * HALF, h * PEAK)
-            path.lineTo(w, h * TROUGH)
-            path.lineTo(w * (1 + HALF), h * PEAK)
-            canvas.drawPath(path, paint)
-        }
-    },
     HONEYCOMB("honey", R.string.fork_dock_pattern_honey, HEX_R * 1.7320508f, HEX_R * HEX_HEIGHT) {
         override fun PatternTile.draw() {
             line(paint, dp * THIN_DP)
@@ -98,21 +63,6 @@ internal enum class DockPattern(val key: String, @StringRes val label: Int, priv
                 if (step < 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
             canvas.drawPath(path, paint)
-        }
-    },
-    GRID("grid", R.string.fork_dock_pattern_grid, 14f, 14f) {
-        override fun PatternTile.draw() {
-            canvas.drawRect(0f, 0f, w, dp, paint)
-            canvas.drawRect(0f, 0f, dp, h, paint)
-        }
-    },
-    BRICK("brick", R.string.fork_dock_pattern_brick, 30f, 26f) {
-        override fun PatternTile.draw() {
-            val joint = dp * THIN_DP
-            canvas.drawRect(0f, 0f, w, joint, paint)
-            canvas.drawRect(0f, h * HALF, w, h * HALF + joint, paint)
-            canvas.drawRect(0f, 0f, joint, h * HALF, paint)
-            canvas.drawRect(w * HALF, h * HALF, w * HALF + joint, h, paint)
         }
     },
     SCALES("scales", R.string.fork_dock_pattern_scales, 24f, 12f) {
@@ -149,11 +99,6 @@ internal enum class DockPattern(val key: String, @StringRes val label: Int, priv
             }
         }
     },
-    DIAMONDS("diamonds", R.string.fork_dock_pattern_diamonds, 20f, 28f) {
-        override fun PatternTile.draw() {
-            face(canvas, paint, w * HALF, 0f, w to h * HALF, w * HALF to h, 0f to h * HALF)
-        }
-    },
     HOUNDSTOOTH("tooth", R.string.fork_dock_pattern_tooth, 16f, 16f) {
         override fun PatternTile.draw() {
             paint.isAntiAlias = false
@@ -176,16 +121,6 @@ internal enum class DockPattern(val key: String, @StringRes val label: Int, priv
                 paint.alpha = alpha
                 canvas.drawRect(from * dp, 0f, (from + wide) * dp, h, paint)
                 canvas.drawRect(0f, from * dp, w, (from + wide) * dp, paint)
-            }
-        }
-    },
-    PLUSES("pluses", R.string.fork_dock_pattern_pluses, 18f, 30f) {
-        override fun PatternTile.draw() {
-            paint.strokeWidth = dp * THICK_DP
-            val arm = dp * DOT_DP
-            listOf(0f to 0f, w to 0f, w * HALF to h * HALF, 0f to h, w to h).forEach { (x, y) ->
-                canvas.drawLine(x - arm, y, x + arm, y, paint)
-                canvas.drawLine(x, y - arm, x, y + arm, paint)
             }
         }
     },
@@ -227,10 +162,8 @@ internal enum class DockPattern(val key: String, @StringRes val label: Int, priv
     }
 
     protected companion object {
-        const val DOT_DP = 3f
         const val THICK_DP = 2.5f
         const val THIN_DP = 1.25f
-        const val TOP = 1.5f
         private const val OPAQUE = 255
     }
 }

@@ -1341,7 +1341,8 @@ object SettingsCatalogue {
                 ).waitsOnDesktopBar(),
                 SettingItem.Header(R.string.search_bar_chips)
                 // The same buttons as the drawer field's, in the same order.
-            ) + SearchBarButtons.ROWS.map { rows.barChip(it).waitsOnDesktopBar() }
+            ) + SearchBarButtons.ROWS.map { rows.barChip(it).waitsOnDesktopBar() } +
+                com.supernova.launcher.fork.DateLook.row(context, viewModel).waitsOnDesktopBar() // Fork
         ),
         // The drawer field's own page, opened from the App drawer page.
         SettingsSection(
@@ -1387,7 +1388,8 @@ object SettingsCatalogue {
                 ).waitsOnDrawerField(),
                 // The buttons inside the field, at its right end; gone with it.
                 SettingItem.Header(R.string.search_bar_chips),
-            ) + SearchBarButtons.ROWS.map { drawerButton(viewModel, it) }
+            ) + SearchBarButtons.ROWS.map { drawerButton(viewModel, it) } +
+                com.supernova.launcher.fork.DateLook.row(context, viewModel).waitsOnDrawerField() // Fork
         ),
         // Feed: the page and how it opens, the search bar, then every card
         // (the user's and the ready-made ones) with a switch each; a tap on
