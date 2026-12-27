@@ -164,15 +164,19 @@ object DockPicture {
         }
         private val path = Path()
 
+        // What the picture is placed by, where the bounds are only a piece of it (DockIslands).
+        var frame: Rect? = null
+
         override fun onBoundsChange(bounds: Rect) {
-            val cover = max(bounds.width() / bitmap.width.toFloat(), bounds.height() / bitmap.height.toFloat())
+            val area = frame ?: bounds
+            val cover = max(area.width() / bitmap.width.toFloat(), area.height() / bitmap.height.toFloat())
             val scale = if (repeats) 1f else cover
             val spare = if (repeats) 0f else HALF
             shader.setLocalMatrix(Matrix().apply {
                 setScale(scale, scale)
                 postTranslate(
-                    bounds.left + (bounds.width() - bitmap.width * scale) * spare,
-                    bounds.top + (bounds.height() - bitmap.height * scale) * spare
+                    area.left + (area.width() - bitmap.width * scale) * spare,
+                    area.top + (area.height() - bitmap.height * scale) * spare
                 )
             })
             path.reset()
