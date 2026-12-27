@@ -1,0 +1,8 @@
+Kilonova v0.3.6-fork.1.10
+• Dock background: seven patterns or your own picture
+• Date button: five formats, per search bar or for all
+• Folder icon looks and shapes picked from pictures
+• Folders and category tiles arranged by name
+• Discover by swipe
+• Large font: names wrap
+• Fixes: drawer with animations off, icon editor, Frequent
