@@ -10,6 +10,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import com.google.android.material.tabs.TabLayout
@@ -22,13 +23,16 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.regex.Pattern
+
+// Fork: how long a save may take on a slow emulator.
+private const val SAVE_MS = 30_000L
 
 @RunWith(AndroidJUnit4::class)
 class SettingsTabsTest {
@@ -47,14 +51,19 @@ class SettingsTabsTest {
             requireNotNull(device.wait(Until.findObject(By.res(context.packageName, id)), 5000L)).click()
             device.waitForIdle()
         }
-        // Fork: a tap can still be lost on a slow emulator; tap again only while nothing changed.
-        suspend fun tapFor(id: String, changed: (String) -> Boolean) {
+        // Fork: a save can take seconds on a slow emulator, so the store is no sign that a tap was lost: the
+        // screen is. Tap until it shows the change.
+        fun tapUntil(id: String, shown: BySelector) {
             repeat(2) {
                 tap(id)
-                if (withTimeoutOrNull(5000L) { store.flow.first { changed(it.labelColor) } } != null) return
+                if (device.wait(Until.hasObject(shown), 2000L)) return
             }
             tap(id)
+            assertTrue(id, device.wait(Until.hasObject(shown), 5000L))
         }
+        fun value() = By.res(context.packageName, "opacityValue")
+        fun percentOf(color: String) =
+            context.getString(R.string.opacity_percent, Math.round(color.substring(1, 3).toInt(16) * 100 / 255f))
         // Fork: a slot button can move as the sheet changes height, and the tap misses; tap until it is chosen.
         fun choose(id: String) {
             val chosen = By.res(context.packageName, id).checked(true)
@@ -78,19 +87,23 @@ class SettingsTabsTest {
                 withTimeout(5000L) { model.state.first { it.prefs.labelColor == "#FF123456" } }
                 scenario.onActivity { StylePickerSheet.show(it, model, SurfaceId.HOME) }
                 choose("slotText")
-                // Fork: a late tap and its repeat are two steps, so take whatever opacity came of them.
-                tapFor("opacityDown") { it != "#FF123456" }
+                val full = context.getString(R.string.opacity_percent, 100)
+                assertTrue(device.wait(Until.hasObject(value().text(full)), 5000L))
+                // Any opacity under full will do: a late tap and its repeat are two steps.
+                tapUntil("opacityDown", value().text(Pattern.compile("(?!${Pattern.quote(full)}$).*")))
                 device.waitForIdle()
-                val stored = store.snapshot().labelColor
-                assertTrue(stored, stored.endsWith("123456") && stored != "#FF123456")
+                val percent = requireNotNull(device.findObject(value())).text
+                // The last step is the one the screen shows; wait for that one to be saved.
+                val stored = withTimeout(SAVE_MS) {
+                    store.flow.first { it.labelColor.endsWith("123456") && percentOf(it.labelColor) == percent }
+                }.labelColor
+                assertTrue(stored, stored != "#FF123456")
                 choose("slotSurface")
                 choose("slotText")
-                val alpha = stored.substring(1, 3).toInt(16)
-                val percent = context.getString(R.string.opacity_percent, Math.round(alpha * 100 / 255f))
                 // Fork: wait for the sheet to redraw; a slow emulator had not shown it yet.
-                assertTrue(device.wait(Until.hasObject(By.res(context.packageName, "opacityValue").text(percent)), 5000L))
-                tapFor("styleDefault") { it.isEmpty() }
-                val reset = withTimeout(5000L) { store.flow.first { it.labelColor.isEmpty() } }
+                assertTrue(device.wait(Until.hasObject(value().text(percent)), 5000L))
+                tap("styleDefault")
+                val reset = withTimeout(SAVE_MS) { store.flow.first { it.labelColor.isEmpty() } }
                 assertEquals(before.styleConfig, reset.styleConfig)
                 device.pressBack()
             }
