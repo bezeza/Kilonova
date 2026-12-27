@@ -60,7 +60,7 @@ object DockSpreadRows {
         SettingItem.Row(
             R.string.fork_dock_picture,
             subtitle = { DockPicture.label(context, it) },
-            onClick = { DockPicture.choose(context, viewModel) },
+            onClick = { DockPictureSheet.show(context, viewModel) },
             visibleIf = { it.dockEnabled }
         ).nested(),
         SettingItem.Toggle(

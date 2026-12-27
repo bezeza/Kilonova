@@ -346,10 +346,24 @@
     <string name="fork_discover_swipe_explain">Свайп вправо по рабочему столу будет открывать приложение Google, где есть Discover.\n\nПри этом выключатся своя лента лаунчера и бесконечная прокрутка страниц: они занимают тот же свайп.</string>
     <string name="fork_discover_swipe_done">Готово. Проведите по рабочему столу вправо</string>
     <string name="fork_discover_swipe_missing">Приложение Google не установлено</string>
-    <string name="fork_dock_picture">Картинка фоном</string>
-    <string name="fork_dock_picture_ours">Наша: северное сияние</string>
+    <string name="fork_dock_picture">Узор или картинка фоном</string>
     <string name="fork_dock_picture_own">Своя</string>
     <string name="fork_dock_picture_pick">Выбрать из галереи</string>
     <string name="fork_dock_picture_none">Без картинки</string>
     <string name="fork_dock_picture_failed">Не удалось открыть картинку</string>
+    <string name="fork_dock_pattern_dots">Горошек</string>
+    <string name="fork_dock_pattern_stripes">Полосы</string>
+    <string name="fork_dock_pattern_checks">Клетка</string>
+    <string name="fork_dock_pattern_zigzag">Зигзаг</string>
+    <string name="fork_dock_pattern_honey">Соты</string>
+    <string name="fork_dock_pattern_waves">Волны</string>
+    <string name="fork_dock_pattern_grid">Сетка</string>
+    <string name="fork_dock_pattern_brick">Кирпич</string>
+    <string name="fork_dock_pattern_scales">Чешуя</string>
+    <string name="fork_dock_pattern_cubes">Кубики</string>
+    <string name="fork_dock_pattern_diamonds">Ромбы</string>
+    <string name="fork_dock_pattern_tooth">Гусиная лапка</string>
+    <string name="fork_dock_pattern_tartan">Шотландка</string>
+    <string name="fork_dock_pattern_pluses">Плюсики</string>
+    <string name="fork_dock_pattern_rain">Дождливое стекло</string>
 </resources>

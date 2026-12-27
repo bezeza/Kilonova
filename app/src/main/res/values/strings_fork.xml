@@ -353,10 +353,24 @@
     <string name="fork_discover_swipe_explain">A swipe right on the home screen will open the Google app, where Discover is.\n\nThis turns off the launcher\'s own feed and endless page scrolling, which take the same swipe.</string>
     <string name="fork_discover_swipe_done">Done. Swipe right on the home screen</string>
     <string name="fork_discover_swipe_missing">The Google app is not installed</string>
-    <string name="fork_dock_picture">Background picture</string>
-    <string name="fork_dock_picture_ours">Ours: northern lights</string>
+    <string name="fork_dock_picture">Background pattern or picture</string>
     <string name="fork_dock_picture_own">Your own</string>
     <string name="fork_dock_picture_pick">Pick from the gallery</string>
     <string name="fork_dock_picture_none">No picture</string>
     <string name="fork_dock_picture_failed">The picture could not be opened</string>
+    <string name="fork_dock_pattern_dots">Polka dots</string>
+    <string name="fork_dock_pattern_stripes">Stripes</string>
+    <string name="fork_dock_pattern_checks">Checks</string>
+    <string name="fork_dock_pattern_zigzag">Zigzag</string>
+    <string name="fork_dock_pattern_honey">Honeycomb</string>
+    <string name="fork_dock_pattern_waves">Waves</string>
+    <string name="fork_dock_pattern_grid">Grid</string>
+    <string name="fork_dock_pattern_brick">Brick</string>
+    <string name="fork_dock_pattern_scales">Scales</string>
+    <string name="fork_dock_pattern_cubes">Cubes</string>
+    <string name="fork_dock_pattern_diamonds">Diamonds</string>
+    <string name="fork_dock_pattern_tooth">Houndstooth</string>
+    <string name="fork_dock_pattern_tartan">Tartan</string>
+    <string name="fork_dock_pattern_pluses">Pluses</string>
+    <string name="fork_dock_pattern_rain">Rainy glass</string>
 </resources>

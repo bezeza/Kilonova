@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.BitmapShader
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.ImageDecoder
 import android.graphics.Matrix
@@ -17,28 +18,26 @@ import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.widget.Toast
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
 import com.supernova.launcher.SettingsActivity
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
-import com.supernova.launcher.runLogged
 import com.supernova.launcher.fork.ForkExtras
+import com.supernova.launcher.runLogged
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.settings.SurfaceOpacity
 import com.supernova.launcher.ui.theme.SurfaceId
-import java.io.File
 import kotlin.math.max
+import java.io.File
 
-// A picture as the dock's background: the one the app carries, or the person's own, copied into the app's files.
+// What lies on the dock's background instead of the plain colour: a repeating pattern (DockPattern), or a picture
+// of the person's own, copied into the app's files.
 // The copy stays on the phone and is no part of a backup.
 object DockPicture {
 
-    // What ForkExtras.dockPicture holds: nothing, BUILT_IN, or OWN and the time it was picked (a new one is a
-    // change of the setting, and so redraws).
-    private const val BUILT_IN = "b"
+    // The person's own: OWN and the time it was picked (a new one is a change of the setting, and so redraws).
     private const val OWN = "u"
     private const val FILE = "dock_picture.png"
     private const val MAX_WIDTH = 1440
@@ -49,42 +48,30 @@ object DockPicture {
     // The picture's name under its settings row.
     fun label(context: Context, prefs: LauncherPrefs): String {
         val token = ForkExtras.of(prefs).dockPicture
-        val name = when {
-            token == BUILT_IN -> R.string.fork_dock_picture_ours
-            token.startsWith(OWN) -> R.string.fork_dock_picture_own
-            else -> R.string.fork_dock_picture_none
-        }
+        val own = R.string.fork_dock_picture_own.takeIf { token.startsWith(OWN) }
+        val name = DockPattern.entries.firstOrNull { it.key == token }?.label ?: own ?: R.string.fork_dock_picture_none
         return context.getString(name)
     }
 
-    // The chosen picture cut to the dock's corners, or null for the plain colour. [radii]: top-left, top-right,
-    // bottom-right, bottom-left; null for [radius] all round.
-    fun plate(context: Context, prefs: LauncherPrefs, radii: FloatArray?, radius: Float, alpha: Int): Drawable? {
+    // The chosen pattern or picture cut to the dock's corners, or null for the plain colour. [radii]: top-left,
+    // top-right, bottom-right, bottom-left; null for [radius] all round. [color] is the background's own: a
+    // pattern is drawn in it, and either takes its opacity.
+    fun plate(context: Context, prefs: LauncherPrefs, radii: FloatArray?, radius: Float, color: Int): Drawable? {
         val token = ForkExtras.of(prefs).dockPicture
-        val bitmap = token.takeIf { it.isNotEmpty() }?.let { picture(context, it) } ?: return null
-        return Cover(bitmap, FloatArray(CORNERS * 2) { radii?.get(it / 2) ?: radius }, alpha)
+        val corners = FloatArray(CORNERS * 2) { radii?.get(it / 2) ?: radius }
+        val alpha = Color.alpha(color)
+        val pattern = DockPattern.entries.firstOrNull { it.key == token }
+        return when {
+            pattern != null -> Fill(pattern.tile(context, color), corners, alpha, repeats = true)
+            token.startsWith(OWN) -> own(context, token)?.let { Fill(it, corners, alpha, repeats = false) }
+            else -> null
+        }
     }
 
-    private fun picture(context: Context, token: String): Bitmap? =
-        cached?.takeIf { it.first == token }?.second ?: load(context, token)?.also { cached = token to it }
+    private fun own(context: Context, token: String): Bitmap? =
+        cached?.takeIf { it.first == token }?.second ?: load(context)?.also { cached = token to it }
 
-    fun choose(context: Context, viewModel: LauncherViewModel) {
-        val names = listOf(
-            R.string.fork_dock_picture_ours, R.string.fork_dock_picture_pick, R.string.fork_dock_picture_none
-        ).map(context::getString).toTypedArray()
-        MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.fork_dock_picture)
-            .setItems(names) { _, which ->
-                when (which) {
-                    0 -> set(viewModel, BUILT_IN)
-                    1 -> pick(context, viewModel)
-                    else -> set(viewModel, "")
-                }
-            }
-            .show()
-    }
-
-    private fun pick(context: Context, viewModel: LauncherViewModel) {
+    fun pick(context: Context, viewModel: LauncherViewModel) {
         (context as? SettingsActivity)?.pickPhoto(fromFiles = false) { uri ->
             if (uri == null) return@pickPhoto
             if (copy(context, uri)) {
@@ -95,15 +82,15 @@ object DockPicture {
         }
     }
 
-    // A picture needs a background to be on, and is picked to be seen: the background comes on, solid.
-    private fun set(viewModel: LauncherViewModel, token: String) {
+    // Either needs a background to be on. A picture of one's own is picked to be seen: it comes in solid.
+    fun set(viewModel: LauncherViewModel, token: String) {
         val extras = ForkExtras.of(viewModel.state.value.prefs).copy(dockPicture = token)
         val writes = mutableListOf<PrefWrite<*>>(PrefWrite(Pref.forkExtras, extras.encode()))
         if (token.isNotEmpty() && viewModel.state.value.prefs.dockBgStyle == DockBgStyle.NONE) {
             writes += PrefWrite(Pref.dockBgStyle, DockBgStyle.ROUNDED)
         }
         viewModel.setAll(writes)
-        if (token.isNotEmpty()) SurfaceOpacity.set(viewModel, SurfaceId.DOCK, FULL)
+        if (token.startsWith(OWN)) SurfaceOpacity.set(viewModel, SurfaceId.DOCK, FULL)
     }
 
     private fun copy(context: Context, uri: Uri): Boolean = runLogged("copy dock picture") {
@@ -117,18 +104,19 @@ object DockPicture {
         File(context.filesDir, FILE).outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, FULL, it) }
     }.getOrDefault(false)
 
-    private fun load(context: Context, token: String): Bitmap? = runLogged("read dock picture") {
-        if (token == BUILT_IN) {
-            val options = BitmapFactory.Options().apply { inScaled = false }
-            BitmapFactory.decodeResource(context.resources, R.drawable.fork_dock_aurora, options)
-        } else {
-            BitmapFactory.decodeFile(File(context.filesDir, FILE).path)
-        }
+    private fun load(context: Context): Bitmap? = runLogged("read dock picture") {
+        BitmapFactory.decodeFile(File(context.filesDir, FILE).path)
     }.getOrNull()
 
-    // Fills the bounds with the middle of the picture, keeping its shape.
-    private class Cover(private val bitmap: Bitmap, private val corners: FloatArray, alpha: Int) : Drawable() {
-        private val shader = BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+    // A pattern repeats from the top-left corner; a picture fills the bounds with its middle, keeping its shape.
+    internal class Fill(
+        private val bitmap: Bitmap,
+        private val corners: FloatArray,
+        alpha: Int,
+        private val repeats: Boolean
+    ) : Drawable() {
+        private val mode = if (repeats) Shader.TileMode.REPEAT else Shader.TileMode.CLAMP
+        private val shader = BitmapShader(bitmap, mode, mode)
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).also {
             it.shader = shader
             it.alpha = alpha
@@ -136,12 +124,14 @@ object DockPicture {
         private val path = Path()
 
         override fun onBoundsChange(bounds: Rect) {
-            val scale = max(bounds.width() / bitmap.width.toFloat(), bounds.height() / bitmap.height.toFloat())
+            val cover = max(bounds.width() / bitmap.width.toFloat(), bounds.height() / bitmap.height.toFloat())
+            val scale = if (repeats) 1f else cover
+            val spare = if (repeats) 0f else HALF
             shader.setLocalMatrix(Matrix().apply {
                 setScale(scale, scale)
                 postTranslate(
-                    bounds.left + (bounds.width() - bitmap.width * scale) / 2,
-                    bounds.top + (bounds.height() - bitmap.height * scale) / 2
+                    bounds.left + (bounds.width() - bitmap.width * scale) * spare,
+                    bounds.top + (bounds.height() - bitmap.height * scale) * spare
                 )
             })
             path.reset()
@@ -157,4 +147,5 @@ object DockPicture {
     }
 
     private const val CORNERS = 4
+    private const val HALF = 0.5f
 }
