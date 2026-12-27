@@ -1,0 +1,7 @@
+Kilonova v0.3.6-fork.1.10.1
+• Dock with a background: icons now stand right under the home screen columns
+• A chosen dock pattern is clearly visible; your own picture is now part of backups
+• At large system text, folder shape names are no longer cut
+• Date format is greyed while the Date button is off; long settings titles fit
+• Discover by swipe warns that it replaces your right-swipe action
+• Everything from 1.10: dock backgrounds, date formats, folder icons (About → What's new)
