@@ -24,4 +24,12 @@ class ForkExtrasTest {
         assertEquals(apart, ForkExtras.decode(apart.encode()))
         assertEquals(ForkExtras(dockPicture = "rain"), ForkExtras.decode("00rain"))
     }
+
+    @Test
+    fun theIslandsSitBeforeTheDateLooks() {
+        val cut = ForkExtras(dockIslands = 3, dateLooks = listOf(2, 2, 2), dockPicture = "rain")
+        assertEquals("00+32rain", cut.encode())
+        assertEquals(cut, ForkExtras.decode(cut.encode()))
+        assertEquals(ForkExtras(dockIslands = 2), ForkExtras.decode("00+2"))
+    }
 }

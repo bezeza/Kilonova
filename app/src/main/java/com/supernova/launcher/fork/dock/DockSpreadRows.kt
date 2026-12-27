@@ -5,6 +5,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.settings.Choice
 import com.supernova.launcher.ui.settings.SettingItem
 import com.supernova.launcher.ui.settings.SettingsSection
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -17,7 +18,8 @@ object DockSpreadRows {
         section: SettingsSection,
         context: Context,
         viewModel: LauncherViewModel,
-        openColour: (SurfaceId) -> Unit
+        openColour: (SurfaceId) -> Unit,
+        pick: (Choice) -> Unit
     ): SettingsSection {
         val at = section.items.indexOfFirst { it is SettingItem.Toggle && it.title == R.string.dock_labels }
         if (at < 0) return section
@@ -34,6 +36,8 @@ object DockSpreadRows {
         )
         val after = items.indexOfFirst { it is SettingItem.Slider && it.title == R.string.dock_bg_radius }
         if (after >= 0) items.addAll(after + 1, plateRows(context, viewModel, openColour))
+        val glass = items.indexOfFirst { it is SettingItem.Toggle && it.title == R.string.fork_dock_glass }
+        if (glass >= 0) items.add(glass + 1, DockIslands.row(context, viewModel, pick).nested())
         val switch = items.indexOfFirst { it is SettingItem.Toggle && it.title == R.string.dock_bg_style }
         // The looks take the switch's place, "None" being one of them: one way in, the background's rows under it.
         if (switch >= 0) items[switch] = lookRow(context, viewModel)
