@@ -83,7 +83,7 @@ object SearchBarButtons {
         context: Context,
         chip: SearchBarChip,
         color: Int,
-        prefs: LauncherPrefs?, // Fork: the date's look
+        date: String, // Fork: DateLook's text
         onClick: (() -> Unit)?
     ): View {
         val pad = context.dp(BUTTON_PAD_DP)
@@ -95,7 +95,7 @@ object SearchBarButtons {
                 gravity = Gravity.CENTER
                 setPadding(context.dp(DATE_PAD_DP), pad, context.dp(DATE_PAD_DP), pad)
                 setTextColor(color)
-                text = dateText(context, prefs)
+                text = date
             }
         } else {
             ImageView(context).apply {
@@ -114,9 +114,6 @@ object SearchBarButtons {
         }
         return view
     }
-
-    fun dateText(context: Context, prefs: LauncherPrefs?): String =
-        com.supernova.launcher.fork.DateLook.text(context, prefs) // Fork
 
     // What a tap on [anchor] does. Each is blind-started: a missing handler
     // just no-ops. With [prefs] the store button can offer a menu of stores.

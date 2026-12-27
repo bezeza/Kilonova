@@ -366,4 +366,6 @@
     <string name="fork_dock_pattern_tartan">Tartan</string>
     <string name="fork_dock_pattern_rain">Rainy glass</string>
     <string name="fork_date_format">Date format</string>
+    <string name="fork_date_here">Only here</string>
+    <string name="fork_date_everywhere">Everywhere</string>
 </resources>

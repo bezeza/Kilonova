@@ -1,5 +1,7 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.fork.DateBar
+import com.supernova.launcher.fork.DateLook
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -92,7 +94,7 @@ class SearchBarView @JvmOverloads constructor(
 
     private fun addChip(chip: SearchBarChip, color: Int) {
         lateinit var view: View
-        view = SearchBarButtons.view(context, chip, color, prefs?.invoke()) {
+        view = SearchBarButtons.view(context, chip, color, date()) {
             if (interactive && onChip?.invoke(chip) != true) SearchBarButtons.run(view, chip, prefs?.invoke())
         }
         view.tag = CHIP_TAG
@@ -165,9 +167,14 @@ class SearchBarView @JvmOverloads constructor(
         if (visibility == VISIBLE) refreshDate()
     }
 
+    // Fork: which bar this is, for the date's own look.
+    internal var dateBar = DateBar.HOME
+
+    private fun date(): String = DateLook.text(context, prefs?.invoke(), dateBar)
+
     fun refreshDate() { // Fork: the settings preview calls it too
         val chip = dateChip ?: return
-        val text = SearchBarButtons.dateText(context, prefs?.invoke())
+        val text = date()
         if (chip.text != text) chip.text = text
     }
 

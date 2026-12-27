@@ -15,10 +15,13 @@ class ForkExtrasTest {
     }
 
     @Test
-    fun theDateLookSitsBeforeThePictureOnlyWhenChosen() {
-        val dated = ForkExtras(dateLook = 2, dockPicture = "rain")
-        assertEquals("002rain", dated.encode())
-        assertEquals(dated, ForkExtras.decode(dated.encode()))
+    fun theDateLooksSitBeforeThePicture() {
+        val same = ForkExtras(dateLooks = listOf(2, 2, 2), dockPicture = "rain")
+        assertEquals("002rain", same.encode())
+        assertEquals(same, ForkExtras.decode(same.encode()))
+        val apart = same.copy(dateLooks = listOf(0, 3, 1))
+        assertEquals("00031rain", apart.encode())
+        assertEquals(apart, ForkExtras.decode(apart.encode()))
         assertEquals(ForkExtras(dockPicture = "rain"), ForkExtras.decode("00rain"))
     }
 }

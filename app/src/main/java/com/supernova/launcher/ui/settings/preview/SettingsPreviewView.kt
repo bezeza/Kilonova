@@ -1,5 +1,7 @@
 package com.supernova.launcher.ui.settings.preview
 
+import com.supernova.launcher.fork.DateLook
+import com.supernova.launcher.fork.DateBar
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -614,7 +616,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         buttons.forEach { button ->
             val width = if (button == SearchBarChip.DATE) LayoutParams.WRAP_CONTENT else dp(DRAWER_BUTTON_DP)
             field.addView(
-                SearchBarButtons.view(context, button, surface.text, prefs, onClick = null),
+                SearchBarButtons.view(
+                    context, button, surface.text, DateLook.text(context, prefs, DateBar.DRAWER), onClick = null
+                ),
                 LinearLayout.LayoutParams(width, dp(DRAWER_BUTTON_DP))
             )
         }
