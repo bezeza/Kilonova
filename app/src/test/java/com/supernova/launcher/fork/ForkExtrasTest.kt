@@ -32,4 +32,13 @@ class ForkExtrasTest {
         assertEquals(cut, ForkExtras.decode(cut.encode()))
         assertEquals(ForkExtras(dockIslands = 2), ForkExtras.decode("00+2"))
     }
+
+    @Test
+    fun theIslandShapeFollowsTheirCount() {
+        val arched = ForkExtras(dockIslands = 2, islandShape = 1, dockPicture = "rain")
+        assertEquals("00+2^1rain", arched.encode())
+        assertEquals(arched, ForkExtras.decode(arched.encode()))
+        val alone = ForkExtras(islandShape = 2, dateLooks = listOf(3, 3, 3))
+        assertEquals(alone, ForkExtras.decode(alone.encode()))
+    }
 }

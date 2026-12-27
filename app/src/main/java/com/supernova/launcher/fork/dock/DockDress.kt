@@ -49,7 +49,11 @@ internal object DockDress {
             prefs.dockShadow), density)
         val islands = DockIslands.of(prefs)
         dock.background = if (joined == null) {
-            if (islands > 1 && dock is ViewGroup) DockIslands(plate, dock, islands) else plate
+            if (islands > 1 && dock is ViewGroup) {
+                DockIslands(plate, dock, islands, DockIslands.shapeOf(prefs))
+            } else {
+                plate
+            }
         } else {
             narrow(dock, bars, frame, joined)
             stretch(plate, frame, joined, (BottomChrome.SEARCH_BAR_HEIGHT_DP * density).roundToInt())

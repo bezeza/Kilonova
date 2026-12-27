@@ -33,7 +33,8 @@ object DockSpreadRows {
         if (glass >= 0) {
             // With islands the spread is what centres them, so it moves up under them.
             val spread = spreadRow(viewModel) { it.dockEnabled && islanded(it) }.nested()
-            items.addAll(glass + 1, listOf(DockIslands.row(context, viewModel, pick).nested(), spread))
+            val shape = DockIslands.shapeRow(context, viewModel, pick) { it.dockEnabled && islanded(it) }.nested()
+            items.addAll(glass + 1, listOf(DockIslands.row(context, viewModel, pick).nested(), shape, spread))
         }
         val switch = items.indexOfFirst { it is SettingItem.Toggle && it.title == R.string.dock_bg_style }
         // The looks take the switch's place, "None" being one of them: one way in, the background's rows under it.

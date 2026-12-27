@@ -794,7 +794,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             surfaceBg = drawable
             val islands = com.supernova.launcher.fork.dock.DockIslands.of(prefs) // Fork
             plate.background = if (islands > 1 && plate === bar) {
-                com.supernova.launcher.fork.dock.DockIslands(drawable, bar, islands)
+                com.supernova.launcher.fork.dock.DockIslands(drawable, bar, islands,
+                    com.supernova.launcher.fork.dock.DockIslands.shapeOf(prefs))
             } else {
                 drawable
             }
