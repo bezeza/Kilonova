@@ -351,19 +351,12 @@
     <string name="fork_dock_picture_pick">Вибрати з галереї</string>
     <string name="fork_dock_picture_none">Без картинки</string>
     <string name="fork_dock_picture_failed">Не вдалося відкрити картинку</string>
-    <string name="fork_dock_pattern_dots">Горошок</string>
-    <string name="fork_dock_pattern_stripes">Смуги</string>
-    <string name="fork_dock_pattern_checks">Клітинка</string>
-    <string name="fork_dock_pattern_zigzag">Зигзаг</string>
     <string name="fork_dock_pattern_honey">Соти</string>
     <string name="fork_dock_pattern_waves">Хвилі</string>
-    <string name="fork_dock_pattern_grid">Сітка</string>
-    <string name="fork_dock_pattern_brick">Цегла</string>
     <string name="fork_dock_pattern_scales">Луска</string>
     <string name="fork_dock_pattern_cubes">Кубики</string>
-    <string name="fork_dock_pattern_diamonds">Ромби</string>
     <string name="fork_dock_pattern_tooth">Гусяча лапка</string>
     <string name="fork_dock_pattern_tartan">Шотландка</string>
-    <string name="fork_dock_pattern_pluses">Плюсики</string>
     <string name="fork_dock_pattern_rain">Дощове скло</string>
+    <string name="fork_date_format">Формат дати</string>
 </resources>
