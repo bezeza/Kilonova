@@ -1046,7 +1046,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             }
             repeat(columns) { col ->
                 val (app, icon) = apps.getOrNull(rowIndex * columns + col) ?: return@repeat
-                val column = iconColumn(icon.copied(), app.label, keepInsideSlot = true)
+                val column = iconColumn(icon.copied(), app.label, labelLines = 2, keepInsideSlot = true) // Fork
                 // A member tile's own padding (item_icon.xml), which its
                 // icon stays inside.
                 val inset = dp(HOME_ITEM_PADDING_DP)

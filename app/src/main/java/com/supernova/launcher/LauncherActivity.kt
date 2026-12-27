@@ -2882,6 +2882,13 @@ class LauncherActivity :
     private fun dockSideMarginPx(prefs: LauncherPrefs, edgeToEdge: Boolean): Int =
         if (edgeToEdge || prefs.dockBgStyle == DockBgStyle.NONE) 0 else dp(10)
 
+    // Fork: the icons' side padding. A background's side margin is taken back out of it, so that on a phone held
+    // upright the dock's slots still stand under the grid's columns, as they do with no background.
+    private fun dockPadHPx(prefs: LauncherPrefs, sideMargin: Int): Int {
+        val upright = resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+        return dp(prefs.dockPaddingH) - if (upright && !prefs.dockSpread) sideMargin else 0
+    }
+
     // Use the current margins and padding even on the first frame after
     // a settings change. The laid-out dock still has the old width then.
     private fun dockContentWidth(prefs: LauncherPrefs): Int {
@@ -2900,7 +2907,7 @@ class LauncherActivity :
             cap > 0 && !edge -> minOf(stackedDockWidthPx(prefs, cap), available)
             else -> available
         }
-        return (width - 2 * dp(prefs.dockPaddingH)).coerceAtLeast(1)
+        return (width - 2 * dockPadHPx(prefs, dockSideMarginPx(prefs, edge))).coerceAtLeast(1) // Fork
     }
 
     // The icon box a dock item draws in. The scale rides in the box size
@@ -3054,8 +3061,9 @@ class LauncherActivity :
         // A background gets room above and below the icons, so they don't
         // touch its edges.
         val bgPadV = if (prefs.dockBgStyle == DockBgStyle.NONE) 0 else dp(DOCK_BG_PADDING_V_DP)
-        val dockPadLeft = dp(prefs.dockPaddingH) + if (dockBehindNav) systemInsets.left else 0
-        val dockPadRight = dp(prefs.dockPaddingH) + if (dockBehindNav) systemInsets.right else 0
+        val padH = dockPadHPx(prefs, dockSideMarginPx(prefs, edge || flush)) // Fork
+        val dockPadLeft = padH + if (dockBehindNav) systemInsets.left else 0
+        val dockPadRight = padH + if (dockBehindNav) systemInsets.right else 0
         // Behind the navigation bar the dock's corners are the screen's own.
         val screenCornered = dockBehindNav && screenCorners.hasBottomCorners
         val padTop = dp(prefs.dockPaddingV) + bgPadV
@@ -3066,6 +3074,9 @@ class LauncherActivity :
             dockPadRight,
             dp(prefs.dockPaddingV) + bgPadV + if (dockBehindNav) systemInsets.bottom else 0
         )
+        com.supernova.launcher.fork.dock.DockColumns.keepInside(
+            binding.dockBar, -padH, dockSlotWidthPx - drawnDockIconBox
+        ) // Fork
         val density = resources.displayMetrics.density
         val arrowWanted = swipeArrowWanted(prefs)
         val arrow = if (arrowWanted) {

@@ -1344,7 +1344,9 @@ object SettingsCatalogue {
                 SettingItem.Header(R.string.search_bar_chips)
                 // The same buttons as the drawer field's, in the same order.
             ) + SearchBarButtons.ROWS.map { rows.barChip(it).waitsOnDesktopBar() } +
-                DateLook.row(context, viewModel, DateBar.HOME).waitsOnDesktopBar() // Fork
+                DateLook.row(context, viewModel, DateBar.HOME).waitsOnDesktopBar().alsoWaitsOn(dateRow) {
+                    SearchBarPrefs.desktopBar(it).chips.none { c -> SearchBarChip.fromName(c) == SearchBarChip.DATE }
+                } // Fork
         ),
         // The drawer field's own page, opened from the App drawer page.
         SettingsSection(
@@ -1391,7 +1393,9 @@ object SettingsCatalogue {
                 // The buttons inside the field, at its right end; gone with it.
                 SettingItem.Header(R.string.search_bar_chips),
             ) + SearchBarButtons.ROWS.map { drawerButton(viewModel, it) } +
-                DateLook.row(context, viewModel, DateBar.DRAWER).waitsOnDrawerField() // Fork
+                DateLook.row(context, viewModel, DateBar.DRAWER).waitsOnDrawerField().alsoWaitsOn(dateRow) {
+                    SearchBarChip.DATE !in SearchBarButtons.decode(it.drawerActionButtons)
+                } // Fork
         ),
         // Feed: the page and how it opens, the search bar, then every card
         // (the user's and the ready-made ones) with a switch each; a tap on
@@ -1487,6 +1491,7 @@ object SettingsCatalogue {
                     DateLook.row(context, viewModel, DateBar.FEED) // Fork
                         .hiddenWhen { needsOn(R.string.feed_show_search, !it.feedShowSearch) }
                         .waitsOn(R.string.feed_enabled) { !it.feedEnabled }
+                        .alsoWaitsOn(dateRow) { SearchBarChip.DATE !in SearchBarButtons.decode(it.feedBarButtons) }
                 )
                 add(SettingItem.Header(R.string.settings_section_cards))
                 viewModel.feedCards().forEach { card ->
@@ -2484,6 +2489,9 @@ private fun evenRowsItem(
         }
     }
 }
+
+// Fork: the date format does nothing while the bar has no date button.
+private val dateRow = SearchBarButtons.label(SearchBarChip.DATE)
 
 private fun SettingItem.waitsOnDrawerField() = waitsOn(R.string.search_bar_placement, drawerFieldOff)
 

@@ -343,7 +343,7 @@
     <string name="fork_shapes_more">Ще</string>
     <string name="fork_discover_swipe">Discover по свайпу</string>
     <string name="fork_discover_swipe_summary">Свайп вправо відкриває застосунок Google зі стрічкою</string>
-    <string name="fork_discover_swipe_explain">Свайп вправо по робочому столу відкриватиме застосунок Google, де є Discover.\n\nПри цьому вимкнуться власна стрічка лаунчера й нескінченне гортання сторінок: вони займають той самий свайп.</string>
+    <string name="fork_discover_swipe_explain">Свайп вправо по робочому столу відкриватиме застосунок Google, де є Discover.\n\nПри цьому вимкнуться власна стрічка лаунчера й нескінченне гортання сторінок: вони займають той самий свайп.\n\nЯкщо на свайпі вправо у вас була інша дія, вона заміниться. Повернути: Налаштування → Жести.</string>
     <string name="fork_discover_swipe_done">Готово. Проведіть по робочому столу вправо</string>
     <string name="fork_discover_swipe_missing">Застосунок Google не встановлений</string>
     <string name="fork_dock_picture">Візерунок або картинка фоном</string>

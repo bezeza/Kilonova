@@ -17,7 +17,9 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.net.Uri
+import android.util.Base64
 import android.widget.Toast
+import androidx.lifecycle.viewModelScope
 import com.supernova.launcher.R
 import com.supernova.launcher.SettingsActivity
 import com.supernova.launcher.data.LauncherPrefs
@@ -31,24 +33,31 @@ import com.supernova.launcher.ui.settings.SurfaceOpacity
 import com.supernova.launcher.ui.theme.SurfaceId
 import kotlin.math.max
 import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 // What lies on the dock's background instead of the plain colour: a repeating pattern (DockPattern), or a picture
 // of the person's own, copied into the app's files.
-// The copy stays on the phone and is no part of a backup.
+// A backup carries the copy along.
 object DockPicture {
 
     // The person's own: OWN and the time it was picked (a new one is a change of the setting, and so redraws).
     private const val OWN = "u"
-    private const val FILE = "dock_picture.png"
-    private const val MAX_WIDTH = 1440
+    private const val FILE = "dock_picture.png" // WebP inside: far smaller in a backup
+    private const val QUALITY = 90
+    private const val MAX_SIDE = 1440
     private const val FULL = 100
+    // A pattern at the dock's usual 30% can hardly be seen.
+    private const val PATTERN_MIN = 70
 
     private var cached: Pair<String, Bitmap>? = null
 
     // The picture's name under its settings row.
     fun label(context: Context, prefs: LauncherPrefs): String {
         val token = ForkExtras.of(prefs).dockPicture
-        val own = R.string.fork_dock_picture_own.takeIf { token.startsWith(OWN) }
+        val kept = token.startsWith(OWN) && File(context.filesDir, FILE).exists()
+        val own = R.string.fork_dock_picture_own.takeIf { kept }
         val name = DockPattern.entries.firstOrNull { it.key == token }?.label ?: own ?: R.string.fork_dock_picture_none
         return context.getString(name)
     }
@@ -74,15 +83,18 @@ object DockPicture {
     fun pick(context: Context, viewModel: LauncherViewModel) {
         (context as? SettingsActivity)?.pickPhoto(fromFiles = false) { uri ->
             if (uri == null) return@pickPhoto
-            if (copy(context, uri)) {
-                set(viewModel, OWN + System.currentTimeMillis())
-            } else {
-                Toast.makeText(context, R.string.fork_dock_picture_failed, Toast.LENGTH_SHORT).show()
+            val app = context.applicationContext
+            viewModel.viewModelScope.launch {
+                if (withContext(Dispatchers.IO) { copy(app, uri) }) {
+                    set(viewModel, OWN + System.currentTimeMillis())
+                } else {
+                    Toast.makeText(app, R.string.fork_dock_picture_failed, Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }
 
-    // Either needs a background to be on. A picture of one's own is picked to be seen: it comes in solid.
+    // Either needs a background to be on.
     fun set(viewModel: LauncherViewModel, token: String) {
         val extras = ForkExtras.of(viewModel.state.value.prefs).copy(dockPicture = token)
         val writes = mutableListOf<PrefWrite<*>>(PrefWrite(Pref.forkExtras, extras.encode()))
@@ -90,19 +102,48 @@ object DockPicture {
             writes += PrefWrite(Pref.dockBgStyle, DockBgStyle.ROUNDED)
         }
         viewModel.setAll(writes)
-        if (token.startsWith(OWN)) SurfaceOpacity.set(viewModel, SurfaceId.DOCK, FULL)
+        // A picture of one's own is picked to be seen: it comes in solid. A pattern comes in clear enough to see.
+        val now = SurfaceOpacity.effective(viewModel.state.value.prefs, SurfaceId.DOCK)
+        when {
+            token.startsWith(OWN) -> SurfaceOpacity.set(viewModel, SurfaceId.DOCK, FULL)
+            token.isNotEmpty() && now < PATTERN_MIN -> SurfaceOpacity.set(viewModel, SurfaceId.DOCK, PATTERN_MIN)
+        }
     }
 
     private fun copy(context: Context, uri: Uri): Boolean = runLogged("copy dock picture") {
         val source = ImageDecoder.createSource(context.contentResolver, uri)
         val bitmap = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
-            var sample = 1
-            while (info.size.width / (sample * 2) >= MAX_WIDTH) sample *= 2
-            decoder.setTargetSampleSize(sample)
+            val side = max(info.size.width, info.size.height)
+            if (side > MAX_SIDE) {
+                val scale = MAX_SIDE / side.toFloat()
+                decoder.setTargetSize(
+                    max(1, (info.size.width * scale).toInt()), max(1, (info.size.height * scale).toInt())
+                )
+            }
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
         }
-        File(context.filesDir, FILE).outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, FULL, it) }
+        // Written beside and moved in, so a failure leaves the old picture whole.
+        val next = File(context.filesDir, "$FILE.new")
+        @Suppress("DEPRECATION") // WEBP_LOSSY is Android 11's; this is the same before it
+        next.outputStream().use { bitmap.compress(Bitmap.CompressFormat.WEBP, QUALITY, it) } &&
+            next.renameTo(File(context.filesDir, FILE))
     }.getOrDefault(false)
+
+    // The picture as a backup holds it, or null when none of one's own is chosen.
+    fun forBackup(context: Context, prefs: LauncherPrefs): String? {
+        if (!ForkExtras.of(prefs).dockPicture.startsWith(OWN)) return null
+        return runLogged("back up dock picture") {
+            Base64.encodeToString(File(context.filesDir, FILE).readBytes(), Base64.NO_WRAP)
+        }.getOrNull()
+    }
+
+    fun restore(context: Context, data: String?) {
+        if (data == null) return
+        runLogged("restore dock picture") {
+            File(context.filesDir, FILE).writeBytes(Base64.decode(data, Base64.NO_WRAP))
+            cached = null
+        }
+    }
 
     private fun load(context: Context): Bitmap? = runLogged("read dock picture") {
         BitmapFactory.decodeFile(File(context.filesDir, FILE).path)
