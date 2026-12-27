@@ -228,6 +228,10 @@
     <string name="fork_popup_shortcuts_summary">То, что приложение предлагает в меню: чаты, «Новый чат»</string>
     <string name="fork_dock_glass">Стеклянная кайма и блик</string>
     <string name="fork_dock_join_search">Строка поиска внутри панели</string>
+    <string name="fork_dock_islands">Островки фона</string>
+    <string name="fork_dock_islands_one">Один</string>
+    <string name="fork_dock_islands_two">Две половины</string>
+    <string name="fork_dock_islands_three">Крайние отдельно</string>
     <string name="fork_dock_look">Вид фона</string>
     <string name="fork_dock_color">Цвет фона</string>
     <string name="fork_dock_shadow">Тень фона</string>

@@ -3249,6 +3249,7 @@ class LauncherActivity :
         val none = prefs.dockBgStyle == DockBgStyle.NONE || prefs.dockBgBlur <= 0 || opaque ||
             // Fork: the blur would take the picture's place.
             com.supernova.launcher.fork.ForkExtras.of(prefs).dockPicture.isNotEmpty() ||
+            com.supernova.launcher.fork.dock.DockIslands.of(prefs) > 1 || // Fork: the blur knows one piece only
             !com.supernova.launcher.ui.SamsungBlur.isSupported(this)
         if (none) return 0
         val share = prefs.dockBgBlur.coerceAtMost(com.supernova.launcher.data.Pref.BG_BLUR_MAX) /

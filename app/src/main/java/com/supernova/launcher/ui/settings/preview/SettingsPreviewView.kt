@@ -786,7 +786,12 @@ class SettingsPreviewView @JvmOverloads constructor(
         val plate = com.supernova.launcher.fork.dock.DockPreview.plate(context, prefs, bar, slot)
         dockBackground(prefs, resolved)?.let { drawable ->
             surfaceBg = drawable
-            plate.background = drawable
+            val islands = com.supernova.launcher.fork.dock.DockIslands.of(prefs) // Fork
+            plate.background = if (islands > 1 && plate === bar) {
+                com.supernova.launcher.fork.dock.DockIslands(drawable, bar, islands)
+            } else {
+                drawable
+            }
         }
         // Every slot the dock can have, Big grid's included; binding shows
         // dockCount of them.

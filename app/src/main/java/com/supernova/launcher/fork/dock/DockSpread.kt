@@ -43,6 +43,8 @@ object DockSpread {
                 changed = true
             }
         }
+        // The islands' cuts follow the slots shown.
+        if (changed) bar.background?.invalidateSelf()
         return changed
     }
 }
