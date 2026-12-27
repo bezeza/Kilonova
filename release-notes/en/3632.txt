@@ -1,0 +1,15 @@
+Kilonova v0.3.6-fork.1.10
+
+Dock and search bar
+• Dock background: seven patterns in the dock's colour, or your own picture from the gallery (Settings → Dock → Background pattern or picture)
+• The date button has five formats, its own for each search bar or one for all (search bar settings → Date format)
+
+Folders, groups and tiles
+• Folder icon: pick the look and the shape from pictures; ring as in Nova, a shelf shape
+• Drawer folders and category tiles can be arranged by name
+
+Also
+• Discover by swipe: a right swipe opens the Google app (Settings → Feed)
+• At a large system font app names wrap instead of being cut
+• Settings tabs fold away on scroll; label colour moved to the Home screen style
+• Fixed: the drawer closes at once with animations off, "Reset" in the icon editor is whole, no empty rows under an empty Frequent
