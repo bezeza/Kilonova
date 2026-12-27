@@ -23,6 +23,7 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -102,8 +103,11 @@ class SettingsTabsTest {
                 choose("slotText")
                 // Fork: wait for the sheet to redraw; a slow emulator had not shown it yet.
                 assertTrue(device.wait(Until.hasObject(value().text(percent)), 5000L))
-                tap("styleDefault")
-                val reset = withTimeout(SAVE_MS) { store.flow.first { it.labelColor.isEmpty() } }
+                // The sheet may still be changing height here, so this tap can miss too; twice does no harm.
+                tapUntil("styleDefault", value().text(full))
+                // Fork: seen once on a slow emulator: the screen reset and the store did not; say what it holds.
+                val reset = withTimeoutOrNull(SAVE_MS) { store.flow.first { it.labelColor.isEmpty() } }
+                    ?: throw AssertionError("the store still holds " + store.snapshot().labelColor)
                 assertEquals(before.styleConfig, reset.styleConfig)
                 device.pressBack()
             }
