@@ -2,6 +2,7 @@ package com.supernova.launcher.fork.dock
 
 import android.content.Context
 import com.supernova.launcher.R
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.LauncherViewModel
@@ -25,24 +26,31 @@ object DockSpreadRows {
         if (at < 0) return section
         val items = section.items.toMutableList()
         // Before "Dock labels", not after: the rows under that switch would fold under this one.
-        items.add(
-            at,
-            SettingItem.Toggle(
-                R.string.fork_dock_spread,
-                get = { it.dockSpread },
-                set = { viewModel.set(Pref.dockSpread, it) },
-                visibleIf = { it.dockEnabled }
-            )
-        )
+        items.add(at, spreadRow(viewModel) { it.dockEnabled && !islanded(it) })
         val after = items.indexOfFirst { it is SettingItem.Slider && it.title == R.string.dock_bg_radius }
         if (after >= 0) items.addAll(after + 1, plateRows(context, viewModel, openColour))
         val glass = items.indexOfFirst { it is SettingItem.Toggle && it.title == R.string.fork_dock_glass }
-        if (glass >= 0) items.add(glass + 1, DockIslands.row(context, viewModel, pick).nested())
+        if (glass >= 0) {
+            // With islands the spread is what centres them, so it moves up under them.
+            val spread = spreadRow(viewModel) { it.dockEnabled && islanded(it) }.nested()
+            items.addAll(glass + 1, listOf(DockIslands.row(context, viewModel, pick).nested(), spread))
+        }
         val switch = items.indexOfFirst { it is SettingItem.Toggle && it.title == R.string.dock_bg_style }
         // The looks take the switch's place, "None" being one of them: one way in, the background's rows under it.
         if (switch >= 0) items[switch] = lookRow(context, viewModel)
         return SettingsSection(section.title, items)
     }
+
+    private fun islanded(prefs: LauncherPrefs): Boolean =
+        DockIslands.of(prefs) > 1 && prefs.dockBgStyle != DockBgStyle.NONE && !prefs.dockJoinSearch
+
+    private fun spreadRow(viewModel: LauncherViewModel, shown: (LauncherPrefs) -> Boolean): SettingItem =
+        SettingItem.Toggle(
+            R.string.fork_dock_spread,
+            get = { it.dockSpread },
+            set = { viewModel.set(Pref.dockSpread, it) },
+            visibleIf = shown
+        )
 
     private fun lookRow(context: Context, viewModel: LauncherViewModel): SettingItem = SettingItem.Row(
         R.string.dock_bg_style,
