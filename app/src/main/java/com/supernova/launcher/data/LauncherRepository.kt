@@ -981,10 +981,12 @@ class LauncherRepository(private val context: Context) {
 
     private fun encodeBackup(values: Preferences): String {
         val model = checkNotNull(decode(values[StoreKeys.model])) { "the current layout is unreadable" }
+        val prefs = LauncherPreferences.decode(values)
         val payload = BackupPayload(
             exportedAtEpochMs = System.currentTimeMillis(),
             model = model,
-            prefs = LauncherPreferences.decode(values)
+            prefs = prefs,
+            dockPicture = com.supernova.launcher.fork.dock.DockPicture.forBackup(context, prefs) // Fork
         )
         return json.encodeToString(payload)
     }
@@ -1118,7 +1120,7 @@ class LauncherRepository(private val context: Context) {
             payload.prefs.copy(searchBarWidgetId = 0, searchBarWidgetProvider = "")
         }
 
-        if (!preview) applyRestore(validated, restoredPrefs, snapshotFirst)
+        if (!preview) applyRestore(validated, restoredPrefs, snapshotFirst, payload.dockPicture)
 
         return ImportResult(
             restored = validated.items.size,
@@ -1128,10 +1130,17 @@ class LauncherRepository(private val context: Context) {
         )
     }
 
-    private suspend fun applyRestore(model: LauncherModel, restoredPrefs: LauncherPrefs, snapshotFirst: Boolean) {
+    private suspend fun applyRestore(
+        model: LauncherModel,
+        restoredPrefs: LauncherPrefs,
+        snapshotFirst: Boolean,
+        dockPicture: String? // Fork
+    ) {
         lock.withLock {
             context.supernovaStore.edit { prefs ->
                 if (snapshotFirst) snapshotBeforeReplace(prefs)
+                // Fork: after the snapshot has taken the old one, before the settings that show it.
+                com.supernova.launcher.fork.dock.DockPicture.restore(context, dockPicture)
                 prefs[StoreKeys.model] = json.encodeToString(model)
                 LauncherPreferences.writeAll(prefs, restoredPrefs)
                 prefs.remove(StoreKeys.retiredFolderSortAz)

@@ -350,7 +350,7 @@
     <string name="fork_shapes_more">More</string>
     <string name="fork_discover_swipe">Discover by swipe</string>
     <string name="fork_discover_swipe_summary">A swipe right opens the Google app with its feed</string>
-    <string name="fork_discover_swipe_explain">A swipe right on the home screen will open the Google app, where Discover is.\n\nThis turns off the launcher\'s own feed and endless page scrolling, which take the same swipe.</string>
+    <string name="fork_discover_swipe_explain">A swipe right on the home screen will open the Google app, where Discover is.\n\nThis turns off the launcher\'s own feed and endless page scrolling, which take the same swipe.\n\nIf a right swipe did something else for you, that is replaced. To get it back: Settings → Gestures.</string>
     <string name="fork_discover_swipe_done">Done. Swipe right on the home screen</string>
     <string name="fork_discover_swipe_missing">The Google app is not installed</string>
     <string name="fork_dock_picture">Background pattern or picture</string>

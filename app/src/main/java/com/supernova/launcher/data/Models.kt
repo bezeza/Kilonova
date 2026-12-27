@@ -851,7 +851,8 @@ data class BackupPayload(
     val version: Int = 1,
     val exportedAtEpochMs: Long,
     val model: LauncherModel,
-    val prefs: LauncherPrefs
+    val prefs: LauncherPrefs,
+    val dockPicture: String? = null // Fork: the dock's own picture, base64
 )
 
 // Serializable for AppListCache, the drawer's list kept between runs.

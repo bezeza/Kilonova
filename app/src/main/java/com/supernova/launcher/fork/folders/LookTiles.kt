@@ -19,11 +19,24 @@ internal object LookTiles {
     private const val PAD_DP = 6
     private const val RING_DP = 2
     private const val CORNER_DP = 14
+    private const val LARGE_FONT = 1.1f
+    private const val HUGE_FONT = 1.5f
+    private const val COLUMNS = 4
+    private const val LARGE_FONT_COLUMNS = 3
+    private const val HUGE_FONT_COLUMNS = 2
+    private const val LABEL_LINES = 3
 
     class Tile(val label: String, val picture: View)
 
     fun fill(grid: GridLayout, tiles: List<Tile>, selected: Int, onPick: (Int) -> Unit) {
         grid.removeAllViews()
+        // With large system text four names a row are cut short.
+        val scale = grid.resources.configuration.fontScale
+        grid.columnCount = when {
+            scale >= HUGE_FONT -> HUGE_FONT_COLUMNS
+            scale > LARGE_FONT -> LARGE_FONT_COLUMNS
+            else -> COLUMNS
+        }
         tiles.forEachIndexed { index, tile ->
             val cell = cell(grid.context, tile)
             cell.isSelected = index == selected
@@ -73,7 +86,7 @@ internal object LookTiles {
                     text = tile.label
                     textSize = LABEL_SP
                     gravity = Gravity.CENTER_HORIZONTAL
-                    maxLines = 2
+                    maxLines = LABEL_LINES
                     ellipsize = TextUtils.TruncateAt.END
                     setTextColor(context.getColor(R.color.textSecondary))
                 }
