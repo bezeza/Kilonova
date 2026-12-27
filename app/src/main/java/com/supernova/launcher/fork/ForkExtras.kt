@@ -15,25 +15,33 @@ data class ForkExtras(
     val compactRecents: Boolean = false,
     // DockPicture's token, empty for none.
     val dockPicture: String = "",
-    // DateLook's place in its list; written only when it is not the first, so older values read as they did.
-    val dateLook: Int = 0
+    // DateLook's place in its list, for each DateBar in order.
+    val dateLooks: List<Int> = List(BARS) { 0 }
 ) {
-    fun encode(): String = listOf(noPackPlates, compactRecents).joinToString("") { if (it) "1" else "0" } +
-        (if (dateLook > 0) "$dateLook" else "") + dockPicture
+    // One digit when the bars agree, none for the first look, so older values read as they did.
+    fun encode(): String {
+        val dates = when {
+            dateLooks.distinct().size > 1 -> dateLooks.joinToString("")
+            dateLooks.first() > 0 -> "${dateLooks.first()}"
+            else -> ""
+        }
+        return listOf(noPackPlates, compactRecents).joinToString("") { if (it) "1" else "0" } + dates + dockPicture
+    }
 
     companion object {
         private const val FLAGS = 2
+        private const val BARS = 3 // DateBar's size
 
         fun of(prefs: LauncherPrefs): ForkExtras = decode(prefs.forkExtras)
 
         fun decode(stored: String): ForkExtras {
-            // A dock picture's token starts with a letter, so a digit here is the date's look.
-            val date = stored.getOrNull(FLAGS)?.digitToIntOrNull()
+            // A dock picture's token starts with a letter, so the digits before it are the date's looks.
+            val dates = stored.drop(FLAGS).takeWhile { it.isDigit() }
             return ForkExtras(
                 noPackPlates = stored.getOrNull(0) == '1',
                 compactRecents = stored.getOrNull(1) == '1',
-                dockPicture = stored.drop(if (date == null) FLAGS else FLAGS + 1),
-                dateLook = date ?: 0
+                dockPicture = stored.drop(FLAGS + dates.length),
+                dateLooks = List(BARS) { (dates.getOrNull(it) ?: dates.firstOrNull())?.digitToInt() ?: 0 }
             )
         }
 

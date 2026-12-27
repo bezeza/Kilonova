@@ -359,4 +359,6 @@
     <string name="fork_dock_pattern_tartan">Шотландка</string>
     <string name="fork_dock_pattern_rain">Дощове скло</string>
     <string name="fork_date_format">Формат дати</string>
+    <string name="fork_date_here">Тільки тут</string>
+    <string name="fork_date_everywhere">Всюди</string>
 </resources>

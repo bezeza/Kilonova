@@ -1,5 +1,7 @@
 package com.supernova.launcher.ui.settings
 
+import com.supernova.launcher.fork.DateLook
+import com.supernova.launcher.fork.DateBar
 import androidx.core.graphics.toColorInt
 import android.content.Context
 import com.supernova.launcher.R
@@ -1342,7 +1344,7 @@ object SettingsCatalogue {
                 SettingItem.Header(R.string.search_bar_chips)
                 // The same buttons as the drawer field's, in the same order.
             ) + SearchBarButtons.ROWS.map { rows.barChip(it).waitsOnDesktopBar() } +
-                com.supernova.launcher.fork.DateLook.row(context, viewModel).waitsOnDesktopBar() // Fork
+                DateLook.row(context, viewModel, DateBar.HOME).waitsOnDesktopBar() // Fork
         ),
         // The drawer field's own page, opened from the App drawer page.
         SettingsSection(
@@ -1389,7 +1391,7 @@ object SettingsCatalogue {
                 // The buttons inside the field, at its right end; gone with it.
                 SettingItem.Header(R.string.search_bar_chips),
             ) + SearchBarButtons.ROWS.map { drawerButton(viewModel, it) } +
-                com.supernova.launcher.fork.DateLook.row(context, viewModel).waitsOnDrawerField() // Fork
+                DateLook.row(context, viewModel, DateBar.DRAWER).waitsOnDrawerField() // Fork
         ),
         // Feed: the page and how it opens, the search bar, then every card
         // (the user's and the ready-made ones) with a switch each; a tap on
@@ -1481,6 +1483,11 @@ object SettingsCatalogue {
                 // The feed bar's own buttons; gone with the bar.
                 add(SettingItem.Header(R.string.search_bar_chips))
                 SearchBarButtons.ROWS.forEach { add(feedBarButton(viewModel, it)) }
+                add(
+                    DateLook.row(context, viewModel, DateBar.FEED) // Fork
+                        .hiddenWhen { needsOn(R.string.feed_show_search, !it.feedShowSearch) }
+                        .waitsOn(R.string.feed_enabled) { !it.feedEnabled }
+                )
                 add(SettingItem.Header(R.string.settings_section_cards))
                 viewModel.feedCards().forEach { card ->
                     add(

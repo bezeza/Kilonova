@@ -1,5 +1,7 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.fork.DateLook
+import com.supernova.launcher.fork.DateBar
 import android.content.Context
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
@@ -1579,7 +1581,7 @@ class DrawerController(
     // Everything an open needs ready before the sheet shows: list current,
     // scroll parked. Shared by open() and the finger pull.
     private fun prepareContent(prefs: LauncherPrefs) {
-        dateButton?.text = SearchBarButtons.dateText(context, prefs)
+        dateButton?.text = DateLook.text(context, prefs, DateBar.DRAWER)
         cats.openFrequent(prefs) // Fork
         // Neighbour and spare pages for the paged style (stockSparePages).
         if (spareTiles > 0) stockSparePages(spareTiles)
@@ -3229,7 +3231,10 @@ class DrawerController(
         dateButton = null
         actionButtons.forEach { button ->
             lateinit var view: View
-            view = SearchBarButtons.view(context, button, resolvedField.text, viewModel.state.value.prefs) {
+            val date = DateLook.text(
+                context, viewModel.state.value.prefs, DateBar.DRAWER
+            )
+            view = SearchBarButtons.view(context, button, resolvedField.text, date) {
                 SearchBarButtons.run(view, button, viewModel.state.value.prefs)
             }
             view.tag = actionTag
