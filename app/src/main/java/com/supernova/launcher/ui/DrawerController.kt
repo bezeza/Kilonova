@@ -18,6 +18,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.core.graphics.createBitmap
+import androidx.core.view.updatePadding
 import androidx.core.view.doOnLayout
 import androidx.core.view.isGone
 import androidx.core.widget.doAfterTextChanged
@@ -2778,6 +2779,7 @@ class DrawerController(
         }
         binding.drawerFrequentRow.bindLabeled(entries, textColor, columns, sidePaddingDp = 0, look = look)
         if (ForkExtras.of(prefs).compactRecents) binding.drawerFrequentRow.setPadding(0, 0, 0, 0) // Fork
+        levelRows(prefs, topRow = true) // Fork: the binding set the row's padding anew
     }
 
     // The label prefs LabelStyler reads for the drawer (its style too) and the
@@ -2841,10 +2843,38 @@ class DrawerController(
         )
     }
 
+    // Fork: the All tab's rows under the top row level with the other tabs' (TabHeader.stripPx).
+    private fun levelRows(prefs: LauncherPrefs, topRow: Boolean) {
+        val bar = sortBars.listBar
+        val level = topRow && currentStyle == DrawerStyle.VERTICAL_GRID && !binding.drawerTabs.isGone
+        val rowPx = when {
+            !level -> 0
+            adapter.tileHeightPx > 0 -> adapter.tileHeightPx
+            else -> adapter.measureTile(binding.drawerRecycler)
+                ?.let { naturalRowPx(it[0]) } ?: 0
+        }
+        val buttonRow = prefs.drawerSortButtons && !sortBars.inTabBar
+        val otherPx = if (buttonRow) 0 else tabAlign(prefs).gapPx
+        bar.wanted = {
+            val row = binding.drawerFrequentRow
+            val top = (row.layoutParams as ViewGroup.MarginLayoutParams).topMargin
+            if (rowPx > 0) TabHeader.stripPx(otherPx, rowPx, top + row.measuredHeight) else 0
+        }
+        // The strip takes the place of the row's room under its labels, which alone could be a grid row too tall.
+        val under = if (level || ForkExtras.of(prefs).compactRecents) 0 else context.dp(TabHeader.TOP_ROW_PAD_DP)
+        binding.drawerFrequentRow.updatePadding(bottom = under)
+        bar.requestLayout()
+    }
+
+    // Fork: a tile's height with Rows on Auto: its content and padding, at least its minimum.
+    private fun naturalRowPx(contentPx: Int): Int =
+        maxOf(contentPx + context.dp(AppDrawerAdapter.TILE_PADDING_V_DP) * 2, context.dp(TabHeader.TILE_MIN_DP))
+
     private fun setFrequentRowVisible(prefs: LauncherPrefs, visible: Boolean, list: Boolean) {
         binding.drawerFrequentRow.visibility = if (visible) View.VISIBLE else View.GONE
         sortBars.show(prefs, topRow = visible, list = list, gapPx = tabAlign(prefs).gapPx) // Fork
         placeSortButton() // Fork
+        levelRows(prefs, visible) // Fork
         if (visible) spaceTopRow(underTopTabs(prefs)) // Fork: its margin follows the grid's rows (TabHeader.align)
         headerVisible = visible || sortBars.listBar.visibility == View.VISIBLE
         placeListHeader()

@@ -58,4 +58,10 @@ class TabHeaderTest {
     private fun alignTo(gridIconPx: Int) = TabHeader.align(
         topRowShown = true, baseGapPx = 36, defaultGapPx = 36, topRowIconPx = 54, gridIconPx = gridIconPx
     )
+
+    @Test
+    fun theStripMakesTheTopRowAsTallAsAGridRowUnderTheOtherHeader() {
+        assertEquals(50, TabHeader.stripPx(otherPx = 10, rowPx = 360, topRowPx = 320))
+        assertEquals(0, TabHeader.stripPx(otherPx = 0, rowPx = 300, topRowPx = 320))
+    }
 }

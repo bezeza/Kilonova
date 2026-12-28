@@ -11,6 +11,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.core.content.ContextCompat
 import com.supernova.launcher.fork.ForkExtras
+import com.supernova.launcher.fork.tabs.RuleStrip
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
@@ -66,7 +67,7 @@ class DrawerSortBars(
     }
 
     // The hairline stays attached to the app-list header and scrolls with it.
-    val listBar: FrameLayout = FrameLayout(context).apply {
+    internal val listBar: RuleStrip = RuleStrip(context).apply { // Fork
         (divider.parent as? android.view.ViewGroup)?.removeView(divider)
         val rule = FrameLayout.LayoutParams(context.dp(DIVIDER_WIDTH_DP), context.dp(DIVIDER_HEIGHT_DP), Gravity.CENTER)
         rule.topMargin = context.dp(DIVIDER_MARGIN_DP)
