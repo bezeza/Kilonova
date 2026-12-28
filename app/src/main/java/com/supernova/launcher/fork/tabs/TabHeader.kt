@@ -5,6 +5,8 @@ package com.supernova.launcher.fork.tabs
 internal object TabHeader {
     const val SORT_DP = 48
     const val GAP_DP = 12
+    // item_drawer_app's minHeight.
+    const val TILE_MIN_DP = 98
 
     // Where the All tab's top row (FrequentAppsRowView.bindLabeled) draws its
     // icons below its own top: the row's padding, then its cell's.
@@ -30,6 +32,10 @@ internal object TabHeader {
         }
         return (rowPx - used) / 2
     }
+
+    // The height of the rule's strip under the top row that puts the All tab's later rows level with the other tabs':
+    // the top row and the strip take what another tab's header (otherPx) and one grid row (rowPx) do.
+    fun stripPx(otherPx: Int, rowPx: Int, topRowPx: Int): Int = (otherPx + rowPx - topRowPx).coerceAtLeast(0)
 
     // The All tab's first row is its top row of recent apps, which keeps its
     // own padding; another tab's first row is a grid row, whose icon sits
