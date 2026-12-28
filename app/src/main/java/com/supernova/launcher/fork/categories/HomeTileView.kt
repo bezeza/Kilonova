@@ -135,10 +135,18 @@ internal class HomeTileView(
 
     init {
         LabelStyler.apply(name, viewModel.state.value.prefs, onWallpaper = true, context = LabelContext.DESKTOP)
+        // The category's own colour and finish, as its drawer tile has them.
+        val tint = CategoryOptionsStore.decode(viewModel.state.value.prefs.categoriesOptions)[item.categoryId]?.tint
+            ?: TileTint.NONE
         // The names under a big tile's icons look as the home screen's own.
         val styleLabel = { label: TextView ->
             LabelStyler.apply(label, viewModel.state.value.prefs, onWallpaper = true, context = LabelContext.DESKTOP)
             label.maxLines = 1
+            val ink = TileTint.textOn(tint, textColor)
+            if (ink != textColor) {
+                label.setTextColor(ink)
+                label.setShadowLayer(0f, 0f, 0f, 0)
+            }
         }
         card.styleLabel = styleLabel
         labelPx = if (viewModel.state.value.prefs.showLabels) {
@@ -154,9 +162,8 @@ internal class HomeTileView(
         showName(name, textColor, viewModel.state.value.prefs.categoriesTileNames)
         val plate = !viewModel.state.value.prefs.tilesNoPlate
         // The category's own colour and finish, as its drawer tile has them.
-        val tint = CategoryOptionsStore.decode(viewModel.state.value.prefs.categoriesOptions)[item.categoryId]?.tint
-            ?: TileTint.NONE
-        card.setColors(TileTint.cardColor(tint, if (plate) CategoryTint.cardColor(textColor, 0f) else 0), textColor)
+        val usual = if (plate) CategoryTint.cardColor(textColor, 0f) else 0
+        card.setColors(TileTint.cardColor(tint, usual), TileTint.textOn(tint, textColor))
         card.dress = tint
         card.setSlots(slots)
         // As large as the cells: a card with its own shape left a strip of them that looked free and was not.

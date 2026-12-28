@@ -337,7 +337,8 @@ internal class CategoriesAdapter(
 
         fun bind(row: CategoryRow.Tile) {
             val entry = row.entry
-            card.setColors(TileTint.cardColor(row.options.tint, cardColor()), textColor, look.onWallpaper)
+            val tint = row.options.tint
+            card.setColors(TileTint.cardColor(tint, cardColor()), TileTint.textOn(tint, textColor), look.onWallpaper)
             card.dress = row.options.tint
             // A row's icons launch apps and leave little room between them, so its name says it opens the category.
             title.text = if (TileSlots.isRow(row.slots)) {

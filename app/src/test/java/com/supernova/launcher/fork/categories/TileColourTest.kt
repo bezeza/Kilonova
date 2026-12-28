@@ -46,4 +46,13 @@ class TileColourTest {
         assertEquals(DockPattern.WAVES, ColourCode.pattern(code))
         assertEquals(0x99FF0000.toInt(), TileTint.cardColor(code, 0))
     }
+
+    @Test
+    fun writingOnASolidTileContrastsWithIt() {
+        val white = 0xFFFFFFFF.toInt()
+        assertEquals(0xFF1B1B1B.toInt(), TileTint.textOn("#ffffff%100", white))
+        assertEquals(white, TileTint.textOn("#000000%100", dark))
+        assertEquals(white, TileTint.textOn("#ffffff%40", white))
+        assertEquals(white, TileTint.textOn("#ffffff", white))
+    }
 }

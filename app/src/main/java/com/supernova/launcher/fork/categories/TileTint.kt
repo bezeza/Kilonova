@@ -32,6 +32,8 @@ internal object TileTint {
     private const val BLACK = 0
     private const val ALPHA = 0x73
     private const val BYTE = 0xFF
+    private const val SOLID = 60
+    private const val DARK_TEXT = 0x1B1B1B
     private const val ALPHA_SHIFT = 24
     private const val OPAQUE = 0xFF shl ALPHA_SHIFT
     private const val BACKDROP_TINT = 0.35f
@@ -50,6 +52,15 @@ internal object TileTint {
         val alpha = ColourCode.opacity(key)?.let { it * BYTE / ColourCode.FULL } ?: ALPHA
         own or (alpha shl ALPHA_SHIFT)
     } ?: usual
+
+    // What is written on a card of [key]: [usual], but on one solid enough to hide what is behind, black or white by
+    // how light the colour is, else white names vanish on a white tile.
+    fun textOn(key: String, usual: Int): Int {
+        val rgb = rgb(key)
+        if (rgb == null || (ColourCode.opacity(key) ?: 0) < SOLID) return usual
+        val light = CategoryTint.shadowColor(rgb) and WHITE == BLACK
+        return if (light) OPAQUE or DARK_TEXT else OPAQUE or WHITE
+    }
 
     // A stored value is one of the named colours above or a code from the palette ("#rrggbb", maybe with a finish).
     fun rgb(value: String): Int? = of(value)?.rgb ?: TabColour.parse(value)
