@@ -1142,8 +1142,7 @@ class LauncherRepository(private val context: Context) {
                 // Fork: after the snapshot has taken the old one, before the settings that show it.
                 com.supernova.launcher.fork.dock.DockPicture.restore(context, dockPicture)
                 prefs[StoreKeys.model] = json.encodeToString(model)
-                LauncherPreferences.writeAll(prefs, restoredPrefs)
-                prefs.remove(StoreKeys.retiredFolderSortAz)
+                LauncherPreferences.writeRestored(prefs, restoredPrefs)
             }
         }
         ShortcutPins.repin(context, model.items)
