@@ -354,7 +354,9 @@ class FolderPopup(private val context: Context) {
         if (full) { // Fork: the whole screen is the card, over a lighter scrim where the phone blurs behind it
             val fullFolder = com.supernova.launcher.fork.folders.FullFolder
             val scrim = if (blur != null) fullFolder.tone.blurred else fullFolder.tone.plain
-            binding.folderScrim.setBackgroundColor(scrim)
+            binding.folderScrim.setBackgroundColor(
+                com.supernova.launcher.fork.categories.TileTint.backdrop(scrim, fullFolder.tint)
+            )
             binding.folderCard.layoutParams = fullFolder.layoutParams()
         }
 

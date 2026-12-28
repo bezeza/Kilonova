@@ -15,6 +15,7 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
+import com.supernova.launcher.fork.tabs.ColourPicker
 import com.supernova.launcher.data.AppCatalog
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.LaunchableApp
@@ -261,6 +262,9 @@ class CategoriesController(
                 add(MenuRow(context.getString(R.string.fork_folder_menu), R.drawable.ic_menu_move_to_folder) {
                     GroupPage.open(context, tile.entry.group.id)
                 })
+                add(MenuRow(context.getString(R.string.fork_tile_colour), R.drawable.ic_style_theme) {
+                    pickColour(context, tile.entry.group)
+                })
                 add(MenuRow(context.getString(R.string.fork_menu_options), R.drawable.ic_menu_edit) {
                     showOptions(view, tile.entry.group)
                 })
@@ -474,6 +478,7 @@ class CategoriesController(
         showTiles()
         screenOrigin = tileOrigin.takeUnless { standalone }
         tileOrigin = null
+        screen.setTint(options[group.id]?.tint ?: TileTint.NONE)
         screen.show(group, apps, look, screenOrigin)
         onScreenChanged?.invoke()
     }
@@ -530,6 +535,7 @@ class CategoriesController(
         options = data.settings.options
         screen.setLook(com.supernova.launcher.fork.folders.FullFolder.tone, data.look.showIcons, data.look.accent)
         if (state.isOpen) {
+            screen.setTint(options[state.openId]?.tint ?: TileTint.NONE)
             val open = data.categories.firstOrNull { it.group.id == state.openId }
             if (open != null && state.sync(data.categories.map { it.group.id })) screen.update(open.apps)
             else closeScreen(animate = false)
@@ -578,6 +584,13 @@ class CategoriesController(
         val pick = { screen.startPicking(slots) }.takeIf { folder && apps.size > 1 }
         val settings = { showOptions(view, group) }.takeIf { folder && !standalone }
         CategoryMenu.show(view.context, group.name, CategoryMenuActions(pick, settings))
+    }
+
+    private fun pickColour(context: Context, group: DrawerGroup) {
+        val now = TileTint.code((options[group.id] ?: CategoryOptions()).tint)
+        ColourPicker.show(context, context.getString(R.string.fork_tile_tint, group.name), now) { tint ->
+            actions.edits.onOptions(group.id) { it.copy(tint = tint) }
+        }
     }
 
     private fun showOptions(view: View, group: DrawerGroup) {

@@ -53,7 +53,10 @@ internal object CategoryOptionsDialog {
                         val choice = Choice(values, shownLarge(options), ::largeLabel)
                         pick(context, name, choice, handlers.onLarge)
                     }
-                    Row.TINT -> ColourPicker.show(context, name, TileTint.code(options.tint), handlers.onTint)
+                    Row.TINT -> ColourPicker.show(
+                        context, context.getString(R.string.fork_tile_tint, name), TileTint.code(options.tint),
+                        handlers.onTint
+                    )
                     Row.HIDE -> handlers.onHide()
                     Row.FOLDER -> handlers.onFolderMenu()
                 }

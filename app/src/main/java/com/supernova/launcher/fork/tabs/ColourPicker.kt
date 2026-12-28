@@ -11,16 +11,12 @@ import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.ScrollView
-import androidx.core.view.children
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
-import com.supernova.launcher.fork.categories.TileTint
 import com.supernova.launcher.fork.finish.Finish
-import kotlin.math.abs
-import kotlin.math.roundToInt
 
-// A colour to the digit: ready ones, the shades of the picked one, its code to type, and its finish.
+// A colour to the digit: the wheel and its brightness, the code to type, and the finish.
 internal class ColourPicker private constructor(private val context: Context, now: String) {
 
     private val code = EditText(context).apply {
@@ -30,8 +26,13 @@ internal class ColourPicker private constructor(private val context: Context, no
         filters = arrayOf<InputFilter>(InputFilter.LengthFilter(CODE_LENGTH))
     }
     private val sample = View(context)
-    private val shades = LinearLayout(context)
-    private val swatches = mutableListOf<Swatch>()
+    // Set while the wheel writes the code, which must not move the wheel back.
+    private var writing = false
+    private val field = ColourField(context) {
+        writing = true
+        code.setText(TabColour.hex(it))
+        writing = false
+    }
     private var onColour: (Boolean) -> Unit = {}
     private val finishes = RadioGroup(context)
     private val content = LinearLayout(context).apply {
@@ -40,11 +41,10 @@ internal class ColourPicker private constructor(private val context: Context, no
     }
 
     init {
-        addSwatches()
-        content.addView(shades)
+        content.addView(field)
         addCode()
         addFinish(TabColour.finish(now) ?: Finish.current)
-        TabColour.parse(now)?.let(::shadesOf)
+        TabColour.parse(now)?.let(field::show)
     }
 
     // The picked code with its finish, or null while what is typed is no colour.
@@ -56,48 +56,23 @@ internal class ColourPicker private constructor(private val context: Context, no
 
     private fun chosen() = finishes.indexOfChild(finishes.findViewById(finishes.checkedRadioButtonId))
 
-    private fun addSwatches() {
-        (TileTint.all.map { it.rgb } + listOf(WHITE, BLACK)).chunked(PER_ROW).forEach { row ->
-            val line = LinearLayout(context)
-            row.forEach { rgb ->
-                val swatch = Swatch(context, rgb, TileTint.name(context, rgb) ?: TabColour.hex(rgb)) {
-                    code.setText(TabColour.hex(rgb))
-                    shadesOf(rgb)
-                }
-                swatches.add(swatch)
-                line.addView(swatch)
-            }
-            // A short last row keeps the others' cell width.
-            repeat(PER_ROW - row.size) { line.addView(View(context), LinearLayout.LayoutParams(0, 0, 1f)) }
-            content.addView(line)
-        }
-    }
-
-    private fun shadesOf(rgb: Int) {
-        shades.removeAllViews()
-        SHADES.forEach { step ->
-            val shade = TabColour.mix(rgb, if (step < 0) BLACK else WHITE, abs(step))
-            val swatch = Swatch(context, shade, shadeName(context, rgb, step)) { code.setText(TabColour.hex(shade)) }
-            swatch.mark(TabColour.parse(code.text.toString()))
-            shades.addView(swatch)
-        }
-    }
-
     private fun addCode() {
         val typed = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
         typed.addView(sample, LinearLayout.LayoutParams(px(DOT_DP), px(DOT_DP)).apply { marginEnd = px(PAD_DP) })
         typed.addView(code, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         content.addView(typed)
-        code.doAfterTextChanged { showSample() }
+        code.doAfterTextChanged {
+            if (!writing) TabColour.parse(it.toString())?.let(field::show)
+            showSample()
+        }
         showSample()
     }
 
-    // The sample, the ringed swatch and whether there is a colour to say OK to.
+    // The sample and whether there is a colour to say OK to.
     private fun showSample() {
         val typed = code.text.toString()
         val rgb = TabColour.parse(typed)
         sample.background = rgb?.let(::circle)
-        (swatches + shades.children.filterIsInstance<Swatch>()).forEach { it.mark(rgb) }
         code.error = if (rgb == null && typed.removePrefix("#").length >= DIGITS) ask() else null
         onColour(rgb != null)
     }
@@ -130,20 +105,13 @@ internal class ColourPicker private constructor(private val context: Context, no
 
     companion object {
         private const val OPAQUE = 0xFF shl 24
-        private const val WHITE = 0xFFFFFF
-        private const val BLACK = 0
         private const val RING = 0x80808080.toInt()
-        private const val PER_ROW = 6
         private const val DOT_DP = 34
         private const val GAP_DP = 5
         private const val PAD_DP = 20
         private const val CODE_LENGTH = 7
         private const val DIGITS = 6
         private const val OFF_ALPHA = 0.4f
-
-        @Suppress("MagicNumber") // Toward black below zero, toward white above.
-        private val SHADES = floatArrayOf(-0.6f, -0.4f, -0.2f, 0f, 0.2f, 0.4f, 0.6f)
-
         // [now] is a colour's code or "" for none; [picked] gets the same.
         fun show(context: Context, title: String, now: String, picked: (String) -> Unit) {
             val picker = ColourPicker(context, now)
@@ -162,18 +130,5 @@ internal class ColourPicker private constructor(private val context: Context, no
             }
             picker.showSample()
         }
-    }
-}
-
-private const val PERCENT = 100
-
-// "Red, 40% darker": a shade has no name of its own for a screen reader.
-private fun shadeName(context: Context, base: Int, step: Float): String {
-    val name = TileTint.name(context, base) ?: TabColour.hex(base)
-    val percent = (abs(step) * PERCENT).roundToInt()
-    return when {
-        step < 0 -> context.getString(R.string.fork_shade_darker, name, percent)
-        step > 0 -> context.getString(R.string.fork_shade_lighter, name, percent)
-        else -> name
     }
 }

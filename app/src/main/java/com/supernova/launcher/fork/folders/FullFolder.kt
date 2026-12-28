@@ -1,5 +1,6 @@
 package com.supernova.launcher.fork.folders
 
+import com.supernova.launcher.fork.categories.TileTint
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -44,6 +45,7 @@ internal object FullFolder {
     // and what its "+" does (null: no "+").
     var blur = true
     var tone = OpenTone.DARK
+    var tint = TileTint.NONE // The category's colour behind its apps
     var onAdd: (() -> Unit)? = null
 
     fun blurPercent(): Int = if (blur) BLUR_PERCENT else 0

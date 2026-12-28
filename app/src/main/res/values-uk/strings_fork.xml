@@ -170,8 +170,6 @@
     <string name="fork_colour_acrylic">Акрил</string>
     <string name="fork_finish">Оздоблення поверхонь</string>
     <string name="fork_tint_white">Білий</string>
-    <string name="fork_shade_darker">%1$s, темніший на %2$d%%</string>
-    <string name="fork_shade_lighter">%1$s, світліший на %2$d%%</string>
     <string name="fork_pick_colour">Виберіть колір або введіть #RRGGBB</string>
     <string name="fork_tab_background">Фон вкладки</string>
     <string name="fork_dock_spread">Іконки доку рівномірно по ширині</string>
@@ -380,4 +378,7 @@
     <string name="fork_date_format">Формат дати</string>
     <string name="fork_date_here">Тільки тут</string>
     <string name="fork_date_everywhere">Всюди</string>
+    <string name="fork_tile_colour">Колір плитки</string>
+    <string name="fork_colour_wheel">Колірне коло</string>
+    <string name="fork_colour_shade">Темніше або світліше</string>
 </resources>
