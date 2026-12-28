@@ -197,7 +197,7 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         addView(TextView(context).apply {
             text = row.short
             gravity = Gravity.CENTER
-            maxLines = 1
+            maxLines = 2
             setTextColor(look.menuText)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
@@ -484,7 +484,7 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         const val LABEL_SP = 10
         const val TITLE_SP = 17f
         const val QUICK_SP = 12
-        const val QUICK_LABEL_DP = 18f
+        const val QUICK_LABEL_DP = 32f
         const val QUICK_CORNER_DP = 14f
         const val QUICK_GAP_DP = 2f
         const val QUICK_ALPHA = 0x18

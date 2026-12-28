@@ -249,6 +249,13 @@ class CategoriesController(
         // What is about this tile, and the way into arranging them all. A tap opens the category; a new one and
         // "Close gaps" are in the menu of an empty place.
         val rowsOfMenu = buildList {
+            // Not "Other apps": no folder behind it.
+            if (frequent || !tile.entry.group.id.startsWith("fork:")) {
+                val home = context.getString(R.string.fork_quick_home)
+                add(MenuRow(context.getString(R.string.fork_menu_to_home), R.drawable.ic_fork_add, home) {
+                    actions.edits.onToHome(tile.entry.group)
+                })
+            }
             if (frequent) {
                 // No folder behind this tile: no settings of a category, no folder menu, but a way back for the
                 // apps the user took off it.
@@ -260,20 +267,9 @@ class CategoriesController(
                 add(MenuRow(context.getString(R.string.fork_folder_menu), R.drawable.ic_fork_apps_add, apps) {
                     GroupPage.open(context, tile.entry.group.id)
                 })
-                val colour = context.getString(R.string.fork_quick_colour)
-                add(MenuRow(context.getString(R.string.fork_tile_colour), R.drawable.ic_style_theme, colour) {
-                    pickColour(context, tile.entry.group)
-                })
                 val options = context.getString(R.string.fork_quick_options)
-                add(MenuRow(context.getString(R.string.fork_menu_options), R.drawable.ic_menu_edit, options) {
+                add(MenuRow(context.getString(R.string.fork_menu_options), R.drawable.ic_menu_settings, options) {
                     showOptions(view, tile.entry.group)
-                })
-            }
-            // Not "Other apps": no folder behind it.
-            if (frequent || !tile.entry.group.id.startsWith("fork:")) {
-                val home = context.getString(R.string.fork_quick_home)
-                add(MenuRow(context.getString(R.string.fork_menu_to_home), R.drawable.ic_fork_add, home) {
-                    actions.edits.onToHome(tile.entry.group)
                 })
             }
             if (!rows.editing) {

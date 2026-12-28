@@ -399,8 +399,7 @@
     <string name="fork_behind_same">Same colour</string>
     <string name="fork_behind_own">Own colour…</string>
     <string name="fork_behind_none">No tint</string>
-    <string name="fork_quick_colour">Colour</string>
-    <string name="fork_quick_apps">Apps</string>
+    <string name="fork_quick_apps">Name,\napps</string>
     <string name="fork_quick_options">Settings</string>
-    <string name="fork_quick_home">To home</string>
+    <string name="fork_quick_home">To home\nscreen</string>
 </resources>

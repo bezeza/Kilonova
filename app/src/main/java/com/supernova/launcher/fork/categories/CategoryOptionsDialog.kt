@@ -24,7 +24,7 @@ internal class OptionsHandlers(
 // the folder's usual menu one row away.
 internal object CategoryOptionsDialog {
 
-    private enum class Row { SORT, SIZE, LARGE, TINT, HIDE, FOLDER }
+    private enum class Row { TINT, SORT, SIZE, LARGE, HIDE, FOLDER }
 
     fun show(context: Context, name: String, options: CategoryOptions, handlers: OptionsHandlers) {
         // The number of large icons is a normal tile's, a strip's and a big one's: a half tile is a row, a small one

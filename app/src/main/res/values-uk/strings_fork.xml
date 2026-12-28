@@ -391,8 +391,7 @@
     <string name="fork_behind_same">Того ж кольору</string>
     <string name="fork_behind_own">Свій колір…</string>
     <string name="fork_behind_none">Звичайне</string>
-    <string name="fork_quick_colour">Колір</string>
-    <string name="fork_quick_apps">Додатки</string>
+    <string name="fork_quick_apps">Назва,\nдодатки</string>
     <string name="fork_quick_options">Налаштування</string>
-    <string name="fork_quick_home">На екран</string>
+    <string name="fork_quick_home">На головний\nекран</string>
 </resources>
