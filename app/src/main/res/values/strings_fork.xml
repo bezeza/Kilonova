@@ -180,6 +180,7 @@
     <string name="fork_tab_background">Tab background</string>
     <string name="fork_dock_spread">Spread dock icons evenly</string>
     <item name="tag_fork_dock_spread" type="id" />
+    <item name="tag_fork_finish" type="id" />
     <string name="fork_rename_tab">Rename</string>
     <string name="fork_tiles_no_plate">Tiles without a plate</string>
     <string name="fork_tiles_no_plate_summary">Icons lie right on the background, in the drawer and on the home screen</string>

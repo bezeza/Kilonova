@@ -20,11 +20,12 @@ internal enum class Finish(val label: Int, val code: Char) {
 
         fun of(prefs: LauncherPrefs): Finish = entries.getOrElse(ForkExtras.of(prefs).finish) { MATTE }
 
-        // Takes the settings' finish; a change redraws everything under [root].
+        // Takes the settings' finish; a change redraws everything under [root]. Each root keeps what it was last
+        // drawn in: the settings take a new finish first, and the home screen behind them must still redraw.
         fun apply(root: View, prefs: LauncherPrefs) {
-            val next = of(prefs)
-            if (next == current) return
-            current = next
+            current = of(prefs)
+            if (root.getTag(R.id.tag_fork_finish) == current) return
+            root.setTag(R.id.tag_fork_finish, current)
             redraw(root)
         }
 

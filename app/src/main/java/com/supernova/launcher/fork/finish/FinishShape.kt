@@ -62,10 +62,12 @@ internal open class FinishShape : GradientDrawable() {
     private fun gloss(canvas: Canvas, strength: Int) {
         val line = min(rect.height() * HALF, rect.width() * SHINE_REACH)
         val edge = line / rect.height()
+        // Shade at the foot of a tile or a bar; a sheet as tall as the screen only looks dirty there.
+        val foot = if (rect.height() > rect.width()) 0 else shade(strength)
         paint.style = Paint.Style.FILL
         paint.shader = LinearGradient(
             0f, rect.top, 0f, rect.bottom,
-            intArrayOf(light(GLOSS_TOP, strength), light(GLOSS_LINE, strength), 0, 0, shade(strength)),
+            intArrayOf(light(GLOSS_TOP, strength), light(GLOSS_LINE, strength), 0, 0, foot),
             floatArrayOf(0f, edge, min(edge + SOFT, HALF + SOFT), 1f - edge / 2, 1f),
             Shader.TileMode.CLAMP
         )
