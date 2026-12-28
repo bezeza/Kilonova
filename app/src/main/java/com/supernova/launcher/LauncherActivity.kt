@@ -1834,17 +1834,7 @@ class LauncherActivity :
             }
 
             override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {
-                val realPage = workspaceAdapter.realPage(position)
-                updateWallpaperOffset(
-                    WallpaperScrollMode.scrollPosition(
-                        realPage,
-                        positionOffset,
-                        workspaceAdapter.realPageCount,
-                        workspaceAdapter.wrapsAfter(position),
-                    )
-                )
-                binding.pageIndicator.onPageScrolled(realPage, positionOffset)
-                workspaceAdapter.claimWidgetsInView()
+                dispatchWorkspacePageScrolled(position, positionOffset)
             }
 
             override fun onPageScrollStateChanged(state: Int) {
@@ -1862,6 +1852,23 @@ class LauncherActivity :
                 }
             }
         })
+        PageTransformers.attachImmediateJumpSync(binding.workspacePager) { position ->
+            dispatchWorkspacePageScrolled(position, 0f)
+        }
+    }
+
+    private fun dispatchWorkspacePageScrolled(position: Int, positionOffset: Float) {
+        val realPage = workspaceAdapter.realPage(position)
+        updateWallpaperOffset(
+            WallpaperScrollMode.scrollPosition(
+                realPage,
+                positionOffset,
+                workspaceAdapter.realPageCount,
+                workspaceAdapter.wrapsAfter(position),
+            )
+        )
+        binding.pageIndicator.onPageScrolled(realPage, positionOffset)
+        workspaceAdapter.claimWidgetsInView()
     }
 
     private var pageHardwareLayers = false
