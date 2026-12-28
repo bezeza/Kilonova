@@ -343,7 +343,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         slotViews.forEachIndexed { index, slot ->
             slot.visibility = when {
                 index >= prefs.dockCount -> GONE
-                slot.tag == EMPTY_SLOT -> INVISIBLE // Fork: no island for a gap
+                slot.tag == EMPTY_SLOT -> if (prefs.dockSpread) GONE else INVISIBLE // Fork: no island for a gap
                 else -> VISIBLE
             }
         }
