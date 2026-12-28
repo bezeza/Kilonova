@@ -117,9 +117,12 @@ internal open class FinishShape : GradientDrawable() {
         canvas.withClip(path) { drawPath(path, paint) }
     }
 
-    private fun light(alpha: Int, strength: Int) = Color.argb(alpha * strength / FULL, FULL, FULL, FULL)
+    private fun light(alpha: Int, strength: Int) = Color.argb(shine(alpha, strength), FULL, FULL, FULL)
 
-    private fun shade(strength: Int) = Color.argb(SHADE * strength / FULL, 0, 0, 0)
+    private fun shade(strength: Int) = Color.argb(shine(SHADE, strength), 0, 0, 0)
+
+    // A see-through surface still shines: a shine fading with the fill could not be told apart on one.
+    private fun shine(alpha: Int, strength: Int) = alpha * (strength + FULL) / (2 * FULL)
 
     private companion object {
         const val FULL = 255
@@ -127,15 +130,15 @@ internal open class FinishShape : GradientDrawable() {
         const val HALF = 0.5f
         const val SOFT = 0.04f
         const val SHINE_REACH = 0.3f
-        const val GLOSS_TOP = 90
-        const val GLOSS_LINE = 30
-        const val SHADE = 60
-        const val VINYL_LIGHT = 36
-        const val ACRYLIC_LIGHT = 50
+        const val GLOSS_TOP = 150
+        const val GLOSS_LINE = 60
+        const val SHADE = 90
+        const val VINYL_LIGHT = 90
+        const val ACRYLIC_LIGHT = 95
         const val ACRYLIC_BODY = 240
-        const val RIM = 150
+        const val RIM = 220
         const val RIM_FADE = 5
-        const val RIM_PX = 3f
+        const val RIM_PX = 6f
         val BAND = floatArrayOf(0.1f, 0.35f, 0.6f, 1f)
     }
 }
