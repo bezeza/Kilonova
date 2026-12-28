@@ -6,6 +6,7 @@ import android.graphics.drawable.GradientDrawable
 import android.text.InputFilter
 import android.view.Gravity
 import android.view.View
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.RadioButton
@@ -17,7 +18,8 @@ import com.supernova.launcher.R
 import com.supernova.launcher.fork.finish.Finish
 
 // A colour to the digit: the wheel and its brightness, the code to type, and the finish.
-internal class ColourPicker private constructor(private val context: Context, now: String) {
+// [tile]: a category's colour, which can also tint the screen it opens into.
+internal class ColourPicker private constructor(private val context: Context, now: String, private val tile: Boolean) {
 
     private val code = EditText(context).apply {
         setText(TabColour.parse(now)?.let(TabColour::hex).orEmpty())
@@ -35,6 +37,7 @@ internal class ColourPicker private constructor(private val context: Context, no
     }
     private var onColour: (Boolean) -> Unit = {}
     private val finishes = RadioGroup(context)
+    private val behind = CheckBox(context).apply { setText(R.string.fork_tile_behind) }
     private val content = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(px(PAD_DP), px(GAP_DP), px(PAD_DP), 0)
@@ -44,6 +47,8 @@ internal class ColourPicker private constructor(private val context: Context, no
         content.addView(field)
         addCode()
         addFinish(TabColour.finish(now) ?: Finish.current)
+        behind.isChecked = !now.endsWith(TabColour.TILE_ONLY)
+        if (tile) content.addView(behind)
         TabColour.parse(now)?.let(field::show)
     }
 
@@ -51,7 +56,8 @@ internal class ColourPicker private constructor(private val context: Context, no
     private fun picked(): String? = TabColour.parse(code.text.toString())?.let {
         // The launcher's own finish is not written, so the colour follows it when it changes.
         val finish = Finish.entries[chosen()]
-        TabColour.hex(it) + if (finish == Finish.current) "" else "${TabColour.MARK}${finish.code}"
+        val made = if (finish == Finish.current) "" else "${TabColour.MARK}${finish.code}"
+        TabColour.hex(it) + made + if (tile && !behind.isChecked) TabColour.TILE_ONLY else ""
     }
 
     private fun chosen() = finishes.indexOfChild(finishes.findViewById(finishes.checkedRadioButtonId))
@@ -113,8 +119,8 @@ internal class ColourPicker private constructor(private val context: Context, no
         private const val DIGITS = 6
         private const val OFF_ALPHA = 0.4f
         // [now] is a colour's code or "" for none; [picked] gets the same.
-        fun show(context: Context, title: String, now: String, picked: (String) -> Unit) {
-            val picker = ColourPicker(context, now)
+        fun show(context: Context, title: String, now: String, tile: Boolean = false, picked: (String) -> Unit) {
+            val picker = ColourPicker(context, now, tile)
             val dialog = MaterialAlertDialogBuilder(context)
                 .setTitle(title)
                 .setView(ScrollView(context).apply { addView(picker.content) })

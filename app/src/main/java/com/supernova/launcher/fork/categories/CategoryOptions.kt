@@ -136,8 +136,9 @@ data class CategoryOptions(
     }
 }
 
-// A tile put in a cell, and given another size if [size] is not null.
-class TileChange(val size: CategorySize?, val col: Int, val row: Int)
+// A tile put in a cell, and given another size if [size] is not null; [plain] takes its colour and icon layout back
+// to a new category's.
+class TileChange(val size: CategorySize?, val col: Int, val row: Int, val plain: Boolean = false)
 
 @Serializable
 @Suppress("LongParameterList") // One field for each option a category stores.
@@ -202,7 +203,12 @@ object CategoryOptionsStore {
     fun updateTiles(raw: String, changes: Map<String, TileChange>, existing: Collection<String>): String {
         val all = decode(raw).toMutableMap()
         changes.forEach { (id, change) ->
-            val now = all[id] ?: CategoryOptions()
+            val stored = all[id] ?: CategoryOptions()
+            val now = if (change.plain) {
+                stored.copy(tint = TileTint.NONE, large = CategoryOptions.LARGE_DEFAULT)
+            } else {
+                stored
+            }
             all[id] = now.copy(size = change.size ?: now.size, col = change.col, row = change.row)
         }
         return encode(all.filterKeys { it in changes || it in existing || it in KEPT_KEYS })

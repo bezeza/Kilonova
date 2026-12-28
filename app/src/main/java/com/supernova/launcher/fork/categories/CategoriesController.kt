@@ -268,6 +268,9 @@ class CategoriesController(
                 add(MenuRow(context.getString(R.string.fork_menu_options), R.drawable.ic_menu_edit) {
                     showOptions(view, tile.entry.group)
                 })
+                add(MenuRow(context.getString(R.string.fork_tile_reset), R.drawable.ic_menu_relaunch) {
+                    confirmTileReset(view.context, id)
+                })
             }
             if (!rows.editing) {
                 add(MenuRow(context.getString(R.string.fork_menu_arrange), R.drawable.ic_menu_widgets) {
@@ -318,16 +321,29 @@ class CategoriesController(
             .show()
     }
 
+    // Its colour, finish, size and icon layout as a new category has them; its place and its apps stay.
+    private fun confirmTileReset(context: Context, id: String) {
+        MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.fork_tile_reset)
+            .setMessage(R.string.fork_tile_reset_message)
+            .setPositiveButton(R.string.fork_frequent_reset_ok) { _, _ ->
+                resizeTile(id, CategoryOptions().size, plain = true)
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
     // A tile given another size: the tiles it now covers go down, and everything is kept in one change.
-    private fun resizeTile(id: String, size: CategorySize) {
+    private fun resizeTile(id: String, size: CategorySize, plain: Boolean = false) {
         val cells = CellGrid.resize(rows.placed(), id, CellFlow.footprint(id, size, rows.columns), rows.columns)
-        commitCells(cells, id to size)
+        commitCells(cells, id to size, id.takeIf { plain })
     }
 
     // The tiles in these cells kept, the order of the folders with them (the other drawer styles read it).
-    private fun commitCells(cells: List<Placed>, sized: Pair<String, CategorySize>?) {
+    private fun commitCells(cells: List<Placed>, sized: Pair<String, CategorySize>?, plain: String? = null) {
         val changes = cells.associate { cell ->
-            cell.id to TileChange(sized?.takeIf { it.first == cell.id }?.second, cell.col, cell.row)
+            val size = sized?.takeIf { it.first == cell.id }?.second
+            cell.id to TileChange(size, cell.col, cell.row, plain = cell.id == plain)
         }
         rows.showCells(cells)
         actions.edits.onTiles(changes)
@@ -583,12 +599,13 @@ class CategoriesController(
         val slots = (options[group.id] ?: CategoryOptions()).bigSlots
         val pick = { screen.startPicking(slots) }.takeIf { folder && apps.size > 1 }
         val settings = { showOptions(view, group) }.takeIf { folder && !standalone }
-        CategoryMenu.show(view.context, group.name, CategoryMenuActions(pick, settings))
+        val colour = { pickColour(view.context, group) }.takeIf { folder && !standalone }
+        CategoryMenu.show(view.context, group.name, CategoryMenuActions(pick, settings, colour))
     }
 
     private fun pickColour(context: Context, group: DrawerGroup) {
         val now = TileTint.code((options[group.id] ?: CategoryOptions()).tint)
-        ColourPicker.show(context, context.getString(R.string.fork_tile_tint, group.name), now) { tint ->
+        ColourPicker.show(context, context.getString(R.string.fork_tile_tint, group.name), now, tile = true) { tint ->
             actions.edits.onOptions(group.id) { it.copy(tint = tint) }
         }
     }

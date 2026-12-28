@@ -381,4 +381,7 @@
     <string name="fork_tile_colour">Колір плитки</string>
     <string name="fork_colour_wheel">Колірне коло</string>
     <string name="fork_colour_shade">Темніше або світліше</string>
+    <string name="fork_tile_behind">Тло відкритої категорії того ж кольору</string>
+    <string name="fork_tile_reset">Скинути плитку</string>
+    <string name="fork_tile_reset_message">Колір, оздоблення, розмір і розкладка значків стануть стандартними. Програми й місце залишаться.</string>
 </resources>

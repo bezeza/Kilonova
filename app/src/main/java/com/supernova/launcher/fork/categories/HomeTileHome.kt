@@ -115,7 +115,7 @@ internal object HomeTileHome {
     private fun pickColour(context: Context, viewModel: LauncherViewModel, group: DrawerGroup) {
         val stored = CategoryOptionsStore.decode(viewModel.state.value.prefs.categoriesOptions)[group.id]
         val now = TileTint.code(stored?.tint ?: TileTint.NONE)
-        ColourPicker.show(context, context.getString(R.string.fork_tile_tint, group.name), now) { tint ->
+        ColourPicker.show(context, context.getString(R.string.fork_tile_tint, group.name), now, tile = true) { tint ->
             DrawerCategoryEdits(context, viewModel).changeCategoryOptions(group.id) { it.copy(tint = tint) }
         }
     }

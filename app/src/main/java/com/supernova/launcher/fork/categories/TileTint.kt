@@ -51,7 +51,7 @@ internal object TileTint {
 
     // An open category's backdrop [plain] tinted with the category's colour, as see-through as before.
     fun backdrop(plain: Int, value: String): Int {
-        val own = rgb(value) ?: return plain
+        val own = rgb(value).takeUnless { value.endsWith(TabColour.TILE_ONLY) } ?: return plain
         return (plain and OPAQUE) or TabColour.mix(plain and WHITE, own, BACKDROP_TINT)
     }
 

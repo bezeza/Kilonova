@@ -55,7 +55,7 @@ internal object CategoryOptionsDialog {
                     }
                     Row.TINT -> ColourPicker.show(
                         context, context.getString(R.string.fork_tile_tint, name), TileTint.code(options.tint),
-                        handlers.onTint
+                        tile = true, picked = handlers.onTint
                     )
                     Row.HIDE -> handlers.onHide()
                     Row.FOLDER -> handlers.onFolderMenu()

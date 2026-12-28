@@ -389,4 +389,7 @@
     <string name="fork_tile_colour">Tile colour</string>
     <string name="fork_colour_wheel">Colour wheel</string>
     <string name="fork_colour_shade">Darker or lighter</string>
+    <string name="fork_tile_behind">Tint the open category too</string>
+    <string name="fork_tile_reset">Reset the tile</string>
+    <string name="fork_tile_reset_message">Colour, finish, size and icon layout go back to the standard ones. The apps and the place stay.</string>
 </resources>
