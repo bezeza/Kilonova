@@ -1406,7 +1406,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 items.addView(drawerListRow(icon, label), matchWidth())
             }
         } else if (prefs.drawerStyle == com.supernova.launcher.ui.DrawerStyle.CATEGORIES) { // Fork
-            val icons = apps.map { it.second } // Fork
+            val icons = apps.map { it.second }.filterNot { it is FolderIconDrawable } // Fork: a tile holds apps only
             items.addView(CategoriesPreview.row(context, icons, resolved.text, !prefs.tilesNoPlate), matchWidth())
         } else {
             val row = newRow()

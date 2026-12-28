@@ -25,6 +25,6 @@ internal object FinishRow {
                 .setNegativeButton(R.string.cancel, null)
                 .show()
         },
-        look = SettingItem.RowLook(R.drawable.ic_style_theme)
+        look = SettingItem.RowLook(R.drawable.ic_fork_finish)
     )
 }
