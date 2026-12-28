@@ -1820,7 +1820,8 @@ class SettingsActivity : AppCompatActivity() {
                 outlineColor = if (dialogBinding.outlineCheck.isChecked) resolved.accent else 0,
                 outlineWidthPx = 2f * resources.displayMetrics.density,
                 prioritizeFirst = prefs.folderPrioritizeFirst,
-                glass = com.supernova.launcher.ui.FolderIconDrawable.glassFor(prefs),
+                glass = com.supernova.launcher.ui.FolderIconDrawable
+                    .glassFor(prefs, dialogBinding.matchColorCheck.isChecked, plateColor),
                 shadow = prefs.iconShadow
             )
 
@@ -1834,7 +1835,8 @@ class SettingsActivity : AppCompatActivity() {
 
         fun refresh() {
             // The plate's own colour only counts while it doesn't match.
-            val colorShown = if (dialogBinding.matchColorCheck.isChecked) View.GONE else View.VISIBLE
+            val match = dialogBinding.matchColorCheck.isChecked
+            val colorShown = if (match) View.GONE else View.VISIBLE
             dialogBinding.colorRow.visibility = colorShown
             dialogBinding.colorDivider.visibility = colorShown
             dialogBinding.colorValue.text = plateColorLabel(plateColor)
