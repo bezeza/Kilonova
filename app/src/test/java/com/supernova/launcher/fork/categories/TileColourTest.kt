@@ -38,7 +38,7 @@ class TileColourTest {
 
     @Test
     fun aCodeCarriesItsOpacityAndPattern() {
-        val code = ColourCode.write(0xFF0000, Finish.VINYL, 60, DockPattern.WAVES, true)
+        val code = ColourCode.write(0xFF0000, Finish.VINYL, 60, DockPattern.WAVES, TabColour.TILE_ONLY)
         assertEquals("#ff0000:v%60*waves!", code)
         assertEquals(0xFF0000, TileTint.rgb(code))
         assertEquals(Finish.VINYL, TabColour.finish(code))
@@ -54,5 +54,18 @@ class TileColourTest {
         assertEquals(white, TileTint.textOn("#000000%100", dark))
         assertEquals(white, TileTint.textOn("#ffffff%40", white))
         assertEquals(white, TileTint.textOn("#ffffff", white))
+    }
+
+    @Test
+    fun theOpenCategoryCanHaveItsOwnColour() {
+        val code = ColourCode.write(0xFF0000, null, null, null, ColourCode.backCode(0x0000FF))
+        assertEquals(0xFF0000, TileTint.rgb(code))
+        assertEquals(0xFF000059.toInt(), TileTint.backdrop(dark, code))
+    }
+
+    @Test
+    fun aPatternWithoutAnOpacityIsStrongEnoughToSee() {
+        assertEquals(70, TileTint.percent("#ff0000*waves"))
+        assertEquals(45, TileTint.percent("#ff0000"))
     }
 }

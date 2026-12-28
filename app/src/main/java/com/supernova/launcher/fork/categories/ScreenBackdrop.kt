@@ -39,8 +39,13 @@ internal class ScreenBackdrop(private val screen: View, private val onTap: () ->
     private val colour get() = TileTint.backdrop(tone.plain, tint)
 
     private fun paint() {
-        screen.setBackgroundColor(colour)
-        strip?.setBackgroundColor(colour)
+        fill(screen, 0)
+        strip?.let { fill(it, screen.height) }
+    }
+
+    private fun fill(view: View, above: Int) {
+        val pattern = TileTint.patterned(view.context, tone.plain, tint, above)
+        if (pattern == null) view.setBackgroundColor(colour) else view.background = pattern
     }
 
     init {
@@ -72,11 +77,11 @@ internal class ScreenBackdrop(private val screen: View, private val onTap: () ->
         val height = parent.height - (screenAt[1] + screen.bottom - parentAt[1])
         if (height <= 0) return
         val view = strip ?: View(screen.context).also {
-            it.setBackgroundColor(colour)
             it.setOnClickListener { onTap() }
             it.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             strip = it
         }
+        fill(view, screen.height)
         view.animate().cancel()
         val params = CoordinatorLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height).apply {
             gravity = Gravity.BOTTOM

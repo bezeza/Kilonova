@@ -17,8 +17,9 @@ import com.supernova.launcher.R
 import com.supernova.launcher.fork.finish.Finish
 import com.supernova.launcher.fork.finish.FinishShape
 
-// Whose colour is picked: a tab's has the finish only, a tile's everything, a folder's its opacity.
-internal enum class ColourKind { TAB, TILE, FOLDER }
+// Whose colour is picked: a tab's has the finish only, a tile's everything, a folder's its opacity, an open
+// category's own nothing beside.
+internal enum class ColourKind { TAB, TILE, FOLDER, BACK }
 
 // A colour to the digit: ready dots, the wheel and its brightness, the code to type, a square showing the outcome,
 // and what its kind has beside.
@@ -58,7 +59,7 @@ internal class ColourPicker private constructor(
         content.addView(dots)
         content.addView(field)
         addFinish(TabColour.finish(now) ?: Finish.current)
-        finishes.isGone = kind == ColourKind.FOLDER
+        finishes.isGone = kind == ColourKind.FOLDER || kind == ColourKind.BACK
         addCode()
         content.addView(finishes)
         content.addView(extras)
@@ -70,7 +71,7 @@ internal class ColourPicker private constructor(
         // The launcher's own finish is not written, so the colour follows it when it changes.
         val finish = Finish.entries[chosen()]
         val made = finish.takeUnless { own -> own == Finish.current || finishes.isGone }
-        ColourCode.write(it, made, extras.written, extras.pattern, extras.tileOnly)
+        ColourCode.write(it, made, extras.written, extras.pattern, extras.behind)
     }
 
     private fun chosen() = finishes.indexOfChild(finishes.findViewById(finishes.checkedRadioButtonId))
@@ -117,7 +118,8 @@ internal class ColourPicker private constructor(
     // The colour as it will lie: with its finish, pattern and opacity.
     private fun square(rgb: Int) = FinishShape().apply {
         cornerRadius = px(CORNER_DP).toFloat()
-        val alpha = if (kind == ColourKind.TAB) ColourCode.FULL else extras.shown
+        val solid = kind == ColourKind.TAB || kind == ColourKind.BACK
+        val alpha = if (solid) ColourCode.FULL else extras.shown
         setColor((rgb and RGB) or (alpha * BYTE / ColourCode.FULL shl ALPHA_SHIFT))
         setStroke(px(1), RING)
         own = Finish.entries.getOrNull(chosen())
@@ -151,7 +153,10 @@ internal class ColourPicker private constructor(
                 .setTitle(title)
                 .setView(ScrollView(context).apply { addView(picker.content) })
                 .setPositiveButton(R.string.ok) { _, _ -> picker.picked()?.let(picked) }
-                .setNeutralButton(R.string.fork_tint_none) { _, _ -> picked("") }
+                .setNeutralButton(if (kind == ColourKind.BACK) R.string.fork_behind_same else R.string.fork_tint_none) {
+                        _, _ ->
+                    picked("")
+                }
                 .setNegativeButton(R.string.cancel, null)
                 .show()
             picker.onColour = { known ->
