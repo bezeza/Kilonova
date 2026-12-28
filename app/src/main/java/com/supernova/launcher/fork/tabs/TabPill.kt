@@ -27,8 +27,9 @@ internal class TabPill(radius: Float) : GradientDrawable() {
     }
 
     private fun repaint() {
+        // Matte is a gradient of one colour: setColor would leave a shine's shader painting.
         if (!glossy) {
-            setColor(tint)
+            colors = intArrayOf(tint, tint)
             return
         }
         val alpha = Color.alpha(tint)

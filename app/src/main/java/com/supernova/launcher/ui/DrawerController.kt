@@ -675,13 +675,12 @@ class DrawerController(
 
     // Fork: and the drawer takes the tab's background. [sheetColor] is the drawer's own.
     private var sheetColor = 0
+    private val noColourTab = Any()
 
     private fun paintSheet(prefs: LauncherPrefs, tab: Any?) {
-        if (viewModel.drawerTabGroups().isEmpty()) {
-            drawerBackground.setColor(sheetColor)
-        } else {
-            TabColour.paint(drawerBackground, prefs, tab, sheetColor)
-        }
+        // With no groups there is no tab bar, and no tab's colour to take: Work's tag has none.
+        val shown = if (viewModel.drawerTabGroups().isEmpty()) noColourTab else tab
+        TabColour.paint(drawerBackground, prefs, shown, sheetColor)
     }
 
     private fun paintBubble(prefs: LauncherPrefs, tab: Any?) {

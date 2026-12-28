@@ -39,16 +39,13 @@ internal object TabColour {
         return (usual and OPAQUE) or mix(usual and RGB, rgb, TINT)
     }
 
-    // [sheet] in the tab's background: flat, or with a shine at the top.
+    // [sheet] in the tab's background: flat, or with a shine at the top. Always set as a
+    // gradient: GradientDrawable.setColor after one would leave the old shader painting.
     fun paint(sheet: GradientDrawable, prefs: LauncherPrefs, tag: Any?, usual: Int) {
         val color = background(prefs, tag, usual)
         val glossy = glossy(DrawerTabOptions.decode(prefs.drawerTabOptions).backgrounds, tag)
-        if (glossy && color != usual) {
-            val shine = (color and OPAQUE) or mix(color and RGB, WHITE, SHINE)
-            sheet.colors = intArrayOf(shine, color, color, color)
-        } else {
-            sheet.setColor(color)
-        }
+        val top = if (glossy && color != usual) (color and OPAQUE) or mix(color and RGB, WHITE, SHINE) else color
+        sheet.colors = intArrayOf(top, color, color, color)
     }
 
     private fun glossy(colours: Map<String, String>, tag: Any?) = code(colours, tag)?.endsWith(GLOSS) == true
