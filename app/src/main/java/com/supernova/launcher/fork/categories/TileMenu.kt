@@ -66,6 +66,9 @@ internal class TileMenu(private val context: Context, private val look: TileLook
 
     val isShowing: Boolean get() = popup?.isShowing == true
 
+    // Takes the touches and Back to itself: for a menu opened by a tap, not under a finger still down.
+    var modal = false
+
     // Told when the menu goes, however it goes.
     var onDismiss: () -> Unit = {}
 
@@ -100,8 +103,8 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         if (look.actionIcons) addActionIcons(content, rows) else rows.forEach { content.addView(rowView(it)) }
         val window = PopupWindow(content, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         // Not focusable: the touches outside it reach the list, where the corner arc of the tile is.
-        window.isFocusable = false
-        window.isOutsideTouchable = false
+        window.isFocusable = modal
+        window.isOutsideTouchable = modal
         window.setOnDismissListener { onDismiss() }
         window.elevation = dp(ELEVATION_DP).toFloat()
         popup = window

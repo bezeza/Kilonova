@@ -601,7 +601,8 @@ class CategoriesController(
         val pick = { screen.startPicking(slots) }.takeIf { folder && apps.size > 1 }
         val settings = { showOptions(view, group) }.takeIf { folder && !standalone }
         val colour = { pickColour(view.context, group) }.takeIf { folder && !standalone }
-        CategoryMenu.show(view.context, group.name, CategoryMenuActions(pick, settings, colour))
+        closeMenu()
+        menuOwner = CategoryMenu.show(view, look, CategoryMenuActions(pick, settings, colour))
     }
 
     private fun pickColour(context: Context, group: DrawerGroup) {
