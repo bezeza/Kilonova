@@ -433,7 +433,11 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     private fun tickDrawer(prefs: LauncherPrefs) {
         com.supernova.launcher.ui.theme.SurfaceShapes.setColor(
-            surfaceBg, withAlpha(storedAlpha(prefs, SurfaceId.DRAWER) ?: prefs.drawerBgOpacity)
+            surfaceBg,
+            // Fork: the All tab's own background.
+            com.supernova.launcher.fork.tabs.TabColour.background(
+                prefs, null, withAlpha(storedAlpha(prefs, SurfaceId.DRAWER) ?: prefs.drawerBgOpacity)
+            )
         )
         val scale = if (prefs.drawerMatchDesktop) {
             prefs.iconScale * desktopDrawnFit(prefs)
@@ -1544,10 +1548,9 @@ class SettingsPreviewView @JvmOverloads constructor(
             com.supernova.launcher.ui.DrawerTabAlign.CENTER -> com.google.android.material.tabs.TabLayout.GRAVITY_CENTER
         }
         if (prefs.drawerTabStyle == com.supernova.launcher.ui.DrawerTabStyle.BUBBLE) {
-            val pill = GradientDrawable().apply {
-                cornerRadius = dp(TAB_BUBBLE_RADIUS_DP).toFloat()
-                setColor(android.graphics.Color.WHITE)
-            }
+            // Fork: matte or glossy, as the All tab's is.
+            val pill = com.supernova.launcher.fork.tabs.TabPill(dp(TAB_BUBBLE_RADIUS_DP).toFloat())
+            pill.glossy = com.supernova.launcher.fork.tabs.TabColour.bubbleGloss(prefs, null)
             val inset = dp(TAB_BUBBLE_INSET_DP)
             tabs.setSelectedTabIndicator(android.graphics.drawable.InsetDrawable(pill, 0, inset, 0, inset))
             tabs.setSelectedTabIndicatorGravity(com.google.android.material.tabs.TabLayout.INDICATOR_GRAVITY_STRETCH)

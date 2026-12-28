@@ -1,21 +1,26 @@
 package com.supernova.launcher.fork.tabs
 
-import com.supernova.launcher.fork.categories.TileTint
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 // The fork's own settings of the drawer's tabs, in one preference: the All tab's
 // name ("" = the translated one), the tab labels' size in sp (0 = as before) and
-// the bubble's colour of each tab that has its own: TileTint's key by group id, "" for All.
+// the colours of each tab that has its own, the bubble's and the drawer's: "#rrggbb" by group id, "" for All.
 @Serializable
 data class DrawerTabOptions(
     val allName: String = "",
     val textSize: Int = 0,
-    val colours: Map<String, String> = emptyMap()
+    val colours: Map<String, String> = emptyMap(),
+    val backgrounds: Map<String, String> = emptyMap()
 ) {
 
-    fun coloured(tab: String, key: String): DrawerTabOptions =
-        copy(colours = if (key == TileTint.NONE) colours - tab else colours + (tab to key))
+    // An empty [colour] takes the tab's own one away.
+    fun coloured(tab: String, colour: String): DrawerTabOptions = copy(colours = colours.put(tab, colour))
+
+    fun backed(tab: String, colour: String): DrawerTabOptions = copy(backgrounds = backgrounds.put(tab, colour))
+
+    private fun Map<String, String>.put(tab: String, colour: String) =
+        if (colour.isEmpty()) this - tab else this + (tab to colour)
 
     companion object {
         const val NAME_MAX = 24
@@ -30,7 +35,8 @@ data class DrawerTabOptions(
             return DrawerTabOptions(
                 cleanName(stored.allName),
                 stored.textSize.takeIf { it in SIZE_CHOICES } ?: 0,
-                stored.colours.filterValues { TileTint.of(it) != null }
+                stored.colours.filterValues { TabColour.parse(it) != null },
+                stored.backgrounds.filterValues { TabColour.parse(it) != null }
             )
         }
 

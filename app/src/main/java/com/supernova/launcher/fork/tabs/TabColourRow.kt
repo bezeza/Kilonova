@@ -8,70 +8,78 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
-import com.supernova.launcher.fork.categories.TileTint
 import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.DrawerTabStyle
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.settings.SettingItem
 
-// The App drawer page's row for the bubble behind the picked tab: first the tab, then its colour.
+// The App drawer page's rows for a tab's own colours: first the tab, then its colour.
 internal object TabColourRow {
     private const val OPAQUE = 0xFF shl 24
 
-    // The bubble behind the picked tab, a colour for each tab: first the tab, then its colour.
-    fun of(context: Context, viewModel: LauncherViewModel): SettingItem {
+    private class Part(
+        val title: Int,
+        val colours: (DrawerTabOptions) -> Map<String, String>,
+        val set: (DrawerTabOptions, String, String) -> DrawerTabOptions
+    )
+
+    private val bubble = Part(R.string.fork_tab_colour, { it.colours }, { o, tab, colour -> o.coloured(tab, colour) })
+    private val drawer =
+        Part(R.string.fork_tab_background, { it.backgrounds }, { o, tab, colour -> o.backed(tab, colour) })
+
+    // The bubble behind the picked tab; with the other tab type there is none to colour.
+    fun bubble(context: Context, viewModel: LauncherViewModel): SettingItem =
+        row(context, viewModel, bubble) { it.drawerTabStyle == DrawerTabStyle.BUBBLE }
+
+    // The drawer under the picked tab.
+    fun background(context: Context, viewModel: LauncherViewModel): SettingItem =
+        row(context, viewModel, drawer) { true }
+
+    private fun row(
+        context: Context,
+        viewModel: LauncherViewModel,
+        part: Part,
+        fits: (LauncherPrefs) -> Boolean
+    ): SettingItem {
         fun tabs(prefs: LauncherPrefs): List<Pair<String, String>> {
             val all = listOf("" to DrawerTabLabels.all(context, prefs)).filterNot { prefs.drawerHideAllTab }
             return all + viewModel.drawerTabGroups().map { it.id to it.name }
         }
         return SettingItem.Row(
-            R.string.fork_tab_colour,
+            part.title,
             onClick = {
-                val prefs = viewModel.state.value.prefs
-                val tabs = tabs(prefs)
-                val colours = options(viewModel).colours
+                val tabs = tabs(viewModel.state.value.prefs)
+                val colours = part.colours(options(viewModel))
                 MaterialAlertDialogBuilder(context)
-                    .setTitle(R.string.fork_tab_colour)
+                    .setTitle(part.title)
                     .setItems(tabs.map { dotted(it.second, colours[it.first]) }.toTypedArray()) { _, which ->
-                        pickColour(context, viewModel, tabs[which].first, tabs[which].second)
+                        pickColour(context, viewModel, part, tabs[which])
                     }
                     .setNegativeButton(R.string.cancel, null)
                     .show()
             },
-            // With tabs to tell apart and the bubble to colour.
+            // With tabs to tell apart.
             visibleIf = {
-                it.drawerTabBar != DrawerTabBar.NONE && it.drawerTabStyle == DrawerTabStyle.BUBBLE &&
-                    viewModel.drawerTabGroups().isNotEmpty()
+                it.drawerTabBar != DrawerTabBar.NONE && fits(it) && viewModel.drawerTabGroups().isNotEmpty()
             }
         )
     }
 
-    private fun pickColour(context: Context, viewModel: LauncherViewModel, tab: String, name: String) {
-        val keys = listOf(TileTint.NONE) + TileTint.all.map { it.key }
-        val names = keys.map { key ->
-            val tint = TileTint.of(key)
-            dotted(context.getString(tint?.label ?: R.string.fork_tint_none), tint?.key)
+    private fun pickColour(context: Context, viewModel: LauncherViewModel, part: Part, tab: Pair<String, String>) {
+        ColourPicker.show(context, tab.second, part.colours(options(viewModel))[tab.first].orEmpty()) { colour ->
+            val next = part.set(options(viewModel), tab.first, colour)
+            viewModel.set(Pref.drawerTabOptions, DrawerTabOptions.encode(next))
         }
-        val now = options(viewModel).colours[tab] ?: TileTint.NONE
-        MaterialAlertDialogBuilder(context)
-            .setTitle(name)
-            .setSingleChoiceItems(names.toTypedArray(), keys.indexOf(now).coerceAtLeast(0)) { dialog, which ->
-                dialog.dismiss()
-                val next = options(viewModel).coloured(tab, keys[which])
-                viewModel.set(Pref.drawerTabOptions, DrawerTabOptions.encode(next))
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
     }
 
     private fun options(viewModel: LauncherViewModel) =
         DrawerTabOptions.decode(viewModel.state.value.prefs.drawerTabOptions)
 
-    // [text] after a dot of the colour [key], if it is one.
-    private fun dotted(text: String, key: String?): CharSequence {
-        val tint = TileTint.of(key.orEmpty()) ?: return text
+    // [text] after a dot of its [colour], if it has one.
+    private fun dotted(text: String, colour: String?): CharSequence {
+        val rgb = colour?.let(TabColour::parse) ?: return text
         return SpannableString("\u25CF  $text").apply {
-            setSpan(ForegroundColorSpan(tint.rgb or OPAQUE), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(ForegroundColorSpan(rgb or OPAQUE), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
     }
 }
