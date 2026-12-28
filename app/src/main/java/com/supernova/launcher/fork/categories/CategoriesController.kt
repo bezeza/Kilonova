@@ -195,6 +195,7 @@ class CategoriesController(
         } else {
             emptyList()
         }
+        menu.title = null
         menu.show(view, drag.lastDownX, drag.lastDownY, current, sizes, LayoutRow.NONE, extra, null) { size ->
             actions.edits.onOptions(CategoryOptionsStore.RECENT_KEY) { it.copy(size = size) }
         }
@@ -225,6 +226,7 @@ class CategoriesController(
             }
         )
         // No sizes and no layouts: the rows alone (the size passed marks nothing).
+        menu.title = null
         menu.show(
             recycler, drag.lastDownX, drag.lastDownY, CategorySize.NORMAL, emptyList(), LayoutRow.NONE, rowsOfMenu,
             null
@@ -247,12 +249,6 @@ class CategoriesController(
         // What is about this tile, and the way into arranging them all. A tap opens the category; a new one and
         // "Close gaps" are in the menu of an empty place.
         val rowsOfMenu = buildList {
-            // Not "Other apps": no folder behind it.
-            if (frequent || !tile.entry.group.id.startsWith("fork:")) {
-                add(MenuRow(context.getString(R.string.fork_menu_to_home), R.drawable.ic_fork_add) {
-                    actions.edits.onToHome(tile.entry.group)
-                })
-            }
             if (frequent) {
                 // No folder behind this tile: no settings of a category, no folder menu, but a way back for the
                 // apps the user took off it.
@@ -260,17 +256,24 @@ class CategoriesController(
                     confirmReset(view.context, R.string.fork_frequent_reset_message, actions.edits.onFrequentReset)
                 })
             } else {
-                add(MenuRow(context.getString(R.string.fork_folder_menu), R.drawable.ic_menu_move_to_folder) {
+                val apps = context.getString(R.string.fork_quick_apps)
+                add(MenuRow(context.getString(R.string.fork_folder_menu), R.drawable.ic_fork_apps_add, apps) {
                     GroupPage.open(context, tile.entry.group.id)
                 })
-                add(MenuRow(context.getString(R.string.fork_tile_colour), R.drawable.ic_style_theme) {
+                val colour = context.getString(R.string.fork_quick_colour)
+                add(MenuRow(context.getString(R.string.fork_tile_colour), R.drawable.ic_style_theme, colour) {
                     pickColour(context, tile.entry.group)
                 })
-                add(MenuRow(context.getString(R.string.fork_menu_options), R.drawable.ic_menu_edit) {
+                val options = context.getString(R.string.fork_quick_options)
+                add(MenuRow(context.getString(R.string.fork_menu_options), R.drawable.ic_menu_edit, options) {
                     showOptions(view, tile.entry.group)
                 })
-                add(MenuRow(context.getString(R.string.fork_tile_reset), R.drawable.ic_menu_relaunch) {
-                    confirmTileReset(view.context, id)
+            }
+            // Not "Other apps": no folder behind it.
+            if (frequent || !tile.entry.group.id.startsWith("fork:")) {
+                val home = context.getString(R.string.fork_quick_home)
+                add(MenuRow(context.getString(R.string.fork_menu_to_home), R.drawable.ic_fork_add, home) {
+                    actions.edits.onToHome(tile.entry.group)
                 })
             }
             if (!rows.editing) {
@@ -278,6 +281,11 @@ class CategoriesController(
                     arranger.start()
                 })
                 add(alphaRow(view.context))
+            }
+            if (!frequent) {
+                add(MenuRow(context.getString(R.string.fork_tile_reset), R.drawable.ic_menu_relaunch) {
+                    confirmTileReset(view.context, id)
+                })
             }
         }
         val layouts = TileChoices.layouts(context, tile.options) { count ->
@@ -288,6 +296,7 @@ class CategoriesController(
         val item = recycler.findContainingItemView(view) ?: view
         drag.showHandle(item, id, look.textColor)
         val sizes = TileChoices.sizes(context)
+        menu.title = tile.entry.group.name
         menu.show(view, x, y, tile.options.size, sizes, layouts, rowsOfMenu, drag.handleOnScreen()) { size ->
             resizeTile(id, size)
         }

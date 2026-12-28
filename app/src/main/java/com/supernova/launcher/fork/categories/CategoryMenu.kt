@@ -24,7 +24,7 @@ internal object CategoryMenu {
             Triple(actions.onPickLarge, R.string.fork_pick_large, R.drawable.ic_menu_select_apps),
             Triple(actions.onColour, R.string.fork_tile_colour, R.drawable.ic_style_theme),
             Triple(actions.onSettings, R.string.fork_category_settings, R.drawable.ic_menu_edit)
-        ).mapNotNull { (action, label, icon) -> action?.let { MenuRow(context.getString(label), icon, it) } }
+        ).mapNotNull { (action, label, icon) -> action?.let { MenuRow(context.getString(label), icon, onClick = it) } }
         if (rows.isEmpty()) return null
         val at = IntArray(2)
         anchor.getLocationOnScreen(at)

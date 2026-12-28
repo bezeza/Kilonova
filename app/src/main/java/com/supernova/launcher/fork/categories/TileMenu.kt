@@ -3,7 +3,9 @@ package com.supernova.launcher.fork.categories
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Rect
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -35,8 +37,14 @@ internal class LayoutRow(val choices: List<LayoutChoice>, val current: Int, val 
     }
 }
 
-// A row of the menu under the sizes.
-internal class MenuRow(val label: String, @DrawableRes val icon: Int, val onClick: () -> Unit)
+// A row of the menu under the sizes. One with a [short] name is a button over the sizes instead, where the menu
+// has a title and at least two of them.
+internal class MenuRow(
+    val label: String,
+    @DrawableRes val icon: Int,
+    val short: String? = null,
+    val onClick: () -> Unit
+)
 
 // The side in pixels of a button of the menu's rows of icons: [SIZE_ICON_DP], or less where [count] of them
 // would not fit the screen's width.
@@ -69,6 +77,9 @@ internal class TileMenu(private val context: Context, private val look: TileLook
     // Takes the touches and Back to itself: for a menu opened by a tap, not under a finger still down.
     var modal = false
 
+    // The tile's name on top of its menu, over the buttons of its main actions; null for a menu with neither.
+    var title: String? = null
+
     // Told when the menu goes, however it goes.
     var onDismiss: () -> Unit = {}
 
@@ -96,11 +107,12 @@ internal class TileMenu(private val context: Context, private val look: TileLook
             setPadding(dp(PAD_DP), dp(PAD_DP), dp(PAD_DP), dp(PAD_DP))
             minimumWidth = dp(MIN_WIDTH_DP)
         }
-        addChoices(content, current, sizes, layouts, rows.isNotEmpty(), { size ->
+        val rest = addHeader(content, rows)
+        addChoices(content, current, sizes, layouts, rest.isNotEmpty(), { size ->
             dismiss()
             onSize(size)
         }, ::dismiss, layoutNamed = false)
-        if (look.actionIcons) addActionIcons(content, rows) else rows.forEach { content.addView(rowView(it)) }
+        if (look.actionIcons) addActionIcons(content, rest) else rest.forEach { content.addView(rowView(it)) }
         val window = PopupWindow(content, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         // Not focusable: the touches outside it reach the list, where the corner arc of the tile is.
         window.isFocusable = modal
@@ -131,6 +143,71 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         if (height < content.measuredHeight) scrollable(window, content, height)
         val spot = MenuSpot.place(want.copy(bottom = y + height), avoid, room)
         window.showAtLocation(anchor, Gravity.NO_GRAVITY, spot.first, spot.second)
+    }
+
+    // The title and the buttons of the main actions; returns the rows that are still to be listed.
+    private fun addHeader(content: LinearLayout, rows: List<MenuRow>): List<MenuRow> {
+        val name = title ?: return rows
+        content.addView(TextView(context).apply {
+            text = name
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, TITLE_SP)
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(look.menuText)
+            setPadding(dp(PAD_DP), 0, dp(PAD_DP), dp(PAD_DP))
+            // The name does not widen the menu: a long one is cut.
+            maxWidth = dp(MIN_WIDTH_DP)
+        })
+        // One button alone would be a wide bar: then it stays a row.
+        val quick = rows.filter { it.short != null }.takeIf { it.size > 1 }.orEmpty()
+        if (quick.isNotEmpty()) addQuickButtons(content, quick)
+        return rows - quick.toSet()
+    }
+
+    private fun addQuickButtons(content: LinearLayout, quick: List<MenuRow>) {
+        val strip = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+        quick.forEach { strip.addView(quickButton(it)) }
+        content.addView(strip, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        content.addView(divider())
+    }
+
+    private fun quickButton(row: MenuRow): View = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_HORIZONTAL
+        background = GradientDrawable().apply {
+            cornerRadius = dp(QUICK_CORNER_DP).toFloat()
+            setColor((QUICK_ALPHA shl ALPHA_SHIFT) or (look.menuText and COLOR_MASK))
+        }
+        context.withStyledAttributes(attrs = intArrayOf(android.R.attr.selectableItemBackground)) {
+            foreground = getDrawable(0)
+        }
+        clipToOutline = true
+        setPadding(dp(QUICK_GAP_DP), dp(PAD_DP), dp(QUICK_GAP_DP), dp(PAD_DP))
+        // The long name, which says more than the word under the icon.
+        contentDescription = row.label
+        setOnClickListener {
+            dismiss()
+            row.onClick()
+        }
+        addView(ImageView(context).apply {
+            setImageResource(row.icon)
+            imageTintList = ColorStateList.valueOf(look.menuText)
+        }, dp(ROW_ICON_DP), dp(ROW_ICON_DP))
+        addView(TextView(context).apply {
+            text = row.short
+            gravity = Gravity.CENTER
+            maxLines = 1
+            setTextColor(look.menuText)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                this, LABEL_MIN_SP, QUICK_SP, 1, TypedValue.COMPLEX_UNIT_SP
+            )
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(QUICK_LABEL_DP)))
+        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+            marginStart = dp(QUICK_GAP_DP)
+            marginEnd = dp(QUICK_GAP_DP)
+        }
     }
 
     // The menu's own size, no wider than [widest]: at a large system font a row's name is longer than the screen is
@@ -405,6 +482,12 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         const val CAPTION_SP = 13f
         const val CAPTION_TOP_DP = 2f
         const val LABEL_SP = 10
+        const val TITLE_SP = 17f
+        const val QUICK_SP = 12
+        const val QUICK_LABEL_DP = 18f
+        const val QUICK_CORNER_DP = 14f
+        const val QUICK_GAP_DP = 2f
+        const val QUICK_ALPHA = 0x18
         const val LABEL_MIN_SP = 7
         const val LABEL_HEIGHT_DP = 14f
         const val ROW_HEIGHT_DP = 44f
