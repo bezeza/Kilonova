@@ -43,7 +43,8 @@ internal class DockIslands(
     }
 
     override fun draw(canvas: Canvas) {
-        val slots = bar.children.filterNot { it.isGone }.toList()
+        // From left to right as they stand: right-to-left puts the first child at the right.
+        val slots = bar.children.filterNot { it.isGone }.sortedBy { it.left }.toList()
         val spans = spans(slots.map { it.isVisible && (it as? ViewGroup)?.isNotEmpty() == true }, count)
         picture?.frame = bounds
         drawing = true

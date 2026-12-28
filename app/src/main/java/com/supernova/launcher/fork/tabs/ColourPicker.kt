@@ -1,7 +1,7 @@
 package com.supernova.launcher.fork.tabs
 
 import android.content.Context
-import android.graphics.drawable.GradientDrawable
+import android.content.DialogInterface
 import android.text.InputFilter
 import android.view.Gravity
 import android.view.View
@@ -10,15 +10,23 @@ import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.ScrollView
+import androidx.core.view.isGone
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
-import com.supernova.launcher.fork.categories.TileTint
 import com.supernova.launcher.fork.finish.Finish
-import kotlin.math.abs
+import com.supernova.launcher.fork.finish.FinishShape
 
-// A colour to the digit: ready ones, the shades of the picked one, its code to type, and its finish.
-internal class ColourPicker private constructor(private val context: Context, now: String) {
+// Whose colour is picked: a tab's has the finish only, a tile's everything, a folder's its opacity.
+internal enum class ColourKind { TAB, TILE, FOLDER }
+
+// A colour to the digit: ready dots, the wheel and its brightness, the code to type, a square showing the outcome,
+// and what its kind has beside.
+internal class ColourPicker private constructor(
+    private val context: Context,
+    now: String,
+    private val kind: ColourKind
+) {
 
     private val code = EditText(context).apply {
         setText(TabColour.parse(now)?.let(TabColour::hex).orEmpty())
@@ -27,7 +35,19 @@ internal class ColourPicker private constructor(private val context: Context, no
         filters = arrayOf<InputFilter>(InputFilter.LengthFilter(CODE_LENGTH))
     }
     private val sample = View(context)
-    private val shades = LinearLayout(context).apply { gravity = Gravity.CENTER }
+    // Set while the wheel writes the code, which must not move the wheel back.
+    private var writing = false
+    private val field = ColourField(context) {
+        writing = true
+        code.setText(TabColour.hex(it))
+        writing = false
+    }
+    private val dots = ColourDots(context) {
+        field.show(it)
+        code.setText(TabColour.hex(it))
+    }
+    private val extras = ColourExtras(context, now, kind) { showSample() }
+    private var onColour: (Boolean) -> Unit = {}
     private val finishes = RadioGroup(context)
     private val content = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -35,57 +55,49 @@ internal class ColourPicker private constructor(private val context: Context, no
     }
 
     init {
-        addSwatches()
-        content.addView(shades)
-        addCode()
+        content.addView(dots)
+        content.addView(field)
         addFinish(TabColour.finish(now) ?: Finish.current)
-        TabColour.parse(now)?.let(::shadesOf)
+        finishes.isGone = kind == ColourKind.FOLDER
+        addCode()
+        content.addView(finishes)
+        content.addView(extras)
+        TabColour.parse(now)?.let(field::show)
     }
 
     // The picked code with its finish, or null while what is typed is no colour.
     private fun picked(): String? = TabColour.parse(code.text.toString())?.let {
         // The launcher's own finish is not written, so the colour follows it when it changes.
         val finish = Finish.entries[chosen()]
-        TabColour.hex(it) + if (finish == Finish.current) "" else "${TabColour.MARK}${finish.code}"
+        val made = finish.takeUnless { own -> own == Finish.current || finishes.isGone }
+        ColourCode.write(it, made, extras.written, extras.pattern, extras.tileOnly)
     }
 
     private fun chosen() = finishes.indexOfChild(finishes.findViewById(finishes.checkedRadioButtonId))
 
-    private fun addSwatches() {
-        (TileTint.all.map { it.rgb } + listOf(WHITE, BLACK)).chunked(PER_ROW).forEach { row ->
-            val line = LinearLayout(context).apply { gravity = Gravity.CENTER }
-            row.forEach { rgb ->
-                line.addView(
-                    dot(rgb) {
-                        code.setText(TabColour.hex(rgb))
-                        shadesOf(rgb)
-                    }
-                )
-            }
-            content.addView(line)
-        }
-    }
-
-    private fun shadesOf(rgb: Int) {
-        shades.removeAllViews()
-        SHADES.forEach { step ->
-            val shade = TabColour.mix(rgb, if (step < 0) BLACK else WHITE, abs(step))
-            shades.addView(dot(shade) { code.setText(TabColour.hex(shade)) })
-        }
-    }
-
     private fun addCode() {
         val typed = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
-        typed.addView(sample, LinearLayout.LayoutParams(px(DOT_DP), px(DOT_DP)).apply { marginEnd = px(PAD_DP) })
+        typed.addView(sample, LinearLayout.LayoutParams(px(SQUARE_DP), px(SQUARE_DP)).apply { marginEnd = px(PAD_DP) })
         typed.addView(code, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         content.addView(typed)
-        code.doAfterTextChanged { showSample() }
+        code.doAfterTextChanged {
+            if (!writing) TabColour.parse(it.toString())?.let(field::show)
+            showSample()
+        }
         showSample()
     }
 
+    // The sample and whether there is a colour to say OK to.
     private fun showSample() {
-        sample.background = TabColour.parse(code.text.toString())?.let(::circle)
+        val typed = code.text.toString()
+        val rgb = TabColour.parse(typed)
+        sample.background = rgb?.let(::square)
+        dots.mark(rgb)
+        code.error = if (rgb == null && typed.removePrefix("#").length >= DIGITS) ask() else null
+        onColour(rgb != null)
     }
+
+    private fun ask() = context.getString(R.string.fork_pick_colour)
 
     private fun addFinish(chosen: Finish) {
         Finish.entries.forEach { finish ->
@@ -96,50 +108,59 @@ internal class ColourPicker private constructor(private val context: Context, no
             finishes.addView(button)
             if (finish == chosen) finishes.check(button.id)
         }
-        content.addView(finishes)
-    }
-
-    private fun dot(rgb: Int, tap: () -> Unit) = View(context).apply {
-        background = circle(rgb)
-        contentDescription = TabColour.hex(rgb)
-        layoutParams = LinearLayout.LayoutParams(px(DOT_DP), px(DOT_DP)).apply {
-            setMargins(px(GAP_DP), px(GAP_DP), px(GAP_DP), px(GAP_DP))
+        // A finish is a colour's: without one, say what is missing.
+        finishes.setOnCheckedChangeListener { _, _ ->
+            if (TabColour.parse(code.text.toString()) == null) code.error = ask() else showSample()
         }
-        setOnClickListener { tap() }
     }
 
-    private fun circle(rgb: Int) = GradientDrawable().apply {
-        shape = GradientDrawable.OVAL
-        setColor(rgb or OPAQUE)
+    // The colour as it will lie: with its finish, pattern and opacity.
+    private fun square(rgb: Int) = FinishShape().apply {
+        cornerRadius = px(CORNER_DP).toFloat()
+        val alpha = if (kind == ColourKind.TAB) ColourCode.FULL else extras.shown
+        setColor((rgb and RGB) or (alpha * BYTE / ColourCode.FULL shl ALPHA_SHIFT))
         setStroke(px(1), RING)
+        own = Finish.entries.getOrNull(chosen())
+        pattern = extras.pattern?.tile(context, rgb)
     }
 
     private fun px(dp: Int) = (dp * context.resources.displayMetrics.density).toInt()
 
     companion object {
-        private const val OPAQUE = 0xFF shl 24
-        private const val WHITE = 0xFFFFFF
-        private const val BLACK = 0
+        private const val RGB = 0xFFFFFF
+        private const val BYTE = 0xFF
+        private const val ALPHA_SHIFT = 24
+        private const val SQUARE_DP = 72
+        private const val CORNER_DP = 12
         private const val RING = 0x80808080.toInt()
-        private const val PER_ROW = 6
-        private const val DOT_DP = 34
         private const val GAP_DP = 5
         private const val PAD_DP = 20
         private const val CODE_LENGTH = 7
-
-        @Suppress("MagicNumber") // Toward black below zero, toward white above.
-        private val SHADES = floatArrayOf(-0.6f, -0.4f, -0.2f, 0f, 0.2f, 0.4f, 0.6f)
-
+        private const val DIGITS = 6
+        private const val OFF_ALPHA = 0.4f
         // [now] is a colour's code or "" for none; [picked] gets the same.
-        fun show(context: Context, title: String, now: String, picked: (String) -> Unit) {
-            val picker = ColourPicker(context, now)
-            MaterialAlertDialogBuilder(context)
+        fun show(
+            context: Context,
+            title: String,
+            now: String,
+            kind: ColourKind = ColourKind.TAB,
+            picked: (String) -> Unit
+        ) {
+            val picker = ColourPicker(context, now, kind)
+            val dialog = MaterialAlertDialogBuilder(context)
                 .setTitle(title)
                 .setView(ScrollView(context).apply { addView(picker.content) })
                 .setPositiveButton(R.string.ok) { _, _ -> picker.picked()?.let(picked) }
                 .setNeutralButton(R.string.fork_tint_none) { _, _ -> picked("") }
                 .setNegativeButton(R.string.cancel, null)
                 .show()
+            picker.onColour = { known ->
+                val ok = dialog.getButton(DialogInterface.BUTTON_POSITIVE)
+                ok.isEnabled = known
+                // The theme's button colour has no look of its own for off.
+                ok.alpha = if (known) 1f else OFF_ALPHA
+            }
+            picker.showSample()
         }
     }
 }

@@ -2264,6 +2264,7 @@ object SettingsCatalogue {
         return SettingsSection(
         R.string.style_tab,
         listOf(
+            SettingItem.Preview(PreviewKind.STYLE), // Fork: where each surface is
             // Fork: the first-run wizard, again, at the top of Style.
             SettingItem.Row(
                 R.string.fork_change_style,

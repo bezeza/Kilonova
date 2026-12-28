@@ -1,5 +1,7 @@
 package com.supernova.launcher.fork.categories
 
+import android.content.Context
+import com.supernova.launcher.fork.tabs.ColourCode
 import com.supernova.launcher.fork.tabs.TabColour
 import com.supernova.launcher.R
 
@@ -26,16 +28,48 @@ internal object TileTint {
         Tint("gray", 0x9E9E9E, R.string.fork_tint_gray)
     )
 
+    private const val WHITE = 0xFFFFFF
+    private const val BLACK = 0
     private const val ALPHA = 0x73
+    private const val BYTE = 0xFF
+    private const val SOLID = 60
+    private const val DARK_TEXT = 0x1B1B1B
     private const val ALPHA_SHIFT = 24
+    private const val OPAQUE = 0xFF shl ALPHA_SHIFT
+    private const val BACKDROP_TINT = 0.35f
 
     fun of(key: String): Tint? = all.firstOrNull { it.key == key }
 
+    // What a colour of the palette is called, null for a shade or a typed one.
+    fun name(context: Context, rgb: Int): String? = when (rgb) {
+        WHITE -> context.getString(R.string.fork_tint_white)
+        BLACK -> context.getString(R.string.fork_tint_black)
+        else -> all.firstOrNull { it.rgb == rgb }?.let { context.getString(it.label) }
+    }
+
     // The card's colour for [key], or [usual] when the category has none of its own.
-    fun cardColor(key: String, usual: Int): Int = rgb(key)?.let { it or (ALPHA shl ALPHA_SHIFT) } ?: usual
+    fun cardColor(key: String, usual: Int): Int = rgb(key)?.let { own ->
+        val alpha = ColourCode.opacity(key)?.let { it * BYTE / ColourCode.FULL } ?: ALPHA
+        own or (alpha shl ALPHA_SHIFT)
+    } ?: usual
+
+    // What is written on a card of [key]: [usual], but on one solid enough to hide what is behind, black or white by
+    // how light the colour is, else white names vanish on a white tile.
+    fun textOn(key: String, usual: Int): Int {
+        val rgb = rgb(key)
+        if (rgb == null || (ColourCode.opacity(key) ?: 0) < SOLID) return usual
+        val light = CategoryTint.shadowColor(rgb) and WHITE == BLACK
+        return if (light) OPAQUE or DARK_TEXT else OPAQUE or WHITE
+    }
 
     // A stored value is one of the named colours above or a code from the palette ("#rrggbb", maybe with a finish).
     fun rgb(value: String): Int? = of(value)?.rgb ?: TabColour.parse(value)
+
+    // An open category's backdrop [plain] tinted with the category's colour, as see-through as before.
+    fun backdrop(plain: Int, value: String): Int {
+        val own = rgb(value).takeUnless { value.endsWith(TabColour.TILE_ONLY) } ?: return plain
+        return (plain and OPAQUE) or TabColour.mix(plain and WHITE, own, BACKDROP_TINT)
+    }
 
     // [value] as the palette takes it.
     fun code(value: String): String = of(value)?.let { TabColour.hex(it.rgb) } ?: value

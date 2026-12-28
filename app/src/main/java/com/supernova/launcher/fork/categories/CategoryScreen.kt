@@ -91,6 +91,11 @@ internal class CategoryScreen(
 
     fun rebind() = page.rebind()
 
+    // The category's own colour behind its apps.
+    fun setTint(value: String) {
+        backdrop.tint = value
+    }
+
     // The backdrop and, with it, what is written on it; the home screen's label style is made for the dark one.
     fun setLook(tone: OpenTone, showIcon: Boolean, accent: Int) {
         backdrop.tone = tone

@@ -1,5 +1,7 @@
 package com.supernova.launcher.fork.categories
 
+import com.supernova.launcher.fork.tabs.ColourCode
+import com.supernova.launcher.fork.tabs.TabColour
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -161,11 +163,12 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
     }
 
     // [onWallpaper]: the card lies on the wallpaper, so its own text gets a shadow to read over a light one.
-    // The card's own finish, null for the launcher's.
-    var finish: com.supernova.launcher.fork.finish.Finish?
-        get() = shape.own
-        set(value) {
-            shape.own = value
+    // The finish and pattern of the card's own colour [code].
+    var dress: String = TileTint.NONE
+        set(code) {
+            field = code
+            shape.own = TabColour.finish(code)
+            shape.pattern = TileTint.rgb(code)?.let { ColourCode.tile(context, code, it) }
         }
 
     fun setColors(card: Int, text: Int, onWallpaper: Boolean = false) {

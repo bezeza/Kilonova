@@ -128,7 +128,8 @@ class FolderPopup(private val context: Context) {
         val columnsUsed = own?.columns?.takeIf { it > 0 }
             ?: (if (full) com.supernova.launcher.fork.folders.FullFolder.columns(members.size) else columnsOverride)
         val surfaceBase = surfaceColor ?: context.getColor(com.supernova.launcher.R.color.drawerBackground)
-        val surfaceUsed = if (own?.tint != null) ForkFolders.surface(own, surfaceBase) else surfaceColor
+        val coloured = !own?.colour.isNullOrEmpty()
+        val surfaceUsed = if (own?.tint != null || coloured) ForkFolders.surface(own, surfaceBase) else surfaceColor
         val titleShown = showTitle && own?.hideTitle != true
 
         parts.stop()
@@ -149,7 +150,7 @@ class FolderPopup(private val context: Context) {
                 context.dp(DEFAULT_WINDOW_RADIUS_DP).toFloat()
             )
         }
-        if (glass != null) {
+        if (glass != null && !coloured) {
             val density = context.resources.displayMetrics.density
             binding.folderCard.background = GlassPillDrawable(
                 glass,
@@ -354,7 +355,9 @@ class FolderPopup(private val context: Context) {
         if (full) { // Fork: the whole screen is the card, over a lighter scrim where the phone blurs behind it
             val fullFolder = com.supernova.launcher.fork.folders.FullFolder
             val scrim = if (blur != null) fullFolder.tone.blurred else fullFolder.tone.plain
-            binding.folderScrim.setBackgroundColor(scrim)
+            binding.folderScrim.setBackgroundColor(
+                com.supernova.launcher.fork.categories.TileTint.backdrop(scrim, fullFolder.tint)
+            )
             binding.folderCard.layoutParams = fullFolder.layoutParams()
         }
 

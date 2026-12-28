@@ -3,6 +3,7 @@ package com.supernova.launcher.fork.categories
 import android.content.Context
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
+import com.supernova.launcher.fork.tabs.ColourKind
 import com.supernova.launcher.fork.tabs.ColourPicker
 import com.supernova.launcher.fork.tabs.TabColour
 
@@ -53,7 +54,10 @@ internal object CategoryOptionsDialog {
                         val choice = Choice(values, shownLarge(options), ::largeLabel)
                         pick(context, name, choice, handlers.onLarge)
                     }
-                    Row.TINT -> ColourPicker.show(context, name, TileTint.code(options.tint), handlers.onTint)
+                    Row.TINT -> ColourPicker.show(
+                        context, context.getString(R.string.fork_tile_tint, name), TileTint.code(options.tint),
+                        kind = ColourKind.TILE, picked = handlers.onTint
+                    )
                     Row.HIDE -> handlers.onHide()
                     Row.FOLDER -> handlers.onFolderMenu()
                 }
@@ -71,8 +75,7 @@ internal object CategoryOptionsDialog {
     }
 
     private fun tintName(context: Context, key: String): String =
-        TileTint.of(key)?.let { context.getString(it.label) }
-            ?: TileTint.rgb(key)?.let(TabColour::hex)
+        TileTint.rgb(key)?.let { TileTint.name(context, it) ?: TabColour.hex(it) }
             ?: context.getString(R.string.fork_tint_none)
 
     fun showHidden(context: Context, hidden: List<HiddenCategory>, onShow: (String) -> Unit) {

@@ -190,6 +190,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.SEARCH -> buildSearch(prefs, viewModel)
             PreviewKind.SEARCH_BAR -> buildSearchBar(prefs)
             PreviewKind.DRAWER_SEARCH_BAR -> buildDrawerField(prefs)
+            PreviewKind.STYLE -> addView(com.supernova.launcher.fork.finish.StyleMap(context, prefs).view()) // Fork
         }
         tick(prefs)
     }
@@ -221,6 +222,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 searchBar?.refreshDate()
             }
             PreviewKind.DRAWER_SEARCH_BAR -> styleDrawerField(prefs)
+            PreviewKind.STYLE -> Unit // Fork: built whole on each bind
             null -> Unit
         }
     }
@@ -341,7 +343,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         slotViews.forEachIndexed { index, slot ->
             slot.visibility = when {
                 index >= prefs.dockCount -> GONE
-                slot.tag == EMPTY_SLOT -> INVISIBLE // Fork: no island for a gap
+                slot.tag == EMPTY_SLOT -> if (prefs.dockSpread) GONE else INVISIBLE // Fork: no island for a gap
                 else -> VISIBLE
             }
         }
@@ -1404,7 +1406,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 items.addView(drawerListRow(icon, label), matchWidth())
             }
         } else if (prefs.drawerStyle == com.supernova.launcher.ui.DrawerStyle.CATEGORIES) { // Fork
-            val icons = apps.map { it.second } // Fork
+            val icons = apps.map { it.second }.filterNot { it is FolderIconDrawable } // Fork: a tile holds apps only
             items.addView(CategoriesPreview.row(context, icons, resolved.text, !prefs.tilesNoPlate), matchWidth())
         } else {
             val row = newRow()

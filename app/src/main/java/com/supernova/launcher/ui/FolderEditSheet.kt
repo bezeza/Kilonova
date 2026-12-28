@@ -155,7 +155,9 @@ object FolderEditSheet {
             dialog.dismiss()
         }
 
-        ForkFolderRows.add(binding.swipeDownRow, viewModel, group.id) // Fork: this folder's own options
+        // Fork: this folder's own options. As a category it has its tile's colour instead of a folder's.
+        val tiles = viewModel.state.value.prefs.drawerStyle == DrawerStyle.CATEGORIES
+        ForkFolderRows.add(binding.swipeDownRow, viewModel, group.id, coloured = !tiles)
         dialog.show()
     }
 

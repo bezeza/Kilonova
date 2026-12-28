@@ -13,6 +13,8 @@ import android.widget.TextView
 import android.widget.Toast
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
+import com.supernova.launcher.fork.tabs.ColourKind
+import com.supernova.launcher.fork.tabs.ColourPicker
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.LauncherItem
@@ -103,8 +105,20 @@ internal object HomeTileHome {
         menu.addRow(context.getString(R.string.fork_folder_menu), R.drawable.ic_menu_move_to_folder) {
             GroupPage.open(context, group.id)
         }
+        menu.addRow(context.getString(R.string.fork_tile_colour), R.drawable.ic_style_theme) {
+            pickColour(context, viewModel, group)
+        }
         menu.addRow(context.getString(R.string.fork_menu_options), R.drawable.ic_menu_edit) {
             options(tile, viewModel, group)
+        }
+    }
+
+    private fun pickColour(context: Context, viewModel: LauncherViewModel, group: DrawerGroup) {
+        val stored = CategoryOptionsStore.decode(viewModel.state.value.prefs.categoriesOptions)[group.id]
+        val now = TileTint.code(stored?.tint ?: TileTint.NONE)
+        val title = context.getString(R.string.fork_tile_tint, group.name)
+        ColourPicker.show(context, title, now, ColourKind.TILE) { tint ->
+            DrawerCategoryEdits(context, viewModel).changeCategoryOptions(group.id) { it.copy(tint = tint) }
         }
     }
 

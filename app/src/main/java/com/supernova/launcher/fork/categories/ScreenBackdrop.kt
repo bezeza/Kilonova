@@ -26,9 +26,22 @@ internal class ScreenBackdrop(private val screen: View, private val onTap: () ->
     var tone = OpenTone.DARK
         set(value) {
             field = value
-            screen.setBackgroundColor(value.plain)
-            strip?.setBackgroundColor(value.plain)
+            paint()
         }
+
+    // The open category's stored colour.
+    var tint = TileTint.NONE
+        set(value) {
+            field = value
+            paint()
+        }
+
+    private val colour get() = TileTint.backdrop(tone.plain, tint)
+
+    private fun paint() {
+        screen.setBackgroundColor(colour)
+        strip?.setBackgroundColor(colour)
+    }
 
     init {
         screen.setBackgroundColor(tone.plain)
@@ -59,7 +72,7 @@ internal class ScreenBackdrop(private val screen: View, private val onTap: () ->
         val height = parent.height - (screenAt[1] + screen.bottom - parentAt[1])
         if (height <= 0) return
         val view = strip ?: View(screen.context).also {
-            it.setBackgroundColor(tone.plain)
+            it.setBackgroundColor(colour)
             it.setOnClickListener { onTap() }
             it.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             strip = it

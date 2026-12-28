@@ -169,6 +169,8 @@
     <string name="fork_colour_vinyl">Винил</string>
     <string name="fork_colour_acrylic">Акрил</string>
     <string name="fork_finish">Отделка поверхностей</string>
+    <string name="fork_tint_white">Белый</string>
+    <string name="fork_pick_colour">Выберите цвет или введите #RRGGBB</string>
     <string name="fork_tab_background">Фон вкладки</string>
     <string name="fork_dock_spread">Значки дока равномерно по ширине</string>
     <string name="fork_rename_tab">Переименовать</string>
@@ -376,4 +378,14 @@
     <string name="fork_date_format">Формат даты</string>
     <string name="fork_date_here">Только здесь</string>
     <string name="fork_date_everywhere">Везде</string>
+    <string name="fork_tile_colour">Цвет плитки</string>
+    <string name="fork_colour_wheel">Цветовой круг</string>
+    <string name="fork_colour_shade">Темнее или светлее</string>
+    <string name="fork_tile_behind">Фон открытой категории того же цвета</string>
+    <string name="fork_tile_reset">Сбросить плитку</string>
+    <string name="fork_tile_reset_message">Цвет, отделка, размер и раскладка значков станут стандартными. Приложения и место останутся.</string>
+    <string name="fork_colour_opacity">Непрозрачность: %1$d%%</string>
+    <string name="fork_colour_pattern">Узор: %1$s</string>
+    <string name="fork_pattern_none">Без узора</string>
+    <string name="fork_folder_colour">Цвет папки</string>
 </resources>

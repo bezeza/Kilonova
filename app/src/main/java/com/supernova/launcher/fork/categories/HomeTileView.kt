@@ -76,7 +76,7 @@ private fun contentSignature(state: LauncherUiState, item: LauncherItem): String
     // Its apps change in a store of their own, which the view follows itself.
     FrequentTile.isFrequent(item.categoryId) ->
         "|tile:${state.prefs.frequentExcluded.hashCode()},${state.apps.size},${state.prefs.hiddenApps.hashCode()}," +
-            "${item.tileLarge}"
+            "${state.prefs.categoriesOptions.hashCode()},${item.tileLarge}"
     else -> folderTileSignature(state, item)
 }
 
@@ -135,10 +135,18 @@ internal class HomeTileView(
 
     init {
         LabelStyler.apply(name, viewModel.state.value.prefs, onWallpaper = true, context = LabelContext.DESKTOP)
+        // The category's own colour and finish, as its drawer tile has them.
+        val tint = CategoryOptionsStore.decode(viewModel.state.value.prefs.categoriesOptions)[item.categoryId]?.tint
+            ?: TileTint.NONE
         // The names under a big tile's icons look as the home screen's own.
         val styleLabel = { label: TextView ->
             LabelStyler.apply(label, viewModel.state.value.prefs, onWallpaper = true, context = LabelContext.DESKTOP)
             label.maxLines = 1
+            val ink = TileTint.textOn(tint, textColor)
+            if (ink != textColor) {
+                label.setTextColor(ink)
+                label.setShadowLayer(0f, 0f, 0f, 0)
+            }
         }
         card.styleLabel = styleLabel
         labelPx = if (viewModel.state.value.prefs.showLabels) {
@@ -153,7 +161,10 @@ internal class HomeTileView(
         name.gravity = Gravity.CENTER
         showName(name, textColor, viewModel.state.value.prefs.categoriesTileNames)
         val plate = !viewModel.state.value.prefs.tilesNoPlate
-        card.setColors(if (plate) CategoryTint.cardColor(textColor, 0f) else 0, textColor)
+        // The category's own colour and finish, as its drawer tile has them.
+        val usual = if (plate) CategoryTint.cardColor(textColor, 0f) else 0
+        card.setColors(TileTint.cardColor(tint, usual), TileTint.textOn(tint, textColor))
+        card.dress = tint
         card.setSlots(slots)
         // As large as the cells: a card with its own shape left a strip of them that looked free and was not.
         card.fillHeight = true
