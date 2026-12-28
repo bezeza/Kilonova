@@ -136,7 +136,9 @@ class SettingsTabsTest {
                 assertEquals(-1, rows.positionOf(R.string.style_home_label_color))
                 list.scrollToPosition(rows.positionOf(hit.entry.itemTitleRes))
             }
-            val home = By.text(context.getString(R.string.settings_section_home))
+            // By the row's id: the Style tab's picture above names the home screen too.
+            val home = By.res(context.packageName, "settingTitle")
+                .text(context.getString(R.string.settings_section_home))
             requireNotNull(device.wait(Until.findObject(home), 5000L)).click()
             val label = By.res(context.packageName, "slotText").text(context.getString(R.string.label_color))
             requireNotNull(device.wait(Until.findObject(label), 5000L)).click()
@@ -188,7 +190,11 @@ class SettingsTabsTest {
                     assertFalse(tabs.getGlobalVisibleRect(visible))
                     assertTrue(search.getGlobalVisibleRect(visible))
                     assertEquals(search.height, visible.height())
-                    assertEquals(viewport.top, visible.top)
+                    // The Style tab's picture stays pinned above the search.
+                    val picture = Rect()
+                    val pinned = activity.findViewById<View>(R.id.previewFrame)
+                    val top = if (pinned.isShown && pinned.getGlobalVisibleRect(picture)) picture.bottom else viewport.top
+                    assertEquals(top, visible.top)
                 }
                 assertTrue(device.swipe(x, top, x, bottom, 35))
                 device.waitForIdle()
