@@ -10,6 +10,7 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.GradientDrawable
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withClip
 import kotlin.math.min
 
@@ -82,8 +83,10 @@ internal open class FinishShape : GradientDrawable() {
     private fun gloss(canvas: Canvas, strength: Int) {
         val line = min(rect.height() * HALF, rect.width() * SHINE_REACH)
         val edge = line / rect.height()
-        // Shade at the foot of a tile or a bar; a sheet as tall as the screen only looks dirty there.
-        val foot = if (rect.height() > rect.width()) 0 else shade(strength)
+        // Shade at the foot of a tile or a bar; a sheet as tall as the screen only looks dirty there, and so does
+        // a light surface, where the shine over it cannot be seen.
+        val pale = ColorUtils.calculateLuminance(color?.defaultColor ?: 0) > PALE
+        val foot = if (rect.height() > rect.width() || pale) 0 else shade(strength)
         paint.style = Paint.Style.FILL
         paint.shader = LinearGradient(
             0f, rect.top, 0f, rect.bottom,
@@ -119,7 +122,9 @@ internal open class FinishShape : GradientDrawable() {
 
     private fun light(alpha: Int, strength: Int) = Color.argb(shine(alpha, strength), FULL, FULL, FULL)
 
-    private fun shade(strength: Int) = Color.argb(shine(SHADE, strength), 0, 0, 0)
+    // Unlike a light, a shade fades with the fill: on a see-through surface it is a grey smear.
+    private fun shade(strength: Int) =
+        Color.argb((SHADE * Shine.current.part * strength / FULL).toInt().coerceAtMost(FULL), 0, 0, 0)
 
     // A see-through surface still shines: a shine fading with the fill could not be told apart on one.
     private fun shine(alpha: Int, strength: Int) =
@@ -134,6 +139,7 @@ internal open class FinishShape : GradientDrawable() {
         const val GLOSS_TOP = 150
         const val GLOSS_LINE = 60
         const val SHADE = 90
+        const val PALE = 0.6
         const val VINYL_LIGHT = 90
         const val ACRYLIC_LIGHT = 95
         const val ACRYLIC_BODY = 240
