@@ -1,5 +1,6 @@
 package com.supernova.launcher.fork.tabs
 
+import com.supernova.launcher.fork.finish.Finish
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -42,7 +43,10 @@ class DrawerTabOptionsTest {
     @Test
     fun aColourCodeIsReadAndMixed() {
         assertEquals(0x1A2B3C, TabColour.parse(" 1A2b3C "))
-        assertEquals(0x1A2B3C, TabColour.parse("#1a2b3c" + TabColour.GLOSS))
+        val coded = "#1a2b3c:a"
+        assertEquals(0x1A2B3C, TabColour.parse(coded))
+        assertEquals(Finish.ACRYLIC, TabColour.finish(coded))
+        assertEquals(null, TabColour.finish("#1a2b3a"))
         assertEquals(null, TabColour.parse("#12"))
         assertEquals(null, TabColour.parse("-12345"))
         assertEquals("#00000f", TabColour.hex(15))

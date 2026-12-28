@@ -6,7 +6,6 @@ import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.content.Context
 import android.graphics.drawable.ColorDrawable
-import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.view.Gravity
 import android.view.View
@@ -141,20 +140,14 @@ class FolderPopup(private val context: Context) {
         adapter.labelTextColor = if (full && !adapter.wallpaperLabels) tone.text else null // Fork
         binding.folderTitle.setText(title)
 
-        if (cornerRadiiDp != null) {
-            // Style-engine corners replace the stock drawable outright.
+        // Fork: always our shape, the usual rounding too, so that the card takes the launcher's finish.
+        run {
             val density = context.resources.displayMetrics.density
             binding.folderCard.background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
                 surfaceUsed ?: context.getColor(com.supernova.launcher.R.color.drawerBackground),
-                FloatArray(4) { cornerRadiiDp[it] * density },
+                cornerRadiiDp?.let { radii -> FloatArray(4) { radii[it] * density } },
                 context.dp(DEFAULT_WINDOW_RADIUS_DP).toFloat()
             )
-        } else {
-            surfaceUsed?.let { color ->
-                // The card shares bg_drawer's constant state with the drawer
-                // sheet; mutate before recoloring so the sheet keeps its color.
-                (binding.folderCard.background?.mutate() as? GradientDrawable)?.setColor(color)
-            }
         }
         if (glass != null) {
             val density = context.resources.displayMetrics.density

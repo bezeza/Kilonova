@@ -9,25 +9,26 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
+import android.widget.ScrollView
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
 import com.supernova.launcher.fork.categories.TileTint
+import com.supernova.launcher.fork.finish.Finish
 import kotlin.math.abs
 
-// A colour to the digit: ready ones, the shades of the picked one, its code to type, matte or glossy.
+// A colour to the digit: ready ones, the shades of the picked one, its code to type, and its finish.
 internal class ColourPicker private constructor(private val context: Context, now: String) {
 
     private val code = EditText(context).apply {
-        setText(now.removeSuffix(TabColour.GLOSS))
+        setText(TabColour.parse(now)?.let(TabColour::hex).orEmpty())
         hint = "#RRGGBB"
         isSingleLine = true
         filters = arrayOf<InputFilter>(InputFilter.LengthFilter(CODE_LENGTH))
     }
     private val sample = View(context)
     private val shades = LinearLayout(context).apply { gravity = Gravity.CENTER }
-    private val matte = radio(R.string.fork_colour_matte)
-    private val glossy = radio(R.string.fork_colour_glossy)
+    private val finishes = RadioGroup(context)
     private val content = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(px(PAD_DP), px(GAP_DP), px(PAD_DP), 0)
@@ -37,14 +38,18 @@ internal class ColourPicker private constructor(private val context: Context, no
         addSwatches()
         content.addView(shades)
         addCode()
-        addFinish(now.endsWith(TabColour.GLOSS))
+        addFinish(TabColour.finish(now) ?: Finish.current)
         TabColour.parse(now)?.let(::shadesOf)
     }
 
     // The picked code with its finish, or null while what is typed is no colour.
     private fun picked(): String? = TabColour.parse(code.text.toString())?.let {
-        TabColour.hex(it) + if (glossy.isChecked) TabColour.GLOSS else ""
+        // The launcher's own finish is not written, so the colour follows it when it changes.
+        val finish = Finish.entries[chosen()]
+        TabColour.hex(it) + if (finish == Finish.current) "" else "${TabColour.MARK}${finish.code}"
     }
+
+    private fun chosen() = finishes.indexOfChild(finishes.findViewById(finishes.checkedRadioButtonId))
 
     private fun addSwatches() {
         (TileTint.all.map { it.rgb } + listOf(WHITE, BLACK)).chunked(PER_ROW).forEach { row ->
@@ -82,18 +87,16 @@ internal class ColourPicker private constructor(private val context: Context, no
         sample.background = TabColour.parse(code.text.toString())?.let(::circle)
     }
 
-    private fun addFinish(isGlossy: Boolean) {
-        val group = RadioGroup(context).apply { orientation = LinearLayout.HORIZONTAL }
-        group.addView(matte)
-        group.addView(glossy)
-        group.check(if (isGlossy) glossy.id else matte.id)
-        content.addView(group)
-    }
-
-    private fun radio(text: Int) = RadioButton(context).apply {
-        id = View.generateViewId()
-        setText(text)
-        setPadding(0, 0, px(PAD_DP), 0)
+    private fun addFinish(chosen: Finish) {
+        Finish.entries.forEach { finish ->
+            val button = RadioButton(context).apply {
+                id = View.generateViewId()
+                setText(finish.label)
+            }
+            finishes.addView(button)
+            if (finish == chosen) finishes.check(button.id)
+        }
+        content.addView(finishes)
     }
 
     private fun dot(rgb: Int, tap: () -> Unit) = View(context).apply {
@@ -132,7 +135,7 @@ internal class ColourPicker private constructor(private val context: Context, no
             val picker = ColourPicker(context, now)
             MaterialAlertDialogBuilder(context)
                 .setTitle(title)
-                .setView(picker.content)
+                .setView(ScrollView(context).apply { addView(picker.content) })
                 .setPositiveButton(R.string.ok) { _, _ -> picker.picked()?.let(picked) }
                 .setNeutralButton(R.string.fork_tint_none) { _, _ -> picked("") }
                 .setNegativeButton(R.string.cancel, null)

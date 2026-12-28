@@ -190,8 +190,10 @@ class DrawerController(
 
     // The search field's background; mutated in place by applyStyle so the
     // config's radius/fill survive re-styles.
-    private val searchPill = GradientDrawable()
-    private val drawerBackground = binding.drawerSheet.background.mutate() as GradientDrawable
+    private val searchPill = com.supernova.launcher.fork.finish.FinishShape() // Fork
+    // Fork: our own shape in place of the layout's, for the finish.
+    private val drawerBackground = com.supernova.launcher.fork.finish.FinishShape()
+        .also { binding.drawerSheet.background = it }
     private var drawerRadii = ScreenCorners.NONE.drawerRadii(context.dp(FALLBACK_CORNER_DP))
 
     private val behavior: BottomSheetBehavior<LinearLayout> =
@@ -678,14 +680,14 @@ class DrawerController(
     private val noColourTab = Any()
 
     private fun paintSheet(prefs: LauncherPrefs, tab: Any?) {
-        // With no groups there is no tab bar, and no tab's colour to take: Work's tag has none.
+        // With no groups there is no tab bar, and no tab's colour to take.
         val shown = if (viewModel.drawerTabGroups().isEmpty()) noColourTab else tab
         TabColour.paint(drawerBackground, prefs, shown, sheetColor)
     }
 
     private fun paintBubble(prefs: LauncherPrefs, tab: Any?) {
         tabIndicatorColor = TabColour.of(prefs, tab, bubbleColor ?: return)
-        bubble?.glossy = TabColour.bubbleGloss(prefs, tab)
+        bubble?.own = TabColour.bubbleFinish(prefs, tab)
         binding.drawerTabs.setSelectedTabIndicatorColor(tabIndicatorColor)
     }
 

@@ -33,7 +33,7 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
     // More are made for a layout that asks for them (a tall home tile's).
     private val large: MutableList<ImageView> = MutableList(CategoryLayout.LARGE_MAX) { JellyIcon(context) }
     private val mini = List(CategoryLayout.MINI_MAX) { ImageView(context) }
-    private val shape = GradientDrawable()
+    private val shape = com.supernova.launcher.fork.finish.FinishShape()
     private var slots: List<TileSlots.Slot> = TileSlots.normal(CategoryLayout.LARGE_SLOTS)
 
 
@@ -161,6 +161,13 @@ internal class CategoryTileCard(context: Context) : EditableCard(context) {
     }
 
     // [onWallpaper]: the card lies on the wallpaper, so its own text gets a shadow to read over a light one.
+    // The card's own finish, null for the launcher's.
+    var finish: com.supernova.launcher.fork.finish.Finish?
+        get() = shape.own
+        set(value) {
+            shape.own = value
+        }
+
     fun setColors(card: Int, text: Int, onWallpaper: Boolean = false) {
         shape.setColor(card)
         edgeColor(text)

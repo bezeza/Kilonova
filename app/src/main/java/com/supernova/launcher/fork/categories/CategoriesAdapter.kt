@@ -12,6 +12,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import com.supernova.launcher.fork.tabs.TabColour
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.PressScale
 import com.supernova.launcher.data.LaunchableApp
@@ -338,6 +339,7 @@ internal class CategoriesAdapter(
         fun bind(row: CategoryRow.Tile) {
             val entry = row.entry
             card.setColors(TileTint.cardColor(row.options.tint, cardColor()), textColor, look.onWallpaper)
+            card.finish = TabColour.finish(row.options.tint)
             // A row's icons launch apps and leave little room between them, so its name says it opens the category.
             title.text = if (TileSlots.isRow(row.slots)) {
                 view.context.getString(R.string.fork_category_name_opens, entry.group.name)
@@ -391,7 +393,7 @@ internal class CategoriesAdapter(
     }
 
     private inner class RecentHolder(context: Context) : RecyclerView.ViewHolder(LinearLayout(context)) {
-        private val shape = GradientDrawable()
+        private val shape = com.supernova.launcher.fork.finish.FinishShape()
         private val title = label(context, TILE_LABEL_SP, centred = false, lines = TITLE_LINES)
         private val note = label(context, TILE_LABEL_SP, centred = false, lines = TITLE_LINES)
         private val lines = List(2) { LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL } }
@@ -577,7 +579,7 @@ internal class CategoriesAdapter(
 
     private inner class NewCategoryHolder(context: Context) : RecyclerView.ViewHolder(FrameLayout(context)) {
         private val button = TextView(context)
-        private val shape = GradientDrawable()
+        private val shape = com.supernova.launcher.fork.finish.FinishShape()
 
         init {
             val row = itemView as FrameLayout

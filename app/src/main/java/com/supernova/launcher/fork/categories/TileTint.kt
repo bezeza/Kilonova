@@ -1,5 +1,6 @@
 package com.supernova.launcher.fork.categories
 
+import com.supernova.launcher.fork.tabs.TabColour
 import com.supernova.launcher.R
 
 // A category's own colour for its tile, picked by name from a short list, so the stored value stays readable and an
@@ -31,8 +32,14 @@ internal object TileTint {
     fun of(key: String): Tint? = all.firstOrNull { it.key == key }
 
     // The card's colour for [key], or [usual] when the category has none of its own.
-    fun cardColor(key: String, usual: Int): Int = of(key)?.let { it.rgb or (ALPHA shl ALPHA_SHIFT) } ?: usual
+    fun cardColor(key: String, usual: Int): Int = rgb(key)?.let { it or (ALPHA shl ALPHA_SHIFT) } ?: usual
 
-    // What a stored value reads as: a known colour, or none.
-    fun read(value: String): String = of(value)?.key ?: NONE
+    // A stored value is one of the named colours above or a code from the palette ("#rrggbb", maybe with a finish).
+    fun rgb(value: String): Int? = of(value)?.rgb ?: TabColour.parse(value)
+
+    // [value] as the palette takes it.
+    fun code(value: String): String = of(value)?.let { TabColour.hex(it.rgb) } ?: value
+
+    // What a stored value reads as: a colour, or none.
+    fun read(value: String): String = if (rgb(value) == null) NONE else value
 }

@@ -700,6 +700,7 @@ class SettingsActivity : AppCompatActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.state.collect { state ->
+                    com.supernova.launcher.fork.finish.Finish.apply(window.decorView, state.prefs) // Fork
                     // The Cards section's rows ARE the cards: a save, delete
                     // or pin from the editor rebuilds the catalogue so the
                     // list under the sheet is current when it closes.

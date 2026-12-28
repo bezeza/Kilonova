@@ -2295,6 +2295,7 @@ object SettingsCatalogue {
             ).hiddenWhen { dependsOn(R.string.theme_mode, it.themeMode != ThemeMode.SCHEDULE) },
             accentRow(context, viewModel, actions),
             SettingItem.Header(R.string.style_group_surfaces),
+            com.supernova.launcher.fork.finish.FinishRow.of(context, viewModel), // Fork
             SettingItem.StyleTarget(
                 R.string.settings_section_home, SurfaceId.HOME, { actions.openStylePicker(SurfaceId.HOME) },
                 searchTitles = listOf(R.string.style_home_label_color)

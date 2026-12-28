@@ -132,4 +132,12 @@ class CategoryOptionsStoreTest {
         assertEquals(14, back.getValue("Ігри").large)
         assertEquals(3, back.getValue("Ще").large)
     }
+
+    @Test
+    fun aTileKeepsAColourFromThePalette() {
+        val stored = mapOf("a" to CategoryOptions(tint = "#1a2b3c:v"))
+        assertEquals(stored, CategoryOptionsStore.decode(CategoryOptionsStore.encode(stored)))
+        assertEquals(0x1A2B3C, TileTint.cardColor("#1a2b3c:v", 0) and 0xFFFFFF)
+        assertEquals("#42a5f5", TileTint.code("blue"))
+    }
 }

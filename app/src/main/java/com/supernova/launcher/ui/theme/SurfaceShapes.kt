@@ -8,7 +8,7 @@ object SurfaceShapes {
     // Background for a resolved surface. radiiPx is [TL, TR, BR, BL]; null
     // radii means the surface's built-in shape (uniform defaultRadiusPx).
     fun background(color: Int, radiiPx: FloatArray?, defaultRadiusPx: Float): Drawable =
-        GradientDrawable().apply {
+        com.supernova.launcher.fork.finish.FinishShape().apply { // Fork
             setColor(color)
             if (radiiPx == null) {
                 cornerRadius = defaultRadiusPx

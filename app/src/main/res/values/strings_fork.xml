@@ -170,6 +170,9 @@
     <string name="fork_tab_colour">Tab bubble colour</string>
     <string name="fork_colour_matte">Matte</string>
     <string name="fork_colour_glossy">Glossy</string>
+    <string name="fork_colour_vinyl">Vinyl</string>
+    <string name="fork_colour_acrylic">Acrylic</string>
+    <string name="fork_finish">Surface finish</string>
     <string name="fork_tab_background">Tab background</string>
     <string name="fork_dock_spread">Spread dock icons evenly</string>
     <item name="tag_fork_dock_spread" type="id" />

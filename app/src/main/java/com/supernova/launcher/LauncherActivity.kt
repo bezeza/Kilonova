@@ -2347,6 +2347,7 @@ class LauncherActivity :
                     // for one frame before the real layout decodes.
                     if (!state.loaded) return@collect
                     widgets.rebindRestoredWidgets(state.model)
+                    com.supernova.launcher.fork.finish.Finish.apply(window.decorView, state.prefs) // Fork
                     ThemeEngine.applyMode(this@LauncherActivity, state.prefs)
                     if (state.prefs.accentColor != appliedAccent) {
                         appliedAccent = state.prefs.accentColor

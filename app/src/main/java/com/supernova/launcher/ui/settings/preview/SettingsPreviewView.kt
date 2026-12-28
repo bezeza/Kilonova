@@ -1548,9 +1548,9 @@ class SettingsPreviewView @JvmOverloads constructor(
             com.supernova.launcher.ui.DrawerTabAlign.CENTER -> com.google.android.material.tabs.TabLayout.GRAVITY_CENTER
         }
         if (prefs.drawerTabStyle == com.supernova.launcher.ui.DrawerTabStyle.BUBBLE) {
-            // Fork: matte or glossy, as the All tab's is.
+            // Fork: in the All tab's finish.
             val pill = com.supernova.launcher.fork.tabs.TabPill(dp(TAB_BUBBLE_RADIUS_DP).toFloat())
-            pill.glossy = com.supernova.launcher.fork.tabs.TabColour.bubbleGloss(prefs, null)
+            pill.own = com.supernova.launcher.fork.tabs.TabColour.bubbleFinish(prefs, null)
             val inset = dp(TAB_BUBBLE_INSET_DP)
             tabs.setSelectedTabIndicator(android.graphics.drawable.InsetDrawable(pill, 0, inset, 0, inset))
             tabs.setSelectedTabIndicatorGravity(com.google.android.material.tabs.TabLayout.INDICATOR_GRAVITY_STRETCH)
