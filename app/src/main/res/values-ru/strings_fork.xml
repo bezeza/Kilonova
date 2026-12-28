@@ -211,7 +211,7 @@
     <string name="fork_feed_desk_slides_summary">Как страница главного экрана. Выключено: лента выезжает поверх стола, а он тускнеет</string>
     <string name="fork_open_category">Открыть категорию</string>
     <string name="fork_tile_tint">Цвет плитки: %1$s</string>
-    <string name="fork_tint_none">Как у всех</string>
+    <string name="fork_tint_none">Стандарт</string>
     <string name="fork_tint_red">Красный</string>
     <string name="fork_tint_orange">Оранжевый</string>
     <string name="fork_tint_amber">Янтарный</string>

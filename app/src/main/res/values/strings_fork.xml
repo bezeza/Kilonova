@@ -218,7 +218,7 @@
     <string name="fork_open_category">Open category</string>
     <string name="fork_category_name_opens" translatable="false">%1$s ›</string>
     <string name="fork_tile_tint">Tile colour: %1$s</string>
-    <string name="fork_tint_none">As the others</string>
+    <string name="fork_tint_none">Default</string>
     <string name="fork_tint_red">Red</string>
     <string name="fork_tint_orange">Orange</string>
     <string name="fork_tint_amber">Amber</string>
