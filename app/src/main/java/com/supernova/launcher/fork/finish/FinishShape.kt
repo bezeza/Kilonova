@@ -1,0 +1,119 @@
+package com.supernova.launcher.fork.finish
+
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.graphics.Shader
+import android.graphics.drawable.GradientDrawable
+import androidx.core.graphics.withClip
+import kotlin.math.min
+
+// A surface's background with its finish painted over the fill, as strong as the fill is
+// opaque: a clear surface, or one drawn as an outline only, stays as it is.
+internal open class FinishShape : GradientDrawable() {
+    // A finish of this shape alone, else the launcher's.
+    var own: Finish? = null
+        set(value) {
+            field = value
+            invalidateSelf()
+        }
+
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val path = Path()
+    private val rect = RectF()
+
+    override fun draw(canvas: Canvas) {
+        val finish = own ?: Finish.current
+        val strength = Color.alpha(color?.defaultColor ?: 0) * alpha / FULL
+        if (finish == Finish.MATTE || shape != RECTANGLE || strength == 0) {
+            super.draw(canvas)
+            return
+        }
+        rect.set(bounds)
+        outline()
+        if (finish == Finish.ACRYLIC) {
+            // Thick clear plastic: a little of what is behind comes through.
+            val layer = canvas.saveLayerAlpha(rect, ACRYLIC_BODY)
+            super.draw(canvas)
+            canvas.restoreToCount(layer)
+        } else {
+            super.draw(canvas)
+        }
+        when (finish) {
+            Finish.GLOSSY -> gloss(canvas, strength)
+            Finish.VINYL -> band(canvas, strength, VINYL_LIGHT)
+            else -> acrylic(canvas, strength)
+        }
+    }
+
+    private fun outline() {
+        val radii = runCatching { cornerRadii }.getOrNull() ?: FloatArray(CORNERS) { cornerRadius }
+        // A radius past half the side would fold the path over itself.
+        val most = min(rect.width(), rect.height()) / 2
+        path.reset()
+        path.addRoundRect(rect, FloatArray(CORNERS) { min(radii[it], most) }, Path.Direction.CW)
+    }
+
+    // A wet shine: bright down to a line across the top, shade at the bottom. On a tall
+    // surface the line stays near the top rather than cutting it in half.
+    private fun gloss(canvas: Canvas, strength: Int) {
+        val line = min(rect.height() * HALF, rect.width() * SHINE_REACH)
+        val edge = line / rect.height()
+        paint.style = Paint.Style.FILL
+        paint.shader = LinearGradient(
+            0f, rect.top, 0f, rect.bottom,
+            intArrayOf(light(GLOSS_TOP, strength), light(GLOSS_LINE, strength), 0, 0, shade(strength)),
+            floatArrayOf(0f, edge, min(edge + SOFT, HALF + SOFT), 1f - edge / 2, 1f),
+            Shader.TileMode.CLAMP
+        )
+        canvas.drawPath(path, paint)
+    }
+
+    // One soft streak of light from corner to corner.
+    private fun band(canvas: Canvas, strength: Int, peak: Int) {
+        paint.style = Paint.Style.FILL
+        paint.shader = LinearGradient(
+            rect.left, rect.top, rect.right, rect.bottom,
+            intArrayOf(0, light(peak, strength), 0, 0), BAND, Shader.TileMode.CLAMP
+        )
+        canvas.drawPath(path, paint)
+    }
+
+    private fun acrylic(canvas: Canvas, strength: Int) {
+        band(canvas, strength, ACRYLIC_LIGHT)
+        paint.style = Paint.Style.STROKE
+        // Twice as wide and clipped to the shape: a line on the edge would lose its outer half unevenly.
+        paint.strokeWidth = RIM_PX * 2
+        paint.shader = LinearGradient(
+            rect.left, rect.top, rect.right, rect.bottom,
+            intArrayOf(light(RIM, strength), light(RIM / RIM_FADE, strength), light(RIM / 2, strength)),
+            null, Shader.TileMode.CLAMP
+        )
+        canvas.withClip(path) { drawPath(path, paint) }
+    }
+
+    private fun light(alpha: Int, strength: Int) = Color.argb(alpha * strength / FULL, FULL, FULL, FULL)
+
+    private fun shade(strength: Int) = Color.argb(SHADE * strength / FULL, 0, 0, 0)
+
+    private companion object {
+        const val FULL = 255
+        const val CORNERS = 8
+        const val HALF = 0.5f
+        const val SOFT = 0.04f
+        const val SHINE_REACH = 0.3f
+        const val GLOSS_TOP = 90
+        const val GLOSS_LINE = 30
+        const val SHADE = 60
+        const val VINYL_LIGHT = 36
+        const val ACRYLIC_LIGHT = 50
+        const val ACRYLIC_BODY = 240
+        const val RIM = 150
+        const val RIM_FADE = 5
+        const val RIM_PX = 3f
+        val BAND = floatArrayOf(0.1f, 0.35f, 0.6f, 1f)
+    }
+}

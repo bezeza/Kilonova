@@ -1,11 +1,10 @@
 package com.supernova.launcher.fork.categories
 
 import android.content.Context
-import android.text.SpannableString
-import android.text.Spanned
-import android.text.style.ForegroundColorSpan
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
+import com.supernova.launcher.fork.tabs.ColourPicker
+import com.supernova.launcher.fork.tabs.TabColour
 
 // A category that is off the tiles, to bring back.
 class HiddenCategory(val id: String, val name: String)
@@ -54,10 +53,7 @@ internal object CategoryOptionsDialog {
                         val choice = Choice(values, shownLarge(options), ::largeLabel)
                         pick(context, name, choice, handlers.onLarge)
                     }
-                    Row.TINT -> {
-                        val keys = listOf(TileTint.NONE) + TileTint.all.map { it.key }
-                        pick(context, name, Choice(keys, options.tint, ::tintLabel), handlers.onTint)
-                    }
+                    Row.TINT -> ColourPicker.show(context, name, TileTint.code(options.tint), handlers.onTint)
                     Row.HIDE -> handlers.onHide()
                     Row.FOLDER -> handlers.onFolderMenu()
                 }
@@ -75,18 +71,9 @@ internal object CategoryOptionsDialog {
     }
 
     private fun tintName(context: Context, key: String): String =
-        context.getString(TileTint.of(key)?.label ?: R.string.fork_tint_none)
-
-    // The colour's name after a dot of that colour, so the list shows them.
-    private fun tintLabel(context: Context, key: String): CharSequence {
-        val tint = TileTint.of(key) ?: return context.getString(R.string.fork_tint_none)
-        return SpannableString(DOT + context.getString(tint.label)).apply {
-            setSpan(ForegroundColorSpan(tint.rgb or OPAQUE), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
-    }
-
-    private const val DOT = "●  "
-    private const val OPAQUE = 0xFF shl 24
+        TileTint.of(key)?.let { context.getString(it.label) }
+            ?: TileTint.rgb(key)?.let(TabColour::hex)
+            ?: context.getString(R.string.fork_tint_none)
 
     fun showHidden(context: Context, hidden: List<HiddenCategory>, onShow: (String) -> Unit) {
         MaterialAlertDialogBuilder(context)

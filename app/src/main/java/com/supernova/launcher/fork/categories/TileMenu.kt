@@ -86,7 +86,7 @@ internal class TileMenu(private val context: Context, private val look: TileLook
         dismiss()
         val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            background = GradientDrawable().apply {
+            background = com.supernova.launcher.fork.finish.FinishShape().apply {
                 setColor(look.menuSurface)
                 cornerRadius = dp(CORNER_DP).toFloat()
             }

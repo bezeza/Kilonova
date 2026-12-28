@@ -5,7 +5,6 @@ import com.supernova.launcher.fork.DateLook
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.View
@@ -31,7 +30,7 @@ class SearchBarView @JvmOverloads constructor(
     // intents from inside the dialog.
     var interactive = true
 
-    private val pill = GradientDrawable()
+    private val pill = com.supernova.launcher.fork.finish.FinishShape() // Fork
     private val searchIcon = ImageView(context)
     private val hint = TextView(context)
     // Rebuilt from the config's chip list on every style change; the date

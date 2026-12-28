@@ -49,6 +49,7 @@ import com.supernova.launcher.fork.drawer.rest
 import com.supernova.launcher.fork.drawer.slideIn
 import com.supernova.launcher.fork.drawer.tabPages
 import com.supernova.launcher.fork.tabs.DrawerTabLabels
+import com.supernova.launcher.fork.tabs.TabColour
 import com.supernova.launcher.fork.tabs.TabHeader
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.search.AppSearchProvider
@@ -189,8 +190,10 @@ class DrawerController(
 
     // The search field's background; mutated in place by applyStyle so the
     // config's radius/fill survive re-styles.
-    private val searchPill = GradientDrawable()
-    private val drawerBackground = binding.drawerSheet.background.mutate() as GradientDrawable
+    private val searchPill = com.supernova.launcher.fork.finish.FinishShape() // Fork
+    // Fork: our own shape in place of the layout's, for the finish.
+    private val drawerBackground = com.supernova.launcher.fork.finish.FinishShape()
+        .also { binding.drawerSheet.background = it }
     private var drawerRadii = ScreenCorners.NONE.drawerRadii(context.dp(FALLBACK_CORNER_DP))
 
     private val behavior: BottomSheetBehavior<LinearLayout> =
@@ -668,6 +671,26 @@ class DrawerController(
 
     // The bar's indicator slides with the swipe, as a pager's tabs do, and
     // stays put for a wrap past the end (Loop tabs).
+    // Fork: the bubble takes the picked tab's colour. [bubbleColor] is the usual one, null with the other tab type.
+    private var bubbleColor: Int? = null
+    private var bubble: com.supernova.launcher.fork.tabs.TabPill? = null
+
+    // Fork: and the drawer takes the tab's background. [sheetColor] is the drawer's own.
+    private var sheetColor = 0
+    private val noColourTab = Any()
+
+    private fun paintSheet(prefs: LauncherPrefs, tab: Any?) {
+        // With no groups there is no tab bar, and no tab's colour to take.
+        val shown = if (viewModel.drawerTabGroups().isEmpty()) noColourTab else tab
+        TabColour.paint(drawerBackground, prefs, shown, sheetColor)
+    }
+
+    private fun paintBubble(prefs: LauncherPrefs, tab: Any?) {
+        tabIndicatorColor = TabColour.of(prefs, tab, bubbleColor ?: return)
+        bubble?.own = TabColour.bubbleFinish(prefs, tab)
+        binding.drawerTabs.setSelectedTabIndicatorColor(tabIndicatorColor)
+    }
+
     private fun moveTabIndicator(next: Int, fraction: Float) {
         val tabs = binding.drawerTabs
         val current = tabs.selectedTabPosition
@@ -1494,6 +1517,8 @@ class DrawerController(
                 // list stays where it was (#432).
                 val sameTab = rebuildingTabs && sameTab(tab.tag, selectedTab)
                 selectedTab = tab.tag
+                paintBubble(viewModel.state.value.prefs, tab.tag) // Fork
+                paintSheet(viewModel.state.value.prefs, tab.tag) // Fork
                 // Another tab's list replaces this one outright, from its top.
                 submit(replace = !sameTab)
                 if (!sameTab) binding.drawerRecycler.scrollToPosition(0)
@@ -3226,17 +3251,16 @@ class DrawerController(
         binding.drawerPrivateSettings.setTextColor(resolvedForBar.text)
         binding.drawerPrivateLock.setTextColor(resolvedForBar.text)
         if (prefs.drawerTabStyle == DrawerTabStyle.BUBBLE) {
-            val pill = GradientDrawable().apply {
-                cornerRadius = TAB_BUBBLE_RADIUS_DP * density
-                setColor(android.graphics.Color.WHITE)
-            }
+            val pill = com.supernova.launcher.fork.tabs.TabPill(TAB_BUBBLE_RADIUS_DP * density) // Fork
+            bubble = pill
             val inset = (TAB_BUBBLE_INSET_DP * density).toInt()
             tabs.setSelectedTabIndicator(android.graphics.drawable.InsetDrawable(pill, 0, inset, 0, inset))
             tabs.setSelectedTabIndicatorGravity(TabLayout.INDICATOR_GRAVITY_STRETCH)
             tabs.isTabIndicatorFullWidth = true
-            tabIndicatorColor = withAlpha(resolvedForBar.accent, TAB_BUBBLE_ALPHA)
-            tabs.setSelectedTabIndicatorColor(tabIndicatorColor)
+            bubbleColor = withAlpha(resolvedForBar.accent, TAB_BUBBLE_ALPHA)
+            paintBubble(prefs, selectedTab) // Fork: a tab's own colour
         } else {
+            bubbleColor = null // Fork
             tabs.setSelectedTabIndicator(R.drawable.tab_indicator_drawer)
             tabs.setSelectedTabIndicatorGravity(TabLayout.INDICATOR_GRAVITY_BOTTOM)
             tabs.isTabIndicatorFullWidth = false
@@ -3346,7 +3370,8 @@ class DrawerController(
             track = (FAST_SCROLL_TRACK_ALPHA shl 24) or (resolvedDrawer.text and 0xFFFFFF),
             bubbleText = context.getColor(R.color.onAccent)
         )
-        drawerBackground.setColor(resolvedDrawer.surface)
+        sheetColor = resolvedDrawer.surface // Fork
+        paintSheet(prefs, selectedTab) // Fork
         // Elevation shadow under a translucent sheet reads as muddy.
         binding.drawerSheet.elevation =
             if (resolvedDrawer.surface ushr 24 < 250) 0f else 12f * context.resources.displayMetrics.density

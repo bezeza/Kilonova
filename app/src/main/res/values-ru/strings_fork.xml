@@ -163,6 +163,13 @@
     <string name="fork_tile_fill">На весь экран</string>
     <string name="fork_all_tab_name">Название вкладки «Все»</string>
     <string name="fork_tab_text_size">Размер текста вкладок</string>
+    <string name="fork_tab_colour">Цвет пузырька вкладки</string>
+    <string name="fork_colour_matte">Матовый</string>
+    <string name="fork_colour_glossy">Глянец</string>
+    <string name="fork_colour_vinyl">Винил</string>
+    <string name="fork_colour_acrylic">Акрил</string>
+    <string name="fork_finish">Отделка поверхностей</string>
+    <string name="fork_tab_background">Фон вкладки</string>
     <string name="fork_dock_spread">Значки дока равномерно по ширине</string>
     <string name="fork_rename_tab">Переименовать</string>
     <string name="fork_tiles_no_plate">Плитки без подложки</string>
