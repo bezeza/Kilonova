@@ -2,6 +2,7 @@ package com.supernova.launcher.fork.tabs
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.util.LruCache
 import com.supernova.launcher.fork.dock.DockPattern
 import com.supernova.launcher.fork.finish.Finish
 
@@ -12,7 +13,9 @@ internal object ColourCode {
     private const val PATTERN = '*'
     const val MARKS = ":%*!"
     const val FULL = 100
-    private val tiles = HashMap<Pair<DockPattern, Int>, Bitmap>()
+    private const val KEPT = 32
+    // A few only: every step of a finger over the wheel is a new colour.
+    private val tiles = LruCache<Pair<DockPattern, Int>, Bitmap>(KEPT)
 
     // In percent, null for the usual.
     fun opacity(code: String): Int? =
@@ -25,7 +28,7 @@ internal object ColourCode {
 
     // One repeating tile of [code]'s pattern, drawn in the colour [rgb].
     fun tile(context: Context, code: String, rgb: Int): Bitmap? = pattern(code)?.let {
-        tiles.getOrPut(it to rgb) { it.tile(context, rgb) }
+        tiles.get(it to rgb) ?: it.tile(context, rgb).also { made -> tiles.put(it to rgb, made) }
     }
 
     fun write(rgb: Int, finish: Finish?, opacity: Int?, pattern: DockPattern?, tileOnly: Boolean): String = listOf(

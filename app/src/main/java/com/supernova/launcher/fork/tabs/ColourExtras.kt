@@ -38,7 +38,9 @@ internal class ColourExtras(context: Context, now: String, kind: ColourKind, cha
     }
 
     private fun addOpacity(changed: () -> Unit) {
-        val label = TextView(context)
+        val label = TextView(context).apply {
+            setPadding((INSET_DP * resources.displayMetrics.density).toInt(), 0, 0, 0)
+        }
         fun show() {
             label.text = context.getString(R.string.fork_colour_opacity, shown)
         }
@@ -63,7 +65,10 @@ internal class ColourExtras(context: Context, now: String, kind: ColourKind, cha
     }
 
     private fun addPattern(changed: () -> Unit) {
-        val row = TextView(context).apply { minHeight = (ROW_DP * resources.displayMetrics.density).toInt() }
+        val row = TextView(context).apply {
+            minHeight = (ROW_DP * resources.displayMetrics.density).toInt()
+            setPadding((INSET_DP * resources.displayMetrics.density).toInt(), 0, 0, 0)
+        }
         val names = listOf(context.getString(R.string.fork_pattern_none)) +
             DockPattern.entries.map { context.getString(it.label) }
         fun show() {
@@ -88,5 +93,6 @@ internal class ColourExtras(context: Context, now: String, kind: ColourKind, cha
         const val USUAL = 45
         const val LEAST = 10
         const val ROW_DP = 40
+        const val INSET_DP = 6
     }
 }

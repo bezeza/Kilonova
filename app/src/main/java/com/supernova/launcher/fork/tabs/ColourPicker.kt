@@ -22,7 +22,11 @@ internal enum class ColourKind { TAB, TILE, FOLDER }
 
 // A colour to the digit: ready dots, the wheel and its brightness, the code to type, a square showing the outcome,
 // and what its kind has beside.
-internal class ColourPicker private constructor(private val context: Context, now: String, kind: ColourKind) {
+internal class ColourPicker private constructor(
+    private val context: Context,
+    now: String,
+    private val kind: ColourKind
+) {
 
     private val code = EditText(context).apply {
         setText(TabColour.parse(now)?.let(TabColour::hex).orEmpty())
@@ -113,7 +117,7 @@ internal class ColourPicker private constructor(private val context: Context, no
     // The colour as it will lie: with its finish, pattern and opacity.
     private fun square(rgb: Int) = FinishShape().apply {
         cornerRadius = px(CORNER_DP).toFloat()
-        val alpha = if (extras.written == null) ColourCode.FULL else extras.shown
+        val alpha = if (kind == ColourKind.TAB) ColourCode.FULL else extras.shown
         setColor((rgb and RGB) or (alpha * BYTE / ColourCode.FULL shl ALPHA_SHIFT))
         setStroke(px(1), RING)
         own = Finish.entries.getOrNull(chosen())

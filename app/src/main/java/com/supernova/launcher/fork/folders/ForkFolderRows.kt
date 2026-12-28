@@ -53,15 +53,21 @@ object ForkFolderRows {
     )
 
     // Adds the rows after [after], a row of the sheet, for the folder [key].
-    fun add(after: android.view.View, viewModel: LauncherViewModel, key: String) {
+    fun add(after: android.view.View, viewModel: LauncherViewModel, key: String, coloured: Boolean = true) {
         val parent = after.parent as? ViewGroup ?: return
         var index = parent.indexOfChild(after) + 1
         settings().forEach { parent.addView(row(after.context, viewModel, key, it), index++) }
-        parent.addView(colourRow(after.context, viewModel, key), index)
+        if (coloured) parent.addView(colourRow(after.context, viewModel, key), index)
     }
 
     private fun current(viewModel: LauncherViewModel, key: String): FolderOptions =
         ForkFolders.options(viewModel.state.value.prefs, key) ?: FolderOptions()
+
+    // A style given in code brings no layout params: without the weight the value sits against the title.
+    private fun title(context: Context, text: Int) = TextView(context, null, 0, R.style.SheetRowTitle).apply {
+        setText(text)
+        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+    }
 
     private fun colourRow(context: Context, viewModel: LauncherViewModel, key: String): LinearLayout {
         val value = TextView(context, null, 0, R.style.SheetRowValue)
@@ -72,7 +78,7 @@ object ForkFolderRows {
         }
         show(current(viewModel, key).colour)
         return LinearLayout(context, null, 0, R.style.SheetRow).apply {
-            addView(TextView(context, null, 0, R.style.SheetRowTitle).apply { setText(R.string.fork_folder_colour) })
+            addView(title(context, R.string.fork_folder_colour))
             addView(value)
             setOnClickListener {
                 val title = context.getString(R.string.fork_folder_colour)
@@ -97,7 +103,7 @@ object ForkFolderRows {
         }
         show(current(viewModel, key))
         return LinearLayout(context, null, 0, R.style.SheetRow).apply {
-            addView(TextView(context, null, 0, R.style.SheetRowTitle).apply { setText(setting.title) })
+            addView(title(context, setting.title))
             addView(value)
             setOnClickListener {
                 val labels = setting.values.map { setting.label(context, it) }.toTypedArray()
