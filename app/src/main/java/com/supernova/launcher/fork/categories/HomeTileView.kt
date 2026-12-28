@@ -28,6 +28,7 @@ import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherUiState
+import com.supernova.launcher.fork.tabs.TabColour
 import com.supernova.launcher.ui.LauncherViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -76,7 +77,7 @@ private fun contentSignature(state: LauncherUiState, item: LauncherItem): String
     // Its apps change in a store of their own, which the view follows itself.
     FrequentTile.isFrequent(item.categoryId) ->
         "|tile:${state.prefs.frequentExcluded.hashCode()},${state.apps.size},${state.prefs.hiddenApps.hashCode()}," +
-            "${item.tileLarge}"
+            "${state.prefs.categoriesOptions.hashCode()},${item.tileLarge}"
     else -> folderTileSignature(state, item)
 }
 
@@ -153,7 +154,11 @@ internal class HomeTileView(
         name.gravity = Gravity.CENTER
         showName(name, textColor, viewModel.state.value.prefs.categoriesTileNames)
         val plate = !viewModel.state.value.prefs.tilesNoPlate
-        card.setColors(if (plate) CategoryTint.cardColor(textColor, 0f) else 0, textColor)
+        // The category's own colour and finish, as its drawer tile has them.
+        val tint = CategoryOptionsStore.decode(viewModel.state.value.prefs.categoriesOptions)[item.categoryId]?.tint
+            ?: TileTint.NONE
+        card.setColors(TileTint.cardColor(tint, if (plate) CategoryTint.cardColor(textColor, 0f) else 0), textColor)
+        card.finish = TabColour.finish(tint)
         card.setSlots(slots)
         // As large as the cells: a card with its own shape left a strip of them that looked free and was not.
         card.fillHeight = true
