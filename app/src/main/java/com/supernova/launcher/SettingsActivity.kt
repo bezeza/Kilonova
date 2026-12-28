@@ -1151,9 +1151,9 @@ class SettingsActivity : AppCompatActivity() {
         val prefs = viewModel.state.value.prefs
         // Fork: the Style tab pins its own picture, whatever page is open behind it.
         val shown = if (currentTab == Tab.STYLE) styleSection else section
-        val preview = shown?.items
-            ?.firstOrNull { it is SettingItem.Preview && it.visibleIf(prefs) }
-            as? SettingItem.Preview
+        val found = shown?.items?.firstOrNull { it is SettingItem.Preview && it.visibleIf(prefs) }
+        val preview = (found as? SettingItem.Preview)
+            ?.takeIf { com.supernova.launcher.fork.finish.StyleMap.fits(this, it.kind) }
         if (preview == null || searchActive) {
             binding.previewFrame.visibility = View.GONE
             binding.previewPane.showsWallpaper = false

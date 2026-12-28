@@ -169,6 +169,10 @@
     <string name="fork_colour_vinyl">Винил</string>
     <string name="fork_colour_acrylic">Акрил</string>
     <string name="fork_finish">Отделка поверхностей</string>
+    <string name="fork_tint_white">Белый</string>
+    <string name="fork_shade_darker">%1$s, темнее на %2$d%%</string>
+    <string name="fork_shade_lighter">%1$s, светлее на %2$d%%</string>
+    <string name="fork_pick_colour">Выберите цвет или введите #RRGGBB</string>
     <string name="fork_tab_background">Фон вкладки</string>
     <string name="fork_dock_spread">Значки дока равномерно по ширине</string>
     <string name="fork_rename_tab">Переименовать</string>

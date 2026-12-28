@@ -71,8 +71,7 @@ internal object CategoryOptionsDialog {
     }
 
     private fun tintName(context: Context, key: String): String =
-        TileTint.of(key)?.let { context.getString(it.label) }
-            ?: TileTint.rgb(key)?.let(TabColour::hex)
+        TileTint.rgb(key)?.let { TileTint.name(context, it) ?: TabColour.hex(it) }
             ?: context.getString(R.string.fork_tint_none)
 
     fun showHidden(context: Context, hidden: List<HiddenCategory>, onShow: (String) -> Unit) {

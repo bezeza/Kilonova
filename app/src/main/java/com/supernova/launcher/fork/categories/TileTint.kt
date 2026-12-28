@@ -1,5 +1,6 @@
 package com.supernova.launcher.fork.categories
 
+import android.content.Context
 import com.supernova.launcher.fork.tabs.TabColour
 import com.supernova.launcher.R
 
@@ -26,10 +27,19 @@ internal object TileTint {
         Tint("gray", 0x9E9E9E, R.string.fork_tint_gray)
     )
 
+    private const val WHITE = 0xFFFFFF
+    private const val BLACK = 0
     private const val ALPHA = 0x73
     private const val ALPHA_SHIFT = 24
 
     fun of(key: String): Tint? = all.firstOrNull { it.key == key }
+
+    // What a colour of the palette is called, null for a shade or a typed one.
+    fun name(context: Context, rgb: Int): String? = when (rgb) {
+        WHITE -> context.getString(R.string.fork_tint_white)
+        BLACK -> context.getString(R.string.fork_tint_black)
+        else -> all.firstOrNull { it.rgb == rgb }?.let { context.getString(it.label) }
+    }
 
     // The card's colour for [key], or [usual] when the category has none of its own.
     fun cardColor(key: String, usual: Int): Int = rgb(key)?.let { it or (ALPHA shl ALPHA_SHIFT) } ?: usual

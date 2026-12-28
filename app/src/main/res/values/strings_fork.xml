@@ -173,6 +173,10 @@
     <string name="fork_colour_vinyl">Vinyl</string>
     <string name="fork_colour_acrylic">Acrylic</string>
     <string name="fork_finish">Surface finish</string>
+    <string name="fork_tint_white">White</string>
+    <string name="fork_shade_darker">%1$s, %2$d%% darker</string>
+    <string name="fork_shade_lighter">%1$s, %2$d%% lighter</string>
+    <string name="fork_pick_colour">Pick a colour or type #RRGGBB</string>
     <string name="fork_tab_background">Tab background</string>
     <string name="fork_dock_spread">Spread dock icons evenly</string>
     <item name="tag_fork_dock_spread" type="id" />

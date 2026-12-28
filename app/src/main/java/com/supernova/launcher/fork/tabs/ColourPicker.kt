@@ -1,6 +1,7 @@
 package com.supernova.launcher.fork.tabs
 
 import android.content.Context
+import android.content.DialogInterface
 import android.graphics.drawable.GradientDrawable
 import android.text.InputFilter
 import android.view.Gravity
@@ -10,12 +11,14 @@ import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.ScrollView
+import androidx.core.view.children
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
 import com.supernova.launcher.fork.categories.TileTint
 import com.supernova.launcher.fork.finish.Finish
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 // A colour to the digit: ready ones, the shades of the picked one, its code to type, and its finish.
 internal class ColourPicker private constructor(private val context: Context, now: String) {
@@ -27,7 +30,9 @@ internal class ColourPicker private constructor(private val context: Context, no
         filters = arrayOf<InputFilter>(InputFilter.LengthFilter(CODE_LENGTH))
     }
     private val sample = View(context)
-    private val shades = LinearLayout(context).apply { gravity = Gravity.CENTER }
+    private val shades = LinearLayout(context)
+    private val swatches = mutableListOf<Swatch>()
+    private var onColour: (Boolean) -> Unit = {}
     private val finishes = RadioGroup(context)
     private val content = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -53,15 +58,17 @@ internal class ColourPicker private constructor(private val context: Context, no
 
     private fun addSwatches() {
         (TileTint.all.map { it.rgb } + listOf(WHITE, BLACK)).chunked(PER_ROW).forEach { row ->
-            val line = LinearLayout(context).apply { gravity = Gravity.CENTER }
+            val line = LinearLayout(context)
             row.forEach { rgb ->
-                line.addView(
-                    dot(rgb) {
-                        code.setText(TabColour.hex(rgb))
-                        shadesOf(rgb)
-                    }
-                )
+                val swatch = Swatch(context, rgb, TileTint.name(context, rgb) ?: TabColour.hex(rgb)) {
+                    code.setText(TabColour.hex(rgb))
+                    shadesOf(rgb)
+                }
+                swatches.add(swatch)
+                line.addView(swatch)
             }
+            // A short last row keeps the others' cell width.
+            repeat(PER_ROW - row.size) { line.addView(View(context), LinearLayout.LayoutParams(0, 0, 1f)) }
             content.addView(line)
         }
     }
@@ -70,7 +77,9 @@ internal class ColourPicker private constructor(private val context: Context, no
         shades.removeAllViews()
         SHADES.forEach { step ->
             val shade = TabColour.mix(rgb, if (step < 0) BLACK else WHITE, abs(step))
-            shades.addView(dot(shade) { code.setText(TabColour.hex(shade)) })
+            val swatch = Swatch(context, shade, shadeName(context, rgb, step)) { code.setText(TabColour.hex(shade)) }
+            swatch.mark(TabColour.parse(code.text.toString()))
+            shades.addView(swatch)
         }
     }
 
@@ -83,9 +92,17 @@ internal class ColourPicker private constructor(private val context: Context, no
         showSample()
     }
 
+    // The sample, the ringed swatch and whether there is a colour to say OK to.
     private fun showSample() {
-        sample.background = TabColour.parse(code.text.toString())?.let(::circle)
+        val typed = code.text.toString()
+        val rgb = TabColour.parse(typed)
+        sample.background = rgb?.let(::circle)
+        (swatches + shades.children.filterIsInstance<Swatch>()).forEach { it.mark(rgb) }
+        code.error = if (rgb == null && typed.removePrefix("#").length >= DIGITS) ask() else null
+        onColour(rgb != null)
     }
+
+    private fun ask() = context.getString(R.string.fork_pick_colour)
 
     private fun addFinish(chosen: Finish) {
         Finish.entries.forEach { finish ->
@@ -96,16 +113,11 @@ internal class ColourPicker private constructor(private val context: Context, no
             finishes.addView(button)
             if (finish == chosen) finishes.check(button.id)
         }
-        content.addView(finishes)
-    }
-
-    private fun dot(rgb: Int, tap: () -> Unit) = View(context).apply {
-        background = circle(rgb)
-        contentDescription = TabColour.hex(rgb)
-        layoutParams = LinearLayout.LayoutParams(px(DOT_DP), px(DOT_DP)).apply {
-            setMargins(px(GAP_DP), px(GAP_DP), px(GAP_DP), px(GAP_DP))
+        // A finish is a colour's: without one, say what is missing.
+        finishes.setOnCheckedChangeListener { _, _ ->
+            if (TabColour.parse(code.text.toString()) == null) code.error = ask()
         }
-        setOnClickListener { tap() }
+        content.addView(finishes)
     }
 
     private fun circle(rgb: Int) = GradientDrawable().apply {
@@ -126,6 +138,8 @@ internal class ColourPicker private constructor(private val context: Context, no
         private const val GAP_DP = 5
         private const val PAD_DP = 20
         private const val CODE_LENGTH = 7
+        private const val DIGITS = 6
+        private const val OFF_ALPHA = 0.4f
 
         @Suppress("MagicNumber") // Toward black below zero, toward white above.
         private val SHADES = floatArrayOf(-0.6f, -0.4f, -0.2f, 0f, 0.2f, 0.4f, 0.6f)
@@ -133,13 +147,33 @@ internal class ColourPicker private constructor(private val context: Context, no
         // [now] is a colour's code or "" for none; [picked] gets the same.
         fun show(context: Context, title: String, now: String, picked: (String) -> Unit) {
             val picker = ColourPicker(context, now)
-            MaterialAlertDialogBuilder(context)
+            val dialog = MaterialAlertDialogBuilder(context)
                 .setTitle(title)
                 .setView(ScrollView(context).apply { addView(picker.content) })
                 .setPositiveButton(R.string.ok) { _, _ -> picker.picked()?.let(picked) }
                 .setNeutralButton(R.string.fork_tint_none) { _, _ -> picked("") }
                 .setNegativeButton(R.string.cancel, null)
                 .show()
+            picker.onColour = { known ->
+                val ok = dialog.getButton(DialogInterface.BUTTON_POSITIVE)
+                ok.isEnabled = known
+                // The theme's button colour has no look of its own for off.
+                ok.alpha = if (known) 1f else OFF_ALPHA
+            }
+            picker.showSample()
         }
+    }
+}
+
+private const val PERCENT = 100
+
+// "Red, 40% darker": a shade has no name of its own for a screen reader.
+private fun shadeName(context: Context, base: Int, step: Float): String {
+    val name = TileTint.name(context, base) ?: TabColour.hex(base)
+    val percent = (abs(step) * PERCENT).roundToInt()
+    return when {
+        step < 0 -> context.getString(R.string.fork_shade_darker, name, percent)
+        step > 0 -> context.getString(R.string.fork_shade_lighter, name, percent)
+        else -> name
     }
 }

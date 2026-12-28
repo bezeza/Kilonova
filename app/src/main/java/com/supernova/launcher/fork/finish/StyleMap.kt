@@ -13,6 +13,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.settings.PreviewKind
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 
@@ -20,7 +21,7 @@ private const val TEXT_SP = 11f
 private const val RADIUS_DP = 10f
 private const val GAP_DP = 4
 private const val PART_DP = 34
-private const val TALL_DP = 52
+private const val MIN_SCREEN_DP = 600
 private const val EDGE_ALPHA = 90
 private const val SEE_THROUGH = 128
 
@@ -29,16 +30,16 @@ private const val SEE_THROUGH = 128
 internal class StyleMap(private val context: Context, private val prefs: LauncherPrefs) {
     private val styles = Styles.resolve(context, prefs)
 
-    fun view(): View = LinearLayout(context).apply {
-        orientation = LinearLayout.HORIZONTAL
-        addView(home(), column())
-        addView(drawer(), column())
-    }
+    // A home screen and an app menu side by side, under them what belongs to neither: the Feed's cards and Settings.
+    fun view(): View = column(
+        pair(home(), drawer()),
+        pair(part(R.string.style_cards, SurfaceId.CARDS), part(R.string.settings, SurfaceId.SETTINGS))
+    )
 
     // Over the wallpaper the card shows.
     private fun home() = column(
         part(R.string.desktop_search_bar, SurfaceId.SEARCH_BAR),
-        pair(part(R.string.settings_section_folders, SurfaceId.FOLDER), part(R.string.style_cards, SurfaceId.CARDS)),
+        part(R.string.settings_section_folders, SurfaceId.FOLDER),
         label(R.string.settings_section_home, LabelStyler.parseColor(prefs.labelColor)).apply {
             setShadowLayer(dp(2).toFloat(), 0f, 0f, Color.BLACK)
         },
@@ -50,21 +51,16 @@ internal class StyleMap(private val context: Context, private val prefs: Launche
         return column(
             part(R.string.drawer_search_bar, SurfaceId.DRAWER_SEARCH_BAR),
             label(R.string.settings_section_drawer, surface.text),
-            part(R.string.style_popup, SurfaceId.POPUP),
-            part(R.string.settings, SurfaceId.SETTINGS)
+            label(R.string.settings_section_drawer, Color.TRANSPARENT).apply { visibility = View.INVISIBLE },
+            part(R.string.style_popup, SurfaceId.POPUP)
         ).apply { background = shape(surface.surface, surface.text) }
-    }
-
-    private fun column() = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
-        marginStart = dp(GAP_DP)
-        marginEnd = dp(GAP_DP)
     }
 
     private fun column(vararg parts: View) = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(GAP_DP), 0, dp(GAP_DP), dp(GAP_DP))
         parts.forEach { part ->
-            val height = if (part is LinearLayout) dp(TALL_DP) else dp(PART_DP)
+            val height = if (part is TextView) dp(PART_DP) else LinearLayout.LayoutParams.WRAP_CONTENT
             addView(part, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, height).apply {
                 topMargin = dp(GAP_DP)
             })
@@ -72,10 +68,13 @@ internal class StyleMap(private val context: Context, private val prefs: Launche
     }
 
     private fun pair(first: View, second: View) = LinearLayout(context).apply {
-        addView(first, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
-        addView(second, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
-            marginStart = dp(GAP_DP)
-        })
+        listOf(first, second).forEach {
+            val height = if (it is TextView) dp(PART_DP) else LinearLayout.LayoutParams.WRAP_CONTENT
+            addView(it, LinearLayout.LayoutParams(0, height, 1f).apply {
+                marginStart = dp(GAP_DP)
+                marginEnd = dp(GAP_DP)
+            })
+        }
     }
 
     private fun part(title: Int, id: SurfaceId): TextView {
@@ -107,4 +106,10 @@ internal class StyleMap(private val context: Context, private val prefs: Launche
     }
 
     private fun dp(value: Int) = context.dp(value)
+
+    companion object {
+        // On a short screen (a phone held sideways) the picture would leave no room for the rows under it.
+        fun fits(context: Context, kind: PreviewKind) =
+            kind != PreviewKind.STYLE || context.resources.configuration.screenHeightDp >= MIN_SCREEN_DP
+    }
 }
