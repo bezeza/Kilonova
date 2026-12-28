@@ -190,6 +190,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.SEARCH -> buildSearch(prefs, viewModel)
             PreviewKind.SEARCH_BAR -> buildSearchBar(prefs)
             PreviewKind.DRAWER_SEARCH_BAR -> buildDrawerField(prefs)
+            PreviewKind.STYLE -> addView(com.supernova.launcher.fork.finish.StyleMap(context, prefs).view()) // Fork
         }
         tick(prefs)
     }
@@ -221,6 +222,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 searchBar?.refreshDate()
             }
             PreviewKind.DRAWER_SEARCH_BAR -> styleDrawerField(prefs)
+            PreviewKind.STYLE -> Unit // Fork: built whole on each bind
             null -> Unit
         }
     }
