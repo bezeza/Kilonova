@@ -2,24 +2,27 @@ package com.supernova.launcher.fork.tabs
 
 import android.content.Context
 import android.content.DialogInterface
-import android.graphics.drawable.GradientDrawable
 import android.text.InputFilter
 import android.view.Gravity
 import android.view.View
-import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.ScrollView
+import androidx.core.view.isGone
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
 import com.supernova.launcher.fork.finish.Finish
+import com.supernova.launcher.fork.finish.FinishShape
 
-// A colour to the digit: the wheel and its brightness, the code to type, and the finish.
-// [tile]: a category's colour, which can also tint the screen it opens into.
-internal class ColourPicker private constructor(private val context: Context, now: String, private val tile: Boolean) {
+// Whose colour is picked: a tab's has the finish only, a tile's everything, a folder's its opacity.
+internal enum class ColourKind { TAB, TILE, FOLDER }
+
+// A colour to the digit: ready dots, the wheel and its brightness, the code to type, a square showing the outcome,
+// and what its kind has beside.
+internal class ColourPicker private constructor(private val context: Context, now: String, kind: ColourKind) {
 
     private val code = EditText(context).apply {
         setText(TabColour.parse(now)?.let(TabColour::hex).orEmpty())
@@ -35,20 +38,26 @@ internal class ColourPicker private constructor(private val context: Context, no
         code.setText(TabColour.hex(it))
         writing = false
     }
+    private val dots = ColourDots(context) {
+        field.show(it)
+        code.setText(TabColour.hex(it))
+    }
+    private val extras = ColourExtras(context, now, kind) { showSample() }
     private var onColour: (Boolean) -> Unit = {}
     private val finishes = RadioGroup(context)
-    private val behind = CheckBox(context).apply { setText(R.string.fork_tile_behind) }
     private val content = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(px(PAD_DP), px(GAP_DP), px(PAD_DP), 0)
     }
 
     init {
+        content.addView(dots)
         content.addView(field)
-        addCode()
         addFinish(TabColour.finish(now) ?: Finish.current)
-        behind.isChecked = !now.endsWith(TabColour.TILE_ONLY)
-        if (tile) content.addView(behind)
+        finishes.isGone = kind == ColourKind.FOLDER
+        addCode()
+        content.addView(finishes)
+        content.addView(extras)
         TabColour.parse(now)?.let(field::show)
     }
 
@@ -56,15 +65,15 @@ internal class ColourPicker private constructor(private val context: Context, no
     private fun picked(): String? = TabColour.parse(code.text.toString())?.let {
         // The launcher's own finish is not written, so the colour follows it when it changes.
         val finish = Finish.entries[chosen()]
-        val made = if (finish == Finish.current) "" else "${TabColour.MARK}${finish.code}"
-        TabColour.hex(it) + made + if (tile && !behind.isChecked) TabColour.TILE_ONLY else ""
+        val made = finish.takeUnless { own -> own == Finish.current || finishes.isGone }
+        ColourCode.write(it, made, extras.written, extras.pattern, extras.tileOnly)
     }
 
     private fun chosen() = finishes.indexOfChild(finishes.findViewById(finishes.checkedRadioButtonId))
 
     private fun addCode() {
         val typed = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
-        typed.addView(sample, LinearLayout.LayoutParams(px(DOT_DP), px(DOT_DP)).apply { marginEnd = px(PAD_DP) })
+        typed.addView(sample, LinearLayout.LayoutParams(px(SQUARE_DP), px(SQUARE_DP)).apply { marginEnd = px(PAD_DP) })
         typed.addView(code, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         content.addView(typed)
         code.doAfterTextChanged {
@@ -78,7 +87,8 @@ internal class ColourPicker private constructor(private val context: Context, no
     private fun showSample() {
         val typed = code.text.toString()
         val rgb = TabColour.parse(typed)
-        sample.background = rgb?.let(::circle)
+        sample.background = rgb?.let(::square)
+        dots.mark(rgb)
         code.error = if (rgb == null && typed.removePrefix("#").length >= DIGITS) ask() else null
         onColour(rgb != null)
     }
@@ -96,31 +106,43 @@ internal class ColourPicker private constructor(private val context: Context, no
         }
         // A finish is a colour's: without one, say what is missing.
         finishes.setOnCheckedChangeListener { _, _ ->
-            if (TabColour.parse(code.text.toString()) == null) code.error = ask()
+            if (TabColour.parse(code.text.toString()) == null) code.error = ask() else showSample()
         }
-        content.addView(finishes)
     }
 
-    private fun circle(rgb: Int) = GradientDrawable().apply {
-        shape = GradientDrawable.OVAL
-        setColor(rgb or OPAQUE)
+    // The colour as it will lie: with its finish, pattern and opacity.
+    private fun square(rgb: Int) = FinishShape().apply {
+        cornerRadius = px(CORNER_DP).toFloat()
+        val alpha = if (extras.written == null) ColourCode.FULL else extras.shown
+        setColor((rgb and RGB) or (alpha * BYTE / ColourCode.FULL shl ALPHA_SHIFT))
         setStroke(px(1), RING)
+        own = Finish.entries.getOrNull(chosen())
+        pattern = extras.pattern?.tile(context, rgb)
     }
 
     private fun px(dp: Int) = (dp * context.resources.displayMetrics.density).toInt()
 
     companion object {
-        private const val OPAQUE = 0xFF shl 24
+        private const val RGB = 0xFFFFFF
+        private const val BYTE = 0xFF
+        private const val ALPHA_SHIFT = 24
+        private const val SQUARE_DP = 72
+        private const val CORNER_DP = 12
         private const val RING = 0x80808080.toInt()
-        private const val DOT_DP = 34
         private const val GAP_DP = 5
         private const val PAD_DP = 20
         private const val CODE_LENGTH = 7
         private const val DIGITS = 6
         private const val OFF_ALPHA = 0.4f
         // [now] is a colour's code or "" for none; [picked] gets the same.
-        fun show(context: Context, title: String, now: String, tile: Boolean = false, picked: (String) -> Unit) {
-            val picker = ColourPicker(context, now, tile)
+        fun show(
+            context: Context,
+            title: String,
+            now: String,
+            kind: ColourKind = ColourKind.TAB,
+            picked: (String) -> Unit
+        ) {
+            val picker = ColourPicker(context, now, kind)
             val dialog = MaterialAlertDialogBuilder(context)
                 .setTitle(title)
                 .setView(ScrollView(context).apply { addView(picker.content) })

@@ -15,6 +15,7 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
+import com.supernova.launcher.fork.tabs.ColourKind
 import com.supernova.launcher.fork.tabs.ColourPicker
 import com.supernova.launcher.data.AppCatalog
 import com.supernova.launcher.data.DrawerGroup
@@ -605,7 +606,8 @@ class CategoriesController(
 
     private fun pickColour(context: Context, group: DrawerGroup) {
         val now = TileTint.code((options[group.id] ?: CategoryOptions()).tint)
-        ColourPicker.show(context, context.getString(R.string.fork_tile_tint, group.name), now, tile = true) { tint ->
+        val title = context.getString(R.string.fork_tile_tint, group.name)
+        ColourPicker.show(context, title, now, ColourKind.TILE) { tint ->
             actions.edits.onOptions(group.id) { it.copy(tint = tint) }
         }
     }

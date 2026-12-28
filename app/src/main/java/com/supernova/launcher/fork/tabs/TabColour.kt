@@ -51,7 +51,7 @@ internal object TabColour {
     }
 
     fun finish(code: String): Finish? {
-        val letter = code.removeSuffix(TILE_ONLY).substringAfter(MARK, "").singleOrNull()
+        val letter = code.substringAfter(MARK, "").firstOrNull()
         return Finish.entries.firstOrNull { it.code == letter }
     }
 
@@ -64,7 +64,7 @@ internal object TabColour {
 
     // "#rrggbb", with or without the # and the finish, as 0xRRGGBB.
     fun parse(text: String): Int? {
-        val digits = text.trim().removeSuffix(TILE_ONLY).substringBefore(MARK).removePrefix("#")
+        val digits = text.trim().takeWhile { it !in ColourCode.MARKS }.removePrefix("#")
         return digits.takeIf { it.length == DIGITS }?.toIntOrNull(HEX)?.takeIf { it >= 0 }
     }
 

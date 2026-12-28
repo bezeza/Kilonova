@@ -3,6 +3,7 @@ package com.supernova.launcher.fork.folders
 import android.os.SystemClock
 import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.fork.categories.TileTint
 import com.supernova.launcher.ui.LauncherViewModel
 
 // The folders' own options, found by the folder's id, for the few places that
@@ -48,6 +49,8 @@ object ForkFolders {
         options(prefs, key)?.let { FolderLooks.spec(it.look) }
 
     // The window's colour at the folder's opacity; [base] is what it would be.
-    fun surface(options: FolderOptions?, base: Int): Int =
-        options?.tint?.let { ColorUtils.setAlphaComponent(base, it * ALPHA_MAX / FolderOptions.TINT_MAX) } ?: base
+    fun surface(options: FolderOptions?, base: Int): Int {
+        val own = TileTint.backdrop(base, options?.colour.orEmpty())
+        return options?.tint?.let { ColorUtils.setAlphaComponent(own, it * ALPHA_MAX / FolderOptions.TINT_MAX) } ?: own
+    }
 }

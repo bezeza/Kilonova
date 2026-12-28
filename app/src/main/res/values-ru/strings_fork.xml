@@ -384,4 +384,8 @@
     <string name="fork_tile_behind">Фон открытой категории того же цвета</string>
     <string name="fork_tile_reset">Сбросить плитку</string>
     <string name="fork_tile_reset_message">Цвет, отделка, размер и раскладка значков станут стандартными. Приложения и место останутся.</string>
+    <string name="fork_colour_opacity">Непрозрачность: %1$d%%</string>
+    <string name="fork_colour_pattern">Узор: %1$s</string>
+    <string name="fork_pattern_none">Без узора</string>
+    <string name="fork_folder_colour">Цвет папки</string>
 </resources>

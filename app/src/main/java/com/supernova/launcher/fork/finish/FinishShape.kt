@@ -1,5 +1,7 @@
 package com.supernova.launcher.fork.finish
 
+import android.graphics.Bitmap
+import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
@@ -21,6 +23,15 @@ internal open class FinishShape : GradientDrawable() {
             invalidateSelf()
         }
 
+    // A repeating tile laid over the fill, under the finish.
+    var pattern: Bitmap? = null
+        set(value) {
+            field = value
+            tiled.shader = value?.let { BitmapShader(it, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT) }
+            invalidateSelf()
+        }
+
+    private val tiled = Paint(Paint.ANTI_ALIAS_FLAG)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val path = Path()
     private val rect = RectF()
@@ -28,7 +39,8 @@ internal open class FinishShape : GradientDrawable() {
     override fun draw(canvas: Canvas) {
         val finish = own ?: Finish.current
         val strength = Color.alpha(color?.defaultColor ?: 0) * alpha / FULL
-        if (finish == Finish.MATTE || shape != RECTANGLE || strength == 0) {
+        val bare = finish == Finish.MATTE && pattern == null
+        if (bare || shape != RECTANGLE || strength == 0) {
             super.draw(canvas)
             return
         }
@@ -37,16 +49,24 @@ internal open class FinishShape : GradientDrawable() {
         if (finish == Finish.ACRYLIC) {
             // Thick clear plastic: a little of what is behind comes through.
             val layer = canvas.saveLayerAlpha(rect, ACRYLIC_BODY)
-            super.draw(canvas)
+            fill(canvas, strength)
             canvas.restoreToCount(layer)
         } else {
-            super.draw(canvas)
+            fill(canvas, strength)
         }
         when (finish) {
             Finish.GLOSSY -> gloss(canvas, strength)
             Finish.VINYL -> band(canvas, strength, VINYL_LIGHT)
-            else -> acrylic(canvas, strength)
+            Finish.ACRYLIC -> acrylic(canvas, strength)
+            Finish.MATTE -> Unit
         }
+    }
+
+    private fun fill(canvas: Canvas, strength: Int) {
+        super.draw(canvas)
+        if (pattern == null) return
+        tiled.alpha = strength
+        canvas.drawPath(path, tiled)
     }
 
     private fun outline() {

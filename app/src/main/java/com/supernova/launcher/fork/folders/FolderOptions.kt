@@ -25,10 +25,12 @@ data class FolderOptions(
     val columns: Int = 0,
     val tint: Int? = null,
     val hideTitle: Boolean = false,
-    val look: FolderLook = FolderLook.DEFAULT
+    val look: FolderLook = FolderLook.DEFAULT,
+    // The folder's own colour ("#rrggbb", maybe with "%60"), for its icon's plate and its window.
+    val colour: String = ""
 ) {
     val isDefault: Boolean
-        get() = columns == 0 && tint == null && !hideTitle && look == FolderLook.DEFAULT
+        get() = columns == 0 && tint == null && !hideTitle && look == FolderLook.DEFAULT && colour.isEmpty()
 
     companion object {
         const val COLUMNS_MAX = 6
@@ -45,7 +47,8 @@ internal class StoredFolderOptions(
     val columns: Int = 0,
     val tint: Int? = null,
     val hideTitle: Boolean = false,
-    val look: String = ""
+    val look: String = "",
+    val colour: String = ""
 )
 
 // Every folder's options in one preference, a JSON object by the folder's id (a
@@ -63,14 +66,14 @@ object FolderOptionsStore {
         return stored?.mapValues { (_, v) ->
             FolderOptions(
                 FolderOptions.columnsOrDefault(v.columns), FolderOptions.tintOrDefault(v.tint), v.hideTitle,
-                FolderLook.fromName(v.look)
+                FolderLook.fromName(v.look), v.colour
             )
         } ?: emptyMap()
     }
 
     fun encode(options: Map<String, FolderOptions>): String {
         val stored = options.filterValues { !it.isDefault }
-            .mapValues { (_, v) -> StoredFolderOptions(v.columns, v.tint, v.hideTitle, v.look.name) }
+            .mapValues { (_, v) -> StoredFolderOptions(v.columns, v.tint, v.hideTitle, v.look.name, v.colour) }
         return if (stored.isEmpty()) "" else json.encodeToString(stored)
     }
 

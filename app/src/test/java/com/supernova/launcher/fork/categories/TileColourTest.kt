@@ -1,6 +1,8 @@
 package com.supernova.launcher.fork.categories
 
+import com.supernova.launcher.fork.dock.DockPattern
 import com.supernova.launcher.fork.finish.Finish
+import com.supernova.launcher.fork.tabs.ColourCode
 import com.supernova.launcher.fork.tabs.TabColour
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -32,5 +34,16 @@ class TileColourTest {
         assertEquals(TileTint.NONE, now.tint)
         assertEquals(CategoryOptions.LARGE_DEFAULT, now.large)
         assertEquals(CategorySort.entries.last(), now.sort)
+    }
+
+    @Test
+    fun aCodeCarriesItsOpacityAndPattern() {
+        val code = ColourCode.write(0xFF0000, Finish.VINYL, 60, DockPattern.WAVES, true)
+        assertEquals("#ff0000:v%60*waves!", code)
+        assertEquals(0xFF0000, TileTint.rgb(code))
+        assertEquals(Finish.VINYL, TabColour.finish(code))
+        assertEquals(60, ColourCode.opacity(code))
+        assertEquals(DockPattern.WAVES, ColourCode.pattern(code))
+        assertEquals(0x99FF0000.toInt(), TileTint.cardColor(code, 0))
     }
 }

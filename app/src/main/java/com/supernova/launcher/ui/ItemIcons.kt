@@ -350,6 +350,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     fun composedFolderIcon(icons: List<Drawable>, key: String? = null): Drawable {
         val prefs = viewModel.state.value.prefs
         val own = key?.let { ForkFolders.preview(prefs, it) } // Fork
+        val colour = key?.let { ForkFolders.options(prefs, it)?.colour }.orEmpty() // Fork: the folder's own colour
         val resolvedFolder = Styles.resolve(context, prefs)
             .of(SurfaceId.FOLDER)
         return FolderIconDrawable(
@@ -361,15 +362,18 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
             },
             context.dp(ICON_DP),
             style = own?.style ?: prefs.folderPreviewStyle,
-            plateColor = FolderIconDrawable.plateColor(
-                prefs.folderMatchWindowColor, prefs.folderPlateColor, resolvedFolder.surface
+            plateColor = com.supernova.launcher.fork.categories.TileTint.cardColor( // Fork
+                colour,
+                FolderIconDrawable.plateColor(
+                    prefs.folderMatchWindowColor, prefs.folderPlateColor, resolvedFolder.surface
+                )
             ),
             shape = FolderIconDrawable.plateShape(prefs.folderIconShape, prefs),
             customSpec = CustomShapeSpec.decode(prefs.iconShapeCustom),
             outlineColor = if (prefs.folderIconOutline) resolvedFolder.accent else 0,
             outlineWidthPx = 2f * context.resources.displayMetrics.density,
             prioritizeFirst = own?.prioritizeFirst ?: prefs.folderPrioritizeFirst,
-            glass = FolderIconDrawable.glassFor(prefs),
+            glass = FolderIconDrawable.glassFor(prefs).takeIf { colour.isEmpty() }, // Fork
             shadow = prefs.iconShadow
         )
     }

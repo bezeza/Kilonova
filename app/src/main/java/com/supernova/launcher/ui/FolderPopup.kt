@@ -128,7 +128,8 @@ class FolderPopup(private val context: Context) {
         val columnsUsed = own?.columns?.takeIf { it > 0 }
             ?: (if (full) com.supernova.launcher.fork.folders.FullFolder.columns(members.size) else columnsOverride)
         val surfaceBase = surfaceColor ?: context.getColor(com.supernova.launcher.R.color.drawerBackground)
-        val surfaceUsed = if (own?.tint != null) ForkFolders.surface(own, surfaceBase) else surfaceColor
+        val coloured = !own?.colour.isNullOrEmpty()
+        val surfaceUsed = if (own?.tint != null || coloured) ForkFolders.surface(own, surfaceBase) else surfaceColor
         val titleShown = showTitle && own?.hideTitle != true
 
         parts.stop()
@@ -149,7 +150,7 @@ class FolderPopup(private val context: Context) {
                 context.dp(DEFAULT_WINDOW_RADIUS_DP).toFloat()
             )
         }
-        if (glass != null) {
+        if (glass != null && !coloured) {
             val density = context.resources.displayMetrics.density
             binding.folderCard.background = GlassPillDrawable(
                 glass,

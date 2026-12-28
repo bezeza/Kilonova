@@ -7,6 +7,10 @@ import android.widget.TextView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.fork.categories.TileTint
+import com.supernova.launcher.fork.tabs.ColourKind
+import com.supernova.launcher.fork.tabs.ColourPicker
+import com.supernova.launcher.fork.tabs.TabColour
 import com.supernova.launcher.ui.LauncherViewModel
 
 // The rows a folder's Edit sheet gets from the fork: the window's columns, its
@@ -53,10 +57,33 @@ object ForkFolderRows {
         val parent = after.parent as? ViewGroup ?: return
         var index = parent.indexOfChild(after) + 1
         settings().forEach { parent.addView(row(after.context, viewModel, key, it), index++) }
+        parent.addView(colourRow(after.context, viewModel, key), index)
     }
 
     private fun current(viewModel: LauncherViewModel, key: String): FolderOptions =
         ForkFolders.options(viewModel.state.value.prefs, key) ?: FolderOptions()
+
+    private fun colourRow(context: Context, viewModel: LauncherViewModel, key: String): LinearLayout {
+        val value = TextView(context, null, 0, R.style.SheetRowValue)
+        fun show(colour: String) {
+            val rgb = TileTint.rgb(colour)
+            value.text = rgb?.let { TileTint.name(context, it) ?: TabColour.hex(it) }
+                ?: context.getString(R.string.fork_folder_default)
+        }
+        show(current(viewModel, key).colour)
+        return LinearLayout(context, null, 0, R.style.SheetRow).apply {
+            addView(TextView(context, null, 0, R.style.SheetRowTitle).apply { setText(R.string.fork_folder_colour) })
+            addView(value)
+            setOnClickListener {
+                val title = context.getString(R.string.fork_folder_colour)
+                ColourPicker.show(context, title, current(viewModel, key).colour, ColourKind.FOLDER) { picked ->
+                    val raw = viewModel.state.value.prefs.folderOptions
+                    viewModel.set(Pref.folderOptions, FolderOptionsStore.update(raw, key) { it.copy(colour = picked) })
+                    show(picked)
+                }
+            }
+        }
+    }
 
     private fun <T> row(
         context: Context,

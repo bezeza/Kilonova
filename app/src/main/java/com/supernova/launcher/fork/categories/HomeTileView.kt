@@ -28,7 +28,6 @@ import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherUiState
-import com.supernova.launcher.fork.tabs.TabColour
 import com.supernova.launcher.ui.LauncherViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -158,7 +157,7 @@ internal class HomeTileView(
         val tint = CategoryOptionsStore.decode(viewModel.state.value.prefs.categoriesOptions)[item.categoryId]?.tint
             ?: TileTint.NONE
         card.setColors(TileTint.cardColor(tint, if (plate) CategoryTint.cardColor(textColor, 0f) else 0), textColor)
-        card.finish = TabColour.finish(tint)
+        card.dress = tint
         card.setSlots(slots)
         // As large as the cells: a card with its own shape left a strip of them that looked free and was not.
         card.fillHeight = true

@@ -12,7 +12,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
-import com.supernova.launcher.fork.tabs.TabColour
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.PressScale
 import com.supernova.launcher.data.LaunchableApp
@@ -339,7 +338,7 @@ internal class CategoriesAdapter(
         fun bind(row: CategoryRow.Tile) {
             val entry = row.entry
             card.setColors(TileTint.cardColor(row.options.tint, cardColor()), textColor, look.onWallpaper)
-            card.finish = TabColour.finish(row.options.tint)
+            card.dress = row.options.tint
             // A row's icons launch apps and leave little room between them, so its name says it opens the category.
             title.text = if (TileSlots.isRow(row.slots)) {
                 view.context.getString(R.string.fork_category_name_opens, entry.group.name)

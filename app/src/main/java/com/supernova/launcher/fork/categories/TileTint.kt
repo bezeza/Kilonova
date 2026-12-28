@@ -1,6 +1,7 @@
 package com.supernova.launcher.fork.categories
 
 import android.content.Context
+import com.supernova.launcher.fork.tabs.ColourCode
 import com.supernova.launcher.fork.tabs.TabColour
 import com.supernova.launcher.R
 
@@ -30,6 +31,7 @@ internal object TileTint {
     private const val WHITE = 0xFFFFFF
     private const val BLACK = 0
     private const val ALPHA = 0x73
+    private const val BYTE = 0xFF
     private const val ALPHA_SHIFT = 24
     private const val OPAQUE = 0xFF shl ALPHA_SHIFT
     private const val BACKDROP_TINT = 0.35f
@@ -44,7 +46,10 @@ internal object TileTint {
     }
 
     // The card's colour for [key], or [usual] when the category has none of its own.
-    fun cardColor(key: String, usual: Int): Int = rgb(key)?.let { it or (ALPHA shl ALPHA_SHIFT) } ?: usual
+    fun cardColor(key: String, usual: Int): Int = rgb(key)?.let { own ->
+        val alpha = ColourCode.opacity(key)?.let { it * BYTE / ColourCode.FULL } ?: ALPHA
+        own or (alpha shl ALPHA_SHIFT)
+    } ?: usual
 
     // A stored value is one of the named colours above or a code from the palette ("#rrggbb", maybe with a finish).
     fun rgb(value: String): Int? = of(value)?.rgb ?: TabColour.parse(value)

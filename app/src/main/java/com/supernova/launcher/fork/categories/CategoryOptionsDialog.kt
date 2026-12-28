@@ -3,6 +3,7 @@ package com.supernova.launcher.fork.categories
 import android.content.Context
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
+import com.supernova.launcher.fork.tabs.ColourKind
 import com.supernova.launcher.fork.tabs.ColourPicker
 import com.supernova.launcher.fork.tabs.TabColour
 
@@ -55,7 +56,7 @@ internal object CategoryOptionsDialog {
                     }
                     Row.TINT -> ColourPicker.show(
                         context, context.getString(R.string.fork_tile_tint, name), TileTint.code(options.tint),
-                        tile = true, picked = handlers.onTint
+                        kind = ColourKind.TILE, picked = handlers.onTint
                     )
                     Row.HIDE -> handlers.onHide()
                     Row.FOLDER -> handlers.onFolderMenu()
