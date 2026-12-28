@@ -407,4 +407,6 @@
     <string name="fork_opt_sort">Sorting inside</string>
     <string name="fork_opt_size">Tile size</string>
     <string name="fork_opt_large">Large icons</string>
+    <string name="fork_group_parts">Separate parts</string>
+    <string name="fork_group_more">Other</string>
 </resources>

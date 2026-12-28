@@ -399,4 +399,6 @@
     <string name="fork_opt_sort">Сортування всередині</string>
     <string name="fork_opt_size">Розмір плитки</string>
     <string name="fork_opt_large">Великі значки</string>
+    <string name="fork_group_parts">Окремі частини</string>
+    <string name="fork_group_more">Інше</string>
 </resources>

@@ -839,7 +839,7 @@
     <string name="settings_group_screens">Screens</string>
     <string name="settings_group_customize">Customize</string>
     <string name="settings_group_app" translatable="false">Kilonova</string>
-    <string name="style_group_theme">Theme</string>
+    <string name="style_group_theme">Colours</string>
     <string name="style_group_surfaces">Surfaces</string>
     <string name="style_tab">Styles</string>
     <string name="color_palette">Color palette</string>

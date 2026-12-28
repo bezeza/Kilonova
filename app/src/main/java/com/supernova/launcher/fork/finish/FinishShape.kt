@@ -24,6 +24,11 @@ internal open class FinishShape : GradientDrawable() {
             invalidateSelf()
         }
 
+    // A brightness of this shape alone, else the launcher's: a sample of another one.
+    var ownShine: Shine? = null
+
+    private val shinePart get() = (ownShine ?: Shine.current).part
+
     // A repeating tile laid over the fill, under the finish.
     var pattern: Bitmap? = null
         set(value) {
@@ -124,11 +129,11 @@ internal open class FinishShape : GradientDrawable() {
 
     // Unlike a light, a shade fades with the fill: on a see-through surface it is a grey smear.
     private fun shade(strength: Int) =
-        Color.argb((SHADE * Shine.current.part * strength / FULL).toInt().coerceAtMost(FULL), 0, 0, 0)
+        Color.argb((SHADE * shinePart * strength / FULL).toInt().coerceAtMost(FULL), 0, 0, 0)
 
     // A see-through surface still shines: a shine fading with the fill could not be told apart on one.
     private fun shine(alpha: Int, strength: Int) =
-        (alpha * Shine.current.part * (strength + FULL) / (2 * FULL)).toInt().coerceAtMost(FULL)
+        (alpha * shinePart * (strength + FULL) / (2 * FULL)).toInt().coerceAtMost(FULL)
 
     private companion object {
         const val FULL = 255
