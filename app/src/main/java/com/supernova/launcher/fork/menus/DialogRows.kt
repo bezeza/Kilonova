@@ -2,6 +2,7 @@ package com.supernova.launcher.fork.menus
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.Gravity
@@ -23,6 +24,7 @@ private const val SIDE_DP = 24
 private const val ICON_DP = 22
 private const val GAP_DP = 16
 private const val DOT_DP = 22
+private const val SAMPLE_DP = 40
 private const val TITLE_SP = 16f
 private const val VALUE_SP = 13f
 private const val OPAQUE = 0xFF shl 24
@@ -34,7 +36,9 @@ internal class DialogRow(
     @DrawableRes val icon: Int = 0,
     val value: CharSequence? = null,
     @ColorInt val dot: Int? = null,
-    val picked: Boolean = false
+    val picked: Boolean = false,
+    // A picture of the choice itself, in the icon's place.
+    val sample: Drawable? = null
 )
 
 // As setItems: a tap closes the dialog and gives the row's place.
@@ -63,6 +67,9 @@ private class Rows(private val context: Context, private val rows: List<DialogRo
             isSelected = row.picked
         }
         if (row.icon != 0) view.addView(picture(row.icon, strong), spaced(ICON_DP, end = GAP_DP))
+        row.sample?.let {
+            view.addView(View(context).apply { background = it }, spaced(SAMPLE_DP, end = GAP_DP))
+        }
         view.addView(texts(row, strong), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         row.dot?.let { view.addView(dot(it, strong), spaced(DOT_DP, start = GAP_DP)) }
         if (row.picked) {

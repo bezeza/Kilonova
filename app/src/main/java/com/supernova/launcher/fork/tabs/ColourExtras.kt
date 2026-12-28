@@ -12,12 +12,20 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
 import com.supernova.launcher.fork.categories.TileTint
 import com.supernova.launcher.fork.dock.DockPattern
+import com.supernova.launcher.fork.finish.Finish
+import com.supernova.launcher.fork.finish.FinishShape
+private const val NO_COLOUR = 0x808080
+private const val OPAQUE = 0xFF shl 24
+private const val SWATCH_CORNER_DP = 8
 
 // What a tile's or a folder's colour has beside the colour: its opacity, and for a tile a pattern and whether the
 // open category takes the colour too.
 @SuppressLint("ViewConstructor") // Made in code only.
 internal class ColourExtras(context: Context, now: String, kind: ColourKind, changed: () -> Unit) :
     LinearLayout(context) {
+
+    // The colour picked so far, for the samples of the patterns.
+    var rgb = TabColour.parse(now) ?: NO_COLOUR
 
     private var opacity = ColourCode.opacity(now)
     var pattern: DockPattern? = ColourCode.pattern(now)
@@ -117,6 +125,18 @@ internal class ColourExtras(context: Context, now: String, kind: ColourKind, cha
         setPadding((INSET_DP * resources.displayMetrics.density).toInt(), 0, 0, 0)
     }
 
+    // [at] 0 is no pattern, then the patterns in order: each with a swatch of it on the colour.
+    private fun patternRow(at: Int, name: String): DialogRow {
+        val density = resources.displayMetrics.density
+        val swatch = FinishShape().apply {
+            cornerRadius = SWATCH_CORNER_DP * density
+            setColor(rgb or OPAQUE)
+            own = Finish.MATTE
+            pattern = DockPattern.entries.getOrNull(at - 1)?.tile(context, rgb or OPAQUE)
+        }
+        return DialogRow(name, picked = at == (pattern?.ordinal ?: -1) + 1, sample = swatch)
+    }
+
     private fun addPattern(changed: () -> Unit) {
         val row = row()
         val names = listOf(context.getString(R.string.fork_pattern_none)) +
@@ -126,8 +146,7 @@ internal class ColourExtras(context: Context, now: String, kind: ColourKind, cha
         }
         row.setOnClickListener { _: View ->
             MaterialAlertDialogBuilder(context)
-                .setRows(names.mapIndexed { i, name -> DialogRow(name, picked = i == (pattern?.ordinal ?: -1) + 1) }) {
-                        which ->
+                .setRows(names.mapIndexed(::patternRow)) { which ->
                     pattern = DockPattern.entries.getOrNull(which - 1)
                     show()
                     showOpacity()

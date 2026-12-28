@@ -92,6 +92,7 @@ internal class ColourPicker private constructor(
     private fun showSample() {
         val typed = code.text.toString()
         val rgb = TabColour.parse(typed)
+        rgb?.let { extras.rgb = it }
         sample.background = rgb?.let(::square)
         dots.mark(rgb)
         code.error = if (rgb == null && typed.removePrefix("#").length >= DIGITS) ask() else null
