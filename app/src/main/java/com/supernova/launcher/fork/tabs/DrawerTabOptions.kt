@@ -1,12 +1,21 @@
 package com.supernova.launcher.fork.tabs
 
+import com.supernova.launcher.fork.categories.TileTint
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 // The fork's own settings of the drawer's tabs, in one preference: the All tab's
-// name ("" = the translated one) and the tab labels' size in sp (0 = as before).
+// name ("" = the translated one), the tab labels' size in sp (0 = as before) and
+// the bubble's colour of each tab that has its own: TileTint's key by group id, "" for All.
 @Serializable
-data class DrawerTabOptions(val allName: String = "", val textSize: Int = 0) {
+data class DrawerTabOptions(
+    val allName: String = "",
+    val textSize: Int = 0,
+    val colours: Map<String, String> = emptyMap()
+) {
+
+    fun coloured(tab: String, key: String): DrawerTabOptions =
+        copy(colours = if (key == TileTint.NONE) colours - tab else colours + (tab to key))
 
     companion object {
         const val NAME_MAX = 24
@@ -18,7 +27,11 @@ data class DrawerTabOptions(val allName: String = "", val textSize: Int = 0) {
         fun decode(raw: String): DrawerTabOptions {
             val stored = runCatching { json.decodeFromString<DrawerTabOptions>(raw) }.getOrNull()
                 ?: return DrawerTabOptions()
-            return DrawerTabOptions(cleanName(stored.allName), stored.textSize.takeIf { it in SIZE_CHOICES } ?: 0)
+            return DrawerTabOptions(
+                cleanName(stored.allName),
+                stored.textSize.takeIf { it in SIZE_CHOICES } ?: 0,
+                stored.colours.filterValues { TileTint.of(it) != null }
+            )
         }
 
         fun encode(options: DrawerTabOptions): String =

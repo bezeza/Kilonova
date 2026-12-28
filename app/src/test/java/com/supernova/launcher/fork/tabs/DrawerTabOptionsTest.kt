@@ -30,4 +30,12 @@ class DrawerTabOptionsTest {
         assertEquals("a b", DrawerTabOptions.cleanName("  a\nb  "))
         assertEquals(DrawerTabOptions.NAME_MAX, DrawerTabOptions.cleanName("x".repeat(80)).length)
     }
+
+    @Test
+    fun eachTabKeepsItsOwnColour() {
+        val options = DrawerTabOptions().coloured("", "red").coloured("games", "blue")
+        assertEquals(options, DrawerTabOptions.decode(DrawerTabOptions.encode(options)))
+        assertEquals(mapOf("games" to "blue"), options.coloured("", "").colours)
+        assertEquals(emptyMap<String, String>(), DrawerTabOptions.decode("""{"colours":{"a":"neon"}}""").colours)
+    }
 }

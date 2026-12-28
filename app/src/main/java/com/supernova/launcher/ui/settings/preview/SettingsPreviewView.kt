@@ -1552,9 +1552,9 @@ class SettingsPreviewView @JvmOverloads constructor(
             tabs.setSelectedTabIndicator(android.graphics.drawable.InsetDrawable(pill, 0, inset, 0, inset))
             tabs.setSelectedTabIndicatorGravity(com.google.android.material.tabs.TabLayout.INDICATOR_GRAVITY_STRETCH)
             tabs.isTabIndicatorFullWidth = true
-            tabs.setSelectedTabIndicatorColor(
-                androidx.core.graphics.ColorUtils.setAlphaComponent(resolved.accent, TAB_BUBBLE_ALPHA)
-            )
+            val usual = androidx.core.graphics.ColorUtils.setAlphaComponent(resolved.accent, TAB_BUBBLE_ALPHA)
+            // Fork: the preview's picked tab is All.
+            tabs.setSelectedTabIndicatorColor(com.supernova.launcher.fork.tabs.TabColour.of(prefs, null, usual))
         } else {
             tabs.setSelectedTabIndicatorColor(resolved.accent)
         }

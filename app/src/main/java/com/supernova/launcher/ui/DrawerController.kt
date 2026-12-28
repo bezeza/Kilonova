@@ -49,6 +49,7 @@ import com.supernova.launcher.fork.drawer.rest
 import com.supernova.launcher.fork.drawer.slideIn
 import com.supernova.launcher.fork.drawer.tabPages
 import com.supernova.launcher.fork.tabs.DrawerTabLabels
+import com.supernova.launcher.fork.tabs.TabColour
 import com.supernova.launcher.fork.tabs.TabHeader
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.search.AppSearchProvider
@@ -668,6 +669,14 @@ class DrawerController(
 
     // The bar's indicator slides with the swipe, as a pager's tabs do, and
     // stays put for a wrap past the end (Loop tabs).
+    // Fork: the bubble takes the picked tab's colour. [bubbleColor] is the usual one, null with the other tab type.
+    private var bubbleColor: Int? = null
+
+    private fun paintBubble(prefs: LauncherPrefs, tab: Any?) {
+        tabIndicatorColor = TabColour.of(prefs, tab, bubbleColor ?: return)
+        binding.drawerTabs.setSelectedTabIndicatorColor(tabIndicatorColor)
+    }
+
     private fun moveTabIndicator(next: Int, fraction: Float) {
         val tabs = binding.drawerTabs
         val current = tabs.selectedTabPosition
@@ -1494,6 +1503,7 @@ class DrawerController(
                 // list stays where it was (#432).
                 val sameTab = rebuildingTabs && sameTab(tab.tag, selectedTab)
                 selectedTab = tab.tag
+                paintBubble(viewModel.state.value.prefs, tab.tag) // Fork
                 // Another tab's list replaces this one outright, from its top.
                 submit(replace = !sameTab)
                 if (!sameTab) binding.drawerRecycler.scrollToPosition(0)
@@ -3234,9 +3244,10 @@ class DrawerController(
             tabs.setSelectedTabIndicator(android.graphics.drawable.InsetDrawable(pill, 0, inset, 0, inset))
             tabs.setSelectedTabIndicatorGravity(TabLayout.INDICATOR_GRAVITY_STRETCH)
             tabs.isTabIndicatorFullWidth = true
-            tabIndicatorColor = withAlpha(resolvedForBar.accent, TAB_BUBBLE_ALPHA)
-            tabs.setSelectedTabIndicatorColor(tabIndicatorColor)
+            bubbleColor = withAlpha(resolvedForBar.accent, TAB_BUBBLE_ALPHA)
+            paintBubble(prefs, selectedTab) // Fork: a tab's own colour
         } else {
+            bubbleColor = null // Fork
             tabs.setSelectedTabIndicator(R.drawable.tab_indicator_drawer)
             tabs.setSelectedTabIndicatorGravity(TabLayout.INDICATOR_GRAVITY_BOTTOM)
             tabs.isTabIndicatorFullWidth = false

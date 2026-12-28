@@ -40,6 +40,7 @@ object DrawerTabRows {
             if (isDefaultTab) defaultTab(context, viewModel) else item
         }.toMutableList()
         items.addAll(at + 1, listOf(allName(context, viewModel), textSize(context, viewModel)))
+        items.add(at + 1 + 2, TabColourRow.of(context, viewModel))
         return SettingsSection(section.title, items)
     }
 
