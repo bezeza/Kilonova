@@ -29,7 +29,6 @@
     <string name="fork_size_cells" translatable="false">%1$d×%2$d</string>
     <string name="fork_tap_large_icon">Tap on a large icon</string>
     <string name="fork_tap_large_icon_summary">On: launches the app, as in iOS. Off: any tap on the tile opens the category</string>
-    <string name="fork_sort_inside">Sort inside: %1$s</string>
     <string name="fork_hide_category">Hide category</string>
     <string name="fork_folder_menu">Name and apps</string>
     <string name="fork_sort_drawer">As in the drawer</string>
@@ -39,11 +38,9 @@
     <string name="fork_hidden_categories">Hidden categories: %1$d</string>
     <string name="fork_show_again">Show again</string>
     <string name="fork_recent_count">How many new apps</string>
-    <string name="fork_tile_size">Tile size: %1$s</string>
     <string name="fork_size_normal">Normal (2×2)</string>
     <string name="fork_size_wide">Wide (4×2): the whole width</string>
     <string name="fork_size_small">Small (1×1)</string>
-    <string name="fork_large_icons">Large icons: %1$s</string>
     <string name="fork_large_none">none, all small</string>
     <string name="fork_large_one_five">1 + 5</string>
     <string name="fork_add_apps">Add apps</string>
@@ -406,4 +403,8 @@
     <string name="fork_shine_soft">Soft</string>
     <string name="fork_shine_normal">Normal</string>
     <string name="fork_shine_bright">Bright</string>
+    <string name="fork_opt_colour">Colour and background</string>
+    <string name="fork_opt_sort">Sorting inside</string>
+    <string name="fork_opt_size">Tile size</string>
+    <string name="fork_opt_large">Large icons</string>
 </resources>

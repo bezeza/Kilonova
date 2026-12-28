@@ -1,5 +1,7 @@
 package com.supernova.launcher.fork.tabs
 
+import com.supernova.launcher.fork.menus.setRows
+import com.supernova.launcher.fork.menus.DialogRow
 import android.annotation.SuppressLint
 import android.content.Context
 import android.view.View
@@ -90,8 +92,7 @@ internal class ColourExtras(context: Context, now: String, kind: ColourKind, cha
         }
         row.setOnClickListener {
             MaterialAlertDialogBuilder(context)
-                .setSingleChoiceItems(choices.toTypedArray(), chosen()) { dialog, which ->
-                    dialog.dismiss()
+                .setRows(choices.mapIndexed { i, name -> DialogRow(name, picked = i == chosen()) }) { which ->
                     if (which == 1) pickBehind(::show) else behind = if (which == 0) "" else TabColour.TILE_ONLY
                     show()
                 }
@@ -125,9 +126,9 @@ internal class ColourExtras(context: Context, now: String, kind: ColourKind, cha
         }
         row.setOnClickListener { _: View ->
             MaterialAlertDialogBuilder(context)
-                .setSingleChoiceItems(names.toTypedArray(), pattern?.let { it.ordinal + 1 } ?: 0) { dialog, which ->
+                .setRows(names.mapIndexed { i, name -> DialogRow(name, picked = i == (pattern?.ordinal ?: -1) + 1) }) {
+                        which ->
                     pattern = DockPattern.entries.getOrNull(which - 1)
-                    dialog.dismiss()
                     show()
                     showOpacity()
                     changed()

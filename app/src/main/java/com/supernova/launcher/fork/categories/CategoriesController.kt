@@ -269,7 +269,7 @@ class CategoriesController(
                 })
                 val options = context.getString(R.string.fork_quick_options)
                 add(MenuRow(context.getString(R.string.fork_menu_options), R.drawable.ic_menu_settings, options) {
-                    showOptions(view, tile.entry.group)
+                    showOptions(view, tile.entry.group, fromTile = true)
                 })
             }
             if (!rows.editing) {
@@ -618,7 +618,7 @@ class CategoriesController(
         }
     }
 
-    private fun showOptions(view: View, group: DrawerGroup) {
+    private fun showOptions(view: View, group: DrawerGroup, fromTile: Boolean = false) {
         val handlers = OptionsHandlers(
             onSort = { sort -> actions.edits.onOptions(group.id) { it.copy(sort = sort) } },
             onSize = { size -> actions.edits.onOptions(group.id) { it.copy(size = size) } },
@@ -627,7 +627,8 @@ class CategoriesController(
             onFolderMenu = { GroupPage.open(view.context, group.id) },
             onTint = { tint -> actions.edits.onOptions(group.id) { it.copy(tint = tint) } }
         )
-        CategoryOptionsDialog.show(view.context, group.name, options[group.id] ?: CategoryOptions(), handlers)
+        val now = options[group.id] ?: CategoryOptions()
+        CategoryOptionsDialog.show(view.context, group.name, now, handlers, fromTile)
     }
 
     // A badge or an icon moved: the rows rebind, the list itself is unchanged.

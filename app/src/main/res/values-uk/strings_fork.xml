@@ -27,7 +27,6 @@
     <string name="fork_category_desc">Категорія: %1$s</string>
     <string name="fork_tap_large_icon">Натискання на велику іконку</string>
     <string name="fork_tap_large_icon_summary">Увімкнено: запускає застосунок, як в iOS. Вимкнено: будь-який тап по плитці відкриває категорію</string>
-    <string name="fork_sort_inside">Сортування всередині: %1$s</string>
     <string name="fork_hide_category">Приховати категорію</string>
     <string name="fork_folder_menu">Назва й застосунки</string>
     <string name="fork_sort_drawer">Як у меню</string>
@@ -37,11 +36,9 @@
     <string name="fork_hidden_categories">Приховані категорії: %1$d</string>
     <string name="fork_show_again">Показати знову</string>
     <string name="fork_recent_count">Скільки нових застосунків</string>
-    <string name="fork_tile_size">Розмір плитки: %1$s</string>
     <string name="fork_size_normal">Звичайна (2×2)</string>
     <string name="fork_size_wide">Широка (4×2): на всю ширину</string>
     <string name="fork_size_small">Мала (1×1)</string>
-    <string name="fork_large_icons">Великі іконки: %1$s</string>
     <string name="fork_large_none">жодної, усі малі</string>
     <string name="fork_large_one_five">1 + 5</string>
     <string name="fork_add_apps">Додати застосунки</string>
@@ -398,4 +395,8 @@
     <string name="fork_shine_soft">Слабка</string>
     <string name="fork_shine_normal">Звичайна</string>
     <string name="fork_shine_bright">Яскрава</string>
+    <string name="fork_opt_colour">Колір і фон</string>
+    <string name="fork_opt_sort">Сортування всередині</string>
+    <string name="fork_opt_size">Розмір плитки</string>
+    <string name="fork_opt_large">Великі значки</string>
 </resources>

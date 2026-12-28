@@ -1,5 +1,7 @@
 package com.supernova.launcher.fork.categories
 
+import com.supernova.launcher.fork.menus.setRows
+import com.supernova.launcher.fork.menus.DialogRow
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -200,10 +202,11 @@ internal object HomeTileHome {
         val frequent = DrawerGroup(context.getString(R.string.fork_frequent_name), emptySet(), id = FrequentTile.ID)
             .takeIf { viewModel.state.value.prefs.frequentEnabled }
         val groups = listOfNotNull(frequent) + viewModel.drawerFolderGroups()
-        val rows = listOf(context.getString(R.string.fork_new_category_button)) + groups.map { it.name }
+        val rows = listOf(DialogRow(context.getString(R.string.fork_new_category_button), R.drawable.ic_menu_add)) +
+            groups.map { DialogRow(it.name, R.drawable.ic_folder) }
         MaterialAlertDialogBuilder(context)
             .setTitle(R.string.fork_pick_category)
-            .setItems(rows.toTypedArray()) { _, which ->
+            .setRows(rows) { which ->
                 if (which == 0) newCategory(context, viewModel) else place(context, viewModel, groups[which - 1])
             }
             .setNegativeButton(android.R.string.cancel, null)
