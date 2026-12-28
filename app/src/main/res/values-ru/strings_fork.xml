@@ -394,4 +394,8 @@
     <string name="fork_quick_apps">Название,\nприложения</string>
     <string name="fork_quick_options">Настройки</string>
     <string name="fork_quick_home">На главный\nэкран</string>
+    <string name="fork_shine">Яркость покрытия</string>
+    <string name="fork_shine_soft">Слабая</string>
+    <string name="fork_shine_normal">Обычная</string>
+    <string name="fork_shine_bright">Яркая</string>
 </resources>

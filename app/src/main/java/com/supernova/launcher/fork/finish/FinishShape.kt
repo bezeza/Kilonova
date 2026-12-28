@@ -122,7 +122,8 @@ internal open class FinishShape : GradientDrawable() {
     private fun shade(strength: Int) = Color.argb(shine(SHADE, strength), 0, 0, 0)
 
     // A see-through surface still shines: a shine fading with the fill could not be told apart on one.
-    private fun shine(alpha: Int, strength: Int) = alpha * (strength + FULL) / (2 * FULL)
+    private fun shine(alpha: Int, strength: Int) =
+        (alpha * Shine.current.part * (strength + FULL) / (2 * FULL)).toInt().coerceAtMost(FULL)
 
     private companion object {
         const val FULL = 255

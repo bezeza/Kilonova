@@ -402,4 +402,8 @@
     <string name="fork_quick_apps">Name,\napps</string>
     <string name="fork_quick_options">Settings</string>
     <string name="fork_quick_home">To home\nscreen</string>
+    <string name="fork_shine">Finish brightness</string>
+    <string name="fork_shine_soft">Soft</string>
+    <string name="fork_shine_normal">Normal</string>
+    <string name="fork_shine_bright">Bright</string>
 </resources>
