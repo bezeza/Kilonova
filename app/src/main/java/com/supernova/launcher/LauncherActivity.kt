@@ -5453,6 +5453,7 @@ class LauncherActivity :
 
         animateWallpaperZoom(1f)
         val prefs = viewModel.state.value.prefs
+        folderPopup.overWallpaper = true // Fork
         popup = folderPopup.show(
             anchor = anchor,
             title = folder.label,

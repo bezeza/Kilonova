@@ -418,6 +418,8 @@ class SettingsPreviewView @JvmOverloads constructor(
                     edgePx = com.supernova.launcher.ui.FolderPopup.GLASS_EDGE_DP * resources.displayMetrics.density
                 )
         }
+        // Fork: the words as the open folder on the Home screen wears them.
+        com.supernova.launcher.fork.glass.GlassLabels.paint(card, glass)
     }
 
     private fun tickSearch(prefs: LauncherPrefs) {
