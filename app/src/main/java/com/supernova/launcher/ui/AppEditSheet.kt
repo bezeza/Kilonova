@@ -310,7 +310,7 @@ object IconPickerSheet {
             }
             MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.change_icon)
-                .setRows(entries.map { it.first }) { entries[it].second() }
+                .setRows(entries.map { it.first }) { entries[it].second() } // Fork
                 .setNegativeButton(R.string.cancel, null)
                 .showTracked()
         }

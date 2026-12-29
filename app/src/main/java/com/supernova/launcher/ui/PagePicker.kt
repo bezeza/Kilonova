@@ -14,7 +14,7 @@ object PagePicker {
         val labels = (1..pageCount.coerceAtLeast(1)).map { context.getString(R.string.page_number, it) }
         MaterialAlertDialogBuilder(context)
             .setTitle(R.string.action_jump_to_page)
-            .setRows(labels.map { DialogRow(it, R.drawable.ic_settings_home) }) { onPage(it, labels[it]) }
+            .setRows(labels.map { DialogRow(it, R.drawable.ic_settings_home) }) { onPage(it, labels[it]) } // Fork
             .setNegativeButton(R.string.cancel, null)
             .showTracked()
     }

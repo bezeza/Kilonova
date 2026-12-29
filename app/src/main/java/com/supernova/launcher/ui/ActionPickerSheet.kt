@@ -250,7 +250,7 @@ class ActionPickerSheet private constructor(
         val names = shortcuts.map { (it.shortLabel ?: it.longLabel ?: it.id).toString() }
         MaterialAlertDialogBuilder(context)
             .setTitle(app.label)
-            .setRows(
+            .setRows( // Fork
                 listOf(DialogRow(app.label, R.drawable.ic_fork_cat_apps)) +
                     names.map { DialogRow(it, R.drawable.ic_fork_open_category) }
             ) { which ->

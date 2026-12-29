@@ -107,7 +107,7 @@ class WallpaperCropActivity : AppCompatActivity() {
         )
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.wallpaper_set)
-            .setRows(targets.map { DialogRow(getString(it.first), R.drawable.ic_wallpaper) }) { which ->
+            .setRows(targets.map { DialogRow(getString(it.first), R.drawable.ic_wallpaper) }) { which -> // Fork
                 setWallpaper(uri, targets[which].second)
             }
             .show()

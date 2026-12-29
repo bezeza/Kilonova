@@ -4377,7 +4377,7 @@ class LauncherActivity :
                 menu.addRow(getString(R.string.merge_folder), R.drawable.ic_menu_merge_folder) {
                     MaterialAlertDialogBuilder(this)
                         .setTitle(getString(R.string.merge_folder_title, group.name))
-                        .setRows(others.map { DialogRow(it.name, R.drawable.ic_folder) }) { which ->
+                        .setRows(others.map { DialogRow(it.name, R.drawable.ic_folder) }) { which -> // Fork
                             viewModel.mergeFolderInto(group.id, others[which].id)
                         }
                         .setNegativeButton(android.R.string.cancel, null)
@@ -6243,7 +6243,7 @@ class LauncherActivity :
         )
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.home_action_wallpaper)
-            .setRows(sources) { which ->
+            .setRows(sources) { which -> // Fork
                 if (which == 0) {
                     runLogged("open wallpaper picker") { startActivity(Intent(Intent.ACTION_SET_WALLPAPER)) }
                 } else {
