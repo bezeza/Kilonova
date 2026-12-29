@@ -141,7 +141,7 @@ class LayoutEditTest {
         val pager = bounds(R.id.workspacePager)
         val x = pager.centerX()
         val y = pager.centerY()
-        device.swipe(x, y, x, y, 160)
+        device.executeShellCommand("input swipe $x $y $x $y 900") // Fork: a still swipe() did not long-press here
         assertTrue("Edit Home did not open", shows("editRemovePage"))
         device.waitForIdle()
         // Input injection can take longer than the double-tap window on CI.
