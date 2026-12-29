@@ -401,4 +401,5 @@
     <string name="fork_opt_large">Большие значки</string>
     <string name="fork_group_parts">Отдельные части</string>
     <string name="fork_group_more">Другое</string>
+    <string name="fork_finish_glass">Там, где включено стекло, покрытие не видно.</string>
 </resources>
