@@ -409,4 +409,10 @@
     <string name="fork_date_style_big_bold">Крупный жирный</string>
     <string name="fork_menu_large_icon">«Большой значок» в меню значка</string>
     <string name="fork_menu_large_icon_summary">Выключите, чтобы случайное нажатие не увеличивало значок на главном экране</string>
+    <string name="fork_dock_frequent">Частые приложения в доке</string>
+    <string name="fork_dock_frequent_summary">%1$s · занимают только пустые места</string>
+    <string name="fork_dock_frequent_off">Выкл.</string>
+    <string name="fork_dock_frequent_reset">Вернуть убранные</string>
+    <string name="fork_dock_frequent_pin">Закрепить в доке</string>
+    <string name="fork_dock_frequent_never">Не предлагать</string>
 </resources>

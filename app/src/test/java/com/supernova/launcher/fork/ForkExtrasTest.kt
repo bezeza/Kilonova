@@ -65,7 +65,7 @@ class ForkExtrasTest {
     @Test
     fun theDateStyleAndTheMenuSwitchSurviveWithTheRest() {
         val extras = ForkExtras(
-            dockIslands = 2, finish = 1, shine = 2, dateStyle = 3, noLargeInMenu = true,
+            dockIslands = 2, finish = 1, shine = 2, dateStyle = 3, noLargeInMenu = true, dockFrequent = 2,
             dateLooks = listOf(1, 2, 0), dockPicture = "abc"
         )
         assertEquals(extras, ForkExtras.decode(extras.encode()))

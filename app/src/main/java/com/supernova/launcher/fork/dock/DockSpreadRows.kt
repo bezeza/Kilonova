@@ -4,6 +4,7 @@ import android.content.Context
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.fork.frequent.DockFrequent
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.settings.Choice
@@ -27,6 +28,7 @@ object DockSpreadRows {
         val items = section.items.toMutableList()
         // Before "Dock labels", not after: the rows under that switch would fold under this one.
         items.add(at, spreadRow(viewModel) { it.dockEnabled && !islanded(it) })
+        items.add(at, DockFrequent.row(context, viewModel))
         val after = items.indexOfFirst { it is SettingItem.Slider && it.title == R.string.dock_bg_radius }
         if (after >= 0) items.addAll(after + 1, plateRows(context, viewModel, openColour))
         val glass = items.indexOfFirst { it is SettingItem.Toggle && it.title == R.string.fork_dock_glass }

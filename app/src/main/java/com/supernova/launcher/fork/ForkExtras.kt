@@ -28,7 +28,9 @@ data class ForkExtras(
     // The date button's text: 0 as it was, else DateLook's BOLD and BIG added together.
     val dateStyle: Int = 0,
     // The long-press menu of an icon on the desktop offers no "Large icon".
-    val noLargeInMenu: Boolean = false
+    val noLargeInMenu: Boolean = false,
+    // How many of the dock's empty places show a most used app, 0 for none.
+    val dockFrequent: Int = 0
 ) {
     // One digit when the bars agree, none for the first look, so older values read as they did.
     fun encode(): String {
@@ -44,7 +46,8 @@ data class ForkExtras(
         val bright = if (shine != 1) "$SHINE$shine" else ""
         val styled = if (dateStyle > 0) "$STYLE$dateStyle" else ""
         val plain = if (noLargeInMenu) "$PLAIN_MENU" else ""
-        return flags + islands + shape + made + bright + styled + plain + dates + dockPicture
+        val used = if (dockFrequent > 0) "$FREQUENT$dockFrequent" else ""
+        return flags + islands + shape + made + bright + styled + plain + used + dates + dockPicture
     }
 
     companion object {
@@ -56,35 +59,39 @@ data class ForkExtras(
         private const val SHINE = '*' // before how bright the finishes are, after the finish
         private const val STYLE = '=' // before the date's style, after the finishes' brightness
         private const val PLAIN_MENU = '!' // no "Large icon" in the menu, after the date's style
+        private const val FREQUENT = '%' // before the dock's count of most used apps, after the menu's mark
         private const val MARKED = 2 // a mark and its digit
 
         fun of(prefs: LauncherPrefs): ForkExtras = decode(prefs.forkExtras)
 
         fun decode(stored: String): ForkExtras {
+            var rest = stored.drop(FLAGS)
+            // The digit behind [mark], if the mark is next.
+            fun marked(mark: Char): Int? {
+                if (rest.firstOrNull() != mark) return null
+                return rest.getOrNull(1)?.digitToIntOrNull().also { rest = rest.drop(MARKED) }
+            }
+            val islands = marked(ISLANDS)
+            val shape = marked(SHAPE)
+            val finish = marked(FINISH)
+            val shine = marked(SHINE)
+            val style = marked(STYLE)
+            val plain = rest.firstOrNull() == PLAIN_MENU
+            if (plain) rest = rest.drop(1)
+            val used = marked(FREQUENT)
             // A dock picture's token starts with a letter, so the digits before it are the date's looks.
-            val cut = stored.getOrNull(FLAGS) == ISLANDS
-            val counted = stored.drop(if (cut) FLAGS + MARKED else FLAGS)
-            val shaped = counted.firstOrNull() == SHAPE
-            val after = counted.drop(if (shaped) MARKED else 0)
-            val made = after.firstOrNull() == FINISH
-            val behind = after.drop(if (made) MARKED else 0)
-            val bright = behind.firstOrNull() == SHINE
-            val tail = behind.drop(if (bright) MARKED else 0)
-            val styled = tail.firstOrNull() == STYLE
-            val last = tail.drop(if (styled) MARKED else 0)
-            val plain = last.firstOrNull() == PLAIN_MENU
-            val rest = last.drop(if (plain) 1 else 0)
             val dates = rest.takeWhile { it.isDigit() }
             return ForkExtras(
                 noPackPlates = stored.getOrNull(0) == '1',
                 compactRecents = stored.getOrNull(1) == '1',
                 dockPicture = rest.drop(dates.length),
-                dockIslands = stored.getOrNull(FLAGS + 1).takeIf { cut }?.digitToIntOrNull() ?: 1,
-                islandShape = counted.getOrNull(1).takeIf { shaped }?.digitToIntOrNull() ?: 0,
-                finish = after.getOrNull(1).takeIf { made }?.digitToIntOrNull() ?: 0,
-                shine = behind.getOrNull(1).takeIf { bright }?.digitToIntOrNull() ?: 1,
-                dateStyle = tail.getOrNull(1).takeIf { styled }?.digitToIntOrNull() ?: 0,
+                dockIslands = islands ?: 1,
+                islandShape = shape ?: 0,
+                finish = finish ?: 0,
+                shine = shine ?: 1,
+                dateStyle = style ?: 0,
                 noLargeInMenu = plain,
+                dockFrequent = used ?: 0,
                 dateLooks = List(BARS) { (dates.getOrNull(it) ?: dates.firstOrNull())?.digitToInt() ?: 0 }
             )
         }

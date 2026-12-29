@@ -409,4 +409,10 @@
     <string name="fork_date_style_big_bold">Великий жирний</string>
     <string name="fork_menu_large_icon">«Велика іконка» в меню іконки</string>
     <string name="fork_menu_large_icon_summary">Вимкніть, щоб випадковий дотик не збільшував іконку на головному екрані</string>
+    <string name="fork_dock_frequent">Часті програми в доці</string>
+    <string name="fork_dock_frequent_summary">%1$s · займають лише порожні місця</string>
+    <string name="fork_dock_frequent_off">Вимк.</string>
+    <string name="fork_dock_frequent_reset">Повернути прибрані</string>
+    <string name="fork_dock_frequent_pin">Закріпити в доці</string>
+    <string name="fork_dock_frequent_never">Не пропонувати</string>
 </resources>
