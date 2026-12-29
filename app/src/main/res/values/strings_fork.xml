@@ -411,4 +411,11 @@
     <string name="fork_group_parts">Separate parts</string>
     <string name="fork_group_more">Other</string>
     <string name="fork_finish_glass">Where glass is on, the finish is not seen.</string>
+    <string name="fork_date_style">Date text</string>
+    <string name="fork_date_style_normal">Normal</string>
+    <string name="fork_date_style_bold">Bold</string>
+    <string name="fork_date_style_big">Large</string>
+    <string name="fork_date_style_big_bold">Large and bold</string>
+    <string name="fork_menu_large_icon">“Large icon” in the icon menu</string>
+    <string name="fork_menu_large_icon_summary">Off keeps a stray tap from enlarging an icon on the home screen</string>
 </resources>

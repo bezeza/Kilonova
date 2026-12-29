@@ -61,4 +61,14 @@ class ForkExtrasTest {
         assertEquals(soft, ForkExtras.decode(soft.encode()))
         assertEquals(1, ForkExtras.decode("00~3rain").shine)
     }
+
+    @Test
+    fun theDateStyleAndTheMenuSwitchSurviveWithTheRest() {
+        val extras = ForkExtras(
+            dockIslands = 2, finish = 1, shine = 2, dateStyle = 3, noLargeInMenu = true,
+            dateLooks = listOf(1, 2, 0), dockPicture = "abc"
+        )
+        assertEquals(extras, ForkExtras.decode(extras.encode()))
+        assertEquals("00!", ForkExtras(noLargeInMenu = true).encode())
+    }
 }

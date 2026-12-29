@@ -4681,7 +4681,10 @@ class LauncherActivity :
         if (item.container != ContainerType.WORKSPACE) return
         val prefs = viewModel.state.value.prefs
         val large = item.isLargeIcon
-        if (!large && (prefs.gridCols < LARGE_ICON_SPAN || prefs.gridRows < LARGE_ICON_SPAN)) return
+        // Fork: offered no more where it is switched off; a large icon keeps its way back.
+        val offered = !com.supernova.launcher.fork.ForkExtras.of(prefs).noLargeInMenu
+        val fits = prefs.gridCols >= LARGE_ICON_SPAN && prefs.gridRows >= LARGE_ICON_SPAN
+        if (!large && !(offered && fits)) return
         menu.addRow(getString(if (large) R.string.normal_icon else R.string.large_icon), R.drawable.ic_menu_resize) {
             if (!viewModel.setIconSize(item.id, !large)) {
                 Toast.makeText(this, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()

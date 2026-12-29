@@ -1608,6 +1608,7 @@ class DrawerController(
     // scroll parked. Shared by open() and the finger pull.
     private fun prepareContent(prefs: LauncherPrefs) {
         dateButton?.text = DateLook.text(context, prefs, DateBar.DRAWER)
+        dateButton?.let { DateLook.dress(it, prefs) } // Fork
         cats.openFrequent(prefs) // Fork
         // Neighbour and spare pages for the paged style (stockSparePages).
         if (spareTiles > 0) stockSparePages(spareTiles)
@@ -3341,7 +3342,10 @@ class DrawerController(
             val size = (SearchBarButtons.BUTTON_DP * density).toInt()
             val width = if (button == SearchBarChip.DATE) ViewGroup.LayoutParams.WRAP_CONTENT else size
             field.addView(view, LinearLayout.LayoutParams(width, size))
-            if (button == SearchBarChip.DATE) dateButton = view as android.widget.TextView
+            if (button == SearchBarChip.DATE) {
+                dateButton = view as android.widget.TextView
+                DateLook.dress(view, viewModel.state.value.prefs) // Fork
+            }
         }
         alignSearchBarDate(field, binding.drawerSearchIcon.layoutParams.width)
         // Focusability is the pre-IME interception point: a non-focusable
