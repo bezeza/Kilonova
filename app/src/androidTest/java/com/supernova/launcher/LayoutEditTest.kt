@@ -1,7 +1,9 @@
 package com.supernova.launcher
 
+import android.content.Intent
 import android.appwidget.AppWidgetManager
 import android.graphics.Point
+import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -120,6 +122,53 @@ class LayoutEditTest {
     }
 
     @Test
+    fun doubleTapRemoveInEditHomeKeepsTheFirstPageUndoable() {
+        val icons = List(3) { page ->
+            LauncherItem(
+                id = "page-$page", itemType = ItemType.APP, page = page, label = "Page $page",
+                packageName = appId, className = "com.supernova.launcher.SettingsLauncherAlias"
+            )
+        }
+        val prefs = prefsBefore.copy(desktopLocked = false, undoRemove = true, infiniteScroll = false)
+        val raw = Json.encodeToString(BackupPayload(1, 0L, LauncherModel(items = icons, pageCount = 3), prefs))
+        runBlocking { graph.repository.importBackup(raw, { _, _ -> true }, { _, _ -> false }) }
+        device.waitForIdle()
+        onLauncher { it.findViewById<ViewPager2>(R.id.workspacePager).setCurrentItem(0, false) }
+        device.waitForIdle()
+        fun bounds(id: Int) = android.graphics.Rect().also { rect ->
+            onLauncher { assertTrue(it.findViewById<View>(id).getGlobalVisibleRect(rect)) }
+        }
+        val pager = bounds(R.id.workspacePager)
+        val x = pager.centerX()
+        val y = pager.centerY()
+        var attempt = 0
+        do {
+            device.executeShellCommand("input swipe $x $y $x $y 900")
+            attempt++
+        } while (!device.wait(Until.hasObject(By.res(appId, "editRemovePage")), 3_000L) && attempt < 10)
+        assertTrue("Edit Home did not open", shows("editRemovePage"))
+        device.waitForIdle()
+        // Input injection can take longer than the double-tap window on CI.
+        // Deliver both clicks together. PageRemovalTest covers the timing boundary.
+        onLauncher { activity ->
+            val remove = activity.findViewById<View>(R.id.editRemovePage)
+            assertTrue(remove.isShown && remove.isEnabled)
+            repeat(2) { assertTrue(remove.performClick()) }
+        }
+        assertTrue("Undo did not appear", shows("snackbar_action"))
+        fun checkPages(expected: List<LauncherItem>) {
+            val model = runBlocking { graph.repository.modelFlow.first() }
+            assertEquals(expected.size, model.pageCount)
+            assertEquals(expected, model.items.sortedBy { it.page })
+        }
+        checkPages(listOf(icons[1].copy(page = 0), icons[2].copy(page = 1)))
+        val undo = bounds(com.google.android.material.R.id.snackbar_action)
+        device.click(undo.centerX(), undo.centerY())
+        assertNotNull(awaitItem(icons.first().id) { it.page == 0 })
+        checkPages(icons)
+    }
+
+    @Test
     fun anIconDragsToAFreeCell() {
         assumeFalse("the desktop is locked", prefsBefore.desktopLocked)
         val cols = prefsBefore.gridCols
@@ -223,6 +272,92 @@ class LayoutEditTest {
         assertTrue(target.performAction(AccessibilityNodeInfo.ACTION_CLICK))
         val moved = checkNotNull(awaitItem(widget.id) { sitsOn(it, spot.cellX, spot.cellY) })
         assertEquals(2 to 2, WorkspaceGeometry.wholeSpans(WorkspaceGeometry.itemRect(moved, cols, rows)))
+    }
+
+    private fun onLauncher(block: (LauncherActivity) -> Unit) {
+        instrumentation.runOnMainSync {
+            block(ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                .filterIsInstance<LauncherActivity>().single())
+        }
+    }
+
+    @Test
+    fun zoomReturnsToAVisibleDefaultPage() {
+        runBlocking {
+            graph.preferences.set(Pref.removeEmptyPages, false)
+            graph.preferences.set(Pref.infiniteScroll, false)
+            graph.preferences.set(Pref.homeReturnToDefaultPage, true)
+            graph.preferences.set(Pref.disableAnimations, false)
+            graph.preferences.set(Pref.scrollEffect, com.supernova.launcher.ui.ScrollEffect.ZOOM)
+            if (modelBefore.pageCount == 1) graph.repository.addPage()
+        }
+        device.waitForIdle()
+        onLauncher { activity ->
+            val pager = activity.findViewById<ViewPager2>(R.id.workspacePager)
+            pager.setCurrentItem(if (modelBefore.defaultPage == 0) 1 else 0, false)
+        }
+        device.waitForIdle()
+        context.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        assertTrue(device.wait(Until.hasObject(By.pkg("com.android.settings")), WAIT_MS))
+        device.waitForIdle()
+        context.startActivity(Intent(context, LauncherActivity::class.java).setAction(Intent.ACTION_MAIN)
+            .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        assertTrue(shows("workspacePager"))
+        device.waitForIdle()
+        onLauncher { activity ->
+            val pager = activity.findViewById<ViewPager2>(R.id.workspacePager)
+            assertEquals(modelBefore.defaultPage, pager.currentItem)
+            val list = pager.getChildAt(0) as androidx.recyclerview.widget.RecyclerView
+            val page = checkNotNull(list.layoutManager?.findViewByPosition(pager.currentItem))
+            assertEquals(1f, page.alpha, 0.01f)
+            assertEquals(1f, page.scaleX, 0.01f)
+        }
+    }
+
+    @Test
+    fun rememberingDrawerPositionRestoresTheRowAfterATabSwitch() {
+        runBlocking {
+            graph.preferences.set(Pref.drawerStyle, DrawerStyle.VERTICAL_GRID)
+            graph.preferences.set(Pref.drawerColumns, 2)
+            graph.preferences.set(Pref.drawerRows, 3)
+            graph.preferences.set(Pref.drawerAutoKeyboard, false)
+            graph.preferences.set(Pref.drawerRememberPosition, true)
+            graph.preferences.set(Pref.drawerTabBar, com.supernova.launcher.ui.DrawerTabBar.TOP)
+            graph.preferences.set(Pref.drawerHideAllTab, false)
+            graph.preferences.set(Pref.drawerDefaultTab, "")
+            graph.preferences.set(Pref.drawerGroups, setOf(DrawerGroup("Other", emptySet()).encode()))
+        }
+        device.waitForIdle()
+        context.startActivity(ExternalActions.intentFor(context, GestureBinding(GestureAction.OPEN_DRAWER)))
+        assertTrue(shows("drawerRecycler"))
+        device.waitForIdle()
+        lateinit var list: androidx.recyclerview.widget.RecyclerView
+        lateinit var tabs: com.google.android.material.tabs.TabLayout
+        onLauncher {
+            list = it.findViewById(R.id.drawerRecycler)
+            tabs = it.findViewById(R.id.drawerTabs)
+            assertEquals(2, (list.layoutManager as androidx.recyclerview.widget.GridLayoutManager).spanCount)
+            list.scrollBy(0, list.height)
+        }
+        device.waitForIdle()
+        // The scrollbar estimates unmeasured rows (including the header).
+        // Compare the actual first visible tile and its position on screen.
+        fun anchor(): Pair<Int, Int> {
+            val layout = list.layoutManager as androidx.recyclerview.widget.GridLayoutManager
+            val position = layout.findFirstVisibleItemPosition()
+            return position to checkNotNull(layout.findViewByPosition(position)).top
+        }
+        lateinit var before: Pair<Int, Int>
+        onLauncher {
+            before = anchor()
+            assertTrue(before.first > 0)
+            checkNotNull(tabs.getTabAt(1)).select()
+        }
+        device.waitForIdle()
+        onLauncher { checkNotNull(tabs.getTabAt(0)).select() }
+        device.waitForIdle()
+        onLauncher { assertEquals(before, anchor()) }
+        device.pressBack()
     }
 
     @Test

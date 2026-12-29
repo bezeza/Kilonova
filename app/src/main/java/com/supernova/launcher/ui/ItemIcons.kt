@@ -6,6 +6,7 @@ import android.os.Process
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.drawable.toDrawable
 import com.supernova.launcher.data.AppOverride
+import com.supernova.launcher.data.ArtUse
 import com.supernova.launcher.data.CustomShapeSpec
 import com.supernova.launcher.data.IconThread
 import com.supernova.launcher.data.DrawerGroup
@@ -15,6 +16,7 @@ import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.fork.folders.ForkFolders
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.notification.BadgeTarget
@@ -158,7 +160,8 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         pendingAsNull: Boolean = false
     ): Drawable? {
         customFolderIcon(
-            folder.iconBase64, folder.customIconPack, folder.customIconName, folder.iconRaw, isFolder = true
+            folder.iconBase64, folder.customIconPack, folder.customIconName, folder.iconRaw,
+            use = if (folder.isLargeIcon) ArtUse.LARGE_FOLDER else ArtUse.FOLDER
         )
             ?.let { return it }
         val late = onLate?.let { LateIcons() }
@@ -174,7 +177,8 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
                         pausedMember(member, previewMemberIcon(member, onLate, late))
                     }
                 },
-                folder.id // Fork
+                folder.id, // Fork
+                large = folder.isLargeIcon
             )
         }
         val pending = onLate != null && late?.start(viewModel.appCatalog(), onLate) == true
@@ -186,7 +190,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     // so a preview never goes more than a level deeper.
     private fun innerFolderIcon(folder: LauncherItem, onLate: (() -> Unit)?, late: LateIcons?): Drawable =
         customFolderIcon(
-            folder.iconBase64, folder.customIconPack, folder.customIconName, folder.iconRaw, isFolder = true
+            folder.iconBase64, folder.customIconPack, folder.customIconName, folder.iconRaw, use = ArtUse.FOLDER
         ) ?: composedFolderIcon(
             previewMembers(viewModel.folderMembers(folder.id)).mapNotNull { member ->
                 if (member.itemType == ItemType.FOLDER) {
@@ -276,7 +280,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         nested: Boolean,
         late: LateIcons?
     ): Drawable =
-        customFolderIcon(group.iconBase64, group.iconPack, group.iconName, group.iconRaw, isFolder = true)
+        customFolderIcon(group.iconBase64, group.iconPack, group.iconName, group.iconRaw, use = ArtUse.FOLDER)
             ?: composedFolderIcon(
                 previewMembers(
                     viewModel.drawerFolderContents(group, members, nested),
@@ -323,31 +327,24 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         pack: String?,
         name: String?,
         raw: Boolean,
-        isFolder: Boolean = false
+        use: ArtUse = ArtUse.SHORTCUT
     ): Drawable? {
         val catalog = viewModel.appCatalog()
         val picture = photo?.takeIf { it.isNotEmpty() }
             ?.let { GalleryIconCodec.decode(it) }
         return when {
-            picture != null -> (
-                when {
-                    raw -> null
-                    isFolder -> catalog.renderFolderPicture(picture)
-                    else -> catalog.renderPickedPicture(picture)
-                }
-                )
+            picture != null -> (if (raw) null else catalog.renderPickedPicture(picture, use))
                 ?: picture.toDrawable(context.resources)
             pack == null || name == null -> null
             raw -> catalog.packDrawable(pack, name)
-            isFolder -> catalog.renderFolderPack(pack, name)
-            else -> catalog.renderPackDrawable(pack, name)
+            else -> catalog.renderPackDrawable(pack, name, use)
         }
     }
 
     // The one FolderIconDrawable factory: workspace/dock previews and drawer
     // folder entries all run through it so the folder-icon appearance prefs
     // (shape, outline, clip, window color) apply everywhere.
-    fun composedFolderIcon(icons: List<Drawable>, key: String? = null): Drawable {
+    fun composedFolderIcon(icons: List<Drawable>, key: String? = null, large: Boolean = false): Drawable {
         val prefs = viewModel.state.value.prefs
         val own = key?.let { ForkFolders.preview(prefs, it) } // Fork
         val colour = key?.let { ForkFolders.options(prefs, it)?.colour }.orEmpty() // Fork: the folder's own colour
@@ -360,7 +357,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
             icons.take(PREVIEW_MEMBERS).map { icon ->
                 icon.constantState?.newDrawable(context.resources)?.mutate() ?: icon
             },
-            context.dp(ICON_DP),
+            viewModel.appCatalog().folderIconSize(large),
             style = own?.style ?: prefs.folderPreviewStyle,
             plateColor = com.supernova.launcher.fork.categories.TileTint.cardColor( // Fork
                 colour,
@@ -435,9 +432,6 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     }
 
     private companion object {
-        // A folder preview's box, the base icon size.
-        const val ICON_DP = 48
-
         // The dense preview styles (3x3, dense ring) show up to nine members.
         const val PREVIEW_MEMBERS = 9
 

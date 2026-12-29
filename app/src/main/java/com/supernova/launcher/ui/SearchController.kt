@@ -23,6 +23,7 @@ import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.databinding.ViewSearchOverlayBinding
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.search.AppSearchProvider
+import com.supernova.launcher.search.ContactAction
 import com.supernova.launcher.search.ContactSearchProvider
 import com.supernova.launcher.search.MathSearchProvider
 import com.supernova.launcher.search.SearchOrchestrator
@@ -31,6 +32,7 @@ import com.supernova.launcher.search.ShortcutSearchProvider
 import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.search.SearchChip
 import com.supernova.launcher.search.WebSearchProvider
+import com.supernova.launcher.search.prefixEnd
 import com.supernova.launcher.search.viewIntent
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -58,13 +60,13 @@ private fun View.openContact(contact: SearchResult.Contact) {
 // own text ends; it stays hidden when the line would not fit, since the
 // field would scroll and the ghost would not.
 private fun showCompletion(ghost: android.widget.TextView, query: String, results: List<SearchResult>) {
-    val app = (results.firstOrNull { it is SearchResult.App } as? SearchResult.App)?.app
-    val label = app?.label
-    if (label == null || label.length <= query.length || !label.startsWith(query, ignoreCase = true)) {
+    val result = results.firstOrNull { it is SearchResult.App } as? SearchResult.App
+    val end = result?.prefixEnd(query)
+    if (result == null || end == null || end >= result.app.label.length) {
         ghost.text = null
         return
     }
-    val full = query + label.substring(query.length)
+    val full = query + result.app.label.substring(end)
     val available = ghost.width - ghost.paddingLeft - ghost.paddingRight
     if (available > 0 && ghost.paint.measureText(full) > available) {
         ghost.text = null
@@ -126,6 +128,8 @@ class SearchController(
 
     // A contact long-press offers Add to Home and a drag to a chosen cell.
     var onContactLongPress: (View, SearchResult.Contact) -> Unit = { _, _ -> }
+
+    var onContactAction: (Intent) -> Unit = {}
 
     private var overlay: ViewSearchOverlayBinding? = null
     private var overlaySurface: Surface? = null
@@ -323,8 +327,22 @@ class SearchController(
             backdrop.alpha = 1f
         }
         ui.searchInput.requestFocus()
-        ui.searchInput.post {
-            imm()?.showSoftInput(ui.searchInput, 0)
+        keyboardPending = true
+        if (ui.searchInput.hasWindowFocus()) onWindowFocused()
+    }
+
+    private var keyboardPending = false
+
+    // Search can open from a Home action before the launcher has window
+    // focus. Only replay that opening request, never a dismissed keyboard.
+    fun onWindowFocused() {
+        if (!keyboardPending) return
+        val field = overlay?.searchInput ?: return
+        field.post {
+            if (keyboardPending && field.hasWindowFocus()) {
+                keyboardPending = false
+                if (field.hasFocus() && isOpen) imm()?.showSoftInput(field, 0)
+            }
         }
     }
 
@@ -332,6 +350,7 @@ class SearchController(
         if (!isOpen) return
         isOpen = false
         overDrawer = false // Fork
+        keyboardPending = false
         overlaySurface?.topHitShortcuts?.clear()
         onHidden()
         val ui = overlay ?: return
@@ -569,8 +588,8 @@ class SearchController(
     // Top hit: once the query is a few letters and the best match
     // starts with it, that app becomes a card carrying its own shortcuts.
     private fun topHit(surface: Surface, query: String): SearchResultsAdapter.TopHit? {
-        val app = (surface.lastResults.firstOrNull { it is SearchResult.App } as? SearchResult.App)?.app
-            ?.takeIf { query.length >= TOP_HIT_MIN_CHARS && it.label.startsWith(query, ignoreCase = true) }
+        val app = (surface.lastResults.firstOrNull { it is SearchResult.App } as? SearchResult.App)
+            ?.takeIf { query.length >= TOP_HIT_MIN_CHARS && it.prefixEnd(query) != null }?.app
         val shortcuts = surface.topHitShortcuts.forApp(app) {
             // An earlier card can finish loading while a new query is pending.
             if (surface.pendingDrawerSwap == null) submitResults(surface, surface.input.text.toString().trim())
@@ -631,19 +650,11 @@ class SearchController(
             surface.dismiss()
         },
         onContactCall = { number ->
-            runLogged("dial contact") {
-                binding.root.context.startActivity(
-                    Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:$number"))
-                )
-            }
+            onContactAction(ContactAction.call(number).intent())
             surface.dismiss()
         },
         onContactMessage = { number ->
-            runLogged("message contact") {
-                binding.root.context.startActivity(
-                    Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:$number"))
-                )
-            }
+            onContactAction(ContactAction.message(number).intent())
             surface.dismiss()
         },
         onChip = { chip, query ->

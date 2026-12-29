@@ -995,7 +995,7 @@ object SettingsCatalogue {
                         else context.getString(R.string.opacity_percent, it)
                     },
                     preview = { p, v -> p.copy(drawerBgBlur = v) },
-                    visibleIf = { com.supernova.launcher.ui.WindowBlur.isSupported(context) }
+                    visibleIf = { com.supernova.launcher.ui.WindowBlur.canConfigure(context) }
                 ).waitsOn(R.string.drawer_bg_opacity) { SurfaceOpacity.isOpaque(it, SurfaceId.DRAWER) },
                 SettingItem.Toggle(
                     R.string.drawer_labels,
@@ -1463,7 +1463,7 @@ object SettingsCatalogue {
                             if (it == 0) context.getString(R.string.mode_off)
                             else context.getString(R.string.opacity_percent, it)
                         },
-                        visibleIf = { com.supernova.launcher.ui.WindowBlur.isSupported(context) }
+                        visibleIf = { com.supernova.launcher.ui.WindowBlur.canConfigure(context) }
                     ).waitsOn(R.string.feed_enabled, feedOff)
                 )
                 // The shade over the wallpaper, its opacity in the same sheet,
@@ -1672,7 +1672,7 @@ object SettingsCatalogue {
                         stored = GlassPrefs::folderStored,
                         write = {
                             val prefs = viewModel.state.value.prefs
-                            val blurs = com.supernova.launcher.ui.WindowBlur.isSupported(context)
+                            val blurs = com.supernova.launcher.ui.WindowBlur.canConfigure(context)
                             viewModel.setAll(GlassPrefs.folderEditWrites(prefs, it, blurs))
                         },
                         prefs = { viewModel.state.value.prefs },
@@ -1689,7 +1689,7 @@ object SettingsCatalogue {
                                 if (it == 0) context.getString(R.string.mode_off)
                                 else context.getString(R.string.opacity_percent, it)
                             },
-                            visibleIf = { com.supernova.launcher.ui.WindowBlur.isSupported(context) },
+                            visibleIf = { com.supernova.launcher.ui.WindowBlur.canConfigure(context) },
                             note = { context.getString(R.string.folder_glass_blur_note) }
                         )
                     )
@@ -2105,8 +2105,7 @@ object SettingsCatalogue {
                     // The newest one's date, as the list names them.
                     subtitle = { _ ->
                         viewModel.autoBackups().firstOrNull()
-                            ?.name?.removePrefix("layout-")?.removeSuffix(".json")
-                            ?.substringBefore('-')?.toLongOrNull() // Fork: rolling snapshots end in an id
+                            ?.let { com.supernova.launcher.data.autoBackupTime(it.name) }
                             ?.let {
                                 context.getString(
                                     R.string.auto_backups_latest,

@@ -1142,8 +1142,7 @@ class LauncherRepository(private val context: Context) {
                 // Fork: after the snapshot has taken the old one, before the settings that show it.
                 com.supernova.launcher.fork.dock.DockPicture.restore(context, dockPicture)
                 prefs[StoreKeys.model] = json.encodeToString(model)
-                LauncherPreferences.writeAll(prefs, restoredPrefs)
-                prefs.remove(StoreKeys.retiredFolderSortAz)
+                LauncherPreferences.writeRestored(prefs, restoredPrefs)
             }
         }
         ShortcutPins.repin(context, model.items)
@@ -1732,3 +1731,7 @@ class LauncherRepository(private val context: Context) {
         const val MAX_WIDGET_PADDING_DP = 24
     }
 }
+
+// Older automatic backups have no unique suffix after the timestamp.
+internal fun autoBackupTime(name: String): Long? =
+    name.removePrefix("layout-").removeSuffix(".json").substringBefore('-').toLongOrNull()

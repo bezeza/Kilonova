@@ -1752,10 +1752,7 @@ class SettingsActivity : AppCompatActivity() {
             .setTitle(R.string.drawer_grid)
             .setView(dialogBinding.root)
             .setPositiveButton(R.string.ok) { _, _ ->
-                viewModel.set(Pref.drawerRows, portrait[0])
-                viewModel.set(Pref.drawerColumns, portrait[1])
-                viewModel.set(Pref.drawerRowsLand, landscape[0])
-                viewModel.set(Pref.drawerColumnsLand, landscape[1])
+                viewModel.setDrawerGrid(portrait[0], portrait[1], landscape[0], landscape[1])
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
@@ -1823,7 +1820,8 @@ class SettingsActivity : AppCompatActivity() {
                 outlineColor = if (dialogBinding.outlineCheck.isChecked) resolved.accent else 0,
                 outlineWidthPx = 2f * resources.displayMetrics.density,
                 prioritizeFirst = prefs.folderPrioritizeFirst,
-                glass = com.supernova.launcher.ui.FolderIconDrawable.glassFor(prefs),
+                glass = com.supernova.launcher.ui.FolderIconDrawable
+                    .glassFor(prefs, dialogBinding.matchColorCheck.isChecked, plateColor),
                 shadow = prefs.iconShadow
             )
 
@@ -1837,7 +1835,8 @@ class SettingsActivity : AppCompatActivity() {
 
         fun refresh() {
             // The plate's own colour only counts while it doesn't match.
-            val colorShown = if (dialogBinding.matchColorCheck.isChecked) View.GONE else View.VISIBLE
+            val match = dialogBinding.matchColorCheck.isChecked
+            val colorShown = if (match) View.GONE else View.VISIBLE
             dialogBinding.colorRow.visibility = colorShown
             dialogBinding.colorDivider.visibility = colorShown
             dialogBinding.colorValue.text = plateColorLabel(plateColor)
@@ -1988,7 +1987,7 @@ class SettingsActivity : AppCompatActivity() {
             return
         }
         val labels = backups.map { file ->
-            val stamp = file.name.removePrefix("layout-").removeSuffix(".json").substringBefore('-').toLongOrNull()
+            val stamp = com.supernova.launcher.data.autoBackupTime(file.name)
             if (stamp != null) AppFormat.dateTime(this, stamp) else file.name
         }.toTypedArray()
 

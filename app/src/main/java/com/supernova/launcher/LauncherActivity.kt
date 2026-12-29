@@ -33,6 +33,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.children
 import androidx.core.view.isGone
@@ -144,6 +145,7 @@ import com.supernova.launcher.fork.dock.DockDress
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.DrawerController
 import com.supernova.launcher.ui.FeedController
+import com.supernova.launcher.ui.FeedRightSwipe
 import com.supernova.launcher.ui.IconFitRoom
 import com.supernova.launcher.ui.IndicatorStyle
 import com.supernova.launcher.ui.SearchBarConfig
@@ -772,14 +774,19 @@ class LauncherActivity :
                 viewModel.addPage()
                 refreshPreviewsSoon()
             }
-            override fun removePage(page: Int) {
-                if (com.supernova.launcher.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return
-                if (viewModel.workspaceItems(page).isEmpty()) {
+            override fun removePage(page: Int): Boolean {
+                if (com.supernova.launcher.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return false
+                val deletion = if (viewModel.workspaceItems(page).isEmpty()) {
                     viewModel.removePage(page)
                 } else {
                     removePageWithUndo(page, onUndo = ::refreshPreviewsSoon)
                 }
-                refreshPreviewsSoon()
+                // Rebuild only after the write finishes, including a refused removal.
+                lifecycleScope.launch {
+                    deletion.join()
+                    refreshPreviewsSoon()
+                }
+                return true
             }
             override fun movePage(from: Int, to: Int) {
                 if (com.supernova.launcher.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return
@@ -1055,14 +1062,6 @@ class LauncherActivity :
         activeFolderAdapter?.refreshIcons()
     }
 
-    // Phase 8 first-run gate. GRANDFATHERING: existing users must never see
-    // the wizard - an install that already has layout items or has been
-    // through the old home prompt predates onboarding, so onboarding_done is
-    // written silently and control falls through to the normal home-role
-    // prompt. Items the wizard planted itself as it opened don't count. Until
-    // the wizard finishes or is skipped (both write the flag), this re-checks
-    // on every launcher create, so pressing Home mid-wizard isn't a trap: it
-    // simply re-opens next launch.
     private fun maybeShowOnboarding() {
         if (startedAsHome()) {
             // The first run that just made this the home app finishes from
@@ -1075,8 +1074,13 @@ class LauncherActivity :
         lifecycleScope.launch {
             if (!viewModel.onboardingDone()) {
                 val hasItems = viewModel.hasModelItems()
-                val predates = hasItems && !viewModel.defaultLayoutSeeded()
-                if (predates || viewModel.homePromptShown()) {
+                val skipWelcome = canSkipWelcome(
+                    hasItems = hasItems,
+                    seeded = viewModel.defaultLayoutSeeded(),
+                    homePromptShown = viewModel.homePromptShown(),
+                    holdsHome = HomeRole.isHeld(this@LauncherActivity)
+                )
+                if (skipWelcome) {
                     viewModel.markOnboardingDone()
                 } else {
                     // A run left unfinished opening again: for a report that
@@ -1130,7 +1134,8 @@ class LauncherActivity :
             if (which and WallpaperManager.FLAG_SYSTEM != 0) {
                 if (colors != null && colors == handledWallpaperColors) return@OnColorsChangedListener
                 handledWallpaperColors = colors
-                if (colors != null) com.supernova.launcher.ui.WallpaperStatusIcons.announced = colors
+                // A wallpaper without colours must not inherit the previous one's dark-text hint.
+                com.supernova.launcher.ui.WallpaperStatusIcons.announced = colors
                 com.supernova.launcher.ui.theme.Styles.onWallpaperChanged()
                 // A Wallpaper palette's themed icons: nothing recreates the
                 // activity for that one.
@@ -1270,6 +1275,15 @@ class LauncherActivity :
 
     override fun onResume() {
         super.onResume()
+        // An instant page change while stopped can leave the new page
+        // transformed as an invisible neighbour. Wait for the new layout.
+        if (::binding.isInitialized && ::workspaceAdapter.isInitialized) {
+            val pager = binding.workspacePager
+            pager.doOnPreDraw {
+                workspaceAdapter.reclaimWidgetsOnResume()
+                if (appliedScrollEffect != ScrollEffect.NONE) pager.requestTransform()
+            }
+        }
         // Cleared after onNewIntent, which runs first on the way back in.
         val returning = appReturn.takeIf { startedSinceResume }
         // A quick Back can resume us before onStop clears the lift.
@@ -1283,10 +1297,8 @@ class LauncherActivity :
         refreshHomePaneTitle()
         // The bars' tints again, set or not: the wallpaper may have changed
         // with nothing announced while an app was in front, and the window
-        // may not have kept what was set before it was shown (#502). Edit
-        // mode's sheet sets the navigation bar's own.
-        val editing = ::editMode.isInitialized && editMode.isOpen
-        if (::binding.isInitialized && !editing) applyBarIcons(viewModel.state.value.prefs, force = true)
+        // may not have kept what was set before it was shown (#502).
+        if (::binding.isInitialized) applyBarIcons(viewModel.state.value.prefs, force = true)
         // The dock's blur again if the phone's Reduce transparency changed
         // while the launcher was away; its key skips it otherwise. Only once
         // the dock has been set up from the saved settings.
@@ -1377,18 +1389,11 @@ class LauncherActivity :
         // pixels in; a downward one would fire the swipe-down on the lift.
         if (widgets.trackResizeDrag(ev)) return true
         if (::feed.isInitialized) {
-            when (feed.onTouch(ev)) {
+            when (val result = feed.onTouch(ev)) {
                 // The feed owns the rest of this stream (edge-swipe drag).
                 FeedController.TouchResult.CONSUMED -> return true
-                // Takeover moment: cancel the views underneath so the pager
-                // and icons drop the gesture, then drive the pane instead.
-                FeedController.TouchResult.TAKE_OVER -> {
-                    val cancel = MotionEvent.obtain(ev)
-                    cancel.action = MotionEvent.ACTION_CANCEL
-                    super.dispatchTouchEvent(cancel)
-                    cancel.recycle()
-                    return true
-                }
+                FeedController.TouchResult.TAKE_OVER, FeedController.TouchResult.SWIPE_RIGHT ->
+                    return takeFeedTouch(ev, result)
                 FeedController.TouchResult.PASS -> Unit
             }
             // An open feed pane handles its own touches; home gestures and
@@ -1430,6 +1435,31 @@ class LauncherActivity :
         gestureDetector.onTouchEvent(ev)
         if (gestureDetector.takeSwipedMidStream()) return takeStreamForSwipe(ev)
         return trackDockSwipe(ev) || super.dispatchTouchEvent(ev)
+    }
+
+    // Cancel the press underneath before driving the pane or running
+    // the action, so a card cannot also take the lift.
+    private fun takeFeedTouch(ev: MotionEvent, result: FeedController.TouchResult): Boolean {
+        val swipe = if (result == FeedController.TouchResult.SWIPE_RIGHT) {
+            FeedRightSwipe.binding(viewModel.state.value.prefs)
+                ?: return super.dispatchTouchEvent(ev)
+        } else null
+        val cancel = MotionEvent.obtain(ev)
+        cancel.action = MotionEvent.ACTION_CANCEL
+        super.dispatchTouchEvent(cancel)
+        cancel.recycle()
+        if (swipe != null) {
+            // Reveal home for actions that work on the desktop.
+            when (swipe.action) {
+                GestureAction.DEFAULT_PAGE, GestureAction.JUMP_TO_PAGE, GestureAction.TOGGLE_DOCK,
+                GestureAction.DESKTOP_PREVIEWS, GestureAction.PRIVATE_SPACE, GestureAction.OPEN_DRAWER ->
+                    feed.close()
+                GestureAction.OPEN_SEARCH, GestureAction.SEARCH_QUERY -> feed.setBehindSearch(true)
+                else -> Unit
+            }
+            actions.run(swipe)
+        }
+        return true
     }
 
     // The drawer pull's stream, from the move that started it to the lift.
@@ -1823,17 +1853,7 @@ class LauncherActivity :
             }
 
             override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {
-                val realPage = workspaceAdapter.realPage(position)
-                updateWallpaperOffset(
-                    WallpaperScrollMode.scrollPosition(
-                        realPage,
-                        positionOffset,
-                        workspaceAdapter.realPageCount,
-                        workspaceAdapter.wrapsAfter(position),
-                    )
-                )
-                binding.pageIndicator.onPageScrolled(realPage, positionOffset)
-                workspaceAdapter.claimWidgetsInView()
+                dispatchWorkspacePageScrolled(position, positionOffset)
             }
 
             override fun onPageScrollStateChanged(state: Int) {
@@ -1851,6 +1871,23 @@ class LauncherActivity :
                 }
             }
         })
+        PageTransformers.attachImmediateJumpSync(binding.workspacePager) { position ->
+            dispatchWorkspacePageScrolled(position, 0f)
+        }
+    }
+
+    private fun dispatchWorkspacePageScrolled(position: Int, positionOffset: Float) {
+        val realPage = workspaceAdapter.realPage(position)
+        updateWallpaperOffset(
+            WallpaperScrollMode.scrollPosition(
+                realPage,
+                positionOffset,
+                workspaceAdapter.realPageCount,
+                workspaceAdapter.wrapsAfter(position),
+            )
+        )
+        binding.pageIndicator.onPageScrolled(realPage, positionOffset)
+        workspaceAdapter.claimWidgetsInView()
     }
 
     private var pageHardwareLayers = false
@@ -1867,13 +1904,14 @@ class LauncherActivity :
 
     // Parallax for live and static wallpapers: report our scroll position as a
     // 0..1 offset so the wallpaper pans with the pages.
-    private fun updateWallpaperOffset(scrollPosition: Float) {
+    private fun updateWallpaperOffset(scrollPosition: Float, sync: Boolean = false) {
         val mode = WallpaperScrollMode.fromPrefs(viewModel.state.value.prefs)
-        if (mode == WallpaperScrollMode.OFF) return
+        // Reset a previous page's offset on sync, without sending it on every swipe frame.
+        if (!sync && mode == WallpaperScrollMode.OFF) return
         val token = binding.root.windowToken ?: return
         val pages = workspaceAdapter.realPageCount
         val offset = mode.offset(scrollPosition, pages)
-        val step = if (pages <= 1) 0f else 1f / (pages - 1)
+        val step = mode.step(pages)
         com.supernova.launcher.ui.WallpaperOffsets.send(this, token, offset, step)
     }
 
@@ -1882,8 +1920,10 @@ class LauncherActivity :
     private fun syncWallpaperToPage() {
         if (!::workspaceAdapter.isInitialized) return
         val pager = binding.workspacePager
-        if (pager.scrollState == androidx.viewpager2.widget.ViewPager2.SCROLL_STATE_IDLE) {
-            updateWallpaperOffset(workspaceAdapter.realPage(pager.currentItem).toFloat())
+        if (pager.scrollState == androidx.viewpager2.widget.ViewPager2.SCROLL_STATE_IDLE ||
+            WallpaperScrollMode.fromPrefs(viewModel.state.value.prefs) == WallpaperScrollMode.OFF
+        ) {
+            updateWallpaperOffset(workspaceAdapter.realPage(pager.currentItem).toFloat(), sync = true)
         }
     }
 
@@ -2039,6 +2079,7 @@ class LauncherActivity :
         )
         search.appActions = { drawerAppActions(it) }
         search.onContactLongPress = ::longPressContact
+        search.onContactAction = { launchIntent(it, null) }
         // The drawer search is the search window: the drawer's field feeds
         // the same results (top hit, bold tiles, "Search with") and completes
         // inline. An app or shortcut launched from there behaves like any
@@ -2368,6 +2409,9 @@ class LauncherActivity :
                     val last = lastRenderedState
                     lastRenderedState = state
                     if (last != null && state.onlyPageMovedFrom(last)) return@collect
+                    if (last == null || WallpaperScrollMode.fromPrefs(last.prefs) != WallpaperScrollMode.fromPrefs(state.prefs)) {
+                        syncWallpaperToPage()
+                    }
                     // Disable-animations forces the NONE transformer path.
                     applyScrollEffect(
                         if (Animations.pageEffects(state.prefs)) {
@@ -2543,7 +2587,8 @@ class LauncherActivity :
         appliedBarIcons = icons
         WindowInsetsControllerCompat(window, binding.root).apply {
             isAppearanceLightStatusBars = icons.first
-            isAppearanceLightNavigationBars = icons.second
+            // Edit mode's sheet owns the navigation buttons until it closes.
+            if (!::editMode.isInitialized || !editMode.isOpen) isAppearanceLightNavigationBars = icons.second
         }
     }
 
@@ -2637,6 +2682,7 @@ class LauncherActivity :
         // Pages added or removed away from home, or a single page, which no
         // page change has titled.
         if (hasFocus) {
+            if (::search.isInitialized) search.onWindowFocused()
             refreshHomePaneTitle()
             syncWallpaperToPage()
         }
@@ -3468,7 +3514,8 @@ class LauncherActivity :
         // default page is on.
         val cameFromBackground = startedSinceResume
         val onHome = pressedOnHome(intent)
-        val keepDrawerOpen = keepDrawerForHomePress(cameFromBackground)
+        // Home always dismisses the drawer. Remember position controls its
+        // next opening, and auto-close only affects returning via Back.
         // Read before the reset moves the pager off it.
         // The dock counts too: a press on home with the dock on a side page
         // brings it back to its main page rather than running the action.
@@ -3496,7 +3543,7 @@ class LauncherActivity :
         // A folder card the same swipe closed on its first touch (#110), read
         // after the reset, whose own closes don't count twice.
         val closed = com.supernova.launcher.ui.OpenDialogs.dismissAll(this) or
-            resetToHome(scroll, keepDrawerOpen, keepPage, animateFolder = !cameFromBackground) or
+            resetToHome(scroll, keepDrawer = false, keepPage = keepPage, animateFolder = !cameFromBackground) or
             cardSwipeClose.takeFor(SystemClock.uptimeMillis()) or promptClosed
         // A press on the home screen itself also slides the dock back to its
         // main page. One made in another app leaves it, unless onStop already
@@ -3537,21 +3584,6 @@ class LauncherActivity :
     // A page change the user didn't ask for on the home screen itself (Return
     // to default page), made at once rather than scrolled.
     private fun movesPageUnseen(onHome: Boolean, keepPage: Boolean): Boolean = !onHome && !keepPage
-
-    // Whether a home press spares the drawer. drawerAutoClose off keeps a
-    // drawer that stayed open behind a launched app open on return home, when
-    // Remember position is on; with it off the press closes that drawer at
-    // once, so the next open lands on the default tab at the top (#275). A
-    // home press while the launcher itself is frontmost resets it like any
-    // launcher.
-    private fun keepDrawerForHomePress(cameFromBackground: Boolean): Boolean {
-        val prefs = viewModel.state.value.prefs
-        if (!cameFromBackground || prefs.drawerAutoClose) return false
-        if (!prefs.drawerRememberPosition && ::drawer.isInitialized && drawer.isExpanded) {
-            hideDrawer(instant = true)
-        }
-        return prefs.drawerRememberPosition
-    }
 
     private fun launchApp(app: LaunchableApp, anchor: View? = null) {
         launchWithAnimation(anchor) { bounds, options ->
@@ -3865,9 +3897,13 @@ class LauncherActivity :
             Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show()
             return
         }
+        launchIntent(intent, anchor)
+    }
+
+    private fun launchIntent(intent: Intent, anchor: View?) {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        // A Direct dial shortcut places the call itself, which needs the
-        // phone permission; ask once, then call (or dial, when refused).
+        // Direct dial shortcuts and calls from search share the same
+        // permission request and dialer fallback.
         if (intent.action == Intent.ACTION_CALL &&
             checkSelfPermission(android.Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -4878,9 +4914,13 @@ class LauncherActivity :
     // ids while the Undo bar shows, so Undo brings the same widgets back;
     // they go once the bar ends without one. `onRemoved` runs once the page
     // has gone, `onUndo` once Undo is tapped.
-    private fun removePageWithUndo(page: Int, onUndo: () -> Unit = {}, onRemoved: () -> Unit = {}) {
+    private fun removePageWithUndo(
+        page: Int,
+        onUndo: () -> Unit = {},
+        onRemoved: () -> Unit = {}
+    ): kotlinx.coroutines.Job {
         val count = workspaceAdapter.realPageCount
-        viewModel.removePageWithItems(page) { removed ->
+        return viewModel.removePageWithItems(page) { removed ->
             onRemoved()
             removed.widgets.forEach(widgets::onWidgetItemRemoved)
             if (!viewModel.state.value.prefs.undoRemove) {
@@ -6622,14 +6662,31 @@ class LauncherActivity :
                     workspaceAdapter.isAddPage(binding.workspacePager.currentItem)
                 override fun addPageFromSlot(then: (() -> Unit)?) = requestEditAddPage(then)
                 override fun canRemoveCurrentPage(): Boolean = workspaceAdapter.realPageCount > 1
-                // The page before it takes its place in view, the first page
-                // the page after. A page with something on it goes with an
-                // Undo bar (#215).
+
+                private val removal = com.supernova.launcher.ui.PageRemoval(
+                    android.view.ViewConfiguration.getDoubleTapTimeout().toLong()
+                )
+
                 override fun removeCurrentPage() {
+                    // The write can finish before the pager reflects the new page count.
+                    if (pendingPageAfterRemoval != null) return
+                    removal.request(SystemClock.uptimeMillis()) {
+                        val deletion = deleteCurrentPage()
+                        lifecycleScope.launch {
+                            deletion.join()
+                            removal.finished()
+                        }
+                        true
+                    }
+                }
+
+                // Follow the previous page, or the next one when removing the first.
+                // Offer Undo for pages with content (#215).
+                private fun deleteCurrentPage(): kotlinx.coroutines.Job {
                     val page = currentPage()
                     val count = workspaceAdapter.realPageCount
                     val follow = { followRemovedPages(count - 1, (page - 1).coerceAtLeast(0)) }
-                    if (viewModel.workspaceItems(page).isEmpty()) {
+                    return if (viewModel.workspaceItems(page).isEmpty()) {
                         viewModel.removePage(page, follow)
                     } else {
                         removePageWithUndo(page) { follow() }

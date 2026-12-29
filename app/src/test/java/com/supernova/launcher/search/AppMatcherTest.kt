@@ -16,6 +16,54 @@ class AppMatcherTest {
     private fun tier(label: String, query: String): Int? = AppQuery.match(label, query)?.tier
 
     @Test
+    fun accentedNamesRankAsPrefixesAlongsideOtherMatches() {
+        val labels = listOf("Càmera", "Campercontact")
+        assertEquals(labels, AppMatcher.filter(labels, "cam") { it })
+        assertEquals(AppMatcher.TIER_PREFIX, tier("Càmera", "ca"))
+        assertEquals(AppMatcher.TIER_PREFIX, tier("Camera", "CÀM"))
+    }
+
+    @Test
+    fun highlightsUseOriginalOffsetsAcrossCombiningMarks() {
+        assertEquals(listOf(0..2), ranges("Ca\u0300mera", "ca"))
+        assertEquals(listOf(3..5), ranges("Ca\u0300mera", "mer"))
+        assertEquals(listOf(0..0), ranges("한글", "한"))
+        assertNull(AppMatcher.match("한글", "할"))
+        assertNull(AppMatcher.match("Càmera", "\u0300"))
+    }
+
+    @Test
+    fun completionAndTopHitUseTheOriginalPrefixEndAndExcludeTypos() {
+        val app = com.supernova.launcher.data.LaunchableApp("app", "Main", "Ca\u0300mera")
+        val provider = AppSearchProvider(apps = { listOf(app) })
+        fun end(query: String) = (provider.search(query).single() as SearchResult.App).prefixEnd(query)
+        assertEquals(4, end("cam"))
+        assertEquals(4, end("càm"))
+        assertNull(end("cax"))
+    }
+
+    @Test
+    fun completionIncludesTypedSpacesOnlyWhenTheyMatchTheLabel() {
+        val app = com.supernova.launcher.data.LaunchableApp("app", "Main", "Play Store")
+        val provider = AppSearchProvider(apps = { listOf(app) })
+        fun end(query: String) = (provider.search(query).single() as SearchResult.App).prefixEnd(query)
+        assertEquals(4, end("play"))
+        assertEquals(5, end("play "))
+        assertEquals(6, end("play s"))
+        assertNull(end("pla "))
+        assertNull(end("play  "))
+        assertNull(end("play store "))
+    }
+
+    @Test
+    fun searchPreservesThaiAndHindiVowels() {
+        assertNull(AppMatcher.match("ทนาย", "ที่นี่"))
+        assertEquals(AppMatcher.TIER_PREFIX, tier("ที่นี่", "ที่"))
+        assertNull(AppMatcher.match("कुल", "केले"))
+        assertEquals(AppMatcher.TIER_PREFIX, tier("केले", "के"))
+    }
+
+    @Test
     fun prefixOfTheLabelIsTheBestTier() {
         assertEquals(AppMatcher.TIER_PREFIX, tier("Play Store", "pla"))
         assertEquals(listOf(0 until 3), ranges("Play Store", "pla"))
