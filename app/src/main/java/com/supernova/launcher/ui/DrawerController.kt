@@ -2373,12 +2373,17 @@ class DrawerController(
         if (binding.drawerSearch.imeOptions != target) binding.drawerSearch.imeOptions = target
     }
 
-    // Called on every state emission from the activity's collector.
-    fun onState(state: LauncherUiState) {
-        if (!state.prefs.drawerRememberPosition || currentStyle != state.prefs.drawerStyle) {
+    // Fork: apart from onState to keep it within detekt's complexity limit.
+    private fun forgetTabPositions(prefs: LauncherPrefs) {
+        if (!prefs.drawerRememberPosition || currentStyle != prefs.drawerStyle) {
             tabLists.clear()
             tabPages.clear()
         }
+    }
+
+    // Called on every state emission from the activity's collector.
+    fun onState(state: LauncherUiState) {
+        forgetTabPositions(state.prefs) // Fork
         applyStyle(state.prefs)
         applyImeOptions(state.prefs)
         pullToSearch = state.prefs.drawerPullToSearch
