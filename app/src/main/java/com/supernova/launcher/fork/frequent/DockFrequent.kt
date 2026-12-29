@@ -59,9 +59,13 @@ internal class DockFrequent(private val context: Context, private val viewModel:
     // The dot under a suggested icon, which tells it from the user's own.
     class Dot(private val radius: Float, color: Int) : Drawable() {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
+        private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = RING_COLOR }
 
         override fun draw(canvas: Canvas) {
-            canvas.drawCircle(bounds.exactCenterX(), bounds.bottom - radius, radius, paint)
+            // A dark ring keeps it seen on a white icon.
+            val y = bounds.bottom - radius * RING
+            canvas.drawCircle(bounds.exactCenterX(), y, radius * RING, ring)
+            canvas.drawCircle(bounds.exactCenterX(), y, radius, paint)
         }
 
         override fun setAlpha(alpha: Int) {
@@ -78,6 +82,8 @@ internal class DockFrequent(private val context: Context, private val viewModel:
 
     companion object {
         private const val MOST = 3
+        private const val RING = 1.6f
+        private const val RING_COLOR = 0xB3000000.toInt()
 
         fun places(prefs: LauncherPrefs): Int = ForkExtras.of(prefs).dockFrequent.coerceIn(0, MOST)
 
