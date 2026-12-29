@@ -29,10 +29,15 @@
             <Button
                 android:id="@+id/styleDefault"
                 style="@style/Widget.Supernova.Button.Text"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="132dp"
+                android:layout_height="@dimen/touch_min"
                 android:layout_marginEnd="@dimen/space_sm"
-                android:text="@string/option_default" />
+                android:gravity="end|center_vertical"
+                android:maxLines="1"
+                android:text="@string/option_default"
+                app:autoSizeMaxTextSize="15sp"
+                app:autoSizeMinTextSize="9sp"
+                app:autoSizeTextType="uniform" />
         </LinearLayout>
 
         <LinearLayout
@@ -78,7 +83,12 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/style_slot_surface" />
+                android:maxLines="1"
+                android:paddingHorizontal="@dimen/space_xs"
+                android:text="@string/style_slot_surface"
+                app:autoSizeMaxTextSize="13sp"
+                app:autoSizeMinTextSize="8sp"
+                app:autoSizeTextType="uniform" />
 
             <Button
                 android:id="@+id/slotText"
@@ -86,7 +96,12 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/style_slot_text" />
+                android:maxLines="1"
+                android:paddingHorizontal="@dimen/space_xs"
+                android:text="@string/style_slot_text"
+                app:autoSizeMaxTextSize="13sp"
+                app:autoSizeMinTextSize="8sp"
+                app:autoSizeTextType="uniform" />
 
             <Button
                 android:id="@+id/slotAccent"
@@ -94,7 +109,12 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/style_slot_accent" />
+                android:maxLines="1"
+                android:paddingHorizontal="@dimen/space_xs"
+                android:text="@string/style_slot_accent"
+                app:autoSizeMaxTextSize="13sp"
+                app:autoSizeMinTextSize="8sp"
+                app:autoSizeTextType="uniform" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
 
         <!-- Opacity, then minimum contrast, over the color rows. -->
