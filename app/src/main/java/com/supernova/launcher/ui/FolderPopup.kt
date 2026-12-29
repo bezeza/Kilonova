@@ -488,6 +488,9 @@ class FolderPopup(private val context: Context) {
                 binding.root.alpha = 1f
                 coverBlur()
                 blur?.fadeIn(0L, 0L)
+                // Fork: nothing moves to carry the blur's area to the screen, so it is laid once more when both
+                // windows have drawn; else it stays empty with animations off.
+                if (blur != null) binding.root.postDelayed(::coverBlur, BLUR_SETTLE_MS)
                 return
             }
             val opening = FolderReveal(binding.folderCard, anchor, cornerPx)
@@ -678,6 +681,8 @@ class FolderPopup(private val context: Context) {
         const val DEFAULT_WINDOW_RADIUS_DP = 32
         // Between a dock folder's card and its icon.
         private const val ICON_GAP_DP = 8
+        const val BLUR_SETTLE_MS = 100L // Fork
+
         // The glass rim, about the search bar's.
         const val GLASS_EDGE_DP = 1.25f
         private const val HINT_ALPHA = 0x80
