@@ -1275,6 +1275,7 @@ class LauncherActivity :
 
     override fun onResume() {
         super.onResume()
+        refreshDockFrequent() // Fork
         // An instant page change while stopped can leave the new page
         // transformed as an invisible neighbour. Wait for the new layout.
         if (::binding.isInitialized && ::workspaceAdapter.isInitialized) {
@@ -2742,6 +2743,9 @@ class LauncherActivity :
         // swipe across it fell outside it (#547).
         val slotMinHeight = dockColumnHeightPx(prefs) + dp(DOCK_SLOT_PADDING_V_DP * 2)
 
+        // Fork: the most used apps take the empty places, in order (fork/frequent/DockFrequent).
+        val suggested = ArrayDeque(dockFrequent.apps())
+        if (!dockFrequent.computed) refreshDockFrequent()
         repeat(prefs.dockCount) { slotIndex ->
             val rank = rankBase + slotIndex
             val slot = FrameLayout(this).apply {
@@ -2759,6 +2763,9 @@ class LauncherActivity :
                 // The drag layer turns "the slot under the finger" into a rank.
                 setTag(R.id.tag_dock_rank, rank)
             }
+
+            val suggestion = if (dockByRank[rank] == null) suggested.removeFirstOrNull() else null // Fork
+            suggestion?.let { slot.addView(suggestedDockView(it, rank)) } // Fork
 
             dockByRank[rank]?.let { item ->
                 val itemView = viewForItem(item)
@@ -2787,6 +2794,55 @@ class LauncherActivity :
         applyDockChrome(prefs)
         DockSpread.watch(binding.dockBar) { viewModel.state.value.prefs.dockSpread && !drag.isDragging } // Fork
         dockSlide.afterRebuild(leaving, slide, Animations.duration(prefs, DOCK_SLIDE_MS))
+    }
+
+    // Fork: who the dock suggests, worked out on coming home.
+    private val dockFrequent by lazy { com.supernova.launcher.fork.frequent.DockFrequent(this, viewModel) }
+
+    private fun refreshDockFrequent() {
+        lifecycleScope.launch {
+            if (dockFrequent.refresh()) renderDock(viewModel.state.value, force = true)
+        }
+    }
+
+    // Fork: a suggested app in an empty place of the dock: a tap opens it, a long press pins it or takes it off.
+    private fun suggestedDockView(app: LaunchableApp, rank: Int): View {
+        val prefs = viewModel.state.value.prefs
+        val binding = ItemIconBinding.inflate(LayoutInflater.from(this))
+        val box = dockIconBoxPx(prefs)
+        binding.icon.updateLayoutParams { width = box; height = box }
+        binding.icon.setImageDrawable(viewModel.appCatalog().iconFor(app))
+        binding.icon.foreground = com.supernova.launcher.fork.frequent.DockFrequent.Dot(
+            resources.displayMetrics.density * DOCK_DOT_DP,
+            LabelStyler.parseColor(prefs.labelColor, getColor(R.color.onWallpaper))
+        )
+        binding.root.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        binding.root.setPadding(0, dp(DOCK_ITEM_PADDING_V_DP), 0, dp(DOCK_ITEM_PADDING_V_DP))
+        binding.label.text = app.label
+        LabelStyler.apply(
+            binding.label, prefs, onWallpaper = true, context = com.supernova.launcher.ui.LabelContext.DOCK
+        )
+        binding.label.visibility = if (prefs.dockLabels) View.VISIBLE else View.GONE
+        binding.root.contentDescription = app.label
+        binding.root.setOnClickListener { launchApp(app, binding.icon) }
+        binding.root.setOnLongClickListener {
+            val menu = newItemPopup(forItem = true)
+            menu.addHeader(viewModel.appCatalog().iconFor(app), app.label)
+            if (!desktopLocked) {
+                menu.addRow(getString(R.string.fork_dock_frequent_pin), R.drawable.ic_menu_add) {
+                    val page = workspaceAdapter.realPage(this.binding.workspacePager.currentItem)
+                    viewModel.addAppToDock(app, rank, page)
+                }
+            }
+            menu.addRow(getString(R.string.fork_dock_frequent_never), R.drawable.ic_menu_hide) {
+                val excluded = viewModel.state.value.prefs.frequentExcluded
+                viewModel.set(com.supernova.launcher.data.Pref.frequentExcluded, excluded + viewModel.hiddenKey(app))
+                refreshDockFrequent()
+            }
+            menu.show(it)
+            true
+        }
+        return binding.root
     }
 
     // How tall a dock icon column is with every label line its labels may
@@ -4681,7 +4737,10 @@ class LauncherActivity :
         if (item.container != ContainerType.WORKSPACE) return
         val prefs = viewModel.state.value.prefs
         val large = item.isLargeIcon
-        if (!large && (prefs.gridCols < LARGE_ICON_SPAN || prefs.gridRows < LARGE_ICON_SPAN)) return
+        // Fork: offered no more where it is switched off; a large icon keeps its way back.
+        val offered = !com.supernova.launcher.fork.ForkExtras.of(prefs).noLargeInMenu
+        val fits = prefs.gridCols >= LARGE_ICON_SPAN && prefs.gridRows >= LARGE_ICON_SPAN
+        if (!large && !(offered && fits)) return
         menu.addRow(getString(if (large) R.string.normal_icon else R.string.large_icon), R.drawable.ic_menu_resize) {
             if (!viewModel.setIconSize(item.id, !large)) {
                 Toast.makeText(this, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()
@@ -6853,6 +6912,7 @@ class LauncherActivity :
         // The dock keeps item_icon's vertical padding only.
         private const val ICON_ITEM_PADDING_DP = IconFitRoom.PADDING_DP
         private const val DOCK_ITEM_PADDING_V_DP = IconFitRoom.PADDING_DP
+        private const val DOCK_DOT_DP = 2.5f // Fork: a suggested app's mark
         private const val DOCK_SLOT_PADDING_V_DP = 2
         // A dock page turn; Launcher3 settles a flicked page in about this.
         private const val DOCK_SLIDE_MS = 300L

@@ -101,6 +101,7 @@ class SearchBarView @JvmOverloads constructor(
         val width = if (chip == SearchBarChip.DATE) LayoutParams.WRAP_CONTENT else size
         addView(view, chipIndex, LayoutParams(width, size).apply { marginStart = dp(2) })
         if (chip == SearchBarChip.DATE) dateChip = view as TextView
+        dateChip?.let { DateLook.dress(it, prefs?.invoke()) } // Fork
     }
 
     // Chips go before the host's trailing button, if there is one.
@@ -175,6 +176,7 @@ class SearchBarView @JvmOverloads constructor(
         val chip = dateChip ?: return
         val text = date()
         if (chip.text != text) chip.text = text
+        DateLook.dress(chip, prefs?.invoke()) // Fork
     }
 
     private companion object {

@@ -1345,8 +1345,11 @@ object SettingsCatalogue {
                 SettingItem.Header(R.string.search_bar_chips)
                 // The same buttons as the drawer field's, in the same order.
             ) + SearchBarButtons.ROWS.map { rows.barChip(it).waitsOnDesktopBar() } +
-                DateLook.row(context, viewModel, DateBar.HOME).waitsOnDesktopBar().alsoWaitsOn(dateRow) {
-                    SearchBarPrefs.desktopBar(it).chips.none { c -> SearchBarChip.fromName(c) == SearchBarChip.DATE }
+                DateLook.rows(context, viewModel, DateBar.HOME).map { row ->
+                    row.waitsOnDesktopBar().alsoWaitsOn(dateRow) {
+                        val chips = SearchBarPrefs.desktopBar(it).chips
+                        chips.none { c -> SearchBarChip.fromName(c) == SearchBarChip.DATE }
+                    }
                 } // Fork
         ),
         // The drawer field's own page, opened from the App drawer page.
@@ -1394,8 +1397,10 @@ object SettingsCatalogue {
                 // The buttons inside the field, at its right end; gone with it.
                 SettingItem.Header(R.string.search_bar_chips),
             ) + SearchBarButtons.ROWS.map { drawerButton(viewModel, it) } +
-                DateLook.row(context, viewModel, DateBar.DRAWER).waitsOnDrawerField().alsoWaitsOn(dateRow) {
-                    SearchBarChip.DATE !in SearchBarButtons.decode(it.drawerActionButtons)
+                DateLook.rows(context, viewModel, DateBar.DRAWER).map { row ->
+                    row.waitsOnDrawerField().alsoWaitsOn(dateRow) {
+                        SearchBarChip.DATE !in SearchBarButtons.decode(it.drawerActionButtons)
+                    }
                 } // Fork
         ),
         // Feed: the page and how it opens, the search bar, then every card
@@ -1488,12 +1493,13 @@ object SettingsCatalogue {
                 // The feed bar's own buttons; gone with the bar.
                 add(SettingItem.Header(R.string.search_bar_chips))
                 SearchBarButtons.ROWS.forEach { add(feedBarButton(viewModel, it)) }
-                add(
-                    DateLook.row(context, viewModel, DateBar.FEED) // Fork
-                        .hiddenWhen { needsOn(R.string.feed_show_search, !it.feedShowSearch) }
-                        .waitsOn(R.string.feed_enabled) { !it.feedEnabled }
-                        .alsoWaitsOn(dateRow) { SearchBarChip.DATE !in SearchBarButtons.decode(it.feedBarButtons) }
-                )
+                DateLook.rows(context, viewModel, DateBar.FEED).forEach { row ->
+                    add(
+                        row.hiddenWhen { needsOn(R.string.feed_show_search, !it.feedShowSearch) } // Fork
+                            .waitsOn(R.string.feed_enabled) { !it.feedEnabled }
+                            .alsoWaitsOn(dateRow) { SearchBarChip.DATE !in SearchBarButtons.decode(it.feedBarButtons) }
+                    )
+                }
                 add(SettingItem.Header(R.string.settings_section_cards))
                 viewModel.feedCards().forEach { card ->
                     add(

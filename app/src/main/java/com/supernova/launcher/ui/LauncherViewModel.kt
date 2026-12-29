@@ -1419,7 +1419,10 @@ class LauncherViewModel(
     }
 
     private fun noteFrequentLaunch(app: LaunchableApp) {
-        val enabled = state.value.prefs.frequentEnabled && !app.privateSpace
+        val counted = state.value.prefs.let {
+            it.frequentEnabled || com.supernova.launcher.fork.frequent.DockFrequent.places(it) > 0
+        }
+        val enabled = counted && !app.privateSpace
         if (!enabled) return
         val key = hiddenKey(app)
         persist { com.supernova.launcher.fork.frequent.FrequentStore.noteLaunch(getApplication(), key, enabled) }

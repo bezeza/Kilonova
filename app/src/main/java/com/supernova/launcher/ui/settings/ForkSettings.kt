@@ -57,6 +57,9 @@ object ForkSettings {
             if (items.any { it.title == R.string.drawer_frequent_row }) {
                 items = after(R.string.drawer_frequent_row, items, listOf(ForkExtras.recentsRow(viewModel)))
             }
+            if (items.any { it.title == R.string.fork_popup_shortcuts }) {
+                items = after(R.string.fork_popup_shortcuts, items, listOf(ForkExtras.largeInMenuRow(viewModel)))
+            }
             SettingsSection(section.title, items)
         }.map(FineTuning::fold)
 
