@@ -29,7 +29,6 @@
     <string name="fork_size_cells" translatable="false">%1$d×%2$d</string>
     <string name="fork_tap_large_icon">Tap on a large icon</string>
     <string name="fork_tap_large_icon_summary">On: launches the app, as in iOS. Off: any tap on the tile opens the category</string>
-    <string name="fork_sort_inside">Sort inside: %1$s</string>
     <string name="fork_hide_category">Hide category</string>
     <string name="fork_folder_menu">Name and apps</string>
     <string name="fork_sort_drawer">As in the drawer</string>
@@ -39,11 +38,9 @@
     <string name="fork_hidden_categories">Hidden categories: %1$d</string>
     <string name="fork_show_again">Show again</string>
     <string name="fork_recent_count">How many new apps</string>
-    <string name="fork_tile_size">Tile size: %1$s</string>
     <string name="fork_size_normal">Normal (2×2)</string>
     <string name="fork_size_wide">Wide (4×2): the whole width</string>
     <string name="fork_size_small">Small (1×1)</string>
-    <string name="fork_large_icons">Large icons: %1$s</string>
     <string name="fork_large_none">none, all small</string>
     <string name="fork_large_one_five">1 + 5</string>
     <string name="fork_add_apps">Add apps</string>
@@ -179,6 +176,7 @@
     <string name="fork_dock_spread">Spread dock icons evenly</string>
     <item name="tag_fork_dock_spread" type="id" />
     <item name="tag_fork_finish" type="id" />
+    <item name="tag_fork_glass_text" type="id" />
     <string name="fork_rename_tab">Rename</string>
     <string name="fork_tiles_no_plate">Tiles without a plate</string>
     <string name="fork_tiles_no_plate_summary">Icons lie right on the background, in the drawer and on the home screen</string>
@@ -218,7 +216,7 @@
     <string name="fork_open_category">Open category</string>
     <string name="fork_category_name_opens" translatable="false">%1$s ›</string>
     <string name="fork_tile_tint">Tile colour: %1$s</string>
-    <string name="fork_tint_none">As the others</string>
+    <string name="fork_tint_none">Default</string>
     <string name="fork_tint_red">Red</string>
     <string name="fork_tint_orange">Orange</string>
     <string name="fork_tint_amber">Amber</string>
@@ -389,11 +387,28 @@
     <string name="fork_tile_colour">Tile colour</string>
     <string name="fork_colour_wheel">Colour wheel</string>
     <string name="fork_colour_shade">Darker or lighter</string>
-    <string name="fork_tile_behind">Tint the open category too</string>
     <string name="fork_tile_reset">Reset the tile</string>
     <string name="fork_tile_reset_message">Colour, finish, size and icon layout go back to the standard ones. The apps and the place stay.</string>
     <string name="fork_colour_opacity">Opacity: %1$d%%</string>
     <string name="fork_colour_pattern">Pattern: %1$s</string>
     <string name="fork_pattern_none">None</string>
     <string name="fork_folder_colour">Folder colour</string>
+    <string name="fork_behind">Inside: %1$s</string>
+    <string name="fork_behind_same">Same colour</string>
+    <string name="fork_behind_own">Own colour…</string>
+    <string name="fork_behind_none">No tint</string>
+    <string name="fork_quick_apps">Name,\napps</string>
+    <string name="fork_quick_options">Settings</string>
+    <string name="fork_quick_home">To home\nscreen</string>
+    <string name="fork_shine">Finish brightness</string>
+    <string name="fork_shine_soft">Soft</string>
+    <string name="fork_shine_normal">Normal</string>
+    <string name="fork_shine_bright">Bright</string>
+    <string name="fork_opt_colour">Colour and background</string>
+    <string name="fork_opt_sort">Sorting inside</string>
+    <string name="fork_opt_size">Tile size</string>
+    <string name="fork_opt_large">Large icons</string>
+    <string name="fork_group_parts">Separate parts</string>
+    <string name="fork_group_more">Other</string>
+    <string name="fork_finish_glass">Where glass is on, the finish is not seen.</string>
 </resources>

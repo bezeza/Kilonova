@@ -1,5 +1,7 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.fork.menus.setRows
+import com.supernova.launcher.fork.menus.DialogRow
 import android.annotation.SuppressLint
 import android.content.ComponentName
 import android.content.Context
@@ -248,7 +250,10 @@ class ActionPickerSheet private constructor(
         val names = shortcuts.map { (it.shortLabel ?: it.longLabel ?: it.id).toString() }
         MaterialAlertDialogBuilder(context)
             .setTitle(app.label)
-            .setItems((listOf(app.label) + names).toTypedArray()) { _, which ->
+            .setRows( // Fork
+                listOf(DialogRow(app.label, R.drawable.ic_fork_cat_apps)) +
+                    names.map { DialogRow(it, R.drawable.ic_fork_open_category) }
+            ) { which ->
                 if (which == 0) {
                     picked(ActionPick.App(app))
                 } else {

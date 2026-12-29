@@ -1,5 +1,7 @@
 package com.supernova.launcher
 
+import com.supernova.launcher.fork.menus.setRows
+import com.supernova.launcher.fork.menus.DialogRow
 import android.annotation.SuppressLint
 import android.app.WallpaperManager
 import android.appwidget.AppWidgetProviderInfo
@@ -4375,7 +4377,7 @@ class LauncherActivity :
                 menu.addRow(getString(R.string.merge_folder), R.drawable.ic_menu_merge_folder) {
                     MaterialAlertDialogBuilder(this)
                         .setTitle(getString(R.string.merge_folder_title, group.name))
-                        .setItems(others.map { it.name }.toTypedArray()) { _, which ->
+                        .setRows(others.map { DialogRow(it.name, R.drawable.ic_folder) }) { which -> // Fork
                             viewModel.mergeFolderInto(group.id, others[which].id)
                         }
                         .setNegativeButton(android.R.string.cancel, null)
@@ -5451,6 +5453,7 @@ class LauncherActivity :
 
         animateWallpaperZoom(1f)
         val prefs = viewModel.state.value.prefs
+        folderPopup.overWallpaper = true // Fork
         popup = folderPopup.show(
             anchor = anchor,
             title = folder.label,
@@ -6235,10 +6238,13 @@ class LauncherActivity :
 
     // Wallpapers: the installed wallpaper apps, or an image from any folder.
     private fun showWallpaperSources() {
-        val sources = arrayOf(getString(R.string.wallpaper_apps), getString(R.string.wallpaper_from_files))
+        val sources = listOf(
+            DialogRow(getString(R.string.wallpaper_apps), R.drawable.ic_wallpaper),
+            DialogRow(getString(R.string.wallpaper_from_files), R.drawable.ic_folder)
+        )
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.home_action_wallpaper)
-            .setItems(sources) { _, which ->
+            .setRows(sources) { which -> // Fork
                 if (which == 0) {
                     runLogged("open wallpaper picker") { startActivity(Intent(Intent.ACTION_SET_WALLPAPER)) }
                 } else {

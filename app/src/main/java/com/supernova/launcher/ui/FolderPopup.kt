@@ -64,6 +64,9 @@ class FolderPopup(private val context: Context) {
 
     fun onScreenChanged() = parts.clear()
 
+    // Fork: set before [show] for a folder that opens on the wallpaper itself; taken by that one.
+    var overWallpaper = false
+
     fun show(
         anchor: View,
         title: String,
@@ -140,6 +143,12 @@ class FolderPopup(private val context: Context) {
         adapter.wallpaperLabels = full && tone == com.supernova.launcher.fork.folders.OpenTone.DARK // Fork
         adapter.labelTextColor = if (full && !adapter.wallpaperLabels) tone.text else null // Fork
         binding.folderTitle.setText(title)
+        // Fork: white words on glass over the wallpaper (fork/glass).
+        val onGlass = overWallpaper && !coloured && glass != null &&
+            com.supernova.launcher.fork.glass.GlassLabels.light(glass)
+        overWallpaper = false
+        if (onGlass) adapter.wallpaperLabels = true
+        com.supernova.launcher.fork.glass.GlassLabels.shadow(binding.folderTitle, onGlass)
 
         // Fork: always our shape, the usual rounding too, so that the card takes the launcher's finish.
         run {
@@ -164,7 +173,8 @@ class FolderPopup(private val context: Context) {
         // is being edited, as a cleared name shows nothing (#426). It is
         // clear the rest of the time, not gone, so the row keeps its height
         // and a screen reader still has words for the field.
-        val text = textColor ?: context.getColor(com.supernova.launcher.R.color.textPrimary)
+        val usual = textColor ?: context.getColor(com.supernova.launcher.R.color.textPrimary)
+        val text = if (onGlass) android.graphics.Color.WHITE else usual // Fork
         binding.folderTitle.setTextColor(text)
         binding.folderTitle.setHintTextColor(
             android.content.res.ColorStateList(
@@ -355,9 +365,13 @@ class FolderPopup(private val context: Context) {
         if (full) { // Fork: the whole screen is the card, over a lighter scrim where the phone blurs behind it
             val fullFolder = com.supernova.launcher.fork.folders.FullFolder
             val scrim = if (blur != null) fullFolder.tone.blurred else fullFolder.tone.plain
-            binding.folderScrim.setBackgroundColor(
-                com.supernova.launcher.fork.categories.TileTint.backdrop(scrim, fullFolder.tint)
-            )
+            val tile = com.supernova.launcher.fork.categories.TileTint
+            val pattern = tile.patterned(context, scrim, fullFolder.tint)
+            if (pattern == null) {
+                binding.folderScrim.setBackgroundColor(tile.backdrop(scrim, fullFolder.tint))
+            } else {
+                binding.folderScrim.background = pattern
+            }
             binding.folderCard.layoutParams = fullFolder.layoutParams()
         }
 
@@ -474,6 +488,9 @@ class FolderPopup(private val context: Context) {
                 binding.root.alpha = 1f
                 coverBlur()
                 blur?.fadeIn(0L, 0L)
+                // Fork: nothing moves to carry the blur's area to the screen, so it is laid once more when both
+                // windows have drawn; else it stays empty with animations off.
+                if (blur != null) binding.root.postDelayed(::coverBlur, BLUR_SETTLE_MS)
                 return
             }
             val opening = FolderReveal(binding.folderCard, anchor, cornerPx)
@@ -664,6 +681,8 @@ class FolderPopup(private val context: Context) {
         const val DEFAULT_WINDOW_RADIUS_DP = 32
         // Between a dock folder's card and its icon.
         private const val ICON_GAP_DP = 8
+        const val BLUR_SETTLE_MS = 100L // Fork
+
         // The glass rim, about the search bar's.
         const val GLASS_EDGE_DP = 1.25f
         private const val HINT_ALPHA = 0x80

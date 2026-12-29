@@ -194,7 +194,12 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/variant_default" />
+                        android:maxLines="1"
+                        android:paddingHorizontal="@dimen/space_xs"
+                        android:text="@string/variant_default"
+                        app:autoSizeMaxTextSize="13sp"
+                        app:autoSizeMinTextSize="8sp"
+                        app:autoSizeTextType="uniform" />
 
                     <Button
                         android:id="@+id/variantThemed"
@@ -202,7 +207,12 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/variant_themed" />
+                        android:maxLines="1"
+                        android:paddingHorizontal="@dimen/space_xs"
+                        android:text="@string/variant_themed"
+                        app:autoSizeMaxTextSize="13sp"
+                        app:autoSizeMinTextSize="8sp"
+                        app:autoSizeTextType="uniform" />
 
                     <Button
                         android:id="@+id/variantOriginal"
@@ -210,7 +220,12 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/variant_original" />
+                        android:maxLines="1"
+                        android:paddingHorizontal="@dimen/space_xs"
+                        android:text="@string/variant_original"
+                        app:autoSizeMaxTextSize="13sp"
+                        app:autoSizeMinTextSize="8sp"
+                        app:autoSizeTextType="uniform" />
                 </com.google.android.material.button.MaterialButtonToggleGroup>
 
                 <TextView
@@ -405,11 +420,22 @@
                     android:id="@+id/drawerGroupsValue"
                     style="@style/SheetRowValue" />
             </LinearLayout>
+
+            <!-- Fork: Reset stands on its own line, at the start: beside Cancel and Save a large or wide system font
+                 left it too little room and it lost letters. It undoes every edit, so it stays apart from them. -->
+            <Button
+                android:id="@+id/resetButton"
+                style="@style/Widget.Supernova.Button.Text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="start"
+                android:layout_marginTop="@dimen/space_sm"
+                android:paddingHorizontal="@dimen/space_xs"
+                android:text="@string/reset" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Reset stands apart on the left, as it undoes every edit; Cancel
-         still comes before Save, which is what ButtonOrder asks for. -->
+    <!-- Cancel before Save, which is what ButtonOrder asks for. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -418,20 +444,6 @@
         android:orientation="horizontal"
         android:paddingHorizontal="@dimen/space_ml"
         tools:ignore="ButtonOrder,ButtonStyle">
-
-        <Button
-            android:id="@+id/resetButton"
-            style="@style/Widget.Supernova.Button.Text"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/touch_min"
-            android:layout_weight="1"
-            android:gravity="start|center_vertical"
-            android:maxLines="1"
-            android:paddingHorizontal="@dimen/space_xs"
-            android:text="@string/reset"
-            app:autoSizeMaxTextSize="14sp"
-            app:autoSizeMinTextSize="8sp"
-            app:autoSizeTextType="uniform" />
 
         <Button
             android:id="@+id/cancelButton"

@@ -10,6 +10,7 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.GradientDrawable
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withClip
 import kotlin.math.min
 
@@ -22,6 +23,11 @@ internal open class FinishShape : GradientDrawable() {
             field = value
             invalidateSelf()
         }
+
+    // A brightness of this shape alone, else the launcher's: a sample of another one.
+    var ownShine: Shine? = null
+
+    private val shinePart get() = (ownShine ?: Shine.current).part
 
     // A repeating tile laid over the fill, under the finish.
     var pattern: Bitmap? = null
@@ -82,8 +88,10 @@ internal open class FinishShape : GradientDrawable() {
     private fun gloss(canvas: Canvas, strength: Int) {
         val line = min(rect.height() * HALF, rect.width() * SHINE_REACH)
         val edge = line / rect.height()
-        // Shade at the foot of a tile or a bar; a sheet as tall as the screen only looks dirty there.
-        val foot = if (rect.height() > rect.width()) 0 else shade(strength)
+        // Shade at the foot of a tile or a bar; a sheet as tall as the screen only looks dirty there, and so does
+        // a light surface, where the shine over it cannot be seen.
+        val pale = ColorUtils.calculateLuminance(color?.defaultColor ?: 0) > PALE
+        val foot = if (rect.height() > rect.width() || pale) 0 else shade(strength)
         paint.style = Paint.Style.FILL
         paint.shader = LinearGradient(
             0f, rect.top, 0f, rect.bottom,
@@ -117,9 +125,15 @@ internal open class FinishShape : GradientDrawable() {
         canvas.withClip(path) { drawPath(path, paint) }
     }
 
-    private fun light(alpha: Int, strength: Int) = Color.argb(alpha * strength / FULL, FULL, FULL, FULL)
+    private fun light(alpha: Int, strength: Int) = Color.argb(shine(alpha, strength), FULL, FULL, FULL)
 
-    private fun shade(strength: Int) = Color.argb(SHADE * strength / FULL, 0, 0, 0)
+    // Unlike a light, a shade fades with the fill: on a see-through surface it is a grey smear.
+    private fun shade(strength: Int) =
+        Color.argb((SHADE * shinePart * strength / FULL).toInt().coerceAtMost(FULL), 0, 0, 0)
+
+    // A see-through surface still shines: a shine fading with the fill could not be told apart on one.
+    private fun shine(alpha: Int, strength: Int) =
+        (alpha * shinePart * (strength + FULL) / (2 * FULL)).toInt().coerceAtMost(FULL)
 
     private companion object {
         const val FULL = 255
@@ -127,15 +141,16 @@ internal open class FinishShape : GradientDrawable() {
         const val HALF = 0.5f
         const val SOFT = 0.04f
         const val SHINE_REACH = 0.3f
-        const val GLOSS_TOP = 90
-        const val GLOSS_LINE = 30
-        const val SHADE = 60
-        const val VINYL_LIGHT = 36
-        const val ACRYLIC_LIGHT = 50
+        const val GLOSS_TOP = 150
+        const val GLOSS_LINE = 60
+        const val SHADE = 90
+        const val PALE = 0.6
+        const val VINYL_LIGHT = 90
+        const val ACRYLIC_LIGHT = 95
         const val ACRYLIC_BODY = 240
-        const val RIM = 150
+        const val RIM = 220
         const val RIM_FADE = 5
-        const val RIM_PX = 3f
+        const val RIM_PX = 6f
         val BAND = floatArrayOf(0.1f, 0.35f, 0.6f, 1f)
     }
 }

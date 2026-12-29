@@ -1,5 +1,7 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.fork.menus.setRows
+import com.supernova.launcher.fork.menus.DialogRow
 import android.content.Context
 import android.view.LayoutInflater
 import android.widget.Toast
@@ -288,22 +290,27 @@ object IconPickerSheet {
             val packs = viewModel.availableIconPacks()
             // Each entry pairs its label with the action tapping it runs.
             // App icons come first after Default: the built-in source.
-            val entries = buildList<Pair<String, () -> Unit>> {
-                add(context.getString(R.string.option_default) to { onPick(null, null) })
-                add(
-                    context.getString(R.string.icon_source_apps) to { showAppGrid(context, viewModel, leaders, onPick) }
-                )
+            val entries = buildList<Pair<DialogRow, () -> Unit>> {
+                fun entry(label: CharSequence, icon: Int, run: () -> Unit) = add(DialogRow(label, icon) to run)
+                entry(context.getString(R.string.option_default), R.drawable.ic_menu_relaunch) { onPick(null, null) }
+                entry(context.getString(R.string.icon_source_apps), R.drawable.ic_fork_cat_apps) {
+                    showAppGrid(context, viewModel, leaders, onPick)
+                }
                 if (onPickPhoto != null) {
-                    add(context.getString(R.string.photo_from_gallery) to { onPickPhoto(false) })
-                    add(context.getString(R.string.photo_from_files) to { onPickPhoto(true) })
+                    entry(context.getString(R.string.photo_from_gallery), R.drawable.ic_fork_cat_photo_library) {
+                        onPickPhoto(false)
+                    }
+                    entry(context.getString(R.string.photo_from_files), R.drawable.ic_folder) { onPickPhoto(true) }
                 }
                 packs.forEach { pack ->
-                    add(pack.label to { scope.showGrid(context, viewModel, pack.packageName, leaders, onPick) })
+                    entry(pack.label, R.drawable.ic_fork_cat_palette) {
+                        scope.showGrid(context, viewModel, pack.packageName, leaders, onPick)
+                    }
                 }
             }
             MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.change_icon)
-                .setItems(entries.map { it.first }.toTypedArray()) { _, which -> entries[which].second() }
+                .setRows(entries.map { it.first }) { entries[it].second() } // Fork
                 .setNegativeButton(R.string.cancel, null)
                 .showTracked()
         }

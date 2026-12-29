@@ -50,4 +50,15 @@ class ForkExtrasTest {
         val alone = ForkExtras(finish = 1, dateLooks = listOf(2, 2, 2))
         assertEquals(alone, ForkExtras.decode(alone.encode()))
     }
+
+    @Test
+    fun theShineFollowsTheFinishAndTheUsualOneIsNotWritten() {
+        val bright = ForkExtras(finish = 3, shine = 2, dockPicture = "rain")
+        assertEquals("00~3*2rain", bright.encode())
+        assertEquals(bright, ForkExtras.decode(bright.encode()))
+        val soft = ForkExtras(shine = 0)
+        assertEquals("00*0", soft.encode())
+        assertEquals(soft, ForkExtras.decode(soft.encode()))
+        assertEquals(1, ForkExtras.decode("00~3rain").shine)
+    }
 }

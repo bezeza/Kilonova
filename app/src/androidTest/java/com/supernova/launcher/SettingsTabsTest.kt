@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.TextView
 import androidx.core.view.descendants
 import androidx.lifecycle.ViewModelProvider
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -134,7 +135,13 @@ class SettingsTabsTest {
                 val list = activity.findViewById<RecyclerView>(R.id.settingsRecycler)
                 val rows = list.adapter as SettingsAdapter
                 assertEquals(-1, rows.positionOf(R.string.style_home_label_color))
-                list.scrollToPosition(rows.positionOf(hit.entry.itemTitleRes))
+            }
+            // Fork: the surfaces stand below the first screen of Style; scroll once the tab has drawn.
+            instrumentation.waitForIdleSync()
+            scenario.onActivity { activity ->
+                val list = activity.findViewById<RecyclerView>(R.id.settingsRecycler)
+                val row = (list.adapter as SettingsAdapter).positionOf(R.string.settings_section_home)
+                (list.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(row, 0)
             }
             // By the row's id: the Style tab's picture above names the home screen too.
             val home = By.res(context.packageName, "settingTitle")

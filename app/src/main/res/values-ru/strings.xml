@@ -784,7 +784,7 @@
     <string name="dock_remember_position">Запоминать позицию</string>
     <string name="settings_group_screens">Экраны</string>
     <string name="settings_group_customize">Настройка</string>
-    <string name="style_group_theme">Тема</string>
+    <string name="style_group_theme">Цвета</string>
     <string name="style_group_surfaces">Поверхности</string>
     <string name="style_tab">Стиль</string>
     <string name="color_palette">Палитра цветов</string>

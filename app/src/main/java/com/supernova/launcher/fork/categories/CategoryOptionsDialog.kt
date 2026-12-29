@@ -1,5 +1,7 @@
 package com.supernova.launcher.fork.categories
 
+import com.supernova.launcher.fork.menus.setRows
+import com.supernova.launcher.fork.menus.DialogRow
 import android.content.Context
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
@@ -24,54 +26,71 @@ internal class OptionsHandlers(
 // the folder's usual menu one row away.
 internal object CategoryOptionsDialog {
 
-    private enum class Row { SORT, SIZE, LARGE, TINT, HIDE, FOLDER }
+    private enum class Row { TINT, SORT, SIZE, LARGE, HIDE, FOLDER }
 
-    fun show(context: Context, name: String, options: CategoryOptions, handlers: OptionsHandlers) {
+    // [fromTile]: opened from the tile's menu, which has the sizes, the large icons and the folder itself.
+    fun show(
+        context: Context,
+        name: String,
+        options: CategoryOptions,
+        handlers: OptionsHandlers,
+        fromTile: Boolean = false
+    ) {
         // The number of large icons is a normal tile's, a strip's and a big one's: a half tile is a row, a small one
         // all small icons.
         val rows = Row.entries.filter {
             it != Row.LARGE || options.size != CategorySize.HALF && options.size != CategorySize.SMALL
-        }
-        val labels = rows.map { label(context, it, options) }.toTypedArray()
+        }.filterNot { fromTile && (it == Row.SIZE || it == Row.LARGE || it == Row.FOLDER) }
         MaterialAlertDialogBuilder(context)
             .setTitle(name)
-            .setItems(labels) { _, which ->
-                when (rows[which]) {
-                    Row.SORT -> {
-                        val choice = Choice(CategorySort.entries, options.sort, ::sortLabel)
-                        pick(context, name, choice, handlers.onSort)
-                    }
-                    Row.SIZE -> {
-                        val choice = Choice(CategorySize.entries, options.size, ::sizeLabel)
-                        pick(context, name, choice, handlers.onSize)
-                    }
-                    Row.LARGE -> {
-                        val values = when (options.size) {
-                            CategorySize.STRIP -> CategoryOptions.STRIP_CHOICES
-                            CategorySize.NORMAL -> CategoryOptions.LARGE_CHOICES
-                            else -> CategoryOptions.bigChoices(options.size)
-                        }
-                        val choice = Choice(values, shownLarge(options), ::largeLabel)
-                        pick(context, name, choice, handlers.onLarge)
-                    }
-                    Row.TINT -> ColourPicker.show(
-                        context, context.getString(R.string.fork_tile_tint, name), TileTint.code(options.tint),
-                        kind = ColourKind.TILE, picked = handlers.onTint
-                    )
-                    Row.HIDE -> handlers.onHide()
-                    Row.FOLDER -> handlers.onFolderMenu()
-                }
-            }
+            .setRows(rows.map { row(context, it, options) }) { open(context, name, options, handlers, rows[it]) }
             .show()
     }
 
-    private fun label(context: Context, row: Row, options: CategoryOptions): String = when (row) {
-        Row.SORT -> context.getString(R.string.fork_sort_inside, sortLabel(context, options.sort))
-        Row.SIZE -> context.getString(R.string.fork_tile_size, sizeLabel(context, options.size))
-        Row.LARGE -> context.getString(R.string.fork_large_icons, largeLabel(context, shownLarge(options)))
-        Row.TINT -> context.getString(R.string.fork_tile_tint, tintName(context, options.tint))
-        Row.HIDE -> context.getString(R.string.fork_hide_category)
-        Row.FOLDER -> context.getString(R.string.fork_folder_menu)
+    private fun open(context: Context, name: String, options: CategoryOptions, handlers: OptionsHandlers, row: Row) {
+        when (row) {
+            Row.SORT -> {
+                val choice = Choice(CategorySort.entries, options.sort, ::sortLabel)
+                pick(context, name, choice, handlers.onSort)
+            }
+            Row.SIZE -> {
+                val choice = Choice(CategorySize.entries, options.size, ::sizeLabel)
+                pick(context, name, choice, handlers.onSize)
+            }
+            Row.LARGE -> {
+                val values = when (options.size) {
+                    CategorySize.STRIP -> CategoryOptions.STRIP_CHOICES
+                    CategorySize.NORMAL -> CategoryOptions.LARGE_CHOICES
+                    else -> CategoryOptions.bigChoices(options.size)
+                }
+                val choice = Choice(values, shownLarge(options), ::largeLabel)
+                pick(context, name, choice, handlers.onLarge)
+            }
+            Row.TINT -> ColourPicker.show(
+                context, context.getString(R.string.fork_tile_tint, name), TileTint.code(options.tint),
+                kind = ColourKind.TILE, picked = handlers.onTint
+            )
+            Row.HIDE -> handlers.onHide()
+            Row.FOLDER -> handlers.onFolderMenu()
+        }
+    }
+
+    private fun row(context: Context, row: Row, options: CategoryOptions): DialogRow {
+        fun made(title: Int, icon: Int, value: String? = null, dot: Int? = null) =
+            DialogRow(context.getString(title), icon, value, dot)
+        return when (row) {
+            Row.TINT -> made(
+                R.string.fork_opt_colour, R.drawable.ic_style_theme, tintName(context, options.tint),
+                TileTint.rgb(options.tint)
+            )
+            Row.SORT -> made(R.string.fork_opt_sort, R.drawable.ic_menu_sort, sortLabel(context, options.sort))
+            Row.SIZE -> made(R.string.fork_opt_size, R.drawable.ic_menu_resize, sizeLabel(context, options.size))
+            Row.LARGE -> made(
+                R.string.fork_opt_large, R.drawable.ic_fork_large_big_1, largeLabel(context, shownLarge(options))
+            )
+            Row.HIDE -> made(R.string.fork_hide_category, R.drawable.ic_menu_hide)
+            Row.FOLDER -> made(R.string.fork_folder_menu, R.drawable.ic_fork_apps_add)
+        }
     }
 
     private fun tintName(context: Context, key: String): String =
@@ -81,7 +100,7 @@ internal object CategoryOptionsDialog {
     fun showHidden(context: Context, hidden: List<HiddenCategory>, onShow: (String) -> Unit) {
         MaterialAlertDialogBuilder(context)
             .setTitle(R.string.fork_show_again)
-            .setItems(hidden.map { it.name }.toTypedArray()) { _, which -> onShow(hidden[which].id) }
+            .setRows(hidden.map { DialogRow(it.name, R.drawable.ic_folder) }) { onShow(hidden[it].id) }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }
@@ -90,13 +109,10 @@ internal object CategoryOptionsDialog {
     private class Choice<T>(val values: List<T>, val current: T, val labelOf: (Context, T) -> CharSequence)
 
     private fun <T> pick(context: Context, name: String, choice: Choice<T>, onPick: (T) -> Unit) {
-        val labels: Array<CharSequence> = choice.values.map { choice.labelOf(context, it) }.toTypedArray()
+        val rows = choice.values.map { DialogRow(choice.labelOf(context, it), picked = it == choice.current) }
         MaterialAlertDialogBuilder(context)
             .setTitle(name)
-            .setSingleChoiceItems(labels, choice.values.indexOf(choice.current)) { dialog, which ->
-                dialog.dismiss()
-                onPick(choice.values[which])
-            }
+            .setRows(rows) { onPick(choice.values[it]) }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }

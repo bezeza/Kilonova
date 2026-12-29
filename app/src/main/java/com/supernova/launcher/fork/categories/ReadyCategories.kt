@@ -1,5 +1,7 @@
 package com.supernova.launcher.fork.categories
 
+import com.supernova.launcher.fork.menus.setRows
+import com.supernova.launcher.fork.menus.DialogRow
 import android.content.Context
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
@@ -42,7 +44,10 @@ internal object ReadyCategories {
         val rows = offers.map { context.getString(R.string.fork_ready_row, it.name, it.members.size) }
         MaterialAlertDialogBuilder(context)
             .setTitle(R.string.fork_new_category)
-            .setItems((listOf(own) + rows).toTypedArray()) { _, which ->
+            .setRows(
+                listOf(DialogRow(own, R.drawable.ic_menu_edit)) +
+                    rows.map { DialogRow(it, R.drawable.ic_fork_cat_apps) }
+            ) { which ->
                 if (which == 0) onOwn() else onReady(offers[which - 1])
             }
             .setNegativeButton(android.R.string.cancel, null)

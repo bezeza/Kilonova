@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui.settings
 
+import com.supernova.launcher.fork.finish.FinishRow // Fork
 import com.supernova.launcher.fork.DateLook
 import com.supernova.launcher.fork.DateBar
 import androidx.core.graphics.toColorInt
@@ -2261,16 +2262,9 @@ object SettingsCatalogue {
         actions: Actions
     ): SettingsSection {
         val rows = Rows(context, viewModel, actions)
-        return SettingsSection(
-        R.string.style_tab,
+        return SettingsSection(R.string.style_tab,
         listOf(
             SettingItem.Preview(PreviewKind.STYLE), // Fork: where each surface is
-            // Fork: the first-run wizard, again, at the top of Style.
-            SettingItem.Row(
-                R.string.fork_change_style,
-                subtitle = { context.getString(R.string.quick_start_subtitle) },
-                onClick = actions.quickStart, look = SettingItem.RowLook(R.drawable.ic_settings_restart)
-            ).describedBy(R.string.quick_start_subtitle),
             // A grouped page: Theme and Surfaces cards, each under its label.
             SettingItem.Header(R.string.style_group_theme),
             SettingItem.Row(
@@ -2296,7 +2290,8 @@ object SettingsCatalogue {
             ).hiddenWhen { dependsOn(R.string.theme_mode, it.themeMode != ThemeMode.SCHEDULE) },
             accentRow(context, viewModel, actions),
             SettingItem.Header(R.string.style_group_surfaces),
-            com.supernova.launcher.fork.finish.FinishRow.of(context, viewModel), // Fork
+            FinishRow.of(context, viewModel), FinishRow.shine(context, viewModel), // Fork
+            SettingItem.Header(R.string.fork_group_parts), // Fork
             SettingItem.StyleTarget(
                 R.string.settings_section_home, SurfaceId.HOME, { actions.openStylePicker(SurfaceId.HOME) },
                 searchTitles = listOf(R.string.style_home_label_color)
@@ -2316,7 +2311,13 @@ object SettingsCatalogue {
                 R.string.drawer_search_bar, SurfaceId.DRAWER_SEARCH_BAR,
                 { actions.openStylePicker(SurfaceId.DRAWER_SEARCH_BAR) }
             ),
-            SettingItem.StyleTarget(R.string.settings, SurfaceId.SETTINGS, { actions.openStylePicker(SurfaceId.SETTINGS) })
+            SettingItem.StyleTarget(R.string.settings, SurfaceId.SETTINGS, { actions.openStylePicker(SurfaceId.SETTINGS) }),
+            SettingItem.Header(R.string.fork_group_more), // Fork
+            // Fork: the first-run wizard, again, last on Style.
+            SettingItem.Row(R.string.fork_change_style,
+                subtitle = { context.getString(R.string.quick_start_subtitle) },
+                onClick = actions.quickStart, look = SettingItem.RowLook(R.drawable.ic_settings_restart)
+            ).describedBy(R.string.quick_start_subtitle)
         )
     )
     }

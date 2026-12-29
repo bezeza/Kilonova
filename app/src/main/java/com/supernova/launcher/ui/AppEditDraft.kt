@@ -192,7 +192,10 @@ internal class AppEditDraft(
         val custom = CustomShapeSpec.decode(prefs.iconShapeCustom)
         val size = (SWATCH_DP * context.resources.displayMetrics.density).toInt()
         val gap = (SWATCH_GAP_DP * context.resources.displayMetrics.density).toInt()
-        (listOf<IconShape?>(null) + IconShape.forIcons).forEach { option ->
+        // Fork: the phone's own shape is left out where it only repeats the circle.
+        val twice = this.shape != IconShape.SYSTEM.name && com.supernova.launcher.fork.glass.systemShapeIsRound()
+        val shapes = IconShape.forIcons.filterNot { twice && it == IconShape.SYSTEM }
+        (listOf<IconShape?>(null) + shapes).forEach { option ->
             val view = ShapeSwatchView(context).apply {
                 shape = option ?: prefs.iconShape
                 this.custom = custom

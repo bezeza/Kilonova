@@ -1,5 +1,7 @@
 package com.supernova.launcher
 
+import com.supernova.launcher.fork.menus.setRows
+import com.supernova.launcher.fork.menus.DialogRow
 import android.app.WallpaperManager
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -105,7 +107,7 @@ class WallpaperCropActivity : AppCompatActivity() {
         )
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.wallpaper_set)
-            .setItems(targets.map { getString(it.first) }.toTypedArray()) { _, which ->
+            .setRows(targets.map { DialogRow(getString(it.first), R.drawable.ic_wallpaper) }) { which -> // Fork
                 setWallpaper(uri, targets[which].second)
             }
             .show()

@@ -195,6 +195,7 @@ class CategoriesController(
         } else {
             emptyList()
         }
+        menu.title = null
         menu.show(view, drag.lastDownX, drag.lastDownY, current, sizes, LayoutRow.NONE, extra, null) { size ->
             actions.edits.onOptions(CategoryOptionsStore.RECENT_KEY) { it.copy(size = size) }
         }
@@ -225,6 +226,7 @@ class CategoriesController(
             }
         )
         // No sizes and no layouts: the rows alone (the size passed marks nothing).
+        menu.title = null
         menu.show(
             recycler, drag.lastDownX, drag.lastDownY, CategorySize.NORMAL, emptyList(), LayoutRow.NONE, rowsOfMenu,
             null
@@ -249,7 +251,8 @@ class CategoriesController(
         val rowsOfMenu = buildList {
             // Not "Other apps": no folder behind it.
             if (frequent || !tile.entry.group.id.startsWith("fork:")) {
-                add(MenuRow(context.getString(R.string.fork_menu_to_home), R.drawable.ic_fork_add) {
+                val home = context.getString(R.string.fork_quick_home)
+                add(MenuRow(context.getString(R.string.fork_menu_to_home), R.drawable.ic_fork_add, home) {
                     actions.edits.onToHome(tile.entry.group)
                 })
             }
@@ -260,17 +263,13 @@ class CategoriesController(
                     confirmReset(view.context, R.string.fork_frequent_reset_message, actions.edits.onFrequentReset)
                 })
             } else {
-                add(MenuRow(context.getString(R.string.fork_folder_menu), R.drawable.ic_menu_move_to_folder) {
+                val apps = context.getString(R.string.fork_quick_apps)
+                add(MenuRow(context.getString(R.string.fork_folder_menu), R.drawable.ic_fork_apps_add, apps) {
                     GroupPage.open(context, tile.entry.group.id)
                 })
-                add(MenuRow(context.getString(R.string.fork_tile_colour), R.drawable.ic_style_theme) {
-                    pickColour(context, tile.entry.group)
-                })
-                add(MenuRow(context.getString(R.string.fork_menu_options), R.drawable.ic_menu_edit) {
-                    showOptions(view, tile.entry.group)
-                })
-                add(MenuRow(context.getString(R.string.fork_tile_reset), R.drawable.ic_menu_relaunch) {
-                    confirmTileReset(view.context, id)
+                val options = context.getString(R.string.fork_quick_options)
+                add(MenuRow(context.getString(R.string.fork_menu_options), R.drawable.ic_menu_settings, options) {
+                    showOptions(view, tile.entry.group, fromTile = true)
                 })
             }
             if (!rows.editing) {
@@ -278,6 +277,11 @@ class CategoriesController(
                     arranger.start()
                 })
                 add(alphaRow(view.context))
+            }
+            if (!frequent) {
+                add(MenuRow(context.getString(R.string.fork_tile_reset), R.drawable.ic_menu_relaunch) {
+                    confirmTileReset(view.context, id)
+                })
             }
         }
         val layouts = TileChoices.layouts(context, tile.options) { count ->
@@ -288,6 +292,7 @@ class CategoriesController(
         val item = recycler.findContainingItemView(view) ?: view
         drag.showHandle(item, id, look.textColor)
         val sizes = TileChoices.sizes(context)
+        menu.title = tile.entry.group.name
         menu.show(view, x, y, tile.options.size, sizes, layouts, rowsOfMenu, drag.handleOnScreen()) { size ->
             resizeTile(id, size)
         }
@@ -601,7 +606,8 @@ class CategoriesController(
         val pick = { screen.startPicking(slots) }.takeIf { folder && apps.size > 1 }
         val settings = { showOptions(view, group) }.takeIf { folder && !standalone }
         val colour = { pickColour(view.context, group) }.takeIf { folder && !standalone }
-        CategoryMenu.show(view.context, group.name, CategoryMenuActions(pick, settings, colour))
+        closeMenu()
+        menuOwner = CategoryMenu.show(view, look, CategoryMenuActions(pick, settings, colour))
     }
 
     private fun pickColour(context: Context, group: DrawerGroup) {
@@ -612,7 +618,7 @@ class CategoriesController(
         }
     }
 
-    private fun showOptions(view: View, group: DrawerGroup) {
+    private fun showOptions(view: View, group: DrawerGroup, fromTile: Boolean = false) {
         val handlers = OptionsHandlers(
             onSort = { sort -> actions.edits.onOptions(group.id) { it.copy(sort = sort) } },
             onSize = { size -> actions.edits.onOptions(group.id) { it.copy(size = size) } },
@@ -621,7 +627,8 @@ class CategoriesController(
             onFolderMenu = { GroupPage.open(view.context, group.id) },
             onTint = { tint -> actions.edits.onOptions(group.id) { it.copy(tint = tint) } }
         )
-        CategoryOptionsDialog.show(view.context, group.name, options[group.id] ?: CategoryOptions(), handlers)
+        val now = options[group.id] ?: CategoryOptions()
+        CategoryOptionsDialog.show(view.context, group.name, now, handlers, fromTile)
     }
 
     // A badge or an icon moved: the rows rebind, the list itself is unchanged.

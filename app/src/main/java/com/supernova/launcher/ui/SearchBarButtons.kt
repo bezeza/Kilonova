@@ -93,7 +93,8 @@ object SearchBarButtons {
                 textSize = DATE_SP
                 maxLines = 1
                 gravity = Gravity.CENTER
-                setPadding(context.dp(DATE_PAD_DP), pad, context.dp(DATE_PAD_DP), pad)
+                // Fork: no padding above or below, a large system font was cut off at the foot
+                setPadding(context.dp(DATE_PAD_DP), 0, context.dp(DATE_PAD_DP), 0)
                 setTextColor(color)
                 text = date
             }

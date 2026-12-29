@@ -22,7 +22,9 @@ data class ForkExtras(
     // DockIslands: the islands' shape, 0 for the plate's own.
     val islandShape: Int = 0,
     // Finish's place in its list.
-    val finish: Int = 0
+    val finish: Int = 0,
+    // Shine's place in its list: how bright the finishes are.
+    val shine: Int = 1
 ) {
     // One digit when the bars agree, none for the first look, so older values read as they did.
     fun encode(): String {
@@ -35,7 +37,8 @@ data class ForkExtras(
         val islands = if (dockIslands > 1) "$ISLANDS$dockIslands" else ""
         val shape = if (islandShape > 0) "$SHAPE$islandShape" else ""
         val made = if (finish > 0) "$FINISH$finish" else ""
-        return flags + islands + shape + made + dates + dockPicture
+        val bright = if (shine != 1) "$SHINE$shine" else ""
+        return flags + islands + shape + made + bright + dates + dockPicture
     }
 
     companion object {
@@ -44,6 +47,7 @@ data class ForkExtras(
         private const val ISLANDS = '+' // before the islands' count, after the flags
         private const val SHAPE = '^' // before the islands' shape, after their count
         private const val FINISH = '~' // before the finish, after the islands' shape
+        private const val SHINE = '*' // before how bright the finishes are, after the finish
         private const val MARKED = 2 // a mark and its digit
 
         fun of(prefs: LauncherPrefs): ForkExtras = decode(prefs.forkExtras)
@@ -55,7 +59,9 @@ data class ForkExtras(
             val shaped = counted.firstOrNull() == SHAPE
             val after = counted.drop(if (shaped) MARKED else 0)
             val made = after.firstOrNull() == FINISH
-            val rest = after.drop(if (made) MARKED else 0)
+            val behind = after.drop(if (made) MARKED else 0)
+            val bright = behind.firstOrNull() == SHINE
+            val rest = behind.drop(if (bright) MARKED else 0)
             val dates = rest.takeWhile { it.isDigit() }
             return ForkExtras(
                 noPackPlates = stored.getOrNull(0) == '1',
@@ -64,6 +70,7 @@ data class ForkExtras(
                 dockIslands = stored.getOrNull(FLAGS + 1).takeIf { cut }?.digitToIntOrNull() ?: 1,
                 islandShape = counted.getOrNull(1).takeIf { shaped }?.digitToIntOrNull() ?: 0,
                 finish = after.getOrNull(1).takeIf { made }?.digitToIntOrNull() ?: 0,
+                shine = behind.getOrNull(1).takeIf { bright }?.digitToIntOrNull() ?: 1,
                 dateLooks = List(BARS) { (dates.getOrNull(it) ?: dates.firstOrNull())?.digitToInt() ?: 0 }
             )
         }
