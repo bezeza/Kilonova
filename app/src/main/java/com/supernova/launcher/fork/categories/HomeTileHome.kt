@@ -202,7 +202,7 @@ internal object HomeTileHome {
         val frequent = DrawerGroup(context.getString(R.string.fork_frequent_name), emptySet(), id = FrequentTile.ID)
             .takeIf { viewModel.state.value.prefs.frequentEnabled }
         val groups = listOfNotNull(frequent) + viewModel.drawerFolderGroups()
-        val rows = listOf(DialogRow(context.getString(R.string.fork_new_category_button), R.drawable.ic_menu_add)) +
+        val rows = listOf(DialogRow(context.getString(R.string.fork_new_category), R.drawable.ic_menu_add)) +
             groups.map { DialogRow(it.name, R.drawable.ic_folder) }
         MaterialAlertDialogBuilder(context)
             .setTitle(R.string.fork_pick_category)
