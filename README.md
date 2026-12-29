@@ -38,8 +38,8 @@ A fork of the wonderful [Supernova](https://github.com/tanujnotes/Supernova) lau
 - 🎛 **A dock that looks your way:** patterns, your own picture, glass, the search bar inside.
 - 🆓 **Free and open source**, AGPL-3.0. In English, Ukrainian and Russian.
 
-### 🆕 New in 1.10
-Dock backgrounds (seven patterns or your own picture), five date formats for the search bar, folder icon looks and shapes, drawer folders arranged by name, and "Discover by swipe".
+### 🆕 New in 1.11
+Surface finishes (matte, glossy, vinyl, acrylic), your own colours for tiles, folders and drawer tabs, a dock background in islands, a new tile menu and a regrouped Styles tab.
 
 > 👉 Search by letter is off by default: **Settings → App drawer → Search by alphabet**.
 
