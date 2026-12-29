@@ -1,5 +1,6 @@
 package com.supernova.launcher
 
+import android.content.Intent
 import android.appwidget.AppWidgetManager
 import android.graphics.Point
 import android.view.View
