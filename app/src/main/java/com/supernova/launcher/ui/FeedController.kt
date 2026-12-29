@@ -52,6 +52,7 @@ private const val DIRECTION_BIAS = 2f
 //
 // A long-press picks a card up and a drag moves it within its group; let go
 // where it was, it opens the card's menu instead (FeedCardDrag).
+@Suppress("LargeClass") // Fork: upstream #749 took it past the limit
 class FeedController(
     private val binding: ActivityLauncherBinding,
     private val viewModel: LauncherViewModel,
