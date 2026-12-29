@@ -6,7 +6,7 @@ package com.supernova.launcher.fork.welcome
 internal object WelcomePlan {
 
     // Raise it when a release has news worth the card again.
-    const val NEWS = 8
+    const val NEWS = 9
 
     enum class Step { NEWS_CARD }
 

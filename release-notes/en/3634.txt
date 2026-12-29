@@ -1,0 +1,7 @@
+Kilonova v0.3.6-fork.1.11
+• Surface finishes: matte, glossy, vinyl or acrylic
+• Colours for tiles, folders and drawer tabs; tile patterns and backgrounds
+• Dock background in islands, with arch and shelf shapes
+• New tile menu; lists with icons and the current choice
+• Styles tab regrouped, with a picture of each surface
+• Fixed: glass folder labels and blur, cut text at large system font
