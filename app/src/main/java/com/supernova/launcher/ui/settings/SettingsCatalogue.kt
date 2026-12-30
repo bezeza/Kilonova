@@ -908,7 +908,9 @@ object SettingsCatalogue {
                     subtitle = R.string.drawer_swipe_indicator_summary
                 ).blockedWhen {
                     when {
-                        !GestureDefaults.swipeUpOpensDrawer(it.gestureBindings) -> R.string.needs_swipe_up_drawer
+                        !GestureDefaults.swipeUpOpensDrawer(it.gestureBindings) &&
+                            !com.supernova.launcher.fork.ForkExtras.of(it).dockSwipeDrawer -> // Fork
+                            R.string.needs_swipe_up_drawer
                         !it.dockEnabled -> R.string.needs_dock
                         else -> null
                     }
@@ -920,7 +922,8 @@ object SettingsCatalogue {
                     subtitle = R.string.drawer_swipe_haptic_summary
                 ).blockedWhen {
                     R.string.needs_swipe_up_drawer.takeUnless { _ ->
-                        GestureDefaults.swipeUpOpensDrawer(it.gestureBindings)
+                        GestureDefaults.swipeUpOpensDrawer(it.gestureBindings) ||
+                            com.supernova.launcher.fork.ForkExtras.dockOpensDrawer(it) // Fork
                     }
                 },
                 SettingItem.Toggle(
@@ -2014,6 +2017,10 @@ object SettingsCatalogue {
                 },
                 SettingItem.Header(R.string.group_one_finger),
                 rows.gestureRow(Gesture.SWIPE_UP),
+                // Fork: the dock's own swipe up.
+                com.supernova.launcher.fork.ForkExtras.dockSwipeRow(viewModel).blockedWhen {
+                    R.string.needs_dock.takeUnless { _ -> it.dockEnabled }
+                },
                 rows.gestureRow(Gesture.SWIPE_DOWN),
                 // Gear by Swipe down: shown while it opens the shade.
                 SettingItem.Toggle(

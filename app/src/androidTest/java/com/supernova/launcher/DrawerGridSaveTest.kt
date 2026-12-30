@@ -1,8 +1,11 @@
 package com.supernova.launcher
 
+import android.app.Activity
 import android.content.Intent
 import android.view.View
+import android.view.ViewGroup
 import android.view.inspector.WindowInspector
+import android.widget.TextView
 import androidx.datastore.preferences.core.edit
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
@@ -15,9 +18,11 @@ import com.supernova.launcher.data.supernovaStore
 import com.supernova.launcher.ui.DrawerStyle
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -40,7 +45,8 @@ class DrawerGridSaveTest {
         val ready = CompletableDeferred<Unit>()
         val release = CompletableDeferred<Unit>()
         try {
-            device.wait(Until.findObject(By.text(activity.getString(R.string.drawer_grid))), 5000).click()
+            // Fork: clicked in the activity's own views; UiAutomator has missed this row on CI.
+            clickRow(activity, activity.getString(R.string.drawer_grid))
             check(device.wait(Until.hasObject(By.res(context.packageName, "colsUp")), 5000))
             instrumentation.waitForIdleSync()
             // Keep the store occupied until the activity's view model has been cleared.
@@ -63,7 +69,7 @@ class DrawerGridSaveTest {
                 activity.finish()
             }
             instrumentation.waitForIdleSync()
-            withTimeout(5000) { while (!activity.isDestroyed) kotlinx.coroutines.delay(50) }
+            withTimeout(5000) { while (!activity.isDestroyed) delay(50) }
             release.complete(Unit)
             busy.join()
             // Queue behind all writes submitted by OK before checking the saved pair.
@@ -83,5 +89,30 @@ class DrawerGridSaveTest {
                 PrefWrite(Pref.drawerRowsLand, initial.drawerRowsLand)
             ))
         }
+    }
+
+    // Fork
+    private suspend fun clickRow(activity: Activity, title: String) {
+        var shown = emptyList<String>()
+        val clicked = withTimeoutOrNull(10000) {
+            var done = false
+            while (!done) {
+                InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                    val texts = texts(activity.window.decorView)
+                    shown = texts.map { it.text.toString() }
+                    var row: View? = texts.firstOrNull { it.text.toString() == title }
+                    while (row != null && !row.hasOnClickListeners()) row = row.parent as? View
+                    done = row?.performClick() == true
+                }
+                if (!done) delay(100)
+            }
+        }
+        checkNotNull(clicked) { "No row \"$title\"; on screen: $shown" }
+    }
+
+    private fun texts(view: View): List<TextView> = when (view) {
+        is TextView -> listOf(view)
+        is ViewGroup -> (0 until view.childCount).flatMap { texts(view.getChildAt(it)) }
+        else -> emptyList()
     }
 }

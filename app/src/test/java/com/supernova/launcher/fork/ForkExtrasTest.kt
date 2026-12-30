@@ -73,6 +73,13 @@ class ForkExtrasTest {
     }
 
     @Test
+    fun theDockSwipeSitsBetweenTheFrequentCountAndTheDates() {
+        val extras = ForkExtras(dockFrequent = 3, dockSwipeDrawer = true, dateLooks = listOf(2, 2, 2))
+        assertEquals("00%3>2", extras.encode())
+        assertEquals(extras, ForkExtras.decode(extras.encode()))
+    }
+
+    @Test
     fun theEllipsisMarkFollowsTheDocksCount() {
         val extras = ForkExtras(dockFrequent = 2, labelDots = true, dateLooks = listOf(1, 1, 1), dockPicture = "abc")
         assertEquals("00%2.1abc", extras.encode())
