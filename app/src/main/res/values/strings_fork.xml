@@ -429,4 +429,5 @@
     <string name="fork_dock_swipe_summary">The Swipe up gesture then works above the dock only</string>
     <string name="fork_label_dots">Ellipsis on long names</string>
     <string name="fork_label_dots_summary">A name that doesn’t fit ends in … instead of fading out</string>
+    <string name="fork_wallpaper_blur">Blur</string>
 </resources>
