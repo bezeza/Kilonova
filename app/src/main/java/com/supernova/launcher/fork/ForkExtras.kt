@@ -1,9 +1,11 @@
 package com.supernova.launcher.fork
 
+import android.content.Context
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.WindowBlur
 import com.supernova.launcher.ui.settings.SettingItem
 
 // The fork's small settings in one String, a character each, the dock's picture last: LauncherPrefs is at the
@@ -32,7 +34,9 @@ data class ForkExtras(
     // How many of the dock's empty places show a most used app, 0 for none.
     val dockFrequent: Int = 0,
     // A swipe up from the dock opens the app drawer, whatever a swipe up does above it.
-    val dockSwipeDrawer: Boolean = false
+    val dockSwipeDrawer: Boolean = false,
+    // How much the wallpaper is blurred behind the home screen, in tens of percent, 0 for not at all.
+    val deskBlur: Int = 0
 ) {
     // One digit when the bars agree, none for the first look, so older values read as they did.
     fun encode(): String {
@@ -50,7 +54,8 @@ data class ForkExtras(
         val plain = if (noLargeInMenu) "$PLAIN_MENU" else ""
         val used = if (dockFrequent > 0) "$FREQUENT$dockFrequent" else ""
         val pulled = if (dockSwipeDrawer) "$DOCK_SWIPE" else ""
-        return flags + islands + shape + made + bright + styled + plain + used + pulled + dates + dockPicture
+        val blurred = if (deskBlur > 0) "$DESK_BLUR${Character.forDigit(deskBlur, BLUR_RADIX)}" else ""
+        return flags + islands + shape + made + bright + styled + plain + used + pulled + blurred + dates + dockPicture
     }
 
     companion object {
@@ -64,6 +69,9 @@ data class ForkExtras(
         private const val PLAIN_MENU = '!' // no "Large icon" in the menu, after the date's style
         private const val FREQUENT = '%' // before the dock's count of most used apps, after the menu's mark
         private const val DOCK_SWIPE = '>' // the dock's own swipe up, after the count of most used apps
+        private const val DESK_BLUR = '?' // before the desktop's blur, after the dock's swipe
+        private const val BLUR_RADIX = 11 // 'a' is ten tens
+        const val BLUR_STEP = 10
         private const val MARKED = 2 // a mark and its digit
 
         fun of(prefs: LauncherPrefs): ForkExtras = decode(prefs.forkExtras)
@@ -71,20 +79,21 @@ data class ForkExtras(
         fun decode(stored: String): ForkExtras {
             var rest = stored.drop(FLAGS)
             // The digit behind [mark], if the mark is next.
-            fun marked(mark: Char): Int? {
+            fun marked(mark: Char, radix: Int = 10): Int? {
                 if (rest.firstOrNull() != mark) return null
-                return rest.getOrNull(1)?.digitToIntOrNull().also { rest = rest.drop(MARKED) }
+                return rest.getOrNull(1)?.digitToIntOrNull(radix).also { rest = rest.drop(MARKED) }
             }
+            // Whether the lone [mark] is next.
+            fun flagged(mark: Char): Boolean = (rest.firstOrNull() == mark).also { if (it) rest = rest.drop(1) }
             val islands = marked(ISLANDS)
             val shape = marked(SHAPE)
             val finish = marked(FINISH)
             val shine = marked(SHINE)
             val style = marked(STYLE)
-            val plain = rest.firstOrNull() == PLAIN_MENU
-            if (plain) rest = rest.drop(1)
+            val plain = flagged(PLAIN_MENU)
             val used = marked(FREQUENT)
-            val pulled = rest.firstOrNull() == DOCK_SWIPE
-            if (pulled) rest = rest.drop(1)
+            val pulled = flagged(DOCK_SWIPE)
+            val blurred = marked(DESK_BLUR, BLUR_RADIX)
             // A dock picture's token starts with a letter, so the digits before it are the date's looks.
             val dates = rest.takeWhile { it.isDigit() }
             return ForkExtras(
@@ -99,12 +108,33 @@ data class ForkExtras(
                 noLargeInMenu = plain,
                 dockFrequent = used ?: 0,
                 dockSwipeDrawer = pulled,
-                dateLooks = List(BARS) { (dates.getOrNull(it) ?: dates.firstOrNull())?.digitToInt() ?: 0 }
+                deskBlur = blurred ?: 0,
+                dateLooks = looks(dates)
             )
         }
 
+        // A bar's look from its digit, the first one for a bar with none.
+        private fun looks(dates: String): List<Int> =
+            List(BARS) { (dates.getOrNull(it) ?: dates.firstOrNull())?.digitToInt() ?: 0 }
+
         // Whether the dock has a swipe up of its own that opens the drawer.
         fun dockOpensDrawer(prefs: LauncherPrefs): Boolean = prefs.dockEnabled && of(prefs).dockSwipeDrawer
+
+        // Left out where the phone can't blur behind a window.
+        fun deskBlurRow(context: Context, viewModel: LauncherViewModel) = SettingItem.Slider(
+            R.string.fork_desk_blur,
+            min = 0, max = Pref.BG_BLUR_MAX,
+            step = BLUR_STEP,
+            get = { of(it).deskBlur * BLUR_STEP },
+            set = { value ->
+                val extras = of(viewModel.state.value.prefs).copy(deskBlur = value / BLUR_STEP)
+                viewModel.set(Pref.forkExtras, extras.encode())
+            },
+            display = {
+                if (it == 0) context.getString(R.string.mode_off) else context.getString(R.string.opacity_percent, it)
+            },
+            visibleIf = { WindowBlur.canConfigure(context) }
+        )
 
         fun dockSwipeRow(viewModel: LauncherViewModel): SettingItem = row(
             viewModel, R.string.fork_dock_swipe, R.string.fork_dock_swipe_summary, { it.dockSwipeDrawer }

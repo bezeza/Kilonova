@@ -498,6 +498,7 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.wallpaperZoom, it) }
                 ).waitsOn(R.string.disable_animations, noAnimations).blockedWhen(phoneAnimationsOff)
                     .takeIf { com.supernova.launcher.ui.WallpaperZoom.supported },
+                com.supernova.launcher.fork.ForkExtras.deskBlurRow(context, viewModel), // Fork
                 SettingItem.Toggle(
                     R.string.show_scrims,
                     get = { it.showScrims },

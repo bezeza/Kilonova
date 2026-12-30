@@ -417,4 +417,5 @@
     <string name="fork_dock_frequent_never">Не предлагать</string>
     <string name="fork_dock_swipe">Свайп от дока открывает приложения</string>
     <string name="fork_dock_swipe_summary">Тогда жест «Свайп вверх» действует только выше дока</string>
+    <string name="fork_desk_blur">Размытие обоев</string>
 </resources>

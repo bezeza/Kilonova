@@ -78,4 +78,11 @@ class ForkExtrasTest {
         assertEquals("00%3>2", extras.encode())
         assertEquals(extras, ForkExtras.decode(extras.encode()))
     }
+
+    @Test fun theDeskBlurSitsBetweenTheDockSwipeAndTheDates() {
+        val extras = ForkExtras(dockSwipeDrawer = true, deskBlur = 10, dateLooks = listOf(2, 2, 2))
+        assertEquals("00>?a2", extras.encode())
+        assertEquals(extras, ForkExtras.decode(extras.encode()))
+        assertEquals(3, ForkExtras.decode("00?3").deskBlur)
+    }
 }

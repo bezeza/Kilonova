@@ -417,4 +417,5 @@
     <string name="fork_dock_frequent_never">Не пропонувати</string>
     <string name="fork_dock_swipe">Свайп від дока відкриває застосунки</string>
     <string name="fork_dock_swipe_summary">Тоді жест «Свайп вгору» діє лише вище дока</string>
+    <string name="fork_desk_blur">Розмиття шпалер</string>
 </resources>

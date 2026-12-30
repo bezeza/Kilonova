@@ -201,6 +201,8 @@ class LauncherActivity :
     // The wallpaper's blur behind the drawer and the feed: one per window,
     // each page holding a source of its own.
     private val windowBlur by lazy { com.supernova.launcher.ui.WindowBlur(window) }
+    // Fork: the home screen's own source, always fully in.
+    private val deskBlur by lazy { windowBlur.source().apply { setProgress(1f) } }
     // The wallpaper blurred behind the dock's background (dockBgBlur).
     private val dockBlur by lazy { com.supernova.launcher.ui.SamsungBlur.Follow(binding.dockBar) }
     // A dialog over the blur leaves it be (DialogDims).
@@ -2550,6 +2552,8 @@ class LauncherActivity :
     // (Part E). Guarded so repeat emissions don't touch the window.
     private fun applySystemChrome(prefs: LauncherPrefs) {
         applyBarIcons(prefs)
+        deskBlur.setStrength(com.supernova.launcher.fork.ForkExtras.of(prefs).deskBlur *
+            com.supernova.launcher.fork.ForkExtras.BLUR_STEP) // Fork
         val key = listOf(
             prefs.hideStatusBar, prefs.transparentNav,
             prefs.transparentStatus, prefs.homeRotation,
