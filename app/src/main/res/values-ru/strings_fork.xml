@@ -415,4 +415,5 @@
     <string name="fork_dock_frequent_reset">Вернуть убранные</string>
     <string name="fork_dock_frequent_pin">Закрепить в доке</string>
     <string name="fork_dock_frequent_never">Не предлагать</string>
+    <string name="fork_wallpaper_blur">Размытие</string>
 </resources>

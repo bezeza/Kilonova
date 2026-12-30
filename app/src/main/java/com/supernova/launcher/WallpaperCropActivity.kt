@@ -2,6 +2,9 @@ package com.supernova.launcher
 
 import com.supernova.launcher.fork.menus.setRows
 import com.supernova.launcher.fork.menus.DialogRow
+import com.supernova.launcher.fork.wallpaper.WallpaperBlur
+import android.widget.SeekBar
+import kotlinx.coroutines.Job
 import android.app.WallpaperManager
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -62,7 +65,7 @@ class WallpaperCropActivity : AppCompatActivity() {
         setContentView(binding.root)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            binding.setWallpaper.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            binding.controls.updateLayoutParams<ViewGroup.MarginLayoutParams> { // Fork
                 bottomMargin = bars.bottom + dp(BUTTON_GAP_DP)
             }
             binding.scrim.updateLayoutParams { height = bars.bottom + dp(SCRIM_DP) }
@@ -87,13 +90,33 @@ class WallpaperCropActivity : AppCompatActivity() {
             landscape = image.width > image.height
             binding.cropView.setImage(image)
             binding.scrim.isVisible = true
-            binding.setWallpaper.isVisible = true
+            binding.controls.isVisible = true
+            bindBlur(image) // Fork
         }
+    }
+
+    // Fork: the slider shows its blur on the image as it moves.
+    private fun bindBlur(image: Bitmap) {
+        var job: Job? = null
+        fun show(strength: Int) {
+            job?.cancel()
+            job = lifecycleScope.launch {
+                val blurred = withContext(Dispatchers.Default) { WallpaperBlur.apply(image, strength) }
+                binding.cropView.setCover(blurred)
+            }
+        }
+        binding.blur.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) = show(progress)
+            override fun onStartTrackingTouch(bar: SeekBar) = Unit
+            override fun onStopTrackingTouch(bar: SeekBar) = Unit
+        })
+        show(binding.blur.progress)
     }
 
     // The image to frame, at no less than the screen's resolution.
     private fun decodePreview(uri: Uri, longSide: Int): Bitmap =
         ImageDecoder.decodeBitmap(ImageDecoder.createSource(contentResolver, uri)) { decoder, info, _ ->
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE // Fork: the blur reads its pixels
             val size = info.size
             val rows = max(size.width, size.height).toFloat()
             decoder.setTargetSampleSize(WallpaperCrop.sampleSize(size.width, size.height, rows, longSide))
@@ -129,6 +152,7 @@ class WallpaperCropActivity : AppCompatActivity() {
         }
         val frameHeight = binding.cropView.height
         val landscape = landscape
+        val blur = binding.blur.progress // Fork
         binding.setWallpaper.isEnabled = false
         binding.progress.isVisible = true
         val manager = WallpaperManager.getInstance(this)
@@ -136,7 +160,9 @@ class WallpaperCropActivity : AppCompatActivity() {
             val done = withContext(Dispatchers.IO) {
                 runLogged("set wallpaper") {
                     check(manager.isSetWallpaperAllowed) { "setting the wallpaper is not allowed" }
-                    val whole = decodeFull(uri, framed.height, frameHeight, landscape)
+                    val decoded = decodeFull(uri, framed.height, frameHeight, landscape)
+                    val whole = WallpaperBlur.apply(decoded, blur) // Fork
+                    if (whole !== decoded) decoded.recycle()
                     for ((flags, crop) in pieces) {
                         val bitmap = cut(whole, crop, frameHeight)
                         manager.setBitmap(bitmap, null, true, flags)

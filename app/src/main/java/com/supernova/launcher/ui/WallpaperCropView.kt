@@ -20,6 +20,8 @@ class WallpaperCropView @JvmOverloads constructor(
 ) : View(context, attrs) {
 
     private var image: Bitmap? = null
+    // Fork: drawn in the image's place, at the image's size.
+    private var cover: Bitmap? = null
     private val drawMatrix = Matrix()
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private var scale = 1f
@@ -46,6 +48,12 @@ class WallpaperCropView @JvmOverloads constructor(
     fun setImage(bitmap: Bitmap) {
         image = bitmap
         fit()
+    }
+
+    // Fork: a changed copy of the image, its blur, leaving the frame as it is.
+    fun setCover(bitmap: Bitmap?) {
+        cover = bitmap
+        invalidate()
     }
 
     // The part of the image inside the frame, in the image's 0..1 terms.
@@ -95,9 +103,10 @@ class WallpaperCropView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         val bitmap = image ?: return
-        drawMatrix.setScale(scale, scale)
+        val shown = cover ?: bitmap // Fork
+        drawMatrix.setScale(scale * bitmap.width / shown.width, scale * bitmap.height / shown.height)
         drawMatrix.postTranslate(offsetX, offsetY)
-        canvas.drawBitmap(bitmap, drawMatrix, paint)
+        canvas.drawBitmap(shown, drawMatrix, paint)
     }
 
     // Drags and pinches only: a tap does nothing here, so there is no click

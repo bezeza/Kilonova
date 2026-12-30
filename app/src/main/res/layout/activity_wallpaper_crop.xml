@@ -14,7 +14,7 @@
     <View
         android:id="@+id/scrim"
         android:layout_width="match_parent"
-        android:layout_height="160dp"
+        android:layout_height="220dp"
         android:layout_gravity="bottom"
         android:background="@drawable/scrim_bottom"
         android:visibility="invisible" />
@@ -26,12 +26,40 @@
         android:layout_gravity="center"
         android:indeterminateTint="@android:color/white" />
 
-    <Button
-        android:id="@+id/setWallpaper"
-        android:layout_width="wrap_content"
+    <!-- Fork: the blur above the button. -->
+    <LinearLayout
+        android:id="@+id/controls"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom|center_horizontal"
+        android:layout_gravity="bottom"
         android:layout_marginBottom="@dimen/space_lg"
-        android:text="@string/wallpaper_set"
-        android:visibility="invisible" />
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:visibility="invisible">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:labelFor="@+id/blur"
+            android:shadowColor="@android:color/black"
+            android:shadowRadius="4"
+            android:text="@string/fork_wallpaper_blur"
+            android:textColor="@android:color/white" />
+
+        <SeekBar
+            android:id="@+id/blur"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginHorizontal="@dimen/space_lg"
+            android:max="100"
+            android:progressBackgroundTint="@android:color/white"
+            android:progressTint="@android:color/white"
+            android:thumbTint="@android:color/white" />
+
+        <Button
+            android:id="@+id/setWallpaper"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/wallpaper_set" />
+    </LinearLayout>
 </FrameLayout>

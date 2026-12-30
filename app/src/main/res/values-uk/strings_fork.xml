@@ -415,4 +415,5 @@
     <string name="fork_dock_frequent_reset">Повернути прибрані</string>
     <string name="fork_dock_frequent_pin">Закріпити в доці</string>
     <string name="fork_dock_frequent_never">Не пропонувати</string>
+    <string name="fork_wallpaper_blur">Розмиття</string>
 </resources>
