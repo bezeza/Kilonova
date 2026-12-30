@@ -415,5 +415,9 @@
     <string name="fork_dock_frequent_reset">Повернути прибрані</string>
     <string name="fork_dock_frequent_pin">Закріпити в доці</string>
     <string name="fork_dock_frequent_never">Не пропонувати</string>
+    <string name="fork_dock_swipe">Свайп від дока відкриває застосунки</string>
+    <string name="fork_dock_swipe_summary">Тоді жест «Свайп вгору» діє лише вище дока</string>
+    <string name="fork_label_dots">Крапки в довгих назвах</string>
+    <string name="fork_label_dots_summary">Назва, що не вміщається, закінчується на … замість згасання</string>
     <string name="fork_wallpaper_blur">Розмиття</string>
 </resources>

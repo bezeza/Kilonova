@@ -48,6 +48,7 @@ import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 
 private const val EMPTY_SLOT = "empty" // Fork: an empty place in the dock's preview
+private const val SUGGESTED_DOT_DP = 2.5f // Fork
 
 // Renders one PreviewKind from a LauncherPrefs snapshot. bind() rebuilds the
 // tree and resolves surface colors (committed prefs only); tick() runs on
@@ -354,6 +355,16 @@ class SettingsPreviewView @JvmOverloads constructor(
         // The dock's own switch alone, as on the real dock, and its colour:
         // the background's text, else the wallpaper's light default.
         styleLabels(prefs, visible = prefs.dockLabels, onWallpaper = true, context = LabelContext.DOCK)
+        fitDockLabels(prefs) // Fork
+    }
+
+    // Fork: as small as a crowded dock draws them on the home screen.
+    private fun fitDockLabels(prefs: LauncherPrefs) {
+        val width = resources.displayMetrics.widthPixels - 2 * dp(prefs.dockPaddingH)
+        val slot = com.supernova.launcher.fork.dock.DockIslands.slotWidth(
+            prefs, width, prefs.dockCount.coerceAtLeast(1), resources.displayMetrics.density
+        )
+        labelViews.forEach { com.supernova.launcher.fork.dock.DockLabels.fit(it, slot) }
     }
 
     // Every surface that follows the desktop size draws the desktop's DRAWN
@@ -811,7 +822,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         // Every slot the dock can have, Big grid's included; binding shows
         // dockCount of them.
         val slots = com.supernova.launcher.data.GridLimits.DOCK_BIG
-        val own = ownDock(prefs, viewModel)
+        val own = shownDock(prefs, viewModel) // Fork
         val apps by lazy { sampleApps(viewModel, slots) }
         repeat(slots) { index ->
             val (label, icon) = dockSlot(index, own) { apps } ?: return@repeat
@@ -830,9 +841,21 @@ class SettingsPreviewView @JvmOverloads constructor(
         })
     }
 
+    // Fork: the dot the real dock draws under an app it suggests.
+    private var suggestedRanks: Set<Int> = emptySet()
+
+    private fun markSuggested(column: View) {
+        val radius = resources.displayMetrics.density * SUGGESTED_DOT_DP
+        val icon = (column as? android.view.ViewGroup)?.getChildAt(0)
+        icon?.foreground = com.supernova.launcher.fork.frequent.DockFrequent.Dot(
+            radius, context.getColor(R.color.onWallpaper)
+        )
+    }
+
     // Fork: an empty place of the user's own dock draws nothing and gets no island.
     private fun markGap(column: View, own: Map<Int, *>?, index: Int) {
         if (own != null && index !in own) column.tag = EMPTY_SLOT
+        if (index in suggestedRanks) markSuggested(column)
     }
 
     // The dock's own first page when it has anything on it, an empty slot
@@ -870,6 +893,14 @@ class SettingsPreviewView @JvmOverloads constructor(
             }
             item.rank to ((item.shownLabel.ifEmpty { app?.label.orEmpty() }) to icon)
         }
+    }
+
+    // Fork: the user's own dock, with the most used apps in its empty places as on the real one.
+    private fun shownDock(prefs: LauncherPrefs, viewModel: LauncherViewModel): Map<Int, Pair<String?, Drawable?>>? {
+        val own = ownDock(prefs, viewModel) ?: return null
+        val suggested = com.supernova.launcher.fork.frequent.DockFrequent(context, viewModel).preview(own.keys)
+        suggestedRanks = suggested.keys
+        return own + suggested.mapValues { (_, app) -> app.label to viewModel.appCatalog().iconFor(app) }
     }
 
     // The dock at the screen's width, shrunk into the card at its foot.

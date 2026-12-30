@@ -30,7 +30,11 @@ data class ForkExtras(
     // The long-press menu of an icon on the desktop offers no "Large icon".
     val noLargeInMenu: Boolean = false,
     // How many of the dock's empty places show a most used app, 0 for none.
-    val dockFrequent: Int = 0
+    val dockFrequent: Int = 0,
+    // A swipe up from the dock opens the app drawer, whatever a swipe up does above it.
+    val dockSwipeDrawer: Boolean = false,
+    // A name too long for its room ends in an ellipsis, not under a fade.
+    val labelDots: Boolean = false
 ) {
     // One digit when the bars agree, none for the first look, so older values read as they did.
     fun encode(): String {
@@ -47,7 +51,9 @@ data class ForkExtras(
         val styled = if (dateStyle > 0) "$STYLE$dateStyle" else ""
         val plain = if (noLargeInMenu) "$PLAIN_MENU" else ""
         val used = if (dockFrequent > 0) "$FREQUENT$dockFrequent" else ""
-        return flags + islands + shape + made + bright + styled + plain + used + dates + dockPicture
+        val pulled = if (dockSwipeDrawer) "$DOCK_SWIPE" else ""
+        val dotted = if (labelDots) "$LABEL_DOTS" else ""
+        return flags + islands + shape + made + bright + styled + plain + used + pulled + dotted + dates + dockPicture
     }
 
     companion object {
@@ -60,6 +66,8 @@ data class ForkExtras(
         private const val STYLE = '=' // before the date's style, after the finishes' brightness
         private const val PLAIN_MENU = '!' // no "Large icon" in the menu, after the date's style
         private const val FREQUENT = '%' // before the dock's count of most used apps, after the menu's mark
+        private const val DOCK_SWIPE = '>' // the dock's own swipe up, after the count of most used apps
+        private const val LABEL_DOTS = '.' // ellipsis on long names, after the count of most used apps
         private const val MARKED = 2 // a mark and its digit
 
         fun of(prefs: LauncherPrefs): ForkExtras = decode(prefs.forkExtras)
@@ -76,9 +84,12 @@ data class ForkExtras(
             val finish = marked(FINISH)
             val shine = marked(SHINE)
             val style = marked(STYLE)
-            val plain = rest.firstOrNull() == PLAIN_MENU
-            if (plain) rest = rest.drop(1)
+            // Whether the lone [mark] is next.
+            fun flagged(mark: Char): Boolean = rest.startsWith(mark).also { rest = rest.removePrefix("$mark") }
+            val plain = flagged(PLAIN_MENU)
             val used = marked(FREQUENT)
+            val pulled = flagged(DOCK_SWIPE)
+            val dotted = flagged(LABEL_DOTS)
             // A dock picture's token starts with a letter, so the digits before it are the date's looks.
             val dates = rest.takeWhile { it.isDigit() }
             return ForkExtras(
@@ -92,9 +103,22 @@ data class ForkExtras(
                 dateStyle = style ?: 0,
                 noLargeInMenu = plain,
                 dockFrequent = used ?: 0,
+                dockSwipeDrawer = pulled,
+                labelDots = dotted,
                 dateLooks = List(BARS) { (dates.getOrNull(it) ?: dates.firstOrNull())?.digitToInt() ?: 0 }
             )
         }
+
+        // Whether the dock has a swipe up of its own that opens the drawer.
+        fun dockOpensDrawer(prefs: LauncherPrefs): Boolean = prefs.dockEnabled && of(prefs).dockSwipeDrawer
+
+        fun dockSwipeRow(viewModel: LauncherViewModel): SettingItem = row(
+            viewModel, R.string.fork_dock_swipe, R.string.fork_dock_swipe_summary, { it.dockSwipeDrawer }
+        ) { extras, on -> extras.copy(dockSwipeDrawer = on) }
+
+        fun dotsRow(viewModel: LauncherViewModel): SettingItem = row(
+            viewModel, R.string.fork_label_dots, R.string.fork_label_dots_summary, { it.labelDots }
+        ) { extras, on -> extras.copy(labelDots = on) }
 
         fun packRow(viewModel: LauncherViewModel): SettingItem = row(
             viewModel, R.string.fork_no_pack_plates, R.string.fork_no_pack_plates_summary, { it.noPackPlates }

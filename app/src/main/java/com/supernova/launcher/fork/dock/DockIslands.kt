@@ -32,7 +32,7 @@ internal class DockIslands(
 ) : Drawable(), Drawable.Callback {
 
     private val density = bar.resources.displayMetrics.density
-    private val gap = density * GAP_DP
+    private val pad = (density * PAD_DP).roundToInt()
     private var drawing = false
 
     // A picture or pattern runs on across the islands, placed by the whole background.
@@ -40,6 +40,7 @@ internal class DockIslands(
 
     init {
         plate.callback = this
+        watch(bar)
     }
 
     override fun draw(canvas: Canvas) {
@@ -47,13 +48,15 @@ internal class DockIslands(
         val slots = bar.children.filterNot { it.isGone }.sortedBy { it.left }.toList()
         val spans = spans(slots.map { it.isVisible && (it as? ViewGroup)?.isNotEmpty() == true }, count)
         picture?.frame = bounds
+        val edge = edge(bar)
         drawing = true
-        if (spans.isEmpty()) piece(canvas, bounds.left.toFloat(), bounds.right.toFloat())
+        if (spans.isEmpty()) piece(canvas, (bounds.left + edge).toFloat(), (bounds.right - edge).toFloat())
         spans.forEach { span ->
-            val left = if (span.first == 0) bounds.left.toFloat() else slots[span.first].left + gap / 2
+            val atStart = span.first == 0
+            val left = if (atStart) bounds.left + edge else slots[span.first].left - pad
             val atEnd = span.last == slots.lastIndex
-            val right = if (atEnd) bounds.right.toFloat() else slots[span.last].right - gap / 2
-            piece(canvas, left, right)
+            val right = if (atEnd) bounds.right - edge else slots[span.last].right + pad
+            piece(canvas, left.toFloat(), right.toFloat())
         }
         drawing = false
     }
@@ -95,7 +98,66 @@ internal class DockIslands(
 
     companion object {
         const val MOST = 3
-        private const val GAP_DP = 8
+        private const val GAP_DP = 10 // between two islands
+        private const val PAD_DP = 4 // an island's edge to its end slots
+        private const val SIDE_DP = 2 // inside every slot, so icons don't touch
+        private const val EDGE_DP = 6 // the most an end island is drawn in from the dock's own side
+
+        // How far the end islands stand in, so that they end where the search bar under them does. None for a dock
+        // that runs to the screen's sides.
+        private fun edge(bar: ViewGroup): Int {
+            val margin = (bar.layoutParams as? ViewGroup.MarginLayoutParams)?.leftMargin ?: 0
+            if (margin <= 0) return 0
+            return (bar.resources.getDimensionPixelSize(R.dimen.space_md) - margin).coerceAtLeast(0)
+        }
+
+        // What a slot leaves the icon: the islands' edges and gaps come out of the dock's width first.
+        fun slotWidth(prefs: LauncherPrefs, content: Int, count: Int, density: Float): Int {
+            val islands = of(prefs)
+            val cut = islands > 1 && prefs.dockBgStyle != DockBgStyle.NONE && !prefs.dockJoinSearch
+            if (!cut) return content / count
+            val reserve = (islands - 1) * (2 * PAD_DP + GAP_DP) + 2 * (PAD_DP + EDGE_DP)
+            return ((content - (reserve * density).roundToInt()) / count - (2 * SIDE_DP * density).roundToInt())
+                .coerceAtLeast(1)
+        }
+
+        // Keeps [bar]'s slots clear of the islands' edges before every frame, as DockSpread does its own work.
+        private fun watch(bar: ViewGroup) {
+            if (bar.getTag(R.id.tag_fork_dock_islands) != null) return
+            bar.setTag(R.id.tag_fork_dock_islands, true)
+            bar.viewTreeObserver.addOnPreDrawListener { !space(bar) }
+        }
+
+        // Whether anything moved. With the islands off again, every slot goes back.
+        private fun space(bar: ViewGroup): Boolean {
+            val islands = (bar.background as? DockIslands)?.count
+            val slots = bar.children.filterNot { it.isGone }.sortedBy { it.left }.toList()
+            val filled = slots.map { it.isVisible && (it as? ViewGroup)?.isNotEmpty() == true }
+            val spans = if (islands == null) emptyList() else spans(filled, islands)
+            val density = bar.resources.displayMetrics.density
+            val pad = (PAD_DP * density).roundToInt()
+            val cut = pad + (GAP_DP * density / 2).roundToInt()
+            // The dock's own side padding already counts at its two ends.
+            val outer = (edge(bar) + pad - bar.paddingLeft).coerceAtLeast(0)
+            val side = if (islands == null) 0 else (SIDE_DP * density).roundToInt()
+            var changed = false
+            slots.forEachIndexed { index, slot ->
+                val first = spans.indexOfFirst { it.first == index }
+                val last = spans.indexOfFirst { it.last == index }
+                val left = if (first < 0) 0 else if (first == 0) outer else cut
+                val right = if (last < 0) 0 else if (last == spans.lastIndex) outer else cut
+                val params = slot.layoutParams as ViewGroup.MarginLayoutParams
+                val same = params.leftMargin == left && params.rightMargin == right && slot.paddingLeft == side
+                if (!same) {
+                    params.leftMargin = left
+                    params.rightMargin = right
+                    slot.setPadding(side, slot.paddingTop, side, slot.paddingBottom)
+                    slot.layoutParams = params
+                    changed = true
+                }
+            }
+            return changed
+        }
 
         // The slots each island runs over, from its first icon to its last; none for a dock with no icons.
         fun spans(filled: List<Boolean>, islands: Int): List<IntRange> {

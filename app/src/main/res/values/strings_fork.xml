@@ -175,6 +175,7 @@
     <string name="fork_tab_background">Tab background</string>
     <string name="fork_dock_spread">Spread dock icons evenly</string>
     <item name="tag_fork_dock_spread" type="id" />
+    <item name="tag_fork_dock_islands" type="id" />
     <item name="tag_fork_finish" type="id" />
     <item name="tag_fork_glass_text" type="id" />
     <string name="fork_rename_tab">Rename</string>
@@ -424,5 +425,9 @@
     <string name="fork_dock_frequent_reset">Show hidden again</string>
     <string name="fork_dock_frequent_pin">Pin to dock</string>
     <string name="fork_dock_frequent_never">Don\’t suggest</string>
+    <string name="fork_dock_swipe">Swipe up from the dock opens apps</string>
+    <string name="fork_dock_swipe_summary">The Swipe up gesture then works above the dock only</string>
+    <string name="fork_label_dots">Ellipsis on long names</string>
+    <string name="fork_label_dots_summary">A name that doesn’t fit ends in … instead of fading out</string>
     <string name="fork_wallpaper_blur">Blur</string>
 </resources>

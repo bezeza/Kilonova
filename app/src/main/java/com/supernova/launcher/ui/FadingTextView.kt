@@ -57,8 +57,15 @@ class FadingTextView @JvmOverloads constructor(
     private var gradient: LinearGradient? = null
     private var fadePaint: Paint? = null
 
+    // Fork: an ellipsis in place of the fade (ForkExtras.labelDots).
+    var dots = false
+        set(value) {
+            field = value
+            super.setEllipsize(TextUtils.TruncateAt.END.takeIf { value })
+        }
+
     override fun setEllipsize(where: TextUtils.TruncateAt?) {
-        super.setEllipsize(null)
+        super.setEllipsize(TextUtils.TruncateAt.END.takeIf { dots }) // Fork
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -76,7 +83,7 @@ class FadingTextView @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
-        val layout = layout
+        val layout = layout.takeUnless { dots } // Fork
         val room = width - compoundPaddingLeft - compoundPaddingRight
         // Fits in maxLines, or maxLines is -1: the height is capped some
         // other way.
