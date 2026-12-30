@@ -276,6 +276,7 @@ class AppDrawerAdapter(
                 labelPrefs?.labelShadow != prefs.labelShadow ||
                 labelPrefs?.labelFont != prefs.labelFont ||
                 labelPrefs?.labelSingleLine != prefs.labelSingleLine ||
+                labelPrefs?.forkExtras != prefs.forkExtras || // Fork
                 labelPrefs?.let { LabelStyler.evenRows(LabelContext.DRAWER, it) } !=
                 LabelStyler.evenRows(LabelContext.DRAWER, prefs) ||
                 labelPrefs?.labelConfig != prefs.labelConfig ||
