@@ -85,6 +85,7 @@ object LabelStyler {
         view.setTextColor(DockJoin.labelColor(color, look, context == LabelContext.DOCK)) // Fork
         view.typeface = typefaceFor(override.font?.let(LabelFont::fromName) ?: prefs.labelFont)
         applyLines(view, prefs, context, inGrid)
+        (view as? FadingTextView)?.dots = com.supernova.launcher.fork.ForkExtras.of(prefs).labelDots // Fork
         if (override.shadow ?: prefs.labelShadow) {
             view.setShadowLayer(3f, 0f, 1f, 0xB3000000.toInt())
         } else {

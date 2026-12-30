@@ -415,4 +415,6 @@
     <string name="fork_dock_frequent_reset">Вернуть убранные</string>
     <string name="fork_dock_frequent_pin">Закрепить в доке</string>
     <string name="fork_dock_frequent_never">Не предлагать</string>
+    <string name="fork_label_dots">Многоточие в длинных названиях</string>
+    <string name="fork_label_dots_summary">Не вошедшее название кончается на … вместо затухания</string>
 </resources>

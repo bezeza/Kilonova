@@ -108,6 +108,7 @@ internal class AppEditDraft(
             view.invalidate()
         }
         val hidden = binding.hideLabelSwitch.isChecked
+        binding.previewLabel.dots = com.supernova.launcher.fork.ForkExtras.of(prefs).labelDots // Fork
         binding.previewLabel.text = typedLabel.ifEmpty { defaultLabel }
         binding.previewLabel.visibility = if (hidden) View.INVISIBLE else View.VISIBLE
         renderChips()
