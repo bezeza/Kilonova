@@ -25,10 +25,11 @@ internal class DockFrequent(private val context: Context, private val viewModel:
         private set
 
     // The apps to draw now, in order, without one that has since gone into the dock, hidden or been taken off.
-    fun apps(): List<LaunchableApp> {
+    // Only the main dock page takes them: repeated on every page they read as a mistake.
+    fun apps(page: Int): List<LaunchableApp> {
         val prefs = viewModel.state.value.prefs
         val places = places(prefs)
-        if (places == 0) return emptyList()
+        if (places == 0 || page != 0) return emptyList()
         val byKey = eligible()
         return keys.filter { it !in prefs.frequentExcluded }.mapNotNull(byKey::get).take(places)
     }
@@ -43,7 +44,21 @@ internal class DockFrequent(private val context: Context, private val viewModel:
         )
         val next = FrequentSelection.recalc(keys, places, input)
         computed = true
+        lastShown = next
         return (next != keys).also { keys = next }
+    }
+
+    // What the settings preview draws in the dock's empty places, by rank: the home screen's last pick, or any apps
+    // while it has not picked yet.
+    fun preview(taken: Set<Int>): Map<Int, LaunchableApp> {
+        val prefs = viewModel.state.value.prefs
+        val places = places(prefs)
+        if (places == 0) return emptyMap()
+        val byKey = eligible()
+        val picked = lastShown.mapNotNull(byKey::get).ifEmpty { byKey.values.toList() }
+            .filter { viewModel.hiddenKey(it) !in prefs.frequentExcluded }
+        val empty = (0 until prefs.dockCount).filter { it !in taken }.take(places)
+        return empty.zip(picked).toMap()
     }
 
     // Every app that can be shown and is not in the dock already.
@@ -81,6 +96,9 @@ internal class DockFrequent(private val context: Context, private val viewModel:
     }
 
     companion object {
+        // Kept for the settings preview, which is another screen.
+        @Volatile private var lastShown: List<String> = emptyList()
+
         private const val MOST = 3
         private const val RING = 1.6f
         private const val RING_COLOR = 0xB3000000.toInt()

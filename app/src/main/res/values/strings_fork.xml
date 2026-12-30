@@ -175,6 +175,7 @@
     <string name="fork_tab_background">Tab background</string>
     <string name="fork_dock_spread">Spread dock icons evenly</string>
     <item name="tag_fork_dock_spread" type="id" />
+    <item name="tag_fork_dock_islands" type="id" />
     <item name="tag_fork_finish" type="id" />
     <item name="tag_fork_glass_text" type="id" />
     <string name="fork_rename_tab">Rename</string>

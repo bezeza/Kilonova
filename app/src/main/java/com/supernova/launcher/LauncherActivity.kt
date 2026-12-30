@@ -2734,7 +2734,9 @@ class LauncherActivity :
         val dockByRank = viewModel.dockItems().associateBy { it.rank }
         val rankBase = dockPage * prefs.dockCount
         // Divide the usable width evenly, rounding down to fit the narrowest slot.
-        dockSlotWidthPx = dockContentWidth(prefs) / prefs.dockCount.coerceAtLeast(1)
+        dockSlotWidthPx = com.supernova.launcher.fork.dock.DockIslands.slotWidth( // Fork
+            prefs, dockContentWidth(prefs), prefs.dockCount.coerceAtLeast(1), resources.displayMetrics.density
+        )
         drawnDockIconBox = dockIconBoxPx(prefs)
         // Every slot is as tall as an icon column with its label at full
         // length, whether it holds an icon or not, so every dock page is the
@@ -2744,7 +2746,7 @@ class LauncherActivity :
         val slotMinHeight = dockColumnHeightPx(prefs) + dp(DOCK_SLOT_PADDING_V_DP * 2)
 
         // Fork: the most used apps take the empty places, in order (fork/frequent/DockFrequent).
-        val suggested = ArrayDeque(dockFrequent.apps())
+        val suggested = ArrayDeque(dockFrequent.apps(dockPage))
         if (!dockFrequent.computed) refreshDockFrequent()
         repeat(prefs.dockCount) { slotIndex ->
             val rank = rankBase + slotIndex
@@ -2787,6 +2789,8 @@ class LauncherActivity :
                 android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
             )
         }
+        // Fork: a crowded dock's labels are drawn smaller (fork/dock/DockLabels).
+        com.supernova.launcher.fork.dock.DockLabels.fitAll(binding.dockBar, dockSlotWidthPx)
         // The slots go in at MATCH_PARENT under a wrap_content dock, so they
         // come out uniform at the tallest column's height and every icon lines
         // up whether or not its neighbour's label wrapped. The chrome goes on
