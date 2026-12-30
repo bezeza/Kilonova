@@ -425,4 +425,6 @@
     <string name="fork_dock_frequent_reset">Show hidden again</string>
     <string name="fork_dock_frequent_pin">Pin to dock</string>
     <string name="fork_dock_frequent_never">Don\’t suggest</string>
+    <string name="fork_dock_swipe">Swipe up from the dock opens apps</string>
+    <string name="fork_dock_swipe_summary">The Swipe up gesture then works above the dock only</string>
 </resources>

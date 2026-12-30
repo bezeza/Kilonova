@@ -185,6 +185,7 @@ class LauncherActivity :
     // Swipe-up drawer pull (a finger-tracking open): armed on a down
     // that may become a swipe-up, active once it does. See trackDrawerPull.
     private var drawerPullArmed = false
+    private var swipeFromDock = false // Fork: this stream began on the dock, which opens the drawer.
     private var drawerPullActive = false
     private var drawerPullDownX = 0f
     private var drawerPullDownY = 0f
@@ -232,7 +233,13 @@ class LauncherActivity :
     private val gestureDetector by lazy {
         HomeGestureDetector(
             this,
-            { actions.runGesture(it) },
+            {
+                // Fork: the dock's own swipe up.
+                if (it == Gesture.SWIPE_UP && swipeFromDock) {
+                    openDrawer()
+                    true
+                } else actions.runGesture(it)
+            },
             ::workspaceCanScroll,
             ::pressOnItem,
             pageTookSwipe = { pageSwipeGuard.pageTookStream }
@@ -1552,6 +1559,8 @@ class LauncherActivity :
     // A quick horizontal flick across the dock switches dock pages. Observed,
     // never consumed: slower or shorter motion stays a tap/long-press.
     private fun armDrawerPull(ev: MotionEvent) {
+        swipeFromDock = com.supernova.launcher.fork.ForkExtras.dockOpensDrawer(viewModel.state.value.prefs) &&
+            binding.dockBar.isShown && ev.y >= binding.dockBar.top // Fork
         drawerPullArmed = drawerPullAllowed(ev)
         if (drawerPullArmed) {
             drawerPullDownX = ev.x
@@ -1687,8 +1696,12 @@ class LauncherActivity :
         if (::editMode.isInitialized && editMode.isOpen) return false
         if (desktopPreviews.isShowing) return false
         if (drag.isArmed || drag.activeItemPopup != null) return false
-        return GestureDefaults.swipeUpOpensDrawer(viewModel.state.value.prefs.gestureBindings)
+        return pullOpensDrawer()
     }
+
+    // Fork: from the dock it may open the drawer whatever a swipe up does.
+    private fun pullOpensDrawer(): Boolean =
+        swipeFromDock || GestureDefaults.swipeUpOpensDrawer(viewModel.state.value.prefs.gestureBindings)
 
     private fun finishDrawerPull(cancelled: Boolean) {
         drawerPullActive = false
@@ -3712,7 +3725,8 @@ class LauncherActivity :
     // points at the dock: it is only wanted with both.
     private fun swipeArrowWanted(prefs: LauncherPrefs): Boolean =
         prefs.drawerSwipeIndicator && prefs.dockEnabled &&
-            GestureDefaults.swipeUpOpensDrawer(prefs.gestureBindings)
+            (GestureDefaults.swipeUpOpensDrawer(prefs.gestureBindings) ||
+                com.supernova.launcher.fork.ForkExtras.dockOpensDrawer(prefs)) // Fork
 
     // It hides and comes back with the dock (auto-close, the dock toggle),
     // keeping its strip as the dock keeps its margins.
