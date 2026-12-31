@@ -12,6 +12,7 @@ import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
+import com.supernova.launcher.fork.badges.OngoingSwitch
 import com.supernova.launcher.fork.badges.ScreenOffPause
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -86,6 +87,7 @@ class SupernovaNotificationListener : NotificationListenerService() {
         connected = true
         live = java.lang.ref.WeakReference(this)
         screen.start() // Fork
+        ongoingSwitch.start() // Fork
         handler.removeCallbacks(refreshRunnable)
         handler.post(refreshRunnable)
     }
@@ -94,6 +96,7 @@ class SupernovaNotificationListener : NotificationListenerService() {
         connected = false
         live = null
         screen.stop() // Fork
+        ongoingSwitch.stop() // Fork
         handler.removeCallbacks(refreshRunnable)
         state.value = BadgeState()
         seen = emptyList()
@@ -104,6 +107,7 @@ class SupernovaNotificationListener : NotificationListenerService() {
     // Fork: a service can be destroyed without a disconnect first.
     override fun onDestroy() {
         screen.stop()
+        ongoingSwitch.stop()
         super.onDestroy()
     }
 
@@ -125,6 +129,7 @@ class SupernovaNotificationListener : NotificationListenerService() {
     private val handler = android.os.Handler(refreshThread.looper)
     private val refreshRunnable = Runnable { refresh() }
     private val screen = ScreenOffPause(this, ::scheduleRefresh) // Fork
+    private val ongoingSwitch = OngoingSwitch(this, ::scheduleRefresh) // Fork
 
     private var failedReads = 0 // Fork
 
@@ -206,13 +211,15 @@ class SupernovaNotificationListener : NotificationListenerService() {
         val notification = sbn.notification
         val extras = notification.extras
         val canShowBadge = ranking == null || !ranking.getRanking(sbn.key, scratch) || scratch.canShowBadge()
+        val defaultChannel = notification.channelId == NotificationChannel.DEFAULT_CHANNEL_ID
         return BadgeCounting.Candidate(
             appKey = appKey(sbn),
             number = notification.number,
             isGroupSummary = (notification.flags and Notification.FLAG_GROUP_SUMMARY) != 0,
             canShowBadge = canShowBadge,
-            ongoing = sbn.isOngoing,
-            defaultChannel = notification.channelId == NotificationChannel.DEFAULT_CHANNEL_ID,
+            // Fork: with the switch on, an ongoing one on a channel of its own is counted like any other.
+            ongoing = BadgeCounting.heldBack(sbn.isOngoing, defaultChannel, ongoingSwitch.on),
+            defaultChannel = defaultChannel,
             hasContent = !extras.getCharSequence(Notification.EXTRA_TITLE).isNullOrBlank() ||
                 !extras.getCharSequence(Notification.EXTRA_TEXT).isNullOrBlank(),
             groupKey = sbn.groupKey.orEmpty(),

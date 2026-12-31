@@ -15,6 +15,13 @@ class ForkExtrasTest {
     }
 
     @Test
+    fun theOngoingSwitchSitsAfterTheOtherMarks() {
+        val all = ForkExtras(labelDots = true, ongoingBadges = true, dockPicture = "rain")
+        assertEquals("00.&rain", all.encode())
+        assertEquals(all, ForkExtras.decode(all.encode()))
+    }
+
+    @Test
     fun theDateLooksSitBeforeThePicture() {
         val same = ForkExtras(dateLooks = listOf(2, 2, 2), dockPicture = "rain")
         assertEquals("002rain", same.encode())

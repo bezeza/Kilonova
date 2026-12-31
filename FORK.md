@@ -1003,3 +1003,9 @@ Google прибрав стрічку зі сторонніх лаунчерів,
 ## Розмиття в аркуші кольору меню (2026-12-31)
 
 «Стиль → Меню застосунків → Фон»: під непрозорістю є «Розмиття фону» — те саме налаштування, що на сторінці меню (`fork/SheetBlurRow.kt`). Лише там, де телефон розмиває вікна; при 100% непрозорості сірий.
+
+## Badge for ongoing notifications
+
+A switch under Badges, off by default (asked on 4PDA for a VPN). On, an ongoing notification on a channel of
+its own badges its app and shows in the menu's notification card, which is upstream's rule (#344). Off, no
+ongoing one does. It is packed in `ForkExtras`; `fork/badges/OngoingSwitch` follows it in the listener.
