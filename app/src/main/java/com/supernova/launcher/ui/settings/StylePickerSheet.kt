@@ -289,8 +289,10 @@ object StylePickerSheet {
         // The shared label color has its own opacity. Other surfaces draw
         // Text and Accent solid (#611).
         var hasOpacity = surfaceId in OPACITY_SURFACES
+        val blurRow = com.supernova.launcher.fork.SheetBlurRow(context, binding, viewModel, surfaceId) // Fork
         fun renderOpacity() {
             binding.opacityRow.isVisible = hasOpacity && (slot == Slot.SURFACE || editingLabels())
+            blurRow.show(slot == Slot.SURFACE) // Fork
             if (home) renderHomeOpacity()
         }
 
@@ -319,6 +321,7 @@ object StylePickerSheet {
                     val percent = SurfaceOpacity.defaultPercent(surfaceId)
                     SurfaceOpacity.setPref(viewModel, surfaceId, percent)
                     binding.opacitySeek.progress = percent
+                    blurRow.opacity(percent) // Fork
                 }
             }
             onPick(ColorSpec())
@@ -350,6 +353,7 @@ object StylePickerSheet {
             }
             persist()
             renderStrip()
+            blurRow.opacity(percent) // Fork
         }
 
         // A color from the sliders or the hex field goes in as a fixed one;
@@ -381,6 +385,7 @@ object StylePickerSheet {
             }
             binding.opacitySeek.min = 0
             binding.opacitySeek.progress = initial
+            blurRow.opacity(initial) // Fork
             binding.opacityValue.text = context.getString(R.string.opacity_percent, initial)
             binding.opacitySeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
