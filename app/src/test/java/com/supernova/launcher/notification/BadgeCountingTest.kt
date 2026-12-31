@@ -66,6 +66,14 @@ class BadgeCountingTest {
 
     // Fork: a player, navigation or a foreground service on a channel of its own is no news either.
     @Test
+    fun ongoingOnItsOwnChannelCountsOnlyWithTheSwitch() {
+        assertTrue(BadgeCounting.heldBack(ongoing = true, defaultChannel = false, countOngoing = false))
+        assertFalse(BadgeCounting.heldBack(ongoing = true, defaultChannel = false, countOngoing = true))
+        assertTrue(BadgeCounting.heldBack(ongoing = true, defaultChannel = true, countOngoing = true))
+        assertFalse(BadgeCounting.heldBack(ongoing = false, defaultChannel = true, countOngoing = false))
+    }
+
+    @Test
     fun ongoingOnItsOwnChannelIsLeftOutToo() {
         assertTrue(BadgeCounting.badged(listOf(chat.copy(ongoing = true))).isEmpty())
         assertEquals(mapOf("0/com.chat" to 1), BadgeCounting.counts(listOf(chat.copy(defaultChannel = true))))

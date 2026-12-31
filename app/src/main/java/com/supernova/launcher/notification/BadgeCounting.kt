@@ -15,7 +15,8 @@ data class BadgeTarget(val appKey: String, val shortcutId: String? = null)
 //   service: it is not news and cannot be cleared), nor a notification with
 //   no title and no text. Fork: upstream counted an ongoing one on a channel
 //   of its own (#344); the notification card in the menu leaves them out
-//   too, so the badge and the card agree;
+//   too, so the badge and the card agree. The "badge for ongoing
+//   notifications" switch turns upstream's rule back on for both;
 // - one notification counts as its own number when the app set one (a
 //   "5 new messages" summary line is 5), and as 1 otherwise.
 //
@@ -40,6 +41,11 @@ object BadgeCounting {
         // The app shortcut the notification is about (its conversation).
         val shortcutId: String? = null
     )
+
+    // Fork: whether an ongoing notification stays out of the badge. With the switch on only the one on the
+    // default channel does, which is upstream's rule.
+    fun heldBack(ongoing: Boolean, defaultChannel: Boolean, countOngoing: Boolean): Boolean =
+        ongoing && (!countOngoing || defaultChannel)
 
     // The candidates that count, in their order.
     fun badged(candidates: List<Candidate>): List<Candidate> {

@@ -1855,6 +1855,8 @@ object SettingsCatalogue {
                     }
                 ),
                 rows.needsNotificationAccess(R.string.badges_need_access_summary) { it.badges },
+                com.supernova.launcher.fork.ForkExtras.ongoingRow(viewModel) // Fork
+                    .waitsOn(R.string.badges, badgesOff),
                 rows.choice(
                     R.string.badge_style, listOf(BadgeStyle.DYNAMIC, BadgeStyle.DOTS, BadgeStyle.NUMERIC),
                     { BadgeStyle.effective(it) }, { EnumLabels.of(it) }
