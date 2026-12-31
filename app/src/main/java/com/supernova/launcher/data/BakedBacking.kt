@@ -58,6 +58,8 @@ internal object BakedBacking {
     private const val MIN_SHARE = 0.15f
     // A logo smaller than this share of the picture is taken for leftovers.
     private const val MIN_LOGO_SHARE = 0.02f
+    // Fork: the narrower side of a logo, as a share of the picture's.
+    private const val MIN_LOGO_SIDE = 0.2f
     // How far a channel of the cleared pixels may stray from the backing colour.
     private const val MAX_DRIFT = 120
     // How many pixels deep into the logo the outline is unmixed.
@@ -147,6 +149,16 @@ internal object BakedBacking {
     // logo on a tile, only what got past the flood.
     fun clearedAway(original: IntArray, cleared: IntArray): Boolean =
         cleared.count { alpha(it) >= SEED_ALPHA } < original.count { alpha(it) >= SEED_ALPHA } * MIN_LOGO_SHARE
+
+    // Fork: whether what is left of these layers is no logo to stand on a
+    // pane: nothing, or a strip thin one way.
+    fun sliver(layers: List<IntArray>, size: Int): Boolean {
+        val boxes = layers.mapNotNull { contentBounds(it, size) }
+        if (boxes.isEmpty()) return true
+        val width = boxes.maxOf { it[RIGHT] } - boxes.minOf { it[LEFT] } + 1
+        val height = boxes.maxOf { it[BOTTOM] } - boxes.minOf { it[TOP] } + 1
+        return minOf(width, height) < size * MIN_LOGO_SIDE
+    }
 
     // Whether the flood wandered far from the colour it started on: past a
     // tile's own shading, down a gradient and into the art.

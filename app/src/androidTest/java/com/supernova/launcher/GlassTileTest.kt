@@ -52,4 +52,47 @@ class GlassTileTest {
             assertEquals(Color.BLUE, icon.getPixel(size / 2, size / 2))
         }
     }
+
+    // A big logo in a faint halo that fills the layer (a white cat with blue
+    // eyes, off centre) is not a tile: it stays.
+    @Test
+    fun aLogoInAFaintHaloIsNotTakenForATile() {
+        val logo = createBitmap(1500, 1500)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        Canvas(logo).apply {
+            drawColor(Color.argb(8, 255, 255, 255))
+            paint.color = Color.WHITE
+            drawCircle(560f, 880f, 420f, paint)
+            paint.color = Color.BLACK
+            drawCircle(560f, 880f, 50f, paint)
+        }
+        val source = AdaptiveIconDrawable(ColorDrawable(Color.BLUE), logo.toDrawable(resources))
+        val output = createBitmap(128, 128)
+        val mask = Path().apply { addCircle(64f, 64f, 64f, Path.Direction.CW) }
+        GlassPainter().drawIcon(Canvas(output), source, mask, PaneGlass(0, Color.RED), 0.25f)
+        assertEquals(Color.WHITE, output.getPixel(30, 80))
+    }
+
+    // A yellow tile with only a white tab on it is the picture itself:
+    // cleared, it left the tab alone on the glass.
+    @Test
+    fun aTileWithOnlyAThinMarkStaysWhole() {
+        val art = createBitmap(1500, 1500)
+        val paint = Paint().apply { color = Color.WHITE }
+        Canvas(art).apply {
+            drawColor(Color.YELLOW)
+            drawRect(750f, 350f, 1150f, 430f, paint)
+        }
+        val tile = art.toDrawable(resources)
+        val mask = Path().apply { addCircle(64f, 64f, 64f, Path.Direction.CW) }
+        val adaptive = listOf(
+            AdaptiveIconDrawable(ColorDrawable(Color.YELLOW), tile),
+            AdaptiveIconDrawable(tile, ColorDrawable(Color.TRANSPARENT))
+        )
+        for (source in adaptive + tile) {
+            val output = createBitmap(128, 128)
+            GlassPainter().drawIcon(Canvas(output), source, mask, PaneGlass(0, Color.RED), 0.25f)
+            assertEquals(Color.YELLOW, output.getPixel(40, 80))
+        }
+    }
 }
