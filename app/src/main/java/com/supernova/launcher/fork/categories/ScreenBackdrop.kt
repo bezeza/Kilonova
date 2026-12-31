@@ -11,12 +11,12 @@ import com.supernova.launcher.fork.folders.OpenTone
 // What lies behind a category's screen on the Categories page or the home screen's page of categories, made the
 // same as behind one opened from its home tile (FullFolder): the screen's own dark backdrop, carried on down to the
 // bottom of the window where the screen stops above the dock, and the dock, the page dots and the dock's swipe hint
-// faded out while it is open, each back to what it was when it closes. A faded view still takes taps, so the strip
+// faded out while it is open, and brought back when it closes. A faded view still takes taps, so the strip
 // lies over the dock and takes them: an app under a finger must be one that can be seen. A tap there closes the
 // screen.
 internal class ScreenBackdrop(private val screen: View, private val onTap: () -> Unit) {
 
-    private val kept = mutableMapOf<View, Float>()
+    private val faded = mutableSetOf<View>()
 
     // The backdrop's own strip under the screen, where the dock was: the screen ends above it.
     private var strip: View? = null
@@ -56,7 +56,10 @@ internal class ScreenBackdrop(private val screen: View, private val onTap: () ->
         val root = screen.rootView
         listOf(R.id.dockBar, R.id.pageIndicator, R.id.dockSwipeIndicator).forEach { id ->
             val view = root.findViewById<View>(id) ?: return@forEach
-            if (view !in kept) kept[view] = view.alpha
+            // Already fading or unseen: the open drawer's or the feed's doing, not ours to put back. Taken for the
+            // view's own look, the dock was put back unseen and stayed so after Home.
+            if (view !in faded && view.alpha < 1f) return@forEach
+            faded.add(view)
             view.animate().alpha(0f).setDuration(FADE_MS).start()
         }
         // Measured once the screen has been laid out: on its first opening it has no place or height yet, and the
@@ -94,8 +97,8 @@ internal class ScreenBackdrop(private val screen: View, private val onTap: () ->
 
     fun closed() {
         open = false
-        kept.forEach { (view, alpha) -> view.animate().alpha(alpha).setDuration(FADE_MS).start() }
-        kept.clear()
+        faded.forEach { view -> view.animate().alpha(1f).setDuration(FADE_MS).start() }
+        faded.clear()
         strip?.let { view ->
             view.animate().alpha(0f).setDuration(FADE_MS)
                 .withEndAction { (view.parent as? ViewGroup)?.removeView(view) }
