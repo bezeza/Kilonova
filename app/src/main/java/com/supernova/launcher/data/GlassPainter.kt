@@ -65,18 +65,27 @@ class GlassPainter {
         val layer = icon.foreground
         val tile = layer != null && isFrontTile(layer, mask, size, bleedFraction)
         val front = layer?.let { layerPixels(it, bounds, mask, size) }
+        val wholeBack = back?.copyOf() // Fork
+        val wholeFront = front?.copyOf() // Fork
         val frontTile = tile && front != null && BakedBacking.clear(front, size) != null
-        if (!frontTile && back != null) {
-            val backOriginal = back.copyOf()
-            val cleared = BakedBacking.clear(back, size)?.also { BakedBacking.clearTexture(back, it.backing) }
-            if (front != null && cleared != null) {
-                BakedBacking.clearMatching(front, size, backOriginal, cleared.taken)
-            }
-        }
+        if (!frontTile && back != null) clearBack(back, front, size)
+        // Fork: with only a sliver left, the tile was the picture (a yellow
+        // folder with a white tab): both layers go on whole.
+        val sliver = BakedBacking.sliver(listOfNotNull(back.takeUnless { frontTile }, front), size)
         canvas.withClip(mask) {
             drawPane(this, glass, size, size)
-            if (!frontTile) back?.let { drawPixels(this, it, size) }
-            front?.let { drawPixels(this, it, size) }
+            val under = if (sliver) wholeBack else back.takeUnless { frontTile }
+            under?.let { drawPixels(this, it, size) }
+            (if (sliver) wholeFront else front)?.let { drawPixels(this, it, size) }
+        }
+    }
+
+    // The background loses its backing, and the foreground its copy of it.
+    private fun clearBack(back: IntArray, front: IntArray?, size: Int) {
+        val original = back.copyOf()
+        val cleared = BakedBacking.clear(back, size)?.also { BakedBacking.clearTexture(back, it.backing) }
+        if (front != null && cleared != null) {
+            BakedBacking.clearMatching(front, size, original, cleared.taken)
         }
     }
 
@@ -110,6 +119,9 @@ class GlassPainter {
         val bleed = (size * bleedFraction).roundToInt()
         val bounds = Rect(-bleed, -bleed, size + bleed, size + bleed)
         val sample = layerPixels(layer, bounds, sampleMask, size)
+        // Fork: a faint halo round a logo is no tile. Read as one, it took a
+        // white logo with it (Shizuku's cat, left with its eyes).
+        for (i in sample.indices) if (Pixels.alpha(sample[i]) < SOLID_ALPHA) sample[i] = 0
         val inset = ((size - (size + 2 * bleed) * VIEWPORT) / 2).roundToInt().coerceAtLeast(0)
         val shown = intArrayOf(inset, inset, size - 1 - inset, size - 1 - inset)
         val slack = (size * BakedBacking.TILE_SLACK).roundToInt()
@@ -156,6 +168,7 @@ class GlassPainter {
         // a foreground tile must fill.
         const val VIEWPORT = 2f / 3f
         const val MIN_TILE_COVER = 0.5f
+        const val SOLID_ALPHA = 128 // Fork
         const val OPAQUE = 255
         // The rim's width at a share of the icon's size.
         const val EDGE_WIDTH_FRACTION = 0.022f

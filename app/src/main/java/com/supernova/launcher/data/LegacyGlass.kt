@@ -40,7 +40,7 @@ internal class LegacyGlass(private val painter: GlassPainter) {
         // A flood that followed a steep gradient into soft-edged art (Equate's
         // bevelled letters) leaves an empty pane or scraps of the art, depending
         // on the shape: the picture stays whole instead.
-        val whole = cleared == null ||
+        val whole = cleared == null || BakedBacking.sliver(listOf(pixels), size) || // Fork
             BakedBacking.clearedAway(original, pixels) || BakedBacking.ranFar(original, cleared)
         canvas.withClip(mask) {
             painter.drawPane(this, glass, size, size)
