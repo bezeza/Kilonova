@@ -32,7 +32,7 @@ android {
         minSdk = 28
         targetSdk = 36
         // Fork: upstream's code times 100 plus the fork's own number; the name says both.
-        versionCode = 3635
+        versionCode = 3636
         versionName = "v0.3.6-fork.1.12"
         // For app/src/androidTest (SmokeTest): read its warning before
         // running it on a phone in use.
