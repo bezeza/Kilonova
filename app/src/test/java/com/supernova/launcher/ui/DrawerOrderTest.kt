@@ -56,6 +56,12 @@ class DrawerOrderTest {
         assertEquals(listOf("maps", "Zoom", "Bank", "Camera"), sorted(DrawerSort.MOST_USED, used))
     }
 
+    @Test
+    fun leastUsedFirstSoTheMostUsedEndTheList() {
+        val used = usage(counts = mapOf(zoom to 5, maps to 9))
+        assertEquals(listOf("Bank", "Camera", "Zoom", "maps"), sorted(DrawerSort.LEAST_USED, used))
+    }
+
     // Apps past the recents go by launch count, then by name.
     @Test
     fun recentlyUsedFirstThenByCountThenByName() {

@@ -1234,8 +1234,7 @@ class LauncherViewModel(
         // Launch counts only order the usage sorts: keyed on them always,
         // every app launch re-sorted the whole list at the next open.
         val sort = current.prefs.drawerSort
-        val byUsage = sort == com.supernova.launcher.ui.DrawerSort.MOST_USED ||
-            sort == com.supernova.launcher.ui.DrawerSort.RECENTLY_USED
+        val byUsage = sort.byUsage // Fork
         val inputs = listOf(
             current.apps, hidden, current.model.appOverrides, sort,
             launchCounts.takeIf { byUsage }, recentLaunches.takeIf { byUsage },

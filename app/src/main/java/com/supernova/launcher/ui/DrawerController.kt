@@ -1614,8 +1614,7 @@ class DrawerController(
         if (spareTiles > 0) stockSparePages(spareTiles)
         // Usage orders shift with every launch; those changes no longer
         // re-emit state, so refresh the ordering as the drawer opens.
-        val byUsage = prefs.drawerSort == DrawerSort.MOST_USED || prefs.drawerSort == DrawerSort.RECENTLY_USED
-        if (!populated || needsRefresh || byUsage) {
+        if (!populated || needsRefresh || prefs.drawerSort.byUsage) { // Fork
             populated = true
             needsRefresh = false
             submit()
@@ -1652,10 +1651,22 @@ class DrawerController(
     // The list's top, and the paged style's first page: its pages are a
     // pager of their own, which kept the page it was left on (#395).
     private fun scrollToStart() {
-        binding.drawerRecycler.scrollToPosition(0)
+        scrollListToStart(binding.drawerRecycler)
         if (currentStyle != DrawerStyle.PAGED_GRID) return
-        val first = pagerAdapter.firstPosition()
+        // Fork: the last page when the order opens from the bottom.
+        val last = if (opensFromBottom()) (pagerAdapter.pages.size - 1).coerceAtLeast(0) else 0
+        val first = pagerAdapter.firstPosition() + last
         if (binding.drawerPager.currentItem != first) binding.drawerPager.setCurrentItem(first, false)
+    }
+
+    // Fork: the categories style has its own order, so it stays at the top.
+    private fun opensFromBottom(): Boolean =
+        currentStyle != DrawerStyle.CATEGORIES && viewModel.state.value.prefs.drawerSort.fromBottom
+
+    // Fork: where a list starts: its top, or its end for an order that opens from the bottom.
+    private fun scrollListToStart(list: RecyclerView) {
+        val end = (list.adapter?.itemCount ?: 0) - 1
+        list.scrollToPosition(if (opensFromBottom()) end.coerceAtLeast(0) else 0)
     }
 
     // Selects the default tab (else the first) with no slide; a no-op when
@@ -2078,8 +2089,8 @@ class DrawerController(
         val screenClosed = letters.close() || categories.back()
         if (screenClosed || binding.drawerSearch.text.isNullOrEmpty()) return screenClosed
         binding.drawerSearch.text?.clear()
-        // From the top, as the drawer opened: the results' scroll carried over.
-        binding.drawerRecycler.scrollToPosition(0)
+        // From where the drawer opened: the results' scroll carried over.
+        scrollListToStart(binding.drawerRecycler) // Fork
         return true
     }
 
@@ -2655,7 +2666,7 @@ class DrawerController(
 
     private fun restoreTabList(list: RecyclerView, tab: Any?) {
         val anchor = tabLists[tabKey(tab)]
-        if (anchor == null) list.scrollToPosition(0) else list.layoutManager?.onRestoreInstanceState(anchor)
+        if (anchor == null) scrollListToStart(list) else list.layoutManager?.onRestoreInstanceState(anchor)
     }
 
     private fun restoreTabPosition() {
@@ -2781,7 +2792,7 @@ class DrawerController(
             DrawerSort.ALPHA_REVERSE -> AppDrawerAdapter.Order.Z_A
             // Already in order, and no letters to scroll by.
             DrawerSort.INSTALL_DATE, DrawerSort.MOST_USED,
-            DrawerSort.RECENTLY_USED -> AppDrawerAdapter.Order.UNSORTED
+            DrawerSort.RECENTLY_USED, DrawerSort.LEAST_USED -> AppDrawerAdapter.Order.UNSORTED // Fork
         }
 
     // The top row above the list: All tab only, hidden while a query

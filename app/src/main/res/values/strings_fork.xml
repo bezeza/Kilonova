@@ -432,4 +432,5 @@
     <string name="fork_wallpaper_blur">Blur</string>
     <string name="fork_ongoing_badges">Badge for ongoing notifications</string>
     <string name="fork_ongoing_badges_summary">VPNs, players and downloads badge their icon too, while the notification stays</string>
+    <string name="fork_sort_least_used">Most opened at the bottom</string>
 </resources>
