@@ -1,1 +1,1 @@
-Schermata Home super personalizzabile, con gesti, cartelle, widget e un feed.
+Riquadri di categorie in sette misure su un mosaico. Un fork di Supernova.

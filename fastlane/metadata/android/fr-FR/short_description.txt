@@ -1,1 +1,1 @@
-Écran d’accueil ultra personnalisable : gestes, dossiers, widgets et flux
+Des tuiles de catégories en sept tailles. Un fork de Supernova.

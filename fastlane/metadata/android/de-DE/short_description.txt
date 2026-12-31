@@ -1,1 +1,1 @@
-Flexibel anpassbarer Startbildschirm mit Gesten, Ordnern, Widgets und Feed.
+Kategorie-Kacheln in sieben Größen auf einem Mosaik. Ein Supernova-Fork.

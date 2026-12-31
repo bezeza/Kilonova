@@ -1,36 +1,16 @@
-<p>Supernova est un écran d’accueil que vous pouvez adapter à votre façon d’utiliser votre téléphone. Il fonctionne entièrement hors ligne : aucun compte, aucun pistage, aucune publicité et aucune autorisation d’accès à Internet.</p>
-
-<p><b>Écran d’accueil et dock</b></p>
+<p>Kilonova est un lanceur où vos applications vivent dans des tuiles de catégories de sept tailles, en mosaïque, au lieu d’une simple liste. C’est un fork du lanceur Supernova de tanujnotes, avec son propre nom, son icône et son nom de paquet : il s’installe à côté de l’original.</p>
+<p><b>Ce qui change par rapport à l’original</b></p>
 <ul>
-<li>Grille, taille des icônes, libellés et marges réglables, et un dock sur plusieurs pages</li>
-<li>Widgets redimensionnables, avec marges internes et chevauchement (au premier plan ou à l’arrière-plan)</li>
-<li>Plusieurs pages avec effets de défilement et un indicateur de page</li>
-<li>Dossiers avec aperçu et fond personnalisables, ouverture par balayage</li>
+<li>Des tuiles de catégories en sept tailles, d’une cellule à toute la largeur, à glisser où vous voulez ; les voisines font de la place. Quatre petites tuiles en carré se déplacent ensemble.</li>
+<li>Des tuiles aussi sur l’écran d’accueil, de toute taille jusqu’à l’écran entier.</li>
+<li>De grandes icônes dans une tuile : choisissez-en une à trois, les autres restent petites.</li>
+<li>« Fréquentes » : une tuile des applications les plus ouvertes, comptées uniquement sur le téléphone, sans service en arrière-plan.</li>
+<li>Une application nouvellement installée reçoit un « + » pour la placer sur l’écran d’accueil ou dans une catégorie.</li>
+<li>Une application peut figurer dans plusieurs catégories.</li>
+<li>Un dock jusqu’à 15 icônes (Labs, grande grille).</li>
+<li>Recherche par alphabet : des lettres au bord du menu des applications et un îlot avec les applications (désactivé par défaut).</li>
+<li>Styles de dock prêts à l’emploi : verre, bouts en capsule, barre de recherche intégrée.</li>
 </ul>
-
-<p><b>Tiroir d’applications</b></p>
-<ul>
-<li>Grille verticale, liste ou pages horizontales, avec un défilement rapide</li>
-<li>Onglets et dossiers pour regrouper les applis, un onglet Travail distinct et des applis masquées</li>
-<li>Ligne des applis récemment ouvertes et recherche instantanée parmi les applis, les contacts et les calculs</li>
-</ul>
-
-<p><b>Apparence</b></p>
-<ul>
-<li>Packs d’icônes, icônes personnalisées et formes d’icônes, y compris les icônes thématiques</li>
-<li>Pastilles de notification dans plusieurs styles (nécessite l’accès aux notifications)</li>
-<li>Mode clair, sombre et nuit automatique</li>
-<li>Animations de lancement, de tiroir et de changement de page</li>
-</ul>
-
-<p><b>Gestes</b></p>
-<p>Le balayage, le double appui, le pincement et les gestes à deux doigts peuvent ouvrir des applis, des raccourcis, le tiroir, les notifications ou la recherche, ou verrouiller l’écran.</p>
-
-<p><b>Flux et cartes</b></p>
-<p>Une page facultative à côté de l’écran d’accueil, avec votre calendrier, les commandes multimédia, vos contacts favoris et vos propres cartes. Les cartes contiennent des applis et des raccourcis ou un widget ; vous pouvez les réordonner, les redimensionner et changer leur couleur.</p>
-
-<p><b>Sauvegarde</b></p>
-<p>Exportez et restaurez toute votre configuration, y compris la disposition et les réglages, dans un fichier, ou importez votre écran d’accueil depuis la sauvegarde d’un autre lanceur.</p>
-
-<p><b>Autorisations</b></p>
-<p>Chaque autorisation est facultative et ne sert qu’à la fonction qui la demande : les contacts pour la recherche et le flux, le calendrier pour la carte calendrier, le téléphone pour les raccourcis d’appel direct, l’accès aux notifications pour les pastilles et la carte multimédia, et le service d’accessibilité ou l’administrateur de l’appareil pour les gestes qui verrouillent l’écran ou ouvrent les applis récentes et les réglages rapides.</p>
+<p>Le reste, c’est Supernova : grille réglable, taille des icônes et libellés, gestes, dossiers, widgets, packs d’icônes et sauvegardes.</p>
+<p><b>Confidentialité :</b> pas de publicité, pas de pisteurs et aucune autorisation réseau. Tout reste sur le téléphone.</p>
+<p>Nécessite Android 9 ou plus récent. Logiciel libre sous licence AGPL-3.0 ; le code source est sur GitHub.</p>
