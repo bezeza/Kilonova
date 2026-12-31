@@ -34,9 +34,6 @@ enum class DrawerSort {
     // Fork: the order changes as apps are opened.
     val byUsage: Boolean get() = this == MOST_USED || this == RECENTLY_USED || this == LEAST_USED
 
-    // Fork: the apps used most are at the end, so the drawer opens there.
-    val fromBottom: Boolean get() = this == LEAST_USED
-
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<DrawerSort>("DrawerSort", entries, ALPHA)
 

@@ -1651,22 +1651,10 @@ class DrawerController(
     // The list's top, and the paged style's first page: its pages are a
     // pager of their own, which kept the page it was left on (#395).
     private fun scrollToStart() {
-        scrollListToStart(binding.drawerRecycler)
+        binding.drawerRecycler.scrollToPosition(0)
         if (currentStyle != DrawerStyle.PAGED_GRID) return
-        // Fork: the last page when the order opens from the bottom.
-        val last = if (opensFromBottom()) (pagerAdapter.pages.size - 1).coerceAtLeast(0) else 0
-        val first = pagerAdapter.firstPosition() + last
+        val first = pagerAdapter.firstPosition()
         if (binding.drawerPager.currentItem != first) binding.drawerPager.setCurrentItem(first, false)
-    }
-
-    // Fork: the categories style has its own order, so it stays at the top.
-    private fun opensFromBottom(): Boolean =
-        currentStyle != DrawerStyle.CATEGORIES && viewModel.state.value.prefs.drawerSort.fromBottom
-
-    // Fork: where a list starts: its top, or its end for an order that opens from the bottom.
-    private fun scrollListToStart(list: RecyclerView) {
-        val end = (list.adapter?.itemCount ?: 0) - 1
-        list.scrollToPosition(if (opensFromBottom()) end.coerceAtLeast(0) else 0)
     }
 
     // Selects the default tab (else the first) with no slide; a no-op when
@@ -2089,8 +2077,8 @@ class DrawerController(
         val screenClosed = letters.close() || categories.back()
         if (screenClosed || binding.drawerSearch.text.isNullOrEmpty()) return screenClosed
         binding.drawerSearch.text?.clear()
-        // From where the drawer opened: the results' scroll carried over.
-        scrollListToStart(binding.drawerRecycler) // Fork
+        // From the top, as the drawer opened: the results' scroll carried over.
+        binding.drawerRecycler.scrollToPosition(0)
         return true
     }
 
@@ -2666,7 +2654,7 @@ class DrawerController(
 
     private fun restoreTabList(list: RecyclerView, tab: Any?) {
         val anchor = tabLists[tabKey(tab)]
-        if (anchor == null) scrollListToStart(list) else list.layoutManager?.onRestoreInstanceState(anchor)
+        if (anchor == null) list.scrollToPosition(0) else list.layoutManager?.onRestoreInstanceState(anchor)
     }
 
     private fun restoreTabPosition() {
