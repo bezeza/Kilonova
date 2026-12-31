@@ -41,11 +41,9 @@ internal class TuneViews(private val into: LinearLayout, private val accent: Int
         setStroke(dp(1), text and RGB or if (chosen) SOLID else CHOSEN)
     }
 
-    // A button of its own, in the middle of its line.
+    // A button of its own, as wide as the window, so that several in a row stand even.
     fun button(title: Int, act: () -> Unit) {
-        val params = below(dp(GAP), ViewGroup.LayoutParams.WRAP_CONTENT)
-        params.gravity = Gravity.CENTER_HORIZONTAL
-        into.addView(chip(context.getString(title), false, act), params)
+        into.addView(chip(context.getString(title), false, act), below(dp(GAP)))
     }
 
     // One of [names] in a line of chips.
