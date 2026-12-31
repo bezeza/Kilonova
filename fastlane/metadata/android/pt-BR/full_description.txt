@@ -1,36 +1,16 @@
-<p>O Supernova é uma tela inicial que você molda ao seu jeito de usar o celular. Funciona totalmente offline: sem conta, sem rastreamento, sem anúncios e sem permissão de acesso à Internet.</p>
-
-<p><b>Tela inicial e dock</b></p>
+<p>O Kilonova é um launcher em que seus apps ficam em blocos de categorias de sete tamanhos num mosaico, em vez de uma lista simples. É um fork do launcher Supernova, de tanujnotes, com nome, ícone e nome de pacote próprios, por isso instala ao lado do original.</p>
+<p><b>O que muda em relação ao original</b></p>
 <ul>
-<li>Grade, tamanho dos ícones, rótulos e margens ajustáveis, além de um dock com várias páginas</li>
-<li>Widgets que podem ser redimensionados, ter margens e se sobrepor (trazer para a frente ou enviar para trás)</li>
-<li>Várias páginas, com efeitos de rolagem e indicador de página</li>
-<li>Pastas com prévias e fundos personalizados, que também abrem com um deslize</li>
+<li>Blocos de categorias em sete tamanhos, de uma célula à largura toda, arrastados para qualquer lugar; os vizinhos abrem espaço. Quatro blocos pequenos em quadrado se movem juntos.</li>
+<li>Blocos também na tela inicial, de qualquer tamanho até a tela inteira.</li>
+<li>Ícones grandes num bloco: escolha de um a três grandes, o resto fica pequeno.</li>
+<li>“Frequentes”: um bloco com os apps que você mais abre, contados só no celular, sem serviço em segundo plano.</li>
+<li>Um app recém-instalado ganha um “+” para ir à tela inicial ou a uma categoria.</li>
+<li>Um app pode estar em várias categorias.</li>
+<li>Um dock com até 15 ícones (Labs, grade grande).</li>
+<li>Busca por alfabeto: letras ao lado do menu de apps e uma ilha com os apps (desativada por padrão).</li>
+<li>Estilos de dock prontos: vidro, pontas em cápsula, barra de busca dentro.</li>
 </ul>
-
-<p><b>Gaveta de apps</b></p>
-<ul>
-<li>Grade vertical, lista ou páginas horizontais, com barra de rolagem rápida</li>
-<li>Abas e pastas para agrupar apps, uma aba Trabalho separada e apps ocultos</li>
-<li>Linha com os apps abertos recentemente e pesquisa instantânea de apps, contatos e cálculos</li>
-</ul>
-
-<p><b>Visual</b></p>
-<ul>
-<li>Pacotes de ícones, ícones personalizados e formas de ícones, incluindo ícones temáticos</li>
-<li>Emblemas de notificação em vários estilos (requer acesso a notificações)</li>
-<li>Modo claro, escuro e noturno automático</li>
-<li>Animações ao abrir apps, abrir a gaveta e mudar de página</li>
-</ul>
-
-<p><b>Gestos</b></p>
-<p>Deslizar, tocar duas vezes, pinçar e fazer gestos com dois dedos: use-os para abrir apps, atalhos, a gaveta, as notificações e a pesquisa ou para bloquear a tela.</p>
-
-<p><b>Feed e cartões</b></p>
-<p>Uma página opcional ao lado da tela inicial, com sua agenda, controles de mídia, contatos favoritos e seus próprios cartões. Os cartões contêm apps e atalhos ou um widget, e você pode reordenar, redimensionar e mudar a cor deles.</p>
-
-<p><b>Backup</b></p>
-<p>Exporte toda a sua configuração, incluindo o layout, para um arquivo e restaure-a quando quiser. Você também pode trazer sua tela inicial do backup de outro launcher.</p>
-
-<p><b>Permissões</b></p>
-<p>Todas as permissões são opcionais e usadas somente pelo recurso que as solicita: contatos para a pesquisa e o feed; agenda para o cartão de agenda; telefone para atalhos de discagem direta; acesso a notificações para os emblemas e o cartão de mídia; e o serviço de acessibilidade ou o administrador do dispositivo para gestos que bloqueiam a tela ou abrem os apps recentes e as configurações rápidas.</p>
+<p>O resto é Supernova: grade ajustável, tamanho dos ícones e rótulos, gestos, pastas, widgets, pacotes de ícones e backups.</p>
+<p><b>Privacidade:</b> sem anúncios, sem rastreadores e sem permissão de rede. Tudo fica no celular.</p>
+<p>Requer Android 9 ou mais novo. Software livre sob a AGPL-3.0; o código está no GitHub.</p>

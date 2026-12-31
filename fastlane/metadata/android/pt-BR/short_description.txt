@@ -1,1 +1,1 @@
-Tela inicial muito personalizável, com gestos, pastas, widgets e um feed.
+Blocos de categorias em sete tamanhos num mosaico. Um fork do Supernova.

@@ -1,1 +1,1 @@
-Pantalla de inicio muy personalizable: gestos, carpetas, widgets y feed.
+Categorías en mosaicos de siete tamaños. Un fork de Supernova.
