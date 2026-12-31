@@ -8,6 +8,8 @@
 
 <img src="docs/screenshots/demo.webp" alt="Kilonova: tiles on the home screen, categories, search by colour and by letter, tile sizes" width="360">
 
+**🧪 [Looking for Google Play testers](https://github.com/bezeza/Kilonova/issues/423) · Шукаю тестувальників для Google Play**
+
 ### An app drawer you lay out yourself, like a mosaic
 **Tiles in 7 sizes · swap them in one move · "Frequent" · EN / UA / RU**
 
