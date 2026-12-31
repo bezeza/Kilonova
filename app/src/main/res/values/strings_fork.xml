@@ -430,6 +430,7 @@
     <string name="fork_label_dots">Ellipsis on long names</string>
     <string name="fork_label_dots_summary">A name that doesn’t fit ends in … instead of fading out</string>
     <string name="fork_wallpaper_blur">Blur</string>
+    <string name="fork_wallpaper_unblur">Remove the wallpaper blur</string>
     <string name="fork_ongoing_badges">Badge for ongoing notifications</string>
     <string name="fork_ongoing_badges_summary">VPNs, players and downloads badge their icon too, while the notification stays</string>
     <string name="fork_sort_least_used">Most opened at the bottom</string>
