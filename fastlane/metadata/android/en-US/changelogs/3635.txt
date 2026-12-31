@@ -1,0 +1,5 @@
+• Blur for a wallpaper picked from files, and for the app menu background
+• A swipe up from the dock can open the apps
+• A switch to badge ongoing notifications (VPN, players, downloads)
+• Most used apps in the dock, date style, optional ellipsis on long names
+• Fixed: crowded dock, dock missing after a category, fixes from Super Launcher 0.4.0
