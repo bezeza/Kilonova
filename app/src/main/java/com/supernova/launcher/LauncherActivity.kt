@@ -1,5 +1,6 @@
 package com.supernova.launcher
 
+import com.supernova.launcher.fork.wallpaper.WallpaperUnblurred
 import com.supernova.launcher.fork.menus.setRows
 import com.supernova.launcher.fork.menus.DialogRow
 import android.annotation.SuppressLint
@@ -6355,14 +6356,19 @@ class LauncherActivity :
 
     // Wallpapers: the installed wallpaper apps, or an image from any folder.
     private fun showWallpaperSources() {
-        val sources = listOf(
+        val sources = listOfNotNull(
             DialogRow(getString(R.string.wallpaper_apps), R.drawable.ic_wallpaper),
-            DialogRow(getString(R.string.wallpaper_from_files), R.drawable.ic_folder)
+            DialogRow(getString(R.string.wallpaper_from_files), R.drawable.ic_folder),
+            // Fork: offered while a wallpaper blurred here is still up.
+            DialogRow(getString(R.string.fork_wallpaper_unblur), R.drawable.ic_wallpaper)
+                .takeIf { WallpaperUnblurred.available(this) }
         )
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.home_action_wallpaper)
             .setRows(sources) { which -> // Fork
-                if (which == 0) {
+                if (which == 2) { // Fork
+                    removeWallpaperBlur()
+                } else if (which == 0) {
                     runLogged("open wallpaper picker") { startActivity(Intent(Intent.ACTION_SET_WALLPAPER)) }
                 } else {
                     runLogged("open wallpaper file picker") { pickWallpaperFileLauncher.launch(arrayOf("image/*")) }
@@ -6370,6 +6376,16 @@ class LauncherActivity :
                 }
             }
             .showTracked()
+    }
+
+    // Fork
+    private fun removeWallpaperBlur() {
+        lifecycleScope.launch {
+            val done = withContext(Dispatchers.IO) {
+                runLogged("remove wallpaper blur") { WallpaperUnblurred.restore(this@LauncherActivity) }.isSuccess
+            }
+            if (!done) Toast.makeText(this@LauncherActivity, R.string.wallpaper_set_failed, Toast.LENGTH_SHORT).show()
+        }
     }
 
     // The picked image opens in Supernova's own crop screen, which asks

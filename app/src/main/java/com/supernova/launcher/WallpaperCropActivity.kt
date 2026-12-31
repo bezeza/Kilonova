@@ -3,6 +3,7 @@ package com.supernova.launcher
 import com.supernova.launcher.fork.menus.setRows
 import com.supernova.launcher.fork.menus.DialogRow
 import com.supernova.launcher.fork.wallpaper.WallpaperBlur
+import com.supernova.launcher.fork.wallpaper.WallpaperUnblurred
 import android.widget.SeekBar
 import kotlinx.coroutines.Job
 import android.app.WallpaperManager
@@ -162,13 +163,15 @@ class WallpaperCropActivity : AppCompatActivity() {
                     check(manager.isSetWallpaperAllowed) { "setting the wallpaper is not allowed" }
                     val decoded = decodeFull(uri, framed.height, frameHeight, landscape)
                     val whole = WallpaperBlur.apply(decoded, blur) // Fork
-                    if (whole !== decoded) decoded.recycle()
+                    WallpaperUnblurred.forget(this@WallpaperCropActivity, which) // Fork
                     for ((flags, crop) in pieces) {
                         val bitmap = cut(whole, crop, frameHeight)
-                        manager.setBitmap(bitmap, null, true, flags)
+                        val id = manager.setBitmap(bitmap, null, true, flags)
                         if (bitmap !== whole) bitmap.recycle()
+                        if (whole !== decoded) keepUnblurred(decoded, crop, frameHeight, flags, id) // Fork
                     }
-                    whole.recycle()
+                    if (whole !== decoded) whole.recycle()
+                    decoded.recycle()
                 }.isSuccess
             }
             if (done) {
@@ -179,6 +182,13 @@ class WallpaperCropActivity : AppCompatActivity() {
             binding.setWallpaper.isEnabled = true
             Toast.makeText(this@WallpaperCropActivity, R.string.wallpaper_set_failed, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    // Fork: the same piece without its blur, for taking the blur off later.
+    private fun keepUnblurred(source: Bitmap, crop: WallpaperCrop.Box, frameHeight: Int, flags: Int, id: Int) {
+        val sharp = cut(source, crop, frameHeight)
+        WallpaperUnblurred.keep(this, sharp, flags, id)
+        if (sharp !== source) sharp.recycle()
     }
 
     // The image decoded afresh, at the resolution the framed part needs to
