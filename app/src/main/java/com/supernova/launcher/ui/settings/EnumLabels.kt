@@ -293,6 +293,7 @@ object EnumLabels {
         DrawerSort.INSTALL_DATE -> R.string.sort_install
         DrawerSort.MOST_USED -> R.string.sort_most_used
         DrawerSort.RECENTLY_USED -> R.string.sort_recently_used
+        DrawerSort.LEAST_USED -> R.string.fork_sort_least_used // Fork
     }
 
     @StringRes

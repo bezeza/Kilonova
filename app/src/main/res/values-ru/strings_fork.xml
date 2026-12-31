@@ -422,4 +422,5 @@
     <string name="fork_wallpaper_blur">Размытие</string>
     <string name="fork_ongoing_badges">Значок для постоянных уведомлений</string>
     <string name="fork_ongoing_badges_summary">VPN, плееры и загрузки тоже получают значок, пока висит уведомление</string>
+    <string name="fork_sort_least_used">Частые внизу</string>
 </resources>

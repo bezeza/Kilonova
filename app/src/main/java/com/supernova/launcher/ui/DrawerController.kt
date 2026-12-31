@@ -1614,8 +1614,7 @@ class DrawerController(
         if (spareTiles > 0) stockSparePages(spareTiles)
         // Usage orders shift with every launch; those changes no longer
         // re-emit state, so refresh the ordering as the drawer opens.
-        val byUsage = prefs.drawerSort == DrawerSort.MOST_USED || prefs.drawerSort == DrawerSort.RECENTLY_USED
-        if (!populated || needsRefresh || byUsage) {
+        if (!populated || needsRefresh || prefs.drawerSort.byUsage) { // Fork
             populated = true
             needsRefresh = false
             submit()
@@ -2781,7 +2780,7 @@ class DrawerController(
             DrawerSort.ALPHA_REVERSE -> AppDrawerAdapter.Order.Z_A
             // Already in order, and no letters to scroll by.
             DrawerSort.INSTALL_DATE, DrawerSort.MOST_USED,
-            DrawerSort.RECENTLY_USED -> AppDrawerAdapter.Order.UNSORTED
+            DrawerSort.RECENTLY_USED, DrawerSort.LEAST_USED -> AppDrawerAdapter.Order.UNSORTED // Fork
         }
 
     // The top row above the list: All tab only, hidden while a query

@@ -25,6 +25,7 @@ object DrawerOrder {
             DrawerSort.INSTALL_DATE -> byName(apps).sortedByDescending { it.installTime }
             DrawerSort.MOST_USED -> byName(apps).sortedByDescending(usage::count)
             DrawerSort.RECENTLY_USED -> recentlyUsed(apps, usage)
+            DrawerSort.LEAST_USED -> byName(apps).sortedBy(usage::count) // Fork
         }
 
     // Up to `limit` apps for the row over the list: the apps opened most

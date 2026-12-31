@@ -24,10 +24,15 @@ enum class DrawerSort {
     ALPHA_REVERSE,
     INSTALL_DATE,
     MOST_USED,
-    RECENTLY_USED;
+    RECENTLY_USED,
+    // Fork: appended last, so a backup from before it still reads.
+    LEAST_USED;
 
     // Only the name orders have letters to scroll by.
     val byName: Boolean get() = this == ALPHA || this == ALPHA_REVERSE
+
+    // Fork: the order changes as apps are opened.
+    val byUsage: Boolean get() = this == MOST_USED || this == RECENTLY_USED || this == LEAST_USED
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<DrawerSort>("DrawerSort", entries, ALPHA)
