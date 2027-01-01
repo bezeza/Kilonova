@@ -27,12 +27,14 @@ object WallpaperBlur {
         (min(width, height) * FULL * strength / MAX_STRENGTH).roundToInt()
 
     // The blurred picture, smaller than the source when the blur is strong;
-    // the source itself at strength 0.
-    fun apply(source: Bitmap, strength: Int): Bitmap {
+    // the source itself at strength 0. [alive] runs between the steps and
+    // throws to drop a blur nobody waits for.
+    fun apply(source: Bitmap, strength: Int, alive: () -> Unit = {}): Bitmap {
         var radius = radius(strength, source.width, source.height)
         if (radius < 1) return source
         var small = source
         while (radius >= SMALL_RADIUS * 2 && min(small.width, small.height) > 1) {
+            alive()
             val next = small.scale(small.width / 2, small.height / 2)
             if (small !== source) small.recycle()
             small = next
@@ -43,15 +45,17 @@ object WallpaperBlur {
         val pixels = IntArray(width * height)
         small.getPixels(pixels, 0, width, 0, 0, width, height)
         if (small !== source) small.recycle()
-        box(pixels, width, height, radius)
+        box(pixels, width, height, radius, alive)
         return Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888)
     }
 
-    fun box(pixels: IntArray, width: Int, height: Int, radius: Int) {
+    fun box(pixels: IntArray, width: Int, height: Int, radius: Int, alive: () -> Unit = {}) {
         val row = IntArray(width)
         val column = IntArray(height)
         repeat(PASSES) {
+            alive()
             for (y in 0 until height) pass(pixels, row, y * width, 1, radius)
+            alive()
             for (x in 0 until width) pass(pixels, column, x, width, radius)
         }
     }

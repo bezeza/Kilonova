@@ -6,6 +6,7 @@ import com.supernova.launcher.fork.wallpaper.WallpaperBlur
 import com.supernova.launcher.fork.wallpaper.WallpaperUnblurred
 import android.widget.SeekBar
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import android.app.WallpaperManager
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -102,7 +103,9 @@ class WallpaperCropActivity : AppCompatActivity() {
         fun show(strength: Int) {
             job?.cancel()
             job = lifecycleScope.launch {
-                val blurred = withContext(Dispatchers.Default) { WallpaperBlur.apply(image, strength) }
+                val blurred = withContext(Dispatchers.Default) {
+                    WallpaperBlur.apply(image, strength) { ensureActive() }
+                }
                 binding.cropView.setCover(blurred)
             }
         }
