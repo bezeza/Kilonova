@@ -9,9 +9,6 @@ import android.widget.TextView
 import androidx.datastore.preferences.core.edit
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.uiautomator.By
-import androidx.test.uiautomator.UiDevice
-import androidx.test.uiautomator.Until
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.data.supernovaStore
@@ -36,7 +33,6 @@ class DrawerGridSaveTest {
         val prefs = context.appGraph.preferences
         val initial = prefs.snapshot()
         assumeTrue(initial.drawerStyle != DrawerStyle.VERTICAL_LIST)
-        val device = UiDevice.getInstance(instrumentation)
         val activity = instrumentation.startActivitySync(
             Intent(context, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 .putExtra(SettingsActivity.EXTRA_SECTION_TITLE_RES, R.string.settings_section_drawer)
@@ -47,7 +43,8 @@ class DrawerGridSaveTest {
         try {
             // Fork: clicked in the activity's own views; UiAutomator has missed this row on CI.
             clickRow(activity, activity.getString(R.string.drawer_grid))
-            check(device.wait(Until.hasObject(By.res(context.packageName, "colsUp")), 5000))
+            // Fork: looked up in the app's own windows; UiAutomator has missed this dialog on CI.
+            val dialog = awaitDialog()
             instrumentation.waitForIdleSync()
             // Keep the store occupied until the activity's view model has been cleared.
             val busy = launch(Dispatchers.IO) {
@@ -60,7 +57,6 @@ class DrawerGridSaveTest {
             val delta = if (initial.drawerColumns > 1) -1 else 1
             val landDelta = if (initial.drawerColumnsLand > 1) -1 else 1
             instrumentation.runOnMainSync {
-                val dialog = WindowInspector.getGlobalWindowViews().first { it.findViewById<View>(R.id.colsUp) != null }
                 dialog.findViewById<View>(R.id.gridPortrait).performClick()
                 dialog.findViewById<View>(if (delta < 0) R.id.colsDown else R.id.colsUp).performClick()
                 dialog.findViewById<View>(R.id.gridLandscape).performClick()
@@ -108,6 +104,18 @@ class DrawerGridSaveTest {
             }
         }
         checkNotNull(clicked) { "No row \"$title\"; on screen: $shown" }
+    }
+
+    // Fork
+    private suspend fun awaitDialog(): View = withTimeout(10000) {
+        var dialog: View? = null
+        while (dialog == null) {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                dialog = WindowInspector.getGlobalWindowViews().firstOrNull { it.findViewById<View>(R.id.colsUp) != null }
+            }
+            if (dialog == null) delay(100)
+        }
+        checkNotNull(dialog)
     }
 
     private fun texts(view: View): List<TextView> = when (view) {
